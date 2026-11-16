@@ -187,4 +187,29 @@ export const ENDPOINTS = {
   staffPayroll: {
     myPayslips: `${V1}/staff/payroll/my-payslips`,
   },
+
+  adminMembers: {
+    list:         `${V1}/admin/members`,
+    byId:         (id: string) => `${V1}/admin/members/${id}`,
+    create:       `${V1}/admin/members`,
+    update:       (id: string) => `${V1}/admin/members/${id}`,
+    delete:       (id: string) => `${V1}/admin/members/${id}`,
+    packages:     (id: string) => `${V1}/admin/members/${id}/packages`,
+    renew:        (id: string) => `${V1}/admin/members/${id}/packages/renew`,
+    suspend:      (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/suspend`,
+    reinstate:    (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/reinstate`,
+    transfer:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/transfer`,
+    checkins:     (id: string) => `${V1}/admin/members/${id}/checkin-history`,
+    transactions: (id: string) => `${V1}/admin/members/${id}/transactions`,
+  },
+
+  adminSchedules: {
+    weekly:      `${V1}/admin/schedules/weekly`,
+    pending:     `${V1}/admin/schedules/pending`,
+    approve:     (id: string) => `${V1}/admin/schedules/${id}/approve`,
+    reject:      (id: string) => `${V1}/admin/schedules/${id}/reject`,
+    bulkApprove: `${V1}/admin/schedules/bulk-approve`,
+    assign:      `${V1}/admin/schedules/assign`,
+    delete:      (id: string) => `${V1}/admin/schedules/${id}`,
+  },
 } as const;
