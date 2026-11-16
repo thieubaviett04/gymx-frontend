@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from '@/i18n/routing';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import { adminMemberService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
 import { Alert, Badge } from '@/components/ui';
@@ -29,6 +29,7 @@ import {
 } from './tabs';
 import {
   EditMemberModal,
+  RegisterPackageModal,
   RenewPackageModal,
   FreezePackageModal,
   TransferPackageModal,
@@ -52,6 +53,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState<MemberPackageDetail | null>(null);
   const [isRenewModalOpen, setIsRenewModalOpen] = useState(false);
   const [isSuspendModalOpen, setIsSuspendModalOpen] = useState(false);
@@ -92,6 +94,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-transactions', memberId] });
       setIsRenewModalOpen(false);
       setSelectedPackage(null);
       setToast({ type: 'success', message: 'Gia hạn gói tập thành công' });
@@ -174,10 +177,19 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         <button
           type="button"
           onClick={() => setIsEditModalOpen(true)}
+          className="h-[44px] px-5 bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[#011010] text-[14px] font-normal leading-[20px] rounded-[10px] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+        >
+          <EditPencilIcon className="w-5 h-5" color="#011010" />
+          <span>Chỉnh sửa</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsRegisterModalOpen(true)}
           className="h-[44px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
         >
-          <EditPencilIcon className="w-5 h-5" color="#FFFFFF" />
-          <span>Chỉnh sửa</span>
+          <Plus className="w-5 h-5 stroke-[2.5]" />
+          <span>Đăng ký gói tập</span>
         </button>
       </div>
     );
@@ -330,6 +342,8 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         {activeTab === 'packages' && (
           <PackagesTab
             memberId={member.id}
+            memberName={member.fullName}
+            memberCode={member.memberCode}
             onRenew={(pkg) => {
               setSelectedPackage(pkg);
               setIsRenewModalOpen(true);
@@ -343,6 +357,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
               setSelectedPackage(pkg);
               setIsTransferModalOpen(true);
             }}
+            onRegister={() => setIsRegisterModalOpen(true)}
           />
         )}
 
@@ -361,9 +376,26 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         isLoading={updateMutation.isPending}
       />
 
+      <RegisterPackageModal
+        open={isRegisterModalOpen}
+        memberId={member.id}
+        memberName={member.fullName}
+        memberCode={member.memberCode}
+        onClose={() => setIsRegisterModalOpen(false)}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
+          queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
+          queryClient.invalidateQueries({ queryKey: ['admin-member-transactions', memberId] });
+          setIsRegisterModalOpen(false);
+          setToast({ type: 'success', message: 'Đăng ký gói tập mới thành công' });
+        }}
+      />
+
       <RenewPackageModal
         open={isRenewModalOpen}
         pkg={selectedPackage}
+        memberName={member.fullName}
+        memberCode={member.memberCode}
         onClose={() => {
           setIsRenewModalOpen(false);
           setSelectedPackage(null);

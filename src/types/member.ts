@@ -116,6 +116,14 @@ export interface CreateMemberRequest {
   healthNote?: string;
 }
 
+export interface RegisterPackageRequest {
+  packageId: string;
+  startDate: string;
+  price: number;
+  paymentMethod: string;
+  note?: string;
+}
+
 export interface RenewPackageRequest {
   extensionDays?: number;
   additionalSessions?: number;

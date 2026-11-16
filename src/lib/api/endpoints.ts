@@ -1,13 +1,6 @@
-/**
- * Tập trung tất cả URL của GymX Backend API tại đây.
- * Thay vì hard-code URL rải rác trong từng service,
- * chỉ cần import ENDPOINTS và dùng hàm helper build().
- */
-
 const V1 = '/v1';
 
 export const ENDPOINTS = {
-  // ─── Auth ────────────────────────────────────────────────────────────────
   auth: {
     login:          `${V1}/auth/login`,
     register:       `${V1}/auth/register`,
@@ -20,7 +13,6 @@ export const ENDPOINTS = {
     googleLogin:    `${V1}/auth/google-login`,
   },
 
-  // ─── Members ─────────────────────────────────────────────────────────────
   members: {
     list:           `${V1}/members`,
     me:             `${V1}/members/me`,
@@ -31,7 +23,6 @@ export const ENDPOINTS = {
     qrCode:         (id: string) => `${V1}/members/${id}/qr-code`,
   },
 
-  // ─── Trainers ─────────────────────────────────────────────────────────────
   trainers: {
     list:           `${V1}/trainers`,
     byId:           (id: string) => `${V1}/trainers/${id}`,
@@ -39,7 +30,6 @@ export const ENDPOINTS = {
     schedule:       (id: string) => `${V1}/trainers/${id}/schedule`,
   },
 
-  // ─── Training Sessions ────────────────────────────────────────────────────
   sessions: {
     list:           `${V1}/sessions`,
     byId:           (id: string) => `${V1}/sessions/${id}`,
@@ -49,7 +39,6 @@ export const ENDPOINTS = {
     noShow:         (id: string) => `${V1}/sessions/${id}/no-show`,
   },
 
-  // ─── Packages ─────────────────────────────────────────────────────────────
   packages: {
     list:           `${V1}/packages`,
     byId:           (id: string) => `${V1}/packages/${id}`,
@@ -74,13 +63,11 @@ export const ENDPOINTS = {
     delete:         (id: string) => `${V1}/admin/package-categories/${id}`,
   },
 
-  // ─── Branches ─────────────────────────────────────────────────────────────
   branches: {
     list:           `${V1}/branches`,
     byId:           (id: string) => `${V1}/branches/${id}`,
   },
 
-  // ─── Admin ────────────────────────────────────────────────────────────────
   admin: {
     users:          `${V1}/admin/users`,
     userById:       (id: string) => `${V1}/admin/users/${id}`,
@@ -195,6 +182,7 @@ export const ENDPOINTS = {
     update:       (id: string) => `${V1}/admin/members/${id}`,
     delete:       (id: string) => `${V1}/admin/members/${id}`,
     packages:     (id: string) => `${V1}/admin/members/${id}/packages`,
+    registerPackage: (id: string) => `${V1}/admin/members/${id}/packages/register`,
     renew:        (id: string) => `${V1}/admin/members/${id}/packages/renew`,
     suspend:      (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/suspend`,
     reinstate:    (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/reinstate`,

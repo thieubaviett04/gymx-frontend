@@ -10,6 +10,7 @@ import type {
   MemberQueryParams,
   MemberSummary,
   MemberTransaction,
+  RegisterPackageRequest,
   RenewPackageRequest,
   TransferPackageRequest,
   UpdateMemberProfileRequest,
@@ -59,6 +60,12 @@ const adminMemberService = {
     apiClient.get<unknown, ApiResponse<PaginatedResponse<MemberTransaction>>>(
       ENDPOINTS.adminMembers.transactions(id),
       { params }
+    ),
+
+  registerPackage: (memberId: string, payload: RegisterPackageRequest) =>
+    apiClient.post<unknown, ApiResponse<MemberPackageDetail>>(
+      ENDPOINTS.adminMembers.registerPackage(memberId),
+      payload
     ),
 
   renewPackage: (memberId: string, payload: RenewPackageRequest) =>

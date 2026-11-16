@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Scan,
+  Tv,
   Users,
   X,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ const navItems = [
   { label: 'Tổng quan', href: '/receptionist', icon: LayoutDashboard },
   { label: 'Check-in hội viên', href: '/receptionist/check-in', icon: CheckSquare },
   { label: 'Danh sách hội viên', href: '/receptionist/members', icon: Users },
+  { label: 'Màn hình phụ (POS)', href: '/receptionist/customer-display', icon: Tv },
   { label: 'Hàng đợi hôm nay', href: '/receptionist/queue', icon: ClipboardList },
 ];
 
@@ -108,7 +110,6 @@ export function ReceptionistSidebar({ isOpen, onClose, activePath = '/receptioni
         </div>
       </aside>
 
-      {/* Pop Up xác nhận đăng xuất chuẩn Figma 51:401 */}
       <ConfirmDialog
         isOpen={isLogoutOpen}
         onClose={() => setIsLogoutOpen(false)}
