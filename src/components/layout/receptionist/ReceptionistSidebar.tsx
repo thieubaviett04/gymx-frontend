@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Scan,
+  ShoppingBag,
   Tv,
   Users,
   X,
@@ -26,6 +27,7 @@ interface ReceptionistSidebarProps {
 const navItems = [
   { label: 'Tổng quan', href: '/receptionist', icon: LayoutDashboard },
   { label: 'Check-in hội viên', href: '/receptionist/check-in', icon: CheckSquare },
+  { label: 'Quầy POS', href: '/receptionist/pos', icon: ShoppingBag },
   { label: 'Danh sách hội viên', href: '/receptionist/members', icon: Users },
   { label: 'Màn hình phụ (POS)', href: '/receptionist/customer-display', icon: Tv },
   { label: 'Hàng đợi hôm nay', href: '/receptionist/queue', icon: ClipboardList },

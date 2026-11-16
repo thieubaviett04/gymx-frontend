@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   LucideIcon,
   Receipt,
+  ShoppingBag,
   Target,
   TrendingUp,
   UserCheck,
@@ -35,6 +36,11 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: 'Tổng quan',
     href: '/admin',
     icon: LayoutDashboard,
+  },
+  {
+    label: 'Quầy POS',
+    href: '/admin/pos',
+    icon: ShoppingBag,
   },
   {
     label: 'Lấy khuôn mặt',

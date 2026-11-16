@@ -16,3 +16,4 @@ export type * from './finance';
 export type * from './kpi';
 export type * from './revenue';
 export type * from './schedule';
+export type * from './pos';

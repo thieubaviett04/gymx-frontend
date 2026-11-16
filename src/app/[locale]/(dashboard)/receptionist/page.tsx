@@ -5,6 +5,7 @@ import {
   Users,
   CheckSquare,
   ClipboardList,
+  ShoppingBag,
   Sparkles,
   Tv,
 } from 'lucide-react';
@@ -20,14 +21,23 @@ export default function ReceptionistDashboardPage() {
             Hệ thống tiếp đón hội viên, hỗ trợ đăng ký thẻ tập và phục vụ khách hàng GymX.
           </p>
         </div>
-        <Link
-          href="/receptionist/customer-display"
-          target="_blank"
-          className="h-[40px] px-4 bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[#064343] text-[13px] font-semibold rounded-[8px] transition-all inline-flex items-center gap-2 shadow-xs cursor-pointer active:scale-[0.98]"
-        >
-          <Tv className="w-4 h-4 text-[#064343]" />
-          <span>Mở Màn hình phụ (POS)</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/receptionist/pos"
+            className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] transition-all inline-flex items-center gap-2 shadow-xs cursor-pointer active:scale-[0.98]"
+          >
+            <ShoppingBag className="w-4 h-4 text-emerald-300" />
+            <span>Quầy POS Bán lẻ &amp; Vé ngày</span>
+          </Link>
+          <Link
+            href="/receptionist/customer-display"
+            target="_blank"
+            className="h-[40px] px-4 bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[#064343] text-[13px] font-semibold rounded-[8px] transition-all inline-flex items-center gap-2 shadow-xs cursor-pointer active:scale-[0.98]"
+          >
+            <Tv className="w-4 h-4 text-[#064343]" />
+            <span>Mở Màn hình phụ (POS)</span>
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">

@@ -12,6 +12,7 @@ export { default as employeeService } from './modules/employeeService';
 export { financeService } from './modules/financeService';
 export { default as kpiService } from './modules/kpiService';
 export { default as adminMemberService } from './modules/adminMemberService';
+export { default as adminPosService } from './modules/adminPosService';
 export { default as workScheduleService } from './modules/workScheduleService';
 export { default as apiClient } from './core/client';
 export { ENDPOINTS } from './endpoints';

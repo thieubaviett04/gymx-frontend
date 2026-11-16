@@ -200,4 +200,11 @@ export const ENDPOINTS = {
     assign:      `${V1}/admin/schedules/assign`,
     delete:      (id: string) => `${V1}/admin/schedules/${id}`,
   },
+
+  pos: {
+    checkout:    `${V1}/admin/pos/checkout`,
+    catalog:     `${V1}/admin/pos/catalog`,
+    tickets:     `${V1}/admin/pos/tickets`,
+    useTicket:   (id: string) => `${V1}/admin/pos/tickets/${id}/use`,
+  },
 } as const;
