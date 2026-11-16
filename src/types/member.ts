@@ -1,51 +1,200 @@
 import { PaginationParams } from './api';
-import { MemberPackage } from './package';
-import { User } from './user';
+import type { MemberPackageStatus } from './package';
 
-// ─── Enums ───────────────────────────────────────────────────────────────────
 export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'PENDING';
 
-// ─── Member Profile ───────────────────────────────────────────────────────────
 export interface MemberProfile {
   id: string;
-  user: User;
-  memberCode: string;       // Mã hội viên (VD: MEM-2025-0001)
-  qrCode: string;           // QR để check-in
-  dateOfBirth?: string;
-  gender?: number;          // 0: Nam | 1: Nữ | 2: Khác
-  height?: number;          // cm
-  weight?: number;          // kg
-  emergencyContact?: string;
+  memberCode: string;
+  fullName: string;
+  email: string;
+  phoneNumber?: string | null;
+  avatarUrl?: string | null;
+  dateOfBirth?: string | null;
+  gender?: 'MALE' | 'FEMALE' | 'OTHER' | string | null;
+  address?: string | null;
+  emergencyContactName?: string | null;
+  emergencyContactPhone?: string | null;
+  healthNote?: string | null;
   status: MemberStatus;
-  activePackage?: MemberPackage;
-  branchId?: string;
+  branchId?: string | null;
+  joinedAt: string;
+  createdDate: string;
+}
+
+export interface MemberSummary {
+  id: string;
+  memberCode: string;
+  fullName: string;
+  email: string;
+  phoneNumber?: string | null;
+  avatarUrl?: string | null;
+  status: MemberStatus;
+  activePackageName?: string | null;
+  activePackageExpiry?: string | null;
   joinedAt: string;
 }
 
-// ─── Quick info (dùng khi check-in hoặc search) ──────────────────────────────
+export interface MemberPackageDetail {
+  id: string;
+  packageId: string;
+  packageName: string;
+  packageCode: string;
+  status: MemberPackageStatus;
+  startDate: string;
+  endDate: string;
+  totalSessions?: number | null;
+  usedSessions?: number | null;
+  remainingSessions?: number | null;
+  price: number;
+  frozenDays?: number | null;
+  frozenFrom?: string | null;
+  frozenUntil?: string | null;
+  freezeReason?: string | null;
+  transferredToMemberId?: string | null;
+  transferredToMemberName?: string | null;
+  createdDate: string;
+}
+
+export interface MemberCheckin {
+  id: string;
+  checkinAt: string;
+  checkoutAt?: string | null;
+  method: 'QR' | 'FACE' | 'MANUAL' | string;
+  note?: string | null;
+  staffId?: string | null;
+  staffName?: string | null;
+}
+
+export interface MemberTransaction {
+  id: string;
+  invoiceCode: string;
+  type: 'PURCHASE' | 'RENEW' | 'FREEZE_FEE' | 'TRANSFER_FEE' | 'OTHER' | string;
+  amount: number;
+  description?: string | null;
+  paymentMethod?: string | null;
+  createdAt: string;
+  staffName?: string | null;
+}
+
+export interface MemberDetail extends MemberProfile {
+  activePackage?: MemberPackageDetail | null;
+  totalCheckins: number;
+  lastCheckinAt?: string | null;
+}
+
 export interface MemberQuickInfo {
   id: string;
   memberCode: string;
   fullName: string;
-  avatarUrl?: string;
-  phoneNumber?: string;
-  activePackageStatus?: string;
-  expiresAt?: string;
+  avatarUrl?: string | null;
+  phoneNumber?: string | null;
+  activePackageStatus?: string | null;
+  expiresAt?: string | null;
 }
 
-// ─── Update Profile Request ───────────────────────────────────────────────────
 export interface UpdateMemberProfileRequest {
   fullName?: string;
   phoneNumber?: string;
   dateOfBirth?: string;
-  gender?: number;
-  height?: number;
-  weight?: number;
-  emergencyContact?: string;
+  gender?: string;
+  address?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  healthNote?: string;
 }
 
-// ─── Query Params ─────────────────────────────────────────────────────────────
+export interface CreateMemberRequest {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  gender?: string;
+  dateOfBirth?: string;
+  address?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  healthNote?: string;
+}
+
+export interface RenewPackageRequest {
+  extensionDays?: number;
+  additionalSessions?: number;
+  price: number;
+  paymentMethod?: string;
+  note?: string;
+}
+
+export interface FreezePackageRequest {
+  freezeDays: number;
+  reason: string;
+  note?: string;
+}
+
+export interface TransferPackageRequest {
+  targetMemberId: string;
+  transferFee?: number;
+  paymentMethod?: string;
+  note?: string;
+}
+
 export interface MemberQueryParams extends PaginationParams {
-  status?: MemberStatus;
+  pageIndex?: number;
+  search?: string;
+  status?: MemberStatus | '';
   branchId?: string;
+}
+
+export const MEMBER_STATUS_LABELS: Record<MemberStatus, string> = {
+  ACTIVE: 'Đang hoạt động',
+  INACTIVE: 'Không hoạt động',
+  SUSPENDED: 'Tạm khóa',
+  PENDING: 'Chờ kích hoạt',
+};
+
+export const MEMBER_PACKAGE_STATUS_LABELS: Record<MemberPackageStatus, string> = {
+  ACTIVE: 'Đang hiệu lực',
+  EXPIRED: 'Đã hết hạn',
+  FROZEN: 'Đang bảo lưu',
+  SUSPENDED: 'Đang tạm dừng',
+  PENDING: 'Chờ kích hoạt',
+  TRANSFERRED: 'Đã chuyển nhượng',
+  CANCELLED: 'Đã hủy',
+};
+
+export const MEMBER_GENDER_OPTIONS = [
+  { value: 'MALE', label: 'Nam' },
+  { value: 'FEMALE', label: 'Nữ' },
+  { value: 'OTHER', label: 'Khác' },
+] as const;
+
+export function formatMemberGender(gender?: string | null): string {
+  switch ((gender || '').toUpperCase()) {
+    case 'MALE': return 'Nam';
+    case 'FEMALE': return 'Nữ';
+    case 'OTHER': return 'Khác';
+    default: return '—';
+  }
+}
+
+export function getMemberStatusBadgeVariant(status: MemberStatus): 'active' | 'inactive' | 'discontinued' | 'upcoming' {
+  switch (status) {
+    case 'ACTIVE': return 'active';
+    case 'INACTIVE': return 'discontinued';
+    case 'SUSPENDED': return 'upcoming';
+    case 'PENDING': return 'inactive';
+    default: return 'inactive';
+  }
+}
+
+export function getMemberPackageStatusBadgeVariant(status: MemberPackageStatus): 'active' | 'inactive' | 'discontinued' | 'upcoming' {
+  switch (status) {
+    case 'ACTIVE': return 'active';
+    case 'EXPIRED': return 'discontinued';
+    case 'FROZEN':
+    case 'SUSPENDED': return 'upcoming';
+    case 'PENDING':
+    case 'TRANSFERRED': return 'inactive';
+    case 'CANCELLED': return 'discontinued';
+    default: return 'inactive';
+  }
 }
