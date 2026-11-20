@@ -92,7 +92,7 @@ export function MemberToolbar({
           value={selectedStatus || 'ALL'}
           onValueChange={(v) => onStatusChange(v === 'ALL' ? '' : v)}
         >
-          <SelectTrigger className="h-[48px] w-[200px] rounded-[8px] border-[#E2E8F0] text-[14px] bg-white shadow-2xs">
+          <SelectTrigger className="h-[48px] w-full sm:w-[200px] rounded-[8px] border-[#E2E8F0] text-[14px] bg-white shadow-2xs">
             <SelectValue placeholder="Trạng thái" />
           </SelectTrigger>
           <SelectContent>
@@ -108,7 +108,7 @@ export function MemberToolbar({
           <button
             type="button"
             onClick={handleResetFilter}
-            className="h-[48px] px-4 rounded-[8px] border border-[#E2E8F0] bg-white text-[14px] text-[#525252] hover:bg-slate-50 transition-colors inline-flex items-center gap-2"
+            className="h-[48px] w-full sm:w-auto px-4 rounded-[8px] border border-[#E2E8F0] bg-white text-[14px] text-[#525252] hover:bg-slate-50 transition-colors inline-flex items-center justify-center gap-2"
           >
             <X className="w-4 h-4" />
             Xóa bộ lọc
@@ -119,7 +119,7 @@ export function MemberToolbar({
       <button
         type="button"
         onClick={onAddNew}
-        className="h-[48px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98] whitespace-nowrap"
+        className="w-full sm:w-auto h-[48px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center justify-center gap-2 active:scale-[0.98] whitespace-nowrap"
       >
         <Plus className="w-5 h-5" />
         <span>Thêm hội viên</span>

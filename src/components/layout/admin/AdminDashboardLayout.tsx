@@ -26,6 +26,33 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
     };
   }
 
+  if (cleanPath.includes('/admin/members')) {
+    const isDeep = segments.length > 2;
+    return {
+      title: 'Quản lý hội viên',
+      breadcrumbs: isDeep
+        ? [
+            { label: 'Danh sách hội viên', href: '/admin/members' },
+            { label: 'Chi tiết hội viên' },
+          ]
+        : [{ label: 'Danh sách hội viên' }],
+    };
+  }
+
+  if (cleanPath.includes('/admin/schedules')) {
+    return {
+      title: 'Lịch làm việc nhân viên',
+      breadcrumbs: [{ label: 'Lịch làm việc' }],
+    };
+  }
+
+  if (cleanPath.includes('/admin/face-enrollment')) {
+    return {
+      title: 'Lấy dữ liệu khuôn mặt',
+      breadcrumbs: [{ label: 'Lấy khuôn mặt' }],
+    };
+  }
+
   if (cleanPath.includes('/admin/employees') || cleanPath.includes('/admin/staff')) {
     const isCreate = cleanPath.includes('/create');
     const isEdit = cleanPath.includes('/edit');
@@ -189,6 +216,4 @@ export function AdminDashboardLayout({
   );
 }
 
-
 export default AdminDashboardLayout;
-

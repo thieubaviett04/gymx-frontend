@@ -873,7 +873,7 @@ export function PosContainer() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 xl:col-span-4 bg-white rounded-[16px] border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div id="pos-cart-panel" className="lg:col-span-5 xl:col-span-4 bg-white rounded-[16px] border border-slate-200 shadow-sm overflow-hidden flex flex-col">
           <div className="px-5 py-4 bg-[#064343] text-white flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShoppingCart className="w-4 h-4 text-emerald-300" />
@@ -1274,6 +1274,31 @@ export function PosContainer() {
         onClose={() => setTicketsDrawerOpen(false)}
         onTicketUpdated={loadTodayTickets}
       />
+
+      {cart.length > 0 && (
+        <div className="lg:hidden fixed bottom-4 left-4 right-4 z-40 bg-[#064343] text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between border border-emerald-500/30 animate-in fade-in slide-in-from-bottom-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+              <ShoppingCart className="w-4 h-4 text-emerald-300" />
+            </div>
+            <div>
+              <p className="text-xs font-bold leading-tight">{totalItemsCount} món trong giỏ</p>
+              <p className="text-[13px] font-black text-emerald-300 font-mono">{formatVNDShort(totalAmount)}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const el = document.getElementById('pos-cart-panel');
+              el?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="px-4 py-2 bg-white text-[#064343] rounded-xl text-xs font-black shadow-sm flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
+          >
+            <span>Xem giỏ hàng</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

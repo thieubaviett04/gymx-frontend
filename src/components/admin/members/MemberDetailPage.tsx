@@ -165,11 +165,11 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
 
   useEffect(() => {
     setHeaderRightContent(
-      <div className="flex items-center gap-3">
+      <div className="hidden lg:flex items-center gap-3">
         <button
           type="button"
-          onClick={() => router.push('/admin/members')}
-          className="h-[44px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+          onClick={() => router.push(typeof window !== 'undefined' && window.location.pathname.includes('/receptionist') ? '/receptionist/members' : '/admin/members')}
+          className="h-[40px] px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
         >
           <span>Quay lại</span>
         </button>
@@ -177,18 +177,18 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         <button
           type="button"
           onClick={() => setIsEditModalOpen(true)}
-          className="h-[44px] px-5 bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[#011010] text-[14px] font-normal leading-[20px] rounded-[10px] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+          className="h-[40px] px-4 bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[#011010] text-[13px] font-medium rounded-[8px] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
         >
-          <EditPencilIcon className="w-5 h-5" color="#011010" />
+          <EditPencilIcon className="w-4 h-4" color="#011010" />
           <span>Chỉnh sửa</span>
         </button>
 
         <button
           type="button"
           onClick={() => setIsRegisterModalOpen(true)}
-          className="h-[44px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+          className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium rounded-[8px] shadow-xs transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
         >
-          <Plus className="w-5 h-5 stroke-[2.5]" />
+          <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>Đăng ký gói tập</span>
         </button>
       </div>
@@ -243,10 +243,37 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
       <div className="relative w-full flex-1 bg-white rounded-[12px] p-6 sm:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col min-h-[calc(100vh-140px)]">
         <div className="absolute left-0 top-7 w-[4px] h-6 bg-[#064343] rounded-none" />
 
-        <div className="flex items-center">
-          <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-            Chi tiết hội viên
-          </h2>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#F1F5F9]">
+          <div className="flex items-center">
+            <h2 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+              Chi tiết hội viên
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => router.push(typeof window !== 'undefined' && window.location.pathname.includes('/receptionist') ? '/receptionist/members' : '/admin/members')}
+              className="h-[36px] sm:h-[40px] px-3.5 sm:px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors inline-flex items-center justify-center active:scale-[0.98]"
+            >
+              <span>Quay lại</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="h-[36px] sm:h-[40px] px-3.5 sm:px-4 bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[#011010] text-[13px] font-medium rounded-[8px] transition-all inline-flex items-center gap-1.5 active:scale-[0.98]"
+            >
+              <EditPencilIcon className="w-4 h-4" color="#011010" />
+              <span>Chỉnh sửa</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsRegisterModalOpen(true)}
+              className="h-[36px] sm:h-[40px] px-3.5 sm:px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium rounded-[8px] shadow-xs transition-all inline-flex items-center gap-1.5 active:scale-[0.98]"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Đăng ký gói tập</span>
+            </button>
+          </div>
         </div>
 
         <div className="w-full flex flex-col xl:flex-row xl:items-center justify-between gap-4 my-6">
