@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from '@/i18n/routing';
+import React, { useState, useEffect } from 'react';
+import { useRouter, usePathname } from '@/i18n/routing';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, ConfirmDialog } from '@/components/ui';
 import { adminMemberService } from '@/lib/api';
@@ -10,28 +10,30 @@ import type {
   MemberDetail,
   MemberSummary,
   MemberStatus,
-  CreateMemberRequest,
   UpdateMemberProfileRequest,
 } from '@/types/member';
 import {
   MemberToolbar,
   MemberTable,
   MemberPagination,
-  CreateMemberModal,
   EditMemberModal,
 } from '@/components/admin/members';
 import { ConnectionErrorState } from '@/components/shared';
 
 export default function AdminMembersPage() {
   const router = useRouter();
+  const pathname = usePathname() || '';
   const queryClient = useQueryClient();
+
+  const baseMembersPath = pathname.includes('/receptionist')
+    ? '/receptionist/members'
+    : '/admin/members';
 
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<MemberStatus | ''>('');
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<MemberDetail | null>(null);
 
@@ -50,6 +52,18 @@ export default function AdminMembersPage() {
     }, 4000);
   };
 
+  useEffect(() => {
+    try {
+      const flashMsg = sessionStorage.getItem('gymx_member_flash');
+      if (flashMsg) {
+        sessionStorage.removeItem('gymx_member_flash');
+        setTimeout(() => {
+          showToast('success', flashMsg);
+        }, 50);
+      }
+    } catch {}
+  }, []);
+
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: [
       'admin-members',
@@ -63,18 +77,6 @@ export default function AdminMembersPage() {
         pageSize,
       });
       return res.data;
-    },
-  });
-
-  const createMutation = useMutation({
-    mutationFn: (payload: CreateMemberRequest) => adminMemberService.create(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-members'] });
-      showToast('success', 'Thêm mới hội viên thành công');
-      setIsCreateOpen(false);
-    },
-    onError: (err: unknown) => {
-      showToast('error', getErrorMessage(err));
     },
   });
 
@@ -122,7 +124,7 @@ export default function AdminMembersPage() {
   };
 
   const handleOpenView = (member: MemberSummary) => {
-    router.push(`/admin/members/${member.id}`);
+    router.push(`${baseMembersPath}/${member.id}`);
   };
 
   const handleOpenDelete = (member: MemberSummary) => {
@@ -168,7 +170,7 @@ export default function AdminMembersPage() {
           setStatus(st as MemberStatus | '');
           setPageIndex(1);
         }}
-        onAddNew={() => setIsCreateOpen(true)}
+        onAddNew={() => router.push(`${baseMembersPath}/create`)}
       />
 
       <div className="bg-white rounded-[8px] p-4 sm:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
@@ -215,15 +217,6 @@ export default function AdminMembersPage() {
           </>
         )}
       </div>
-
-      <CreateMemberModal
-        open={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onSubmit={async (payload) => {
-          await createMutation.mutateAsync(payload);
-        }}
-        isLoading={createMutation.isPending}
-      />
 
       <EditMemberModal
         open={isEditOpen}

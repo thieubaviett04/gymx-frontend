@@ -58,13 +58,20 @@ export type InvoiceReferenceType =
   | 'PACKAGE'
   | 'PT_SESSION'
   | 'DAY_TICKET'
-  | 'RETAIL'
-  | 'SERVICE_FEE'
-  | 'OTHER';
+  | 'GENERAL';
+
+export const INVOICE_REFERENCE_TYPE_LABELS: Record<InvoiceReferenceType, string> = {
+  PACKAGE: 'Gói tập hội viên',
+  PT_SESSION: 'Gói tập PT',
+  DAY_TICKET: 'Vé tập theo ngày',
+  GENERAL: 'Bán lẻ & Dịch vụ khác',
+};
 
 export interface InvoiceSummaryDto {
   id: string;
   invoiceNumber: string;
+  orderCode?: number | string | null;
+  paymentOrderCode?: number | string | null;
   memberId?: string | null;
   memberCode?: string | null;
   customerName?: string | null;

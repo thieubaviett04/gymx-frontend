@@ -31,16 +31,15 @@ interface CreateReceiptSlidePanelProps {
 }
 
 const RECEIPT_CATEGORIES = [
-  { value: 'SERVICE_FEE', label: 'Phí dịch vụ & Tiện ích' },
-  { value: 'DAY_TICKET', label: 'Thu bán vé tập ngày' },
-  { value: 'RETAIL', label: 'Thu bán lẻ quầy' },
-  { value: 'OTHER', label: 'Thu khác' },
+  { value: 'GENERAL', label: 'Bán lẻ & Dịch vụ khác' },
+  { value: 'DAY_TICKET', label: 'Vé tập theo ngày' },
+  { value: 'PACKAGE', label: 'Gói tập hội viên' },
+  { value: 'PT_SESSION', label: 'Gói tập PT' },
 ];
 
 const PAYMENT_METHODS = [
-  { value: 'Tiền mặt', label: 'Tiền mặt' },
-  { value: 'Chuyển khoản', label: 'Chuyển khoản Vietcombank' },
-  { value: 'Quẹt thẻ POS', label: 'Quẹt thẻ POS' },
+  { value: 'CASH', label: 'Tiền mặt' },
+  { value: 'VIETQR', label: 'Chuyển khoản VietQR' },
 ];
 
 const getLocalDateString = (d = new Date()) => {

@@ -15,11 +15,20 @@ import {
   Copy,
   Sparkles,
   AlertCircle,
+  CreditCard,
   Receipt,
   RefreshCw,
 } from 'lucide-react';
+import { paymentService } from '@/lib/api';
+import { GatewayPaymentPanel } from '@/components/shared';
+import { formatPaymentMethodLabel } from '@/lib/payments';
 import { formatSalaryNumber, formatDate } from '@/lib/utils';
 import type { MemberPackageDetail, RenewPackageRequest } from '@/types/member';
+import type {
+  PaymentGatewayInfo,
+  PaymentMethodType,
+  PaymentNotificationPayload,
+} from '@/types/payment';
 
 interface RenewPackageModalProps {
   open: boolean;
@@ -27,12 +36,12 @@ interface RenewPackageModalProps {
   memberName?: string;
   memberCode?: string;
   onClose: () => void;
-  onSubmit: (payload: RenewPackageRequest) => Promise<void>;
+  onSubmit: (payload: RenewPackageRequest) => Promise<MemberPackageDetail | void>;
+  onPaymentSuccess?: () => void;
   isLoading?: boolean;
 }
 
 type Step = 1 | 2 | 3;
-type PaymentMethod = 'CASH' | 'VIETQR';
 
 export function RenewPackageModal({
   open,
@@ -41,15 +50,17 @@ export function RenewPackageModal({
   memberCode = '',
   onClose,
   onSubmit,
+  onPaymentSuccess,
   isLoading = false,
 }: RenewPackageModalProps) {
   const [step, setStep] = useState<Step>(1);
   const [extensionDays, setExtensionDays] = useState<number>(30);
   const [additionalSessions, setAdditionalSessions] = useState<number | ''>('');
   const [price, setPrice] = useState<number>(0);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('VIETQR');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('VIETQR');
   const [cashGiven, setCashGiven] = useState<number | ''>('');
   const [note, setNote] = useState('');
+  const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState('');
@@ -83,6 +94,7 @@ export function RenewPackageModal({
       setPaymentMethod('VIETQR');
       setCashGiven('');
       setNote('');
+      setPendingPayment(null);
       setErrorMessage(null);
       if (channelRef.current) {
         try {
@@ -143,18 +155,6 @@ export function RenewPackageModal({
     return { newStartStr, newEndStr, isContinuation };
   }, [pkg, isActive, extensionDays]);
 
-  const transferContent = useMemo(() => {
-    const code = memberCode ? memberCode.trim().toUpperCase() : 'DK';
-    const pkgCode = pkg?.packageCode || 'RENEW';
-    return `GYMX GH ${code} ${pkgCode}`;
-  }, [memberCode, pkg]);
-
-  const vietQrUrl = useMemo(() => {
-    if (!pkg || price <= 0) return '';
-    const addInfo = encodeURIComponent(transferContent);
-    const accountName = encodeURIComponent('GYMX FITNESS');
-    return `https://img.vietqr.io/image/970422-0901234567-compact2.png?amount=${price}&addInfo=${addInfo}&accountName=${accountName}`;
-  }, [pkg, price, transferContent]);
 
   const changeAmount = useMemo(() => {
     if (cashGiven === '') return 0;
@@ -182,25 +182,33 @@ export function RenewPackageModal({
     return options;
   }, [price]);
 
-  const broadcastPaymentPending = (method: PaymentMethod, currentCash: number | '', currentPrice: number) => {
+  const broadcastPaymentPending = (
+    method: PaymentMethodType,
+    currentCash: number | '',
+    currentPrice: number,
+    gatewayInfo?: PaymentGatewayInfo | null,
+    qrDataUrl?: string
+  ) => {
     if (!channelRef.current || !pkg) return;
     try {
       channelRef.current.postMessage({
         type: 'PAYMENT_PENDING',
         data: {
+          orderCode: gatewayInfo?.orderCode,
           memberName,
           memberCode,
           packageName: `Gia hạn: ${pkg.packageName}`,
           packageCode: pkg.packageCode,
-          amount: currentPrice,
+          amount: gatewayInfo?.amount ?? currentPrice,
           paymentMethod: method,
           cashGiven: currentCash === '' ? 0 : Number(currentCash),
           changeAmount: currentCash === '' ? 0 : Math.max(0, Number(currentCash) - currentPrice),
-          qrUrl: `https://img.vietqr.io/image/970422-0901234567-compact2.png?amount=${currentPrice}&addInfo=${encodeURIComponent(transferContent)}&accountName=${encodeURIComponent('GYMX FITNESS')}`,
-          transferContent,
-          bankName: 'MB Bank (Quân Đội)',
-          accountNo: '0901234567',
+          qrUrl: qrDataUrl,
+          transferContent: gatewayInfo ? `Đơn #${gatewayInfo.orderCode}` : `GYMX ${memberCode || 'GH'} ${pkg.packageCode}`,
+          bankName: gatewayInfo ? 'PayOS VietQR' : 'VietQR 24/7',
+          accountNo: gatewayInfo ? String(gatewayInfo.orderCode) : '',
           accountName: 'GYMX FITNESS AND YOGA',
+          invoiceCode: gatewayInfo?.invoiceNumber,
         },
       });
     } catch {}
@@ -216,17 +224,24 @@ export function RenewPackageModal({
       return;
     }
     setErrorMessage(null);
+    setPendingPayment(null);
     setStep(2);
-    broadcastPaymentPending(paymentMethod, cashGiven, price);
+    if (paymentMethod !== 'VIETQR') {
+      broadcastPaymentPending(paymentMethod, cashGiven, price);
+    }
   };
 
-  const handlePaymentMethodChange = (m: PaymentMethod) => {
+  const handlePaymentMethodChange = (m: PaymentMethodType) => {
     setPaymentMethod(m);
-    broadcastPaymentPending(m, cashGiven, price);
+    setErrorMessage(null);
+    if (m !== 'VIETQR') {
+      broadcastPaymentPending(m, cashGiven, price);
+    }
   };
 
   const handleCashGivenChange = (val: number | '') => {
     setCashGiven(val);
+    setErrorMessage(null);
     broadcastPaymentPending('CASH', val, price);
   };
 
@@ -238,6 +253,47 @@ export function RenewPackageModal({
     }
   };
 
+  const handleGatewayPaid = (payload: PaymentNotificationPayload) => {
+    if (!pkg) return;
+    const finalInv = payload.invoiceNumber || pendingPayment?.invoiceNumber || invoiceNumber;
+    setInvoiceNumber(finalInv);
+    setPendingPayment(null);
+
+    if (channelRef.current) {
+      try {
+        channelRef.current.postMessage({
+          type: 'PAYMENT_SUCCESS',
+          data: {
+            orderCode: payload.orderCode,
+            memberName,
+            memberCode,
+            packageName: `Gia hạn: ${pkg.packageName}`,
+            amount: payload.amount || price,
+            invoiceCode: finalInv,
+          },
+        });
+      } catch {}
+    }
+
+    onPaymentSuccess?.();
+    setStep(3);
+  };
+
+  const handleGatewayCancelled = (payload?: Partial<PaymentNotificationPayload>) => {
+    const orderCode = payload?.orderCode || pendingPayment?.orderCode;
+    if (orderCode) {
+      paymentService.cancel(orderCode).catch(() => {});
+    }
+    setPendingPayment(null);
+    if (channelRef.current) {
+      try {
+        channelRef.current.postMessage({ type: 'RESET_STANDBY' });
+      } catch {}
+    }
+    const isExp = payload?.status === 'EXPIRED';
+    setErrorMessage(isExp ? 'Mã QR thanh toán đã hết hạn.' : 'Giao dịch thanh toán đã bị hủy.');
+  };
+
   const handleConfirmSubmit = async () => {
     if (paymentMethod === 'CASH') {
       if (cashGiven === '' || Number(cashGiven) < price) {
@@ -247,19 +303,28 @@ export function RenewPackageModal({
     }
 
     setErrorMessage(null);
-    const generatedInv = `INV-${Date.now().toString().slice(-8)}`;
-    setInvoiceNumber(generatedInv);
 
     const payload: RenewPackageRequest = {
+      packageId: pkg?.id,
       extensionDays: extensionDays > 0 ? extensionDays : undefined,
       additionalSessions: additionalSessions !== '' && additionalSessions > 0 ? Number(additionalSessions) : undefined,
       price,
-      paymentMethod: paymentMethod === 'VIETQR' ? 'TRANSFER' : 'CASH',
+      paymentMethod,
       note: note.trim() || undefined,
     };
 
     try {
-      await onSubmit(payload);
+      const result = await onSubmit(payload);
+      if (result && typeof result === 'object' && 'paymentInfo' in result && result.paymentInfo) {
+        setInvoiceNumber(result.paymentInfo.invoiceNumber || '');
+        setPendingPayment(result.paymentInfo);
+        broadcastPaymentPending('VIETQR', '', price, result.paymentInfo);
+        return;
+      }
+
+      const generatedInv = `INV-${Date.now().toString().slice(-8)}`;
+      setInvoiceNumber(generatedInv);
+
       if (channelRef.current) {
         try {
           channelRef.current.postMessage({
@@ -518,120 +583,52 @@ export function RenewPackageModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => handlePaymentMethodChange('VIETQR')}
-                  className={`p-3.5 rounded-[10px] border flex items-center justify-center gap-2.5 transition-all font-semibold text-[13px] ${
-                    paymentMethod === 'VIETQR'
-                      ? 'border-[#064343] bg-[#064343] text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <QrCode className="w-4 h-4" />
-                  <span>Chuyển khoản VietQR</span>
-                </button>
+              {pendingPayment ? (
+                <GatewayPaymentPanel
+                  paymentInfo={pendingPayment}
+                  onPaid={handleGatewayPaid}
+                  onCancelled={handleGatewayCancelled}
+                  onQrReady={(qrUrl) =>
+                    broadcastPaymentPending('VIETQR', '', price, pendingPayment, qrUrl)
+                  }
+                />
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handlePaymentMethodChange('VIETQR')}
+                      className={`p-3 rounded-[10px] border flex items-center justify-center gap-2 transition-all font-semibold text-[12.5px] cursor-pointer ${
+                        paymentMethod === 'VIETQR'
+                          ? 'border-[#064343] bg-[#064343] text-white shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <QrCode className="w-4 h-4 shrink-0" />
+                      <span>Chuyển khoản VietQR</span>
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => handlePaymentMethodChange('CASH')}
-                  className={`p-3.5 rounded-[10px] border flex items-center justify-center gap-2.5 transition-all font-semibold text-[13px] ${
-                    paymentMethod === 'CASH'
-                      ? 'border-[#064343] bg-[#064343] text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <Banknote className="w-4 h-4" />
-                  <span>Tiền mặt tại quầy</span>
-                </button>
-              </div>
-
-              {paymentMethod === 'VIETQR' && (
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-5 p-4 rounded-[12px] bg-slate-50 border border-slate-200">
-                  <div className="md:col-span-5 flex flex-col items-center justify-center p-3 bg-white rounded-[10px] border border-slate-200 shadow-xs">
-                    <div className="relative w-[190px] h-[190px] flex items-center justify-center">
-                      <img
-                        src={vietQrUrl}
-                        alt="Mã VietQR Gia Hạn"
-                        className="w-full h-full object-contain rounded-[6px]"
-                      />
-                    </div>
-                    <span className="text-[11px] text-slate-500 font-medium mt-2 flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                      Quét mã bằng mọi App Ngân hàng
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handlePaymentMethodChange('CASH')}
+                      className={`p-3 rounded-[10px] border flex items-center justify-center gap-2 transition-all font-semibold text-[12.5px] cursor-pointer ${
+                        paymentMethod === 'CASH'
+                          ? 'border-[#064343] bg-[#064343] text-white shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Banknote className="w-4 h-4 shrink-0" />
+                      <span>Tiền mặt tại quầy</span>
+                    </button>
                   </div>
 
-                  <div className="md:col-span-7 flex flex-col justify-between space-y-3">
-                    <div className="space-y-2.5 text-[13px]">
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-                        <span className="text-slate-500">Ngân hàng thụ hưởng:</span>
-                        <span className="font-semibold text-slate-900">MB Bank (Quân Đội)</span>
-                      </div>
-
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-                        <span className="text-slate-500">Số tài khoản:</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-slate-900">0901234567</span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy('0901234567', 'acc')}
-                            className="p-1 text-slate-400 hover:text-[#064343]"
-                            title="Sao chép"
-                          >
-                            {copiedField === 'acc' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-                        <span className="text-slate-500">Chủ tài khoản:</span>
-                        <span className="font-semibold text-slate-900 uppercase">GYMX FITNESS AND YOGA</span>
-                      </div>
-
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-                        <span className="text-slate-500">Số tiền:</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-extrabold text-[#064343]">
-                            {formatSalaryNumber(price)} ₫
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(String(price), 'amt')}
-                            className="p-1 text-slate-400 hover:text-[#064343]"
-                            title="Sao chép"
-                          >
-                            {copiedField === 'amt' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">Nội dung CK:</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px] border border-emerald-200">
-                            {transferContent}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(transferContent, 'content')}
-                            className="p-1 text-slate-400 hover:text-[#064343]"
-                            title="Sao chép"
-                          >
-                            {copiedField === 'content' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </button>
-                        </div>
-                      </div>
+                  {paymentMethod === 'VIETQR' && (
+                    <div className="p-4 rounded-[10px] bg-slate-50 border border-slate-200 text-[13px] text-slate-600 leading-relaxed">
+                      Nhấn <strong className="text-[#064343]">Tạo giao dịch QR</strong> bên dưới để tạo mã thanh toán PayOS và tự động cập nhật gia hạn qua SignalR.
                     </div>
+                  )}
 
-                    <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-[8px] text-[12px] text-blue-800 leading-snug">
-                      Mã VietQR đã được hiển thị lên màn hình phụ cho hội viên. Lễ tân xác nhận sau khi nhận được chuyển khoản.
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {paymentMethod === 'CASH' && (
+                  {paymentMethod === 'CASH' && (
                 <div className="p-4 rounded-[12px] bg-slate-50 border border-slate-200 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
@@ -720,6 +717,8 @@ export function RenewPackageModal({
                   className="w-full p-2.5 text-[13px] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none resize-none"
                 />
               </div>
+                </>
+              )}
             </div>
           )}
 
@@ -761,7 +760,7 @@ export function RenewPackageModal({
                 <div className="flex items-center justify-between pb-2 border-b border-dashed border-slate-300">
                   <span className="text-slate-500 font-sans">Hình thức thanh toán:</span>
                   <span className="font-sans font-semibold text-slate-800">
-                    {paymentMethod === 'VIETQR' ? 'Chuyển khoản VietQR' : 'Tiền mặt tại quầy'}
+                    {formatPaymentMethodLabel(paymentMethod)}
                   </span>
                 </div>
                 {paymentMethod === 'CASH' && cashGiven !== '' && (
@@ -806,36 +805,50 @@ export function RenewPackageModal({
           )}
 
           {step === 2 && (
-            <>
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                disabled={isLoading}
-                className="h-[40px] px-5 border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Quay lại</span>
-              </button>
+            pendingPayment ? (
+              <p className="text-[12.5px] text-[#64748B] mx-auto">
+                Đang chờ xác nhận thanh toán cho đơn{' '}
+                <span className="font-mono font-semibold text-[#064343]">
+                  #{pendingPayment.orderCode}
+                </span>
+                .
+              </p>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  disabled={isLoading}
+                  className="h-[40px] px-5 border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Quay lại</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleConfirmSubmit}
-                disabled={isLoading}
-                className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Đang xử lý gia hạn...</span>
-                  </>
-                ) : (
-                  <>
-                    <Receipt className="w-4 h-4" />
-                    <span>Xác nhận đã thanh toán</span>
-                  </>
-                )}
-              </button>
-            </>
+                <button
+                  type="button"
+                  onClick={handleConfirmSubmit}
+                  disabled={isLoading}
+                  className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Đang xử lý gia hạn...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Receipt className="w-4 h-4" />
+                      <span>
+                        {paymentMethod === 'VIETQR'
+                          ? 'Tạo giao dịch QR'
+                          : 'Xác nhận đã thanh toán'}
+                      </span>
+                    </>
+                  )}
+                </button>
+              </>
+            )
           )}
 
           {step === 3 && (

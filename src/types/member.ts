@@ -1,5 +1,6 @@
 import { PaginationParams } from './api';
 import type { MemberPackageStatus } from './package';
+import type { PaymentGatewayInfo } from './payment';
 
 export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'PENDING';
 
@@ -54,6 +55,7 @@ export interface MemberPackageDetail {
   transferredToMemberId?: string | null;
   transferredToMemberName?: string | null;
   createdDate: string;
+  paymentInfo?: PaymentGatewayInfo | null;
 }
 
 export interface MemberCheckin {
@@ -106,7 +108,7 @@ export interface UpdateMemberProfileRequest {
 
 export interface CreateMemberRequest {
   fullName: string;
-  email: string;
+  email?: string;
   phoneNumber: string;
   gender?: string;
   dateOfBirth?: string;
@@ -125,6 +127,7 @@ export interface RegisterPackageRequest {
 }
 
 export interface RenewPackageRequest {
+  packageId?: string;
   extensionDays?: number;
   additionalSessions?: number;
   price: number;
@@ -163,9 +166,11 @@ export const MEMBER_PACKAGE_STATUS_LABELS: Record<MemberPackageStatus, string> =
   ACTIVE: 'Đang hiệu lực',
   EXPIRED: 'Đã hết hạn',
   FROZEN: 'Đang bảo lưu',
-  SUSPENDED: 'Đang tạm dừng',
+  SUSPENDED: 'Đang bảo lưu',
   PENDING: 'Chờ kích hoạt',
+  PENDING_PAYMENT: 'Chờ thanh toán',
   TRANSFERRED: 'Đã chuyển nhượng',
+  TRANSFERRED_OUT: 'Đã chuyển nhượng',
   CANCELLED: 'Đã hủy',
 };
 
@@ -201,7 +206,9 @@ export function getMemberPackageStatusBadgeVariant(status: MemberPackageStatus):
     case 'FROZEN':
     case 'SUSPENDED': return 'upcoming';
     case 'PENDING':
-    case 'TRANSFERRED': return 'inactive';
+    case 'PENDING_PAYMENT':
+    case 'TRANSFERRED':
+    case 'TRANSFERRED_OUT': return 'inactive';
     case 'CANCELLED': return 'discontinued';
     default: return 'inactive';
   }

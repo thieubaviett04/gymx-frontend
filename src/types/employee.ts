@@ -108,13 +108,9 @@ export interface PagedEmployeeResult {
   hasNextPage: boolean;
 }
 
-/** Danh sách vai trò / chức vụ nhân viên */
 export const EMPLOYEE_POSITIONS = [
   { value: 'TRAINER', label: 'Huấn luyện viên (Trainer)' },
   { value: 'RECEPTIONIST', label: 'Lễ tân' },
-  { value: 'ADMIN', label: 'Quản trị viên' },
-  { value: 'MANAGER', label: 'Quản lý' },
-  { value: 'STAFF', label: 'Tạp vụ / Nhân viên' },
 ] as const;
 
 /** Danh sách trạng thái làm việc */

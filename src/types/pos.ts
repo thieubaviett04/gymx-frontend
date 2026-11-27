@@ -1,3 +1,5 @@
+import type { PaymentGatewayInfo } from './payment';
+
 export interface PosItem {
   id: string;
   name: string;
@@ -65,7 +67,7 @@ export interface DayTicket {
   price?: number;
   priceAtPurchase?: number;
   ticketDate?: string;
-  status: 'ACTIVE' | 'USED' | 'EXPIRED' | string;
+  status: 'ACTIVE' | 'USED' | 'EXPIRED' | 'PENDING_PAYMENT' | 'CANCELLED' | string;
   createdAt?: string;
   usedAt?: string | null;
   memberId?: string | null;
@@ -80,6 +82,7 @@ export interface DayTicket {
 export interface PosCheckoutResponse {
   invoiceId: string;
   invoiceNumber: string;
+  invoiceStatus?: string;
   paymentId?: string;
   totalAmount: number;
   paymentMethod: string;
@@ -89,6 +92,7 @@ export interface PosCheckoutResponse {
   customerPhone?: string;
   tickets?: DayTicket[];
   dayTicketsCreated?: DayTicket[];
+  paymentInfo?: PaymentGatewayInfo | null;
 }
 
 export interface DayTicketQueryParams {

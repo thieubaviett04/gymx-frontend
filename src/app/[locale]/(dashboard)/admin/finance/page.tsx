@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui';
-import { financeService } from '@/lib/api';
+import { financeService, paymentService } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import {
   FinanceTopBar,
@@ -162,7 +162,9 @@ export default function AdminFinancePage() {
   });
 
   const totalReceiptsAmount = useMemo(() => {
-    return (receiptsData?.items || []).reduce((acc, cur) => acc + (cur.totalAmount || 0), 0);
+    return (receiptsData?.items || [])
+      .filter((inv) => (inv.status || '').toUpperCase() === 'PAID')
+      .reduce((acc, cur) => acc + (cur.totalAmount || 0), 0);
   }, [receiptsData?.items]);
 
   const totalExpensesAmount = useMemo(() => {
@@ -228,6 +230,28 @@ export default function AdminFinancePage() {
       showToast('error', msg);
     },
   });
+
+  const handleCancelPendingInvoice = async (invoice: InvoiceSummaryDto) => {
+    const orderCode =
+      invoice.orderCode ||
+      invoice.paymentOrderCode ||
+      (invoice as unknown as { paymentInfo?: { orderCode?: number | string } })?.paymentInfo?.orderCode;
+
+    if (!orderCode) {
+      showToast('error', 'Không tìm thấy mã đơn hàng PayOS để hủy.');
+      return;
+    }
+
+    try {
+      await paymentService.cancel(orderCode);
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+      setSelectedViewInvoice(null);
+      showToast('success', `Đã hủy giao dịch #${invoice.invoiceNumber}.`);
+    } catch (err) {
+      showToast('error', getErrorMessage(err) || 'Không thể hủy giao dịch.');
+    }
+  };
 
   const handleExportExcelReceiptsOrExpenses = () => {
     showToast('success', 'Đang kết xuất tệp dữ liệu ra Excel...');
@@ -451,6 +475,7 @@ export default function AdminFinancePage() {
         isOpen={Boolean(selectedViewInvoice)}
         onClose={() => setSelectedViewInvoice(null)}
         invoice={selectedViewInvoice}
+        onCancelInvoice={handleCancelPendingInvoice}
       />
 
       <CreateExpenseSlidePanel

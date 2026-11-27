@@ -74,7 +74,7 @@ export function AdminHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-transparent px-4 md:px-8 pt-3.5 md:pt-4 pb-0 transition-all">
+      <header className="sticky top-0 z-30 bg-transparent px-4 md:px-5 lg:px-6 2xl:px-8 pt-3 md:pt-3.5 pb-0 transition-all">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             {onToggleSidebar && (
@@ -88,14 +88,14 @@ export function AdminHeader({
               </button>
             )}
 
-            <div className="flex flex-col gap-1 min-w-0">
-              <h1 className="text-[20px] md:text-[22px] font-semibold tracking-tight text-white font-heading truncate drop-shadow-xs leading-[26px] md:leading-[28px] pt-0.5 pb-0 flex items-center">
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <h1 className="text-[18px] md:text-[20px] 2xl:text-[22px] font-semibold tracking-tight text-white font-heading truncate drop-shadow-xs leading-[24px] md:leading-[26px] 2xl:leading-[28px] pt-0.5 pb-0 flex items-center">
                 {title}
               </h1>
 
               {breadcrumbs && breadcrumbs.length > 0 && (
                 <Breadcrumb>
-                  <BreadcrumbList className="text-[13px] sm:text-[14px] font-normal !font-normal gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
+                  <BreadcrumbList className="text-[12.5px] sm:text-[13px] font-normal !font-normal gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
                     {breadcrumbs.map((crumb, index) => {
                       const isLast = index === breadcrumbs.length - 1;
                       return (

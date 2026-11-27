@@ -66,7 +66,7 @@ export function DataTable<T>({
 
   return (
     <div className={cn('w-full overflow-x-auto', className)}>
-      <table className="w-full text-left border-separate border-spacing-y-[4px] table-fixed">
+      <table className="w-full min-w-[920px] text-left border-separate border-spacing-y-[4px] table-fixed">
         <thead>
           <tr className="bg-white">
             {columns.map((col, idx) => {
@@ -88,7 +88,7 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="text-[14px] leading-[18px]">
+        <tbody className="text-[13px] 2xl:text-[14px] leading-[18px]">
           {data.map((item, itemIdx) => {
             const rowKey = keyExtractor ? keyExtractor(item, itemIdx) : itemIdx;
             return (
@@ -119,7 +119,7 @@ export function DataTable<T>({
                       {col.truncate ? (
                         <div className={cn('min-w-0', col.pr || 'pr-4')}>
                           <span
-                            className="text-[14px] leading-[18px] text-[#202939] truncate block w-full"
+                            className="text-[13px] 2xl:text-[14px] leading-[18px] text-[#202939] truncate block w-full"
                             title={typeof rawValue === 'string' ? rawValue : undefined}
                           >
                             {content}

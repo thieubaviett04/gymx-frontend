@@ -8,6 +8,7 @@ import {
   Banknote,
   Calculator,
   Camera,
+  CreditCard,
   Dumbbell,
   FileText,
   Layers,
@@ -56,6 +57,11 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: 'Quản lý hội viên',
     href: '/admin/members',
     icon: UserCheck,
+  },
+  {
+    label: 'Đăng ký gói tập',
+    href: '/admin/register-package',
+    icon: CreditCard,
   },
   {
     label: 'Lịch làm việc',
@@ -148,7 +154,7 @@ export function AdminNav({
   };
 
   return (
-    <nav className={cn('flex flex-col gap-2 w-full', className)}>
+    <nav className={cn('flex flex-col gap-1 2xl:gap-1.5 w-full', className)}>
       {items.map((item) => {
         const Icon = item.icon;
         const active = isItemActive(item.href);
@@ -159,7 +165,7 @@ export function AdminNav({
             href={item.href}
             onClick={onItemClick}
             className={cn(
-              'group relative flex items-center gap-3.5 px-4 py-3 rounded-lg text-[15px] font-medium transition-all duration-200 outline-none select-none',
+              'group relative flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] 2xl:text-[14px] font-medium transition-all duration-200 outline-none select-none',
               active
                 ? 'bg-[#064343] text-white shadow-xs font-semibold'
                 : 'text-[#0A0A0A] hover:bg-[#F3F4F6] hover:text-black'
@@ -167,7 +173,7 @@ export function AdminNav({
           >
             <Icon
               className={cn(
-                'w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105',
+                'w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-105',
                 active ? 'text-white' : 'text-[#0A0A0A]'
               )}
             />

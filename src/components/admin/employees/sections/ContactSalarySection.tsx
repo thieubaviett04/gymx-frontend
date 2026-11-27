@@ -34,10 +34,10 @@ export function ContactSalarySection({
             Số điện thoại di động
           </label>
           <div
-            className={`h-[42px] px-3.5 py-2 bg-slate-50 border rounded-[8px] flex items-center transition-all ${
+            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               errors.phoneNumber
-                ? 'border-red-400 bg-red-50/20'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
             }`}
           >
             <input
@@ -54,7 +54,7 @@ export function ContactSalarySection({
             />
           </div>
           {errors.phoneNumber && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.phoneNumber}
             </p>
           )}
@@ -66,10 +66,10 @@ export function ContactSalarySection({
             Email công vụ <span className="text-[#EE0033]">*</span>
           </label>
           <div
-            className={`h-[42px] px-3.5 py-2 bg-slate-50 border rounded-[8px] flex items-center transition-all ${
+            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               errors.email
-                ? 'border-red-400 bg-red-50/20'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
             }`}
           >
             <input
@@ -86,7 +86,7 @@ export function ContactSalarySection({
             />
           </div>
           {errors.email && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.email}
             </p>
           )}
@@ -98,10 +98,10 @@ export function ContactSalarySection({
             Mức lương cơ bản <span className="text-[#EE0033]">*</span>
           </label>
           <div
-            className={`h-[42px] px-3.5 py-2 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-all ${
+            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center justify-between transition-colors ${
               errors.baseSalaryRate
-                ? 'border-red-400 bg-red-50/20'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
             }`}
           >
             <input
@@ -124,7 +124,7 @@ export function ContactSalarySection({
             </div>
           </div>
           {errors.baseSalaryRate && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.baseSalaryRate}
             </p>
           )}
@@ -136,10 +136,10 @@ export function ContactSalarySection({
             Địa chỉ thường trú <span className="text-[#EE0033]">*</span>
           </label>
           <div
-            className={`h-[42px] px-3.5 py-2 bg-slate-50 border rounded-[8px] flex items-center transition-all ${
+            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               errors.address
-                ? 'border-red-400 bg-red-50/20'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
             }`}
           >
             <input
@@ -156,7 +156,7 @@ export function ContactSalarySection({
             />
           </div>
           {errors.address && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.address}
             </p>
           )}
@@ -168,12 +168,12 @@ export function ContactSalarySection({
             Số CCCD {isNationalIdDisabled ? '(Cố định)' : <span className="text-[#EE0033]">*</span>}
           </label>
           <div
-            className={`h-[42px] px-3.5 py-2 bg-slate-50 border rounded-[8px] flex items-center transition-all ${
+            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               isNationalIdDisabled
-                ? 'border-slate-200 cursor-not-allowed text-slate-500'
+                ? 'border-slate-200 bg-slate-50 cursor-not-allowed text-slate-500'
                 : errors.nationalId
-                ? 'border-red-400 bg-red-50/20'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
             }`}
           >
             <input
@@ -192,7 +192,7 @@ export function ContactSalarySection({
             />
           </div>
           {errors.nationalId && !isNationalIdDisabled && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.nationalId}
             </p>
           )}

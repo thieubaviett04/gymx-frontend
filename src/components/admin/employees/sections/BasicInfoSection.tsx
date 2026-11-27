@@ -46,10 +46,10 @@ export function BasicInfoSection({
             Họ và tên nhân viên <span className="text-[#EE0033]">*</span>
           </label>
           <div
-            className={`h-[42px] px-3.5 py-2 bg-slate-50 border rounded-[8px] flex items-center transition-all ${
+            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               errors.fullName
-                ? 'border-red-400 bg-red-50/20'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
             }`}
           >
             <input
@@ -66,7 +66,7 @@ export function BasicInfoSection({
             />
           </div>
           {errors.fullName && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.fullName}
             </p>
           )}
@@ -86,8 +86,10 @@ export function BasicInfoSection({
           >
             <SelectTrigger
               id="position"
-              className={`h-[42px] w-full rounded-[8px] bg-slate-50 px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] ${
-                errors.position ? 'border-red-400 bg-red-50/20' : 'border-slate-200'
+              className={`h-[42px] w-full rounded-[8px] px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none transition-colors ${
+                errors.position
+                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
+                  : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
               }`}
             >
               <SelectValue placeholder="Chọn vai trò" />
@@ -101,7 +103,7 @@ export function BasicInfoSection({
             </SelectContent>
           </Select>
           {errors.position && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.position}
             </p>
           )}

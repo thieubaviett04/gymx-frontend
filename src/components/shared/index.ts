@@ -14,3 +14,5 @@ export { default as ConnectionErrorState } from './ConnectionErrorState';
 export * from './ConnectionErrorState';
 export { default as EmptySearchState } from './EmptySearchState';
 export * from './EmptySearchState';
+export { default as GatewayPaymentPanel } from './GatewayPaymentPanel';
+export * from './GatewayPaymentPanel';

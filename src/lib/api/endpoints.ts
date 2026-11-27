@@ -207,4 +207,10 @@ export const ENDPOINTS = {
     tickets:     `${V1}/admin/pos/tickets`,
     useTicket:   (id: string) => `${V1}/admin/pos/tickets/${id}/use`,
   },
+
+  payments: {
+    create: `${V1}/payments`,
+    status: (orderCode: number | string) => `${V1}/payments/${orderCode}/status`,
+    cancel: (orderCode: number | string) => `${V1}/payments/${orderCode}/cancel`,
+  },
 } as const;

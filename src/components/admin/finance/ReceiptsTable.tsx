@@ -5,6 +5,7 @@ import { Badge, DataTable, EyeViewIcon } from '@/components/ui';
 import type { ColumnDef } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
+import { formatPaymentMethodLabel } from '@/lib/payments';
 import type { InvoiceSummaryDto } from '@/types/finance';
 
 interface ReceiptsTableProps {
@@ -20,12 +21,13 @@ export const REFERENCE_TYPE_LABELS: Record<string, string> = {
   PACKAGE: 'Gói tập hội viên',
   PT_SESSION: 'Gói tập PT',
   DAY_TICKET: 'Vé tập theo ngày',
-  RETAIL: 'Bán lẻ quầy',
-  SERVICE_FEE: 'Phí dịch vụ & Tiện ích',
-  OTHER: 'Thu khác',
-  // Tương thích ngược
+  GENERAL: 'Bán lẻ & Dịch vụ khác',
+  // Tương thích ngược dữ liệu cũ
   PT_PACKAGE: 'Gói tập PT',
-  GENERAL: 'Thu khác',
+  RETAIL: 'Bán lẻ & Dịch vụ khác',
+  POS_RETAIL: 'Bán lẻ & Dịch vụ khác',
+  SERVICE_FEE: 'Bán lẻ & Dịch vụ khác',
+  OTHER: 'Bán lẻ & Dịch vụ khác',
 };
 
 export function getReferenceTypeLabel(type?: string | null): string {
@@ -145,7 +147,7 @@ export function ReceiptsTable({
       className: 'whitespace-nowrap',
       render: (item: InvoiceSummaryDto) => (
         <span className="text-[14px] font-normal text-[#202939]">
-          {item.paymentMethod || 'Tiền mặt'}
+          {formatPaymentMethodLabel(item.paymentMethod)}
         </span>
       ),
     },
