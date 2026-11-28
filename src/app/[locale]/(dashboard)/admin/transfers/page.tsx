@@ -20,7 +20,7 @@ export default function TransfersPage() {
   const [selectedDetailPackageId, setSelectedDetailPackageId] = useState<string | null>(null);
 
   return (
-    <div className="w-full space-y-5">
+    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
       {/* Top Tab Bar chuẩn KPI */}
       <MemberPackageTopTabs
         activeTab={activeTab}
@@ -32,19 +32,23 @@ export default function TransfersPage() {
       />
 
       {/* Nội dung Tab */}
-      {activeTab === 'form' ? (
-        <PackageTransferForm
-          preselectedMemberId={initialMemberId}
-          preselectedPackageId={initialPackageId}
-          onSuccess={() => setActiveTab('list')}
-        />
-      ) : (
-        <MemberPackagesTable
-          initialStatus="TRANSFERRED_OUT"
-          fixedStatus={true}
-          onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
-        />
-      )}
+      <div className="w-full flex-1 flex flex-col">
+        {activeTab === 'form' ? (
+          <PackageTransferForm
+            preselectedMemberId={initialMemberId}
+            preselectedPackageId={initialPackageId}
+            onSuccess={() => setActiveTab('list')}
+          />
+        ) : (
+          <MemberPackagesTable
+            title="Lịch sử sang nhượng"
+            subtitle="Danh sách các hợp đồng gói tập đã được chuyển nhượng trong hệ thống"
+            initialStatus="TRANSFERRED_OUT"
+            fixedStatus={true}
+            onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
+          />
+        )}
+      </div>
 
       {/* Màn Chi tiết Hợp đồng / Gói tập chuẩn Figma 1532:10845 */}
       <MemberPackageDetailSlidePanel

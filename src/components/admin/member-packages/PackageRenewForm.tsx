@@ -265,7 +265,7 @@ export function PackageRenewForm({
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col">
+    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)]">
       {toastMessage && (
         <div
           className={cn(
@@ -286,9 +286,9 @@ export function PackageRenewForm({
         </div>
       )}
 
-      <div className="w-full flex-1 flex flex-col lg:flex-row gap-4 items-stretch">
+      <div className="w-full flex-1 flex flex-col lg:flex-row gap-4 items-stretch min-h-full">
         {/* Cột trái: Form gia hạn */}
-        <div className="relative flex-1 min-w-0 bg-white rounded-[12px] p-5 sm:p-6 2xl:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col justify-between">
+        <div className="relative flex-1 min-w-0 bg-white rounded-[12px] p-5 sm:p-6 2xl:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col justify-between min-h-full">
           <div className="space-y-7">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
               <div className="relative flex items-center">
@@ -631,7 +631,7 @@ export function PackageRenewForm({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[13px] text-[#64748B]">Hạn gói hiện tại</span>
                   <span className="text-[14px] font-medium text-[#202939]">
-                    {selectedPackage ? formatDate(selectedPackage.endDate) : '—'}
+                    {selectedPackage ? formatDate(selectedPackage.endDate) : 'Chưa chọn'}
                   </span>
                 </div>
 
@@ -647,7 +647,7 @@ export function PackageRenewForm({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[13px] text-[#64748B]">Hết hạn mới (dự kiến)</span>
                   <span className="text-[14px] font-bold text-[#064343]">
-                    {newEndDate ? formatDate(newEndDate) : '—'}
+                    {newEndDate ? formatDate(newEndDate) : 'Chưa chọn'}
                   </span>
                 </div>
 
@@ -852,9 +852,9 @@ export function PackageRenewForm({
 
           {/* Khối 3: Tổng thanh toán & buttons */}
           <div className="p-5 sm:p-6 pt-4 mt-auto">
-            <div className="mb-5 flex items-end justify-between gap-3">
-              <span className="text-[14px] font-semibold text-[#64748B]">Tổng thanh toán</span>
-              <span className="text-[22px] 2xl:text-[24px] font-bold text-[#064343] leading-none tracking-tight">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <span className="text-[14px] font-medium text-[#64748B]">Tổng thanh toán</span>
+              <span className="text-[18px] font-bold text-[#064343] leading-none">
                 {formatSalaryNumber(finalPayable)} ₫
               </span>
             </div>

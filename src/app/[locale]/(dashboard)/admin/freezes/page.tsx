@@ -41,7 +41,7 @@ export default function FreezesPage() {
   };
 
   return (
-    <div className="w-full space-y-5">
+    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
       {/* Toast thông báo */}
       {toastMessage && (
         <div className="p-3.5 rounded-[10px] bg-emerald-50 border border-emerald-200 text-emerald-800 text-[13.5px] font-medium flex items-center justify-between gap-3 animate-in fade-in">
@@ -67,23 +67,27 @@ export default function FreezesPage() {
       />
 
       {/* Nội dung Tab */}
-      {activeTab === 'form' ? (
-        <PackageFreezeForm
-          preselectedMemberId={initialMemberId}
-          preselectedPackageId={initialPackageId}
-          onSuccess={() => setActiveTab('list')}
-        />
-      ) : (
-        <MemberPackagesTable
-          initialStatus="SUSPENDED"
-          fixedStatus={true}
-          quickActionType="reinstate"
-          onQuickAction={(action, pkg) => {
-            if (action === 'reinstate') handleReinstate(pkg);
-          }}
-          onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
-        />
-      )}
+      <div className="w-full flex-1 flex flex-col">
+        {activeTab === 'form' ? (
+          <PackageFreezeForm
+            preselectedMemberId={initialMemberId}
+            preselectedPackageId={initialPackageId}
+            onSuccess={() => setActiveTab('list')}
+          />
+        ) : (
+          <MemberPackagesTable
+            title="Danh sách đang bảo lưu"
+            subtitle="Danh sách các gói tập đang trong thời gian bảo lưu"
+            initialStatus="SUSPENDED"
+            fixedStatus={true}
+            quickActionType="reinstate"
+            onQuickAction={(action, pkg) => {
+              if (action === 'reinstate') handleReinstate(pkg);
+            }}
+            onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
+          />
+        )}
+      </div>
 
       {/* Màn Chi tiết Hợp đồng / Gói tập chuẩn Figma 1532:10845 */}
       <MemberPackageDetailSlidePanel

@@ -42,7 +42,7 @@ export default function ContractsPage() {
   };
 
   return (
-    <div className="w-full space-y-5">
+    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
       {/* Top Tab Bar chuẩn giao diện KPI */}
       <MemberPackageTopTabs
         activeTab={activeTab}
@@ -54,18 +54,22 @@ export default function ContractsPage() {
       />
 
       {/* Nội dung Tab */}
-      {activeTab === 'form' ? (
-        <RegisterMemberPackagePage
-          title="Hợp đồng gói tập"
-          id={preselectedMemberId}
-          onSuccess={() => setActiveTab('list')}
-        />
-      ) : (
-        <MemberPackagesTable
-          onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
-          onQuickAction={handleNavigateAction}
-        />
-      )}
+      <div className="w-full flex-1 flex flex-col">
+        {activeTab === 'form' ? (
+          <RegisterMemberPackagePage
+            title="Hợp đồng gói tập"
+            id={preselectedMemberId}
+            onSuccess={() => setActiveTab('list')}
+          />
+        ) : (
+          <MemberPackagesTable
+            title="Danh sách hợp đồng"
+            subtitle="Danh sách các hợp đồng và gói tập của hội viên trong hệ thống"
+            onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
+            onQuickAction={handleNavigateAction}
+          />
+        )}
+      </div>
 
       {/* Màn Chi tiết Hợp đồng / Gói tập chuẩn Figma 1532:10845 */}
       <MemberPackageDetailSlidePanel

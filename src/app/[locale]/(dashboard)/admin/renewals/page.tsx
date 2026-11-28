@@ -40,7 +40,7 @@ export default function RenewalsPage() {
   };
 
   return (
-    <div className="w-full space-y-5">
+    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
       {/* Top Tab Bar chuẩn KPI */}
       <MemberPackageTopTabs
         activeTab={activeTab}
@@ -52,20 +52,24 @@ export default function RenewalsPage() {
       />
 
       {/* Nội dung Tab */}
-      {activeTab === 'form' ? (
-        <PackageRenewForm
-          preselectedMemberId={memberId}
-          preselectedPackageId={packageId}
-          onSuccess={() => setActiveTab('list')}
-        />
-      ) : (
-        <MemberPackagesTable
-          initialExpiringInDays={14}
-          quickActionType="renew"
-          onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
-          onQuickAction={handleQuickAction}
-        />
-      )}
+      <div className="w-full flex-1 flex flex-col">
+        {activeTab === 'form' ? (
+          <PackageRenewForm
+            preselectedMemberId={memberId}
+            preselectedPackageId={packageId}
+            onSuccess={() => setActiveTab('list')}
+          />
+        ) : (
+          <MemberPackagesTable
+            title="Gói sắp / cần gia hạn"
+            subtitle="Danh sách hội viên có gói tập sắp hoặc đã hết hạn cần gia hạn"
+            initialExpiringInDays={14}
+            quickActionType="renew"
+            onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
+            onQuickAction={handleQuickAction}
+          />
+        )}
+      </div>
 
       {/* Màn Chi tiết Hợp đồng / Gói tập chuẩn Figma 1532:10845 */}
       <MemberPackageDetailSlidePanel

@@ -82,7 +82,7 @@ function getDurationDays(pkg: PackageSummary | null): number {
 function FormReadOnlyField({
   label,
   value,
-  placeholder = '—',
+  placeholder = 'Chưa chọn',
   required = false,
   suffix,
   highlight = false,
@@ -200,20 +200,19 @@ export function RegisterMemberPackagePage({
         const res = await trainerService.list({ pageSize: 100 });
         const raw = res?.data;
         if (Array.isArray(raw)) return raw;
-        return (raw as { items?: TrainerProfile[] })?.items || [];
+        return (raw as { items?: any[] })?.items || [];
       } catch {
         return [];
       }
     },
-    enabled: isPt,
   });
 
   const trainerList = useMemo(() => {
     if (!trainersData) return [];
-    return trainersData.map((tr) => ({
+    return (trainersData as any[]).map((tr) => ({
       id: tr.id,
-      fullName: tr.user?.fullName || 'Huấn luyện viên',
-      specialties: tr.specialties || [],
+      fullName: tr.user?.fullName || tr.fullName || 'Huấn luyện viên',
+      specialties: tr.specialties || (tr.specializationName ? [tr.specializationName] : []),
     }));
   }, [trainersData]);
 
@@ -794,7 +793,7 @@ export function RegisterMemberPackagePage({
   }
 
   return (
-    <div className="w-full flex-1 flex flex-col">
+    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)]">
       {toast && (
         <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[100] max-w-[90vw] md:max-w-[560px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
@@ -810,8 +809,8 @@ export function RegisterMemberPackagePage({
         </div>
       )}
 
-      <div className="w-full flex-1 flex flex-col lg:flex-row gap-4 items-stretch">
-        <div className="relative flex-1 min-w-0 bg-white rounded-[12px] p-5 sm:p-6 2xl:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col">
+      <div className="w-full flex-1 flex flex-col lg:flex-row gap-4 items-stretch min-h-full">
+        <div className="relative flex-1 min-w-0 bg-white rounded-[12px] p-5 sm:p-6 2xl:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col min-h-full">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-7">
             <div className="relative flex items-center">
               <div className="absolute -left-5 sm:-left-6 2xl:-left-[32px] top-1/2 -translate-y-1/2 w-[4px] h-[22px] 2xl:h-[24px] bg-[#064343] rounded-none pointer-events-none" />
@@ -877,7 +876,7 @@ export function RegisterMemberPackagePage({
                         >
                           <span className={cn('truncate', !member && 'text-[#697586]')}>
                             {member
-                              ? `${member.fullName} · ${member.memberCode || '—'}${member.phoneNumber ? ` · ${member.phoneNumber}` : ''}`
+                              ? `${member.fullName} · ${member.memberCode || 'Chưa chọn'}${member.phoneNumber ? ` · ${member.phoneNumber}` : ''}`
                               : 'Chọn hội viên...'}
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0 ml-2">
@@ -944,7 +943,7 @@ export function RegisterMemberPackagePage({
                                       {m.fullName}
                                     </p>
                                     <p className="text-[12px] text-[#64748B] truncate">
-                                      {m.memberCode} · {m.phoneNumber || '—'}
+                                      {m.memberCode} · {m.phoneNumber || 'Chưa chọn'}
                                     </p>
                                   </div>
                                   <div className="flex items-center gap-2 shrink-0">
@@ -969,46 +968,46 @@ export function RegisterMemberPackagePage({
                   <FormReadOnlyField
                     label="Mã hội viên"
                     value={member?.memberCode}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                   />
 
                   {/* Hàng 1 - Cột 3: Số điện thoại */}
                   <FormReadOnlyField
                     label="Số điện thoại"
                     value={member?.phoneNumber}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                   />
 
                   {/* Hàng 2 - Cột 1: Email */}
                   <FormReadOnlyField
                     label="Email"
                     value={member?.email}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                   />
 
                   {/* Hàng 2 - Cột 2: Giới tính */}
                   <FormReadOnlyField
                     label="Giới tính"
                     value={member?.gender ? formatMemberGender(member.gender) : ''}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                   />
 
                   {/* Hàng 2 - Cột 3: Ngày tham gia */}
                   <FormReadOnlyField
                     label="Ngày tham gia"
                     value={member?.joinedAt ? formatDate(member.joinedAt) : ''}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                   />
 
                   {/* Hàng 3 - Cột 1: Địa chỉ */}
                   <FormReadOnlyField
                     label="Địa chỉ"
                     value={member?.address}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                   />
 
-                  {/* Hàng 3 - Cột 2 & 3: Ghi chú */}
-                  <div className="flex flex-col gap-1.5 min-w-0 sm:col-span-1 xl:col-span-2">
+                  {/* Hàng 3 - Cột 2: Ghi chú (bằng kích thước 1 cột chuẩn) */}
+                  <div className="flex flex-col gap-1.5 min-w-0 col-span-1">
                     <label htmlFor="registerNote" className="text-[13px] font-medium text-[#202939]">
                       Ghi chú
                     </label>
@@ -1023,6 +1022,9 @@ export function RegisterMemberPackagePage({
                       />
                     </div>
                   </div>
+
+                  {/* Hàng 3 - Cột 3: Giữ chỗ cân đối lưới 3 cột */}
+                  <div className="hidden xl:block col-span-1" />
                 </div>
               </div>
             </section>
@@ -1167,27 +1169,28 @@ export function RegisterMemberPackagePage({
                   <FormReadOnlyField
                     label="Mã gói tập"
                     value={selectedPackage?.packageCode}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                   />
 
                   <FormReadOnlyField
                     label="Số tháng"
                     value={selectedPackage ? String(selectedPackage.durationMonths || 0) : ''}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                     suffix={selectedPackage ? 'tháng' : undefined}
                   />
 
                   <FormReadOnlyField
                     label="Số ngày"
                     value={selectedPackage ? String(durationDays) : ''}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                     suffix={selectedPackage ? 'ngày' : undefined}
                   />
 
                   <FormReadOnlyField
                     label="Giá gói"
-                    value={selectedPackage ? formatSalaryNumber(selectedPackage.price) : '0'}
-                    suffix="₫"
+                    value={selectedPackage ? formatSalaryNumber(selectedPackage.price) : ''}
+                    placeholder="Chưa chọn"
+                    suffix={selectedPackage ? '₫' : undefined}
                     highlight={Boolean(selectedPackage)}
                   />
 
@@ -1211,19 +1214,19 @@ export function RegisterMemberPackagePage({
                   <FormReadOnlyField
                     label="Ngày kết thúc dự kiến"
                     value={calculatedEndDate ? formatDate(calculatedEndDate) : ''}
-                    placeholder="—"
+                    placeholder="Chưa chọn"
                   />
 
-                  {/* Cột 3: Huấn luyện viên (PT) phụ trách - Combobox chuẩn hoá */}
+                  {/* Cột 3: Huấn luyện viên phụ trách - Combobox chuẩn hoá */}
                   <div className="flex flex-col gap-1.5 min-w-0">
                     <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                      <span>Huấn luyện viên (PT) phụ trách</span>
+                      <span>Huấn luyện viên phụ trách</span>
                       {isPt && <span className="text-[#EE0033]">*</span>}
                     </label>
 
                     {!isPt ? (
                       <div className="h-[42px] px-3.5 py-2 bg-slate-100/70 border border-slate-200 rounded-[8px] flex items-center text-[13.5px] text-[#94A3B8] select-none cursor-not-allowed">
-                        — Không áp dụng cho gói thường —
+                        Không áp dụng gói thường
                       </div>
                     ) : (
                       <Popover open={trainerComboboxOpen} onOpenChange={setTrainerComboboxOpen}>
@@ -1381,21 +1384,21 @@ export function RegisterMemberPackagePage({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[13px] text-[#64748B]">Ngày bắt đầu</span>
                   <span className="text-[14px] font-medium text-[#202939]">
-                    {startDate ? formatDate(startDate) : '—'}
+                    {startDate ? formatDate(startDate) : 'Chưa chọn'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[13px] text-[#64748B]">Thời hạn</span>
                   <span className="text-[14px] font-medium text-[#202939]">
-                    {selectedPackage ? `${durationDays} ngày` : '—'}
+                    {selectedPackage ? `${durationDays} ngày` : 'Chưa chọn'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[13px] text-[#64748B]">Ngày kết thúc</span>
                   <span className="text-[14px] font-medium text-[#202939]">
-                    {calculatedEndDate ? formatDate(calculatedEndDate) : '—'}
+                    {calculatedEndDate ? formatDate(calculatedEndDate) : 'Chưa chọn'}
                   </span>
                 </div>
 
@@ -1636,9 +1639,9 @@ export function RegisterMemberPackagePage({
           </div>
 
           <div className="p-5 sm:p-6 pt-4 mt-auto">
-            <div className="mb-5 flex items-end justify-between gap-3">
-              <span className="text-[14px] font-semibold text-[#64748B]">Tổng thanh toán</span>
-              <span className="text-[22px] 2xl:text-[24px] font-bold text-[#064343] leading-none tracking-tight">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <span className="text-[14px] font-medium text-[#64748B]">Tổng thanh toán</span>
+              <span className="text-[18px] font-bold text-[#064343] leading-none">
                 {selectedPackage ? `${formatSalaryNumber(selectedPackage.price)} ₫` : '0 ₫'}
               </span>
             </div>

@@ -1,19 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Calendar,
+  Search,
+  X,
+  Loader2,
+  RefreshCw,
   CheckCircle2,
   Clock,
-  Eye,
-  FileText,
-  Loader2,
-  PauseCircle,
-  RefreshCw,
-  Search,
-  Send,
-  User,
+  Sparkles,
 } from 'lucide-react';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
@@ -24,11 +20,20 @@ import type {
 } from '@/types/memberPackage';
 import type { MemberPackageStatus } from '@/types/package';
 import { MEMBER_PACKAGE_STATUS_LABELS } from '@/types/member';
-import { getPackageStatusBadgeConfig } from './MemberPackageDetailSlidePanel';
 import { cn } from '@/lib/utils';
-import { KpiPagination } from '@/components/admin/kpi/KpiPagination';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  EyeViewIcon,
+} from '@/components/ui';
+import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 
 interface MemberPackagesTableProps {
+  title?: string;
+  subtitle?: string;
   initialStatus?: MemberPackageStatus | 'ALL';
   initialExpiringInDays?: number;
   fixedStatus?: boolean;
@@ -48,6 +53,8 @@ const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string
 ];
 
 export function MemberPackagesTable({
+  title = 'Danh sách hợp đồng',
+  subtitle = 'Danh sách các hợp đồng và gói tập của hội viên trong hệ thống',
   initialStatus = 'ALL',
   initialExpiringInDays,
   fixedStatus = false,
@@ -56,10 +63,20 @@ export function MemberPackagesTable({
   quickActionType,
 }: MemberPackagesTableProps) {
   const [search, setSearch] = useState('');
+  const [localSearch, setLocalSearch] = useState('');
   const [status, setStatus] = useState<MemberPackageStatus | 'ALL'>(initialStatus);
   const [expiringInDays, setExpiringInDays] = useState<number | undefined>(initialExpiringInDays);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(localSearch);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [localSearch]);
 
   const queryParams: AdminMemberPackageQueryParams = {
     search: search.trim() || undefined,
@@ -69,7 +86,7 @@ export function MemberPackagesTable({
     pageSize,
   };
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['admin-member-packages', queryParams],
     queryFn: async () => {
       const res = await adminMemberPackageService.getMemberPackages(queryParams);
@@ -77,7 +94,6 @@ export function MemberPackagesTable({
     },
   });
 
-  // Xử lý dữ liệu trả về từ backend (có thể là { items, totalCount } hoặc mảng thô)
   let items: AdminMemberPackageSummaryDto[] = [];
   let totalCount = 0;
 
@@ -94,45 +110,127 @@ export function MemberPackagesTable({
 
   const totalPages = Math.ceil(totalCount / pageSize) || 1;
 
+  const getStatusBadge = (statusValue: MemberPackageStatus, daysRemaining?: number | null) => {
+    switch (statusValue) {
+      case 'ACTIVE':
+        if (daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 7) {
+          return (
+            <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-[#00D084] text-white">
+              Sắp hết hạn ({daysRemaining}d)
+            </span>
+          );
+        }
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-[#00D084] text-white">
+            Đang hiệu lực
+          </span>
+        );
+      case 'PENDING_PAYMENT':
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-amber-500 text-white">
+            Chờ thanh toán
+          </span>
+        );
+      case 'SUSPENDED':
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-blue-500 text-white">
+            Đang bảo lưu
+          </span>
+        );
+      case 'EXPIRED':
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-slate-400 text-white">
+            Đã hết hạn
+          </span>
+        );
+      case 'TRANSFERRED_OUT':
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-purple-500 text-white">
+            Đã chuyển nhượng
+          </span>
+        );
+      case 'CANCELLED':
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-rose-500 text-white">
+            Đã hủy
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-slate-200 text-slate-700">
+            {MEMBER_PACKAGE_STATUS_LABELS[statusValue] || statusValue}
+          </span>
+        );
+    }
+  };
+
   return (
-    <div className="w-full space-y-4">
-      {/* Thanh lọc & tìm kiếm */}
-      <div className="w-full bg-white rounded-[12px] border border-[#EAEDF2] p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Input Tìm kiếm */}
-        <div className="relative flex-1 max-w-full md:max-w-[380px]">
-          <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Tìm theo tên, mã HV, SĐT, tên gói..."
-            className="w-full h-[40px] pl-10 pr-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors"
-          />
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden">
+      {/* Vạch chỉ báo xanh bên trái chuẩn thiết kế vi phạm */}
+      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
+
+      {/* Header & Thanh lọc Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
+        <div>
+          <div className="flex items-center">
+            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+              {title}
+            </h2>
+          </div>
+          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+            {subtitle}
+          </p>
         </div>
 
-        {/* Cụm Filter */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 w-full lg:w-auto">
+          {/* Ô tìm kiếm */}
+          <div className="relative w-full sm:w-[240px] md:w-[280px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
+            <input
+              type="text"
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              placeholder="Tìm kiếm hợp đồng, hội viên..."
+              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+            />
+            {localSearch && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLocalSearch('');
+                  setSearch('');
+                  setPage(1);
+                }}
+                className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Lọc trạng thái */}
           {!fixedStatus && (
-            <select
+            <Select
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value as MemberPackageStatus | 'ALL');
+              onValueChange={(val) => {
+                setStatus(val as MemberPackageStatus | 'ALL');
                 setPage(1);
               }}
-              className="h-[40px] px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-[#202939] font-medium outline-none cursor-pointer hover:border-slate-300 focus:border-[#064343]"
             >
-              {STATUS_FILTER_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="w-full sm:w-[180px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+                <SelectValue placeholder="Tất cả trạng thái" />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_FILTER_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
 
-          {/* Quick toggle Sắp hết hạn (14 ngày) */}
+          {/* Nút lọc nhanh sắp hết hạn */}
           <button
             type="button"
             onClick={() => {
@@ -140,51 +238,52 @@ export function MemberPackagesTable({
               setPage(1);
             }}
             className={cn(
-              'h-[40px] px-3.5 rounded-[8px] text-[12.5px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5',
+              'h-[48px] px-4 rounded-[8px] text-[13.5px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shadow-2xs',
               expiringInDays
                 ? 'bg-amber-50 border-amber-300 text-amber-800 font-semibold'
-                : 'bg-white border-slate-200 text-[#475569] hover:bg-slate-50'
+                : 'bg-slate-50 border-slate-200 text-[#2F3D50] hover:bg-slate-100'
             )}
           >
-            <Clock className="w-3.5 h-3.5" />
+            <Clock className="w-4 h-4 text-amber-600" />
             <span>Sắp hết hạn (14 ngày)</span>
           </button>
         </div>
       </div>
 
-      {/* Bảng dữ liệu */}
-      <div className="w-full bg-white rounded-[12px] border border-[#EAEDF2] shadow-xs overflow-hidden">
+      {/* Bảng dữ liệu chuẩn thiết kế các biên bản vi phạm */}
+      <div className="w-full overflow-hidden border border-[#E2E8F0] rounded-[8px]">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[13.5px]">
             <thead>
-              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold text-[12.5px] uppercase tracking-wider">
-                <th className="py-3 px-4">Hội viên</th>
-                <th className="py-3 px-4">Gói tập</th>
-                <th className="py-3 px-4">Thời hạn</th>
-                <th className="py-3 px-4">Giá gói</th>
-                <th className="py-3 px-4">Trạng thái</th>
-                {status === 'SUSPENDED' && <th className="py-3 px-4">Bảo lưu đến</th>}
-                {status === 'TRANSFERRED_OUT' && <th className="py-3 px-4">Người nhận</th>}
-                <th className="py-3 px-4 text-right">Thao tác</th>
+              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold text-[12px] uppercase tracking-wider">
+                <th className="py-3 px-4 w-[5%] whitespace-nowrap">STT</th>
+                <th className="py-3 px-4 w-[13%] whitespace-nowrap">Mã hợp đồng</th>
+                <th className="py-3 px-4 w-[18%]">Hội viên</th>
+                <th className="py-3 px-4 w-[14%]">Gói tập</th>
+                <th className="py-3 px-4 w-[13%]">PT phụ trách</th>
+                <th className="py-3 px-4 w-[14%]">Thời gian hiệu lực</th>
+                <th className="py-3 px-4 w-[11%]">Giá tiền</th>
+                <th className="py-3 px-4 w-[12%] text-center">Trạng thái</th>
+                <th className="py-3 px-4 w-[8%] text-right whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9]">
+            <tbody className="divide-y divide-[#F1F5F9] bg-white">
               {isLoading ? (
                 <tr>
-                  <td colSpan={8} className="py-16 text-center text-[#64748B]">
+                  <td colSpan={9} className="py-16 text-center text-[#64748B]">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <Loader2 className="w-6 h-6 animate-spin text-[#064343]" />
-                      <span className="text-[13px]">Đang tải danh sách gói tập...</span>
+                      <span className="text-[13px]">Đang tải danh sách hợp đồng...</span>
                     </div>
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-16 text-center text-[#64748B]">
+                  <td colSpan={9} className="py-16 text-center text-[#64748B]">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <FileText className="w-8 h-8 text-slate-300" />
+                      <Sparkles className="w-8 h-8 text-slate-300" />
                       <p className="text-[14px] font-medium text-[#202939]">
-                        Không tìm thấy gói tập nào
+                        Không có dữ liệu hợp đồng
                       </p>
                       <p className="text-[12px] text-[#64748B]">
                         Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm.
@@ -193,125 +292,102 @@ export function MemberPackagesTable({
                   </td>
                 </tr>
               ) : (
-                items.map((pkg) => {
-                  const statusCfg = getPackageStatusBadgeConfig(pkg.status, pkg.daysRemaining);
+                items.map((pkg, idx) => {
+                  const stt = (page - 1) * pageSize + idx + 1;
+                  const contractCode = pkg.contractNumber || pkg.packageCode || pkg.id.slice(0, 8).toUpperCase();
                   return (
                     <tr
                       key={pkg.id}
                       onClick={() => onSelectPackage(pkg)}
                       className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
                     >
+                      {/* STT */}
+                      <td className="py-3.5 px-4 text-[#64748B] font-medium">
+                        {stt}
+                      </td>
+
+                      {/* Mã hợp đồng */}
+                      <td className="py-3.5 px-4">
+                        <span className="font-semibold text-[13px] text-[#064343]">
+                          {contractCode}
+                        </span>
+                      </td>
+
                       {/* Hội viên */}
                       <td className="py-3.5 px-4">
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-[#0F172A] group-hover:text-[#064343] transition-colors">
-                            {pkg.memberName}
-                          </span>
-                          <span className="text-[12px] text-[#64748B]">
-                            {pkg.memberCode} {pkg.memberPhone && `• ${pkg.memberPhone}`}
-                          </span>
+                        <div className="flex items-center gap-[10px]">
+                          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+                            <span className="font-semibold text-xs text-[#064343]">
+                              {pkg.memberName?.charAt(0)?.toUpperCase() || 'H'}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-normal text-[#202939] group-hover:underline truncate text-[13.5px]">
+                              {pkg.memberName}
+                            </p>
+                            <p className="text-[11.5px] text-[#64748B] truncate">
+                              {pkg.memberCode} {pkg.memberPhone ? `· ${pkg.memberPhone}` : ''}
+                            </p>
+                          </div>
                         </div>
                       </td>
 
                       {/* Gói tập */}
                       <td className="py-3.5 px-4">
-                        <div className="flex flex-col">
-                          <span className="font-medium text-[#202939]">{pkg.packageName}</span>
-                          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                            <span className="text-[11.5px] text-[#64748B]">
-                              {pkg.categoryName || pkg.packageCode}
-                            </span>
-                            {pkg.contractNumber && (
-                              <span className="text-[11px] font-mono font-medium text-slate-600 bg-slate-100 px-1 rounded">
-                                {pkg.contractNumber}
-                              </span>
-                            )}
-                            {pkg.lastTicketCode && (
-                              <span className="text-[11px] font-mono font-medium text-teal-800 bg-teal-50 border border-teal-200/60 px-1 rounded">
-                                {pkg.lastTicketCode}
-                              </span>
-                            )}
-                            {pkg.trainerName && (
-                              <span className="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-semibold text-[10.5px]">
-                                PT: {pkg.trainerName}
-                              </span>
-                            )}
-                          </div>
+                        <div>
+                          <p className="font-medium text-[#202939] text-[13.5px]">
+                            {pkg.packageName}
+                          </p>
+                          <p className="text-[11.5px] text-[#64748B]">
+                            {pkg.categoryName || pkg.packageCode}
+                          </p>
                         </div>
                       </td>
 
-                      {/* Thời hạn */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex flex-col">
-                          <span className="text-[13px] text-[#202939]">
-                            {formatDate(pkg.startDate)} → {formatDate(pkg.endDate)}
+                      {/* PT phụ trách */}
+                      <td className="py-3.5 px-4 text-[13px] text-[#202939]">
+                        {pkg.trainerName ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-medium text-[12px]">
+                            {pkg.trainerName}
                           </span>
-                          {pkg.status === 'ACTIVE' && pkg.daysRemaining !== null && (
-                            <span
-                              className={cn(
-                                'text-[11.5px] font-medium mt-0.5',
-                                pkg.daysRemaining <= 7 ? 'text-amber-600 font-bold' : 'text-slate-500'
-                              )}
-                            >
-                              Còn {pkg.daysRemaining} ngày
-                            </span>
-                          )}
+                        ) : (
+                          <span className="text-slate-400 text-[12px]">Chưa chọn</span>
+                        )}
+                      </td>
+
+                      {/* Thời gian hiệu lực */}
+                      <td className="py-3.5 px-4">
+                        <div className="text-[13px] text-[#202939]">
+                          <p>{formatDate(pkg.startDate)}</p>
+                          <p className="text-[11.5px] text-[#64748B]">đến {formatDate(pkg.endDate)}</p>
                         </div>
                       </td>
 
-                      {/* Giá gói */}
-                      <td className="py-3.5 px-4 font-semibold text-[#064343]">
+                      {/* Giá tiền */}
+                      <td className="py-3.5 px-4 font-semibold text-[#064343] whitespace-nowrap">
                         {formatVND(pkg.price)}
                       </td>
 
                       {/* Trạng thái */}
-                      <td className="py-3.5 px-4">
-                        <span
-                          className={cn(
-                            'h-[22px] px-2.5 rounded-[5px] text-[12px] font-medium leading-none inline-flex items-center justify-center',
-                            statusCfg.bg,
-                            statusCfg.textColor
-                          )}
-                        >
-                          {statusCfg.label}
-                        </span>
+                      <td className="py-3.5 px-4 text-center">
+                        {getStatusBadge(pkg.status, pkg.daysRemaining)}
                       </td>
 
-                      {/* Cột bảo lưu đến */}
-                      {status === 'SUSPENDED' && (
-                        <td className="py-3.5 px-4 text-[#6366F1] font-semibold text-[13px]">
-                          {pkg.frozenUntil ? formatDate(pkg.frozenUntil) : '—'}
-                        </td>
-                      )}
-
-                      {/* Cột người nhận */}
-                      {status === 'TRANSFERRED_OUT' && (
-                        <td className="py-3.5 px-4 text-[13px] text-[#202939]">
-                          {pkg.transferredToMemberName ? (
-                            <div>
-                              <p className="font-semibold">{pkg.transferredToMemberName}</p>
-                              <p className="text-[11.5px] text-slate-500">
-                                {pkg.transferredToMemberCode}
-                              </p>
-                            </div>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                      )}
-
-                      {/* Nút hành động */}
-                      <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-1.5">
+                      {/* Thao tác */}
+                      <td
+                        className="py-3.5 px-4 text-right whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex items-center justify-end gap-2">
                           {quickActionType === 'renew' && onQuickAction && pkg.status === 'ACTIVE' && (
                             <button
                               type="button"
                               onClick={() => onQuickAction('renew', pkg)}
-                              className="px-2.5 py-1.5 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
                               title="Gia hạn gói này"
                             >
                               <RefreshCw className="w-3 h-3" />
-                              <span>Gia hạn ngay</span>
+                              <span>Gia hạn</span>
                             </button>
                           )}
 
@@ -319,21 +395,22 @@ export function MemberPackagesTable({
                             <button
                               type="button"
                               onClick={() => onQuickAction('reinstate', pkg)}
-                              className="px-2.5 py-1.5 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
                               title="Mở lại gói"
                             >
                               <CheckCircle2 className="w-3 h-3" />
-                              <span>Mở lại gói</span>
+                              <span>Mở lại</span>
                             </button>
                           )}
 
                           <button
                             type="button"
                             onClick={() => onSelectPackage(pkg)}
-                            className="p-1.5 text-slate-500 hover:text-[#064343] hover:bg-slate-100 rounded-[6px] transition-colors cursor-pointer"
-                            title="Xem chi tiết"
+                            className="w-[32px] h-[32px] rounded-full border border-[#F59E0B] text-[#F59E0B] hover:bg-[#F59E0B]/10 flex items-center justify-center transition-colors cursor-pointer"
+                            title="Xem chi tiết hợp đồng"
+                            aria-label="Xem chi tiết"
                           >
-                            <Eye className="w-4 h-4" />
+                            <EyeViewIcon className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
@@ -344,27 +421,22 @@ export function MemberPackagesTable({
             </tbody>
           </table>
         </div>
-
-        {/* Phân trang */}
-        {totalCount > 0 && (
-          <div className="p-4 border-t border-[#F1F5F9]">
-            <KpiPagination
-              pageIndex={page}
-              pageSize={pageSize}
-              totalCount={totalCount}
-              totalPages={totalPages}
-              hasPreviousPage={page > 1}
-              hasNextPage={page < totalPages}
-              onPageChange={(p) => setPage(p)}
-              onPageSizeChange={(sz) => {
-                setPageSize(sz);
-                setPage(1);
-              }}
-              unitLabel="gói tập"
-            />
-          </div>
-        )}
       </div>
+
+      {/* Phân trang chuẩn ViolationPagination */}
+      <ViolationPagination
+        pageIndex={page}
+        pageSize={pageSize}
+        totalCount={totalCount}
+        totalPages={totalPages}
+        hasPreviousPage={page > 1}
+        hasNextPage={page < totalPages}
+        onPageChange={(p) => setPage(p)}
+        onPageSizeChange={(sz) => {
+          setPageSize(sz);
+          setPage(1);
+        }}
+      />
     </div>
   );
 }
