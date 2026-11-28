@@ -22,7 +22,7 @@ export function FreezePackageModal({ open, pkg, onClose, onSubmit, isLoading }: 
   const handleSubmit = async () => {
     const errs: typeof errors = {};
     if (!form.freezeDays || form.freezeDays <= 0) errs.freezeDays = 'Vui lòng nhập số ngày bảo lưu';
-    if (!form.reason.trim()) errs.reason = 'Vui lòng nhập lý do bảo lưu';
+    if (!form.reason?.trim()) errs.reason = 'Vui lòng nhập lý do bảo lưu';
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     await onSubmit(form);
   };

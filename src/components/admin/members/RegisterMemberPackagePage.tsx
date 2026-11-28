@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   Search,
   Plus,
+  UserCheck,
   UserPlus,
   X,
   Banknote,
@@ -21,7 +22,8 @@ import {
 } from 'lucide-react';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { useUiStore } from '@/lib/store/uiStore';
-import { adminMemberService, packageService, paymentService } from '@/lib/api';
+import { adminMemberService, packageService, paymentService, trainerService } from '@/lib/api';
+import type { TrainerProfile } from '@/types/trainer';
 import {
   Alert,
   Badge,
@@ -58,6 +60,8 @@ import type {
 
 interface RegisterMemberPackagePageProps {
   id?: string;
+  title?: string;
+  onSuccess?: () => void;
 }
 
 function escapeHtml(value: string): string {
@@ -119,7 +123,11 @@ function FormReadOnlyField({
   );
 }
 
-export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackagePageProps) {
+export function RegisterMemberPackagePage({
+  id: propId,
+  title = 'Hợp đồng gói tập',
+  onSuccess,
+}: RegisterMemberPackagePageProps) {
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname() || '';
@@ -171,8 +179,58 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
   const [packageSearch, setPackageSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedPackage, setSelectedPackage] = useState<PackageSummary | null>(null);
+  const [selectedTrainerId, setSelectedTrainerId] = useState<string>('');
+  const [trainerComboboxOpen, setTrainerComboboxOpen] = useState(false);
+  const [trainerSearch, setTrainerSearch] = useState('');
   const [startDate, setStartDate] = useState(todayStr);
   const [note, setNote] = useState('');
+
+  const isPt = useMemo(() => {
+    if (!selectedPackage) return false;
+    const catName = (selectedPackage.categoryName || '').toLowerCase();
+    const name = (selectedPackage.name || '').toLowerCase();
+    const code = (selectedPackage.packageCode || '').toLowerCase();
+    return catName.includes('pt') || name.includes('pt') || code.includes('pt');
+  }, [selectedPackage]);
+
+  const { data: trainersData } = useQuery({
+    queryKey: ['trainers-active-lookup-admin-page'],
+    queryFn: async () => {
+      try {
+        const res = await trainerService.list({ pageSize: 100 });
+        const raw = res?.data;
+        if (Array.isArray(raw)) return raw;
+        return (raw as { items?: TrainerProfile[] })?.items || [];
+      } catch {
+        return [];
+      }
+    },
+    enabled: isPt,
+  });
+
+  const trainerList = useMemo(() => {
+    if (!trainersData) return [];
+    return trainersData.map((tr) => ({
+      id: tr.id,
+      fullName: tr.user?.fullName || 'Huấn luyện viên',
+      specialties: tr.specialties || [],
+    }));
+  }, [trainersData]);
+
+  const selectedTrainer = useMemo(
+    () => trainerList.find((t) => t.id === selectedTrainerId) || null,
+    [trainerList, selectedTrainerId]
+  );
+
+  const filteredTrainers = useMemo(() => {
+    if (!trainerSearch.trim()) return trainerList;
+    const q = trainerSearch.toLowerCase();
+    return trainerList.filter(
+      (tr) =>
+        tr.fullName.toLowerCase().includes(q) ||
+        (tr.specialties && tr.specialties.some((s: string) => s.toLowerCase().includes(q)))
+    );
+  }, [trainerList, trainerSearch]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [cashGiven, setCashGiven] = useState<number | ''>('');
   const [cashError, setCashError] = useState<string | null>(null);
@@ -491,6 +549,9 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
 
   const handleSelectPackage = (pkg: PackageSummary) => {
     setSelectedPackage(pkg);
+    setSelectedTrainerId('');
+    setTrainerComboboxOpen(false);
+    setTrainerSearch('');
     setPackageComboboxOpen(false);
     setPackageSearch('');
     setCashGiven('');
@@ -502,6 +563,9 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
   const handleClearPackage = (e: React.MouseEvent) => {
     e.stopPropagation();
     setSelectedPackage(null);
+    setSelectedTrainerId('');
+    setTrainerComboboxOpen(false);
+    setTrainerSearch('');
     setCashGiven('');
     setCashError(null);
     setPendingPayment(null);
@@ -550,8 +614,9 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
       setNote('');
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      onSuccess?.();
     },
-    [selectedPackage, member, pendingPayment, invoiceNumber, queryClient, activeMemberId]
+    [selectedPackage, member, pendingPayment, invoiceNumber, queryClient, activeMemberId, onSuccess]
   );
 
   const handleGatewayCancelled = useCallback(
@@ -601,6 +666,11 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
       setErrorMessage('Vui lòng chọn ngày bắt đầu hiệu lực.');
       return;
     }
+    if (isPt && !selectedTrainerId) {
+      setErrorMessage('Vui lòng chọn huấn luyện viên (PT) phụ trách.');
+      setToast({ type: 'error', message: 'Vui lòng chọn huấn luyện viên (PT) phụ trách cho gói PT này.' });
+      return;
+    }
     if (!paymentMethod) {
       setErrorMessage('Vui lòng chọn phương thức thanh toán.');
       return;
@@ -623,6 +693,7 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
       price: selectedPackage.price,
       paymentMethod,
       note: note.trim() || undefined,
+      trainerId: isPt && selectedTrainerId ? selectedTrainerId : undefined,
     };
 
     try {
@@ -686,6 +757,7 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
       setNote('');
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      onSuccess?.();
     } catch (err: unknown) {
       const msg = getErrorMessage(err) || 'Đăng ký gói tập thất bại.';
       setErrorMessage(null);
@@ -744,7 +816,7 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
             <div className="relative flex items-center">
               <div className="absolute -left-5 sm:-left-6 2xl:-left-[32px] top-1/2 -translate-y-1/2 w-[4px] h-[22px] 2xl:h-[24px] bg-[#064343] rounded-none pointer-events-none" />
               <h2 className="text-[18px] 2xl:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                Đăng ký gói tập mới
+                {title}
               </h2>
             </div>
 
@@ -783,158 +855,174 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
                 </div>
               </div>
 
-              <div className="px-1 sm:px-3 space-y-5">
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                    Chọn hội viên <span className="text-[#EE0033]">*</span>
-                  </label>
-                  <Popover open={memberComboboxOpen} onOpenChange={setMemberComboboxOpen}>
-                    <PopoverTrigger asChild>
-                      <button
-                        type="button"
-                        role="combobox"
-                        aria-expanded={memberComboboxOpen}
-                        className={cn(
-                          'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-2xs transition-colors outline-none cursor-pointer',
-                          memberComboboxOpen
-                            ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
-                            : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
-                        )}
-                      >
-                        <span className={cn('truncate', !member && 'text-[#697586]')}>
-                          {member
-                            ? `${member.fullName} · ${member.memberCode || '—'}${member.phoneNumber ? ` · ${member.phoneNumber}` : ''}`
-                            : 'Chọn hội viên...'}
-                        </span>
-                        <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                          {member && (
-                            <span
-                              onClick={handleClearMember}
-                              className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
-                              title="Bỏ chọn hội viên"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </span>
-                          )}
-                          <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
-                        </div>
-                      </button>
-                    </PopoverTrigger>
-
-                    <PopoverContent
-                      align="start"
-                      side="bottom"
-                      sideOffset={6}
-                      avoidCollisions={false}
-                      className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
-                    >
-                      <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
-                        <Search className="w-4 h-4 text-[#697586] shrink-0" />
-                        <input
-                          type="text"
-                          value={memberSearch}
-                          onChange={(e) => setMemberSearch(e.target.value)}
-                          placeholder="Tìm theo tên, SĐT hoặc mã hội viên..."
-                          className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
-                          autoFocus
-                        />
-                      </div>
-
-                      <div className="max-h-[240px] overflow-y-auto space-y-1">
-                        {isLoadingMembers ? (
-                          <div className="py-6 flex items-center justify-center gap-2 text-[13px] text-[#64748B]">
-                            <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
-                            <span>Đang tìm hội viên...</span>
-                          </div>
-                        ) : memberCandidates.length === 0 ? (
-                          <div className="py-6 text-center text-[13px] text-[#64748B]">
-                            Không tìm thấy hội viên phù hợp.
-                          </div>
-                        ) : (
-                          memberCandidates.map((m) => {
-                            const isCurrent = m.id === activeMemberId;
-                            return (
-                              <button
-                                key={m.id}
-                                type="button"
-                                onClick={() => handleSelectMember(m)}
-                                className={cn(
-                                  'w-full px-3 py-2 rounded-[6px] text-left transition-colors cursor-pointer flex items-center justify-between gap-2',
-                                  isCurrent
-                                    ? 'bg-[#E3EDED] text-[#064343]'
-                                    : 'bg-white hover:bg-[#F0F5F5] text-[#202939]'
-                                )}
-                              >
-                                <div className="min-w-0">
-                                  <p className="text-[13.5px] font-medium truncate">
-                                    {m.fullName}
-                                  </p>
-                                  <p className="text-[12px] text-[#64748B] truncate">
-                                    {m.memberCode} · {m.phoneNumber || '—'}
-                                  </p>
-                                </div>
-                                <div className="flex items-center gap-2 shrink-0">
-                                  <Badge
-                                    variant={getMemberStatusBadgeVariant(m.status)}
-                                    className="text-[11px] px-2 py-0.5"
-                                  >
-                                    {MEMBER_STATUS_LABELS[m.status] || m.status}
-                                  </Badge>
-                                  {isCurrent && <Check className="w-4 h-4 text-[#064343]" />}
-                                </div>
-                              </button>
-                            );
-                          })
-                        )}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                </div>
-
+              <div className="px-1 sm:px-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
-                  <FormReadOnlyField
-                    label="Họ và tên hội viên"
-                    value={member?.fullName}
-                    placeholder="Chưa chọn hội viên"
-                    required
-                  />
+                  {/* Hàng 1 - Cột 1: Chọn hội viên */}
+                  <div className="flex flex-col gap-1.5 min-w-0">
+                    <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                      Chọn hội viên <span className="text-[#EE0033]">*</span>
+                    </label>
+                    <Popover open={memberComboboxOpen} onOpenChange={setMemberComboboxOpen}>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          role="combobox"
+                          aria-expanded={memberComboboxOpen}
+                          className={cn(
+                            'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-2xs transition-colors outline-none cursor-pointer',
+                            memberComboboxOpen
+                              ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                              : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
+                          )}
+                        >
+                          <span className={cn('truncate', !member && 'text-[#697586]')}>
+                            {member
+                              ? `${member.fullName} · ${member.memberCode || '—'}${member.phoneNumber ? ` · ${member.phoneNumber}` : ''}`
+                              : 'Chọn hội viên...'}
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                            {member && (
+                              <span
+                                onClick={handleClearMember}
+                                className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                                title="Bỏ chọn hội viên"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </span>
+                            )}
+                            <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
+                          </div>
+                        </button>
+                      </PopoverTrigger>
 
+                      <PopoverContent
+                        align="start"
+                        side="bottom"
+                        sideOffset={6}
+                        avoidCollisions={false}
+                        className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
+                      >
+                        <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                          <Search className="w-4 h-4 text-[#697586] shrink-0" />
+                          <input
+                            type="text"
+                            value={memberSearch}
+                            onChange={(e) => setMemberSearch(e.target.value)}
+                            placeholder="Tìm theo tên, SĐT hoặc mã hội viên..."
+                            className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                            autoFocus
+                          />
+                        </div>
+
+                        <div className="max-h-[240px] overflow-y-auto space-y-1">
+                          {isLoadingMembers ? (
+                            <div className="py-6 flex items-center justify-center gap-2 text-[13px] text-[#64748B]">
+                              <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
+                              <span>Đang tìm hội viên...</span>
+                            </div>
+                          ) : memberCandidates.length === 0 ? (
+                            <div className="py-6 text-center text-[13px] text-[#64748B]">
+                              Không tìm thấy hội viên phù hợp.
+                            </div>
+                          ) : (
+                            memberCandidates.map((m) => {
+                              const isCurrent = m.id === activeMemberId;
+                              return (
+                                <button
+                                  key={m.id}
+                                  type="button"
+                                  onClick={() => handleSelectMember(m)}
+                                  className={cn(
+                                    'w-full px-3 py-2 rounded-[6px] text-left transition-colors cursor-pointer flex items-center justify-between gap-2',
+                                    isCurrent
+                                      ? 'bg-[#E3EDED] text-[#064343]'
+                                      : 'bg-white hover:bg-[#F0F5F5] text-[#202939]'
+                                  )}
+                                >
+                                  <div className="min-w-0">
+                                    <p className="text-[13.5px] font-medium truncate">
+                                      {m.fullName}
+                                    </p>
+                                    <p className="text-[12px] text-[#64748B] truncate">
+                                      {m.memberCode} · {m.phoneNumber || '—'}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-2 shrink-0">
+                                    <Badge
+                                      variant={getMemberStatusBadgeVariant(m.status)}
+                                      className="text-[11px] px-2 py-0.5"
+                                    >
+                                      {MEMBER_STATUS_LABELS[m.status] || m.status}
+                                    </Badge>
+                                    {isCurrent && <Check className="w-4 h-4 text-[#064343]" />}
+                                  </div>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+
+                  {/* Hàng 1 - Cột 2: Mã hội viên */}
                   <FormReadOnlyField
                     label="Mã hội viên"
                     value={member?.memberCode}
                     placeholder="—"
                   />
 
+                  {/* Hàng 1 - Cột 3: Số điện thoại */}
                   <FormReadOnlyField
                     label="Số điện thoại"
                     value={member?.phoneNumber}
                     placeholder="—"
                   />
 
+                  {/* Hàng 2 - Cột 1: Email */}
                   <FormReadOnlyField
                     label="Email"
                     value={member?.email}
                     placeholder="—"
                   />
 
+                  {/* Hàng 2 - Cột 2: Giới tính */}
                   <FormReadOnlyField
                     label="Giới tính"
                     value={member?.gender ? formatMemberGender(member.gender) : ''}
                     placeholder="—"
                   />
 
+                  {/* Hàng 2 - Cột 3: Ngày tham gia */}
                   <FormReadOnlyField
                     label="Ngày tham gia"
                     value={member?.joinedAt ? formatDate(member.joinedAt) : ''}
                     placeholder="—"
                   />
 
+                  {/* Hàng 3 - Cột 1: Địa chỉ */}
                   <FormReadOnlyField
                     label="Địa chỉ"
                     value={member?.address}
                     placeholder="—"
-                    className="sm:col-span-2 xl:col-span-3"
                   />
+
+                  {/* Hàng 3 - Cột 2 & 3: Ghi chú */}
+                  <div className="flex flex-col gap-1.5 min-w-0 sm:col-span-1 xl:col-span-2">
+                    <label htmlFor="registerNote" className="text-[13px] font-medium text-[#202939]">
+                      Ghi chú
+                    </label>
+                    <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                      <input
+                        id="registerNote"
+                        type="text"
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        placeholder="Nhập ghi chú hợp đồng..."
+                        className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -1126,20 +1214,116 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
                     placeholder="—"
                   />
 
+                  {/* Cột 3: Huấn luyện viên (PT) phụ trách - Combobox chuẩn hoá */}
                   <div className="flex flex-col gap-1.5 min-w-0">
-                    <label htmlFor="registerNote" className="text-[13px] font-medium text-[#202939]">
-                      Ghi chú đăng ký
+                    <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                      <span>Huấn luyện viên (PT) phụ trách</span>
+                      {isPt && <span className="text-[#EE0033]">*</span>}
                     </label>
-                    <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                      <input
-                        id="registerNote"
-                        type="text"
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        placeholder="Nhập ghi chú..."
-                        className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
-                      />
-                    </div>
+
+                    {!isPt ? (
+                      <div className="h-[42px] px-3.5 py-2 bg-slate-100/70 border border-slate-200 rounded-[8px] flex items-center text-[13.5px] text-[#94A3B8] select-none cursor-not-allowed">
+                        — Không áp dụng cho gói thường —
+                      </div>
+                    ) : (
+                      <Popover open={trainerComboboxOpen} onOpenChange={setTrainerComboboxOpen}>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            role="combobox"
+                            aria-expanded={trainerComboboxOpen}
+                            className={cn(
+                              'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-2xs transition-colors outline-none cursor-pointer',
+                              trainerComboboxOpen
+                                ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                                : selectedTrainerId
+                                ? 'border-[#064343] bg-white'
+                                : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
+                            )}
+                          >
+                            <span className={cn('truncate', !selectedTrainer && 'text-[#697586]')}>
+                              {selectedTrainer
+                                ? `${selectedTrainer.fullName}${selectedTrainer.specialties && selectedTrainer.specialties.length > 0 ? ` · ${selectedTrainer.specialties.join(', ')}` : ''}`
+                                : 'Chọn huấn luyện viên...'}
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                              {selectedTrainer && (
+                                <span
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedTrainerId('');
+                                  }}
+                                  className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                                  title="Bỏ chọn PT"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </span>
+                              )}
+                              <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
+                            </div>
+                          </button>
+                        </PopoverTrigger>
+
+                        <PopoverContent
+                          align="start"
+                          side="bottom"
+                          sideOffset={6}
+                          avoidCollisions={false}
+                          className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
+                        >
+                          <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                            <Search className="w-4 h-4 text-[#697586] shrink-0" />
+                            <input
+                              type="text"
+                              value={trainerSearch}
+                              onChange={(e) => setTrainerSearch(e.target.value)}
+                              placeholder="Tìm theo tên hoặc chuyên môn PT..."
+                              className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                              autoFocus
+                            />
+                          </div>
+
+                          <div className="max-h-[240px] overflow-y-auto space-y-1">
+                            {filteredTrainers.length === 0 ? (
+                              <div className="py-6 text-center text-[13px] text-[#64748B]">
+                                Không tìm thấy huấn luyện viên nào.
+                              </div>
+                            ) : (
+                              filteredTrainers.map((tr) => {
+                                const isCurrent = tr.id === selectedTrainerId;
+                                return (
+                                  <button
+                                    key={tr.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedTrainerId(tr.id);
+                                      setTrainerComboboxOpen(false);
+                                      setTrainerSearch('');
+                                    }}
+                                    className={cn(
+                                      'w-full px-3 py-2 rounded-[6px] text-left transition-colors cursor-pointer flex items-center justify-between gap-2',
+                                      isCurrent
+                                        ? 'bg-[#E3EDED] text-[#064343]'
+                                        : 'bg-white hover:bg-[#F0F5F5] text-[#202939]'
+                                    )}
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="text-[13.5px] font-medium truncate">{tr.fullName}</p>
+                                      {tr.specialties && tr.specialties.length > 0 && (
+                                        <p className="text-[12px] text-[#64748B] truncate">
+                                          {tr.specialties.join(', ')}
+                                        </p>
+                                      )}
+                                    </div>
+                                    {isCurrent && <Check className="w-4 h-4 text-[#064343] shrink-0" />}
+                                  </button>
+                                );
+                              })
+                            )}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    )}
                   </div>
                 </div>
 
@@ -1164,8 +1348,8 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
             {/* Khối 1: Thông tin hóa đơn */}
             <div className="pt-5 px-5 sm:px-6 pb-5">
               <div className="relative flex items-center">
-                <div className="absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-[20px] 2xl:h-[22px] bg-[#064343] rounded-none pointer-events-none" />
-                <h3 className="text-[18px] 2xl:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                <div className="absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-[22px] 2xl:h-[24px] bg-[#064343] rounded-none pointer-events-none" />
+                <h3 className="text-[20px] 2xl:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                   Thông tin hóa đơn
                 </h3>
               </div>
@@ -1184,6 +1368,15 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
                     {selectedPackage ? selectedPackage.name : 'Chưa chọn'}
                   </span>
                 </div>
+
+                {isPt && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[13px] text-[#64748B]">PT phụ trách</span>
+                    <span className="text-[14px] font-semibold text-[#064343] text-right truncate max-w-[260px]">
+                      {trainerList.find((t) => t.id === selectedTrainerId)?.fullName || 'Chưa chọn'}
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[13px] text-[#64748B]">Ngày bắt đầu</span>
@@ -1223,8 +1416,8 @@ export function RegisterMemberPackagePage({ id: propId }: RegisterMemberPackageP
             {/* Khối 2: Phương thức thanh toán */}
             <div className="pt-5 px-5 sm:px-6 pb-5">
               <div className="relative flex items-center">
-                <div className="absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-[20px] 2xl:h-[22px] bg-[#064343] rounded-none pointer-events-none" />
-                <h3 className="text-[18px] 2xl:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                <div className="absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-[22px] 2xl:h-[24px] bg-[#064343] rounded-none pointer-events-none" />
+                <h3 className="text-[20px] 2xl:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                   Phương thức thanh toán
                 </h3>
               </div>

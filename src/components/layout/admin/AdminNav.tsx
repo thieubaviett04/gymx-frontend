@@ -4,22 +4,26 @@ import React from 'react';
 import { Link, usePathname } from '@/i18n/routing';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   Award,
   Banknote,
   Calculator,
+  CalendarDays,
   Camera,
   CreditCard,
   Dumbbell,
+  FileCheck,
   FileText,
   Layers,
   LayoutDashboard,
   LucideIcon,
+  PauseCircle,
   Receipt,
+  RefreshCw,
   ShoppingBag,
   Target,
   TrendingUp,
   UserCheck,
-  CalendarDays,
   Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -59,9 +63,24 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: UserCheck,
   },
   {
-    label: 'Đăng ký gói tập',
-    href: '/admin/register-package',
-    icon: CreditCard,
+    label: 'Hợp đồng',
+    href: '/admin/contracts',
+    icon: FileCheck,
+  },
+  {
+    label: 'Gia hạn',
+    href: '/admin/renewals',
+    icon: RefreshCw,
+  },
+  {
+    label: 'Bảo lưu',
+    href: '/admin/freezes',
+    icon: PauseCircle,
+  },
+  {
+    label: 'Sang nhượng',
+    href: '/admin/transfers',
+    icon: ArrowLeftRight,
   },
   {
     label: 'Lịch làm việc',

@@ -1,0 +1,57 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { ArrowLeftRight, History } from 'lucide-react';
+import {
+  MemberPackageDetailSlidePanel,
+  MemberPackagesTable,
+  MemberPackageTopTabs,
+  PackageTransferForm,
+} from '@/components/admin/member-packages';
+
+export default function TransfersPage() {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'list' ? 'list' : 'form';
+  const initialMemberId = searchParams.get('memberId') || undefined;
+  const initialPackageId = searchParams.get('packageId') || undefined;
+
+  const [activeTab, setActiveTab] = useState<'form' | 'list'>(initialTab);
+  const [selectedDetailPackageId, setSelectedDetailPackageId] = useState<string | null>(null);
+
+  return (
+    <div className="w-full space-y-5">
+      {/* Top Tab Bar chuẩn KPI */}
+      <MemberPackageTopTabs
+        activeTab={activeTab}
+        onTabChange={(tab) => setActiveTab(tab)}
+        tab1Title="Sang nhượng gói tập"
+        tab2Title="Lịch sử sang nhượng"
+        tab1Icon={ArrowLeftRight}
+        tab2Icon={History}
+      />
+
+      {/* Nội dung Tab */}
+      {activeTab === 'form' ? (
+        <PackageTransferForm
+          preselectedMemberId={initialMemberId}
+          preselectedPackageId={initialPackageId}
+          onSuccess={() => setActiveTab('list')}
+        />
+      ) : (
+        <MemberPackagesTable
+          initialStatus="TRANSFERRED_OUT"
+          fixedStatus={true}
+          onSelectPackage={(pkg) => setSelectedDetailPackageId(pkg.id)}
+        />
+      )}
+
+      {/* Màn Chi tiết Hợp đồng / Gói tập chuẩn Figma 1532:10845 */}
+      <MemberPackageDetailSlidePanel
+        packageId={selectedDetailPackageId}
+        isOpen={Boolean(selectedDetailPackageId)}
+        onClose={() => setSelectedDetailPackageId(null)}
+      />
+    </div>
+  );
+}
