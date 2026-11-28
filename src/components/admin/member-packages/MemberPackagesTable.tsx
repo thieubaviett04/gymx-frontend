@@ -22,6 +22,9 @@ import type { MemberPackageStatus } from '@/types/package';
 import { MEMBER_PACKAGE_STATUS_LABELS } from '@/types/member';
 import { cn } from '@/lib/utils';
 import {
+  Badge,
+  DataTable,
+  type ColumnDef,
   Select,
   SelectContent,
   SelectItem,
@@ -113,56 +116,228 @@ export function MemberPackagesTable({
   const getStatusBadge = (statusValue: MemberPackageStatus, daysRemaining?: number | null) => {
     switch (statusValue) {
       case 'ACTIVE':
-        if (daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 7) {
+        if (daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0) {
           return (
-            <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-[#00D084] text-white">
+            <Badge
+              variant="inactive"
+              className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+            >
               Sắp hết hạn ({daysRemaining}d)
-            </span>
+            </Badge>
           );
         }
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-[#00D084] text-white">
+          <Badge
+            variant="active"
+            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+          >
             Đang hiệu lực
-          </span>
+          </Badge>
         );
       case 'PENDING_PAYMENT':
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-amber-500 text-white">
+          <Badge
+            variant="inactive"
+            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+          >
             Chờ thanh toán
-          </span>
+          </Badge>
         );
       case 'SUSPENDED':
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-blue-500 text-white">
+          <Badge
+            variant="processing"
+            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+          >
             Đang bảo lưu
-          </span>
+          </Badge>
         );
       case 'EXPIRED':
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-slate-400 text-white">
+          <Badge
+            variant="muted"
+            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+          >
             Đã hết hạn
-          </span>
+          </Badge>
         );
       case 'TRANSFERRED_OUT':
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-purple-500 text-white">
+          <Badge
+            variant="planning"
+            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+          >
             Đã chuyển nhượng
-          </span>
+          </Badge>
         );
       case 'CANCELLED':
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-rose-500 text-white">
+          <Badge
+            variant="destructive"
+            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+          >
             Đã hủy
-          </span>
+          </Badge>
         );
       default:
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-[6px] text-[12px] font-medium bg-slate-200 text-slate-700">
+          <Badge
+            variant="secondary"
+            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+          >
             {MEMBER_PACKAGE_STATUS_LABELS[statusValue] || statusValue}
-          </span>
+          </Badge>
         );
     }
   };
+
+  const columns: ColumnDef<AdminMemberPackageSummaryDto>[] = [
+    {
+      key: 'stt',
+      header: 'STT',
+      width: 'w-[4%]',
+      render: (_: unknown, idx: number) => (page - 1) * pageSize + idx + 1,
+    },
+    {
+      key: 'contractNumber',
+      header: 'Mã hợp đồng',
+      width: 'w-[12%]',
+      className: 'whitespace-nowrap',
+      render: (pkg) => (
+        <span className="font-semibold text-[13px] text-[#064343]">
+          {pkg.contractNumber || pkg.packageCode || pkg.id.slice(0, 8).toUpperCase()}
+        </span>
+      ),
+    },
+    {
+      key: 'memberName',
+      header: 'Hội viên',
+      width: 'w-[18%]',
+      truncate: true,
+      pr: 'pr-4',
+      render: (pkg) => (
+        <div className="flex items-center gap-[10px]">
+          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+            <span className="font-semibold text-xs text-[#064343]">
+              {pkg.memberName?.charAt(0)?.toUpperCase() || 'H'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectPackage(pkg)}
+            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[13.5px]"
+          >
+            {pkg.memberName}
+          </button>
+        </div>
+      ),
+    },
+    {
+      key: 'packageName',
+      header: 'Gói tập',
+      width: 'w-[16%]',
+      truncate: true,
+      pr: 'pr-3',
+      render: (pkg) => (
+        <div className="min-w-0">
+          <span className="font-medium text-[#202939] text-[13px] truncate block" title={pkg.packageName}>
+            {pkg.packageName}
+          </span>
+          <span className="text-[11.5px] text-[#64748B] truncate block">
+            {pkg.categoryName || pkg.packageCode}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'trainerName',
+      header: 'PT phụ trách',
+      width: 'w-[13%]',
+      className: 'whitespace-nowrap',
+      render: (pkg) =>
+        pkg.trainerName ? (
+          <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-medium text-[12px]">
+            {pkg.trainerName}
+          </span>
+        ) : (
+          <span className="text-slate-400 text-[12.5px]">Chưa chọn</span>
+        ),
+    },
+    {
+      key: 'validity',
+      header: 'Thời gian hiệu lực',
+      width: 'w-[13%]',
+      className: 'whitespace-nowrap',
+      render: (pkg) => (
+        <div className="text-[12.5px] text-[#202939] leading-tight">
+          <p>{formatDate(pkg.startDate)}</p>
+          <p className="text-[11px] text-[#64748B]">đến {formatDate(pkg.endDate)}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'price',
+      header: 'Giá tiền',
+      width: 'w-[11%]',
+      className: 'whitespace-nowrap',
+      render: (pkg) => (
+        <span className="font-semibold text-[#064343]">
+          {formatVND(pkg.price)}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      width: 'w-[11%]',
+      align: 'center',
+      className: 'whitespace-nowrap',
+      render: (pkg) => getStatusBadge(pkg.status, pkg.daysRemaining),
+    },
+    {
+      key: 'actions',
+      header: 'Thao tác',
+      width: 'w-[8%]',
+      headerClassName: 'text-left pl-[15px]',
+      render: (pkg) => (
+        <div className="flex items-center gap-[10px]" onClick={(e) => e.stopPropagation()}>
+          {quickActionType === 'renew' && onQuickAction && pkg.status === 'ACTIVE' && (
+            <button
+              type="button"
+              onClick={() => onQuickAction('renew', pkg)}
+              className="px-2.5 py-1 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
+              title="Gia hạn gói này"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Gia hạn</span>
+            </button>
+          )}
+
+          {quickActionType === 'reinstate' && onQuickAction && pkg.status === 'SUSPENDED' && (
+            <button
+              type="button"
+              onClick={() => onQuickAction('reinstate', pkg)}
+              className="px-2.5 py-1 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
+              title="Mở lại gói"
+            >
+              <CheckCircle2 className="w-3 h-3" />
+              <span>Mở lại</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onSelectPackage(pkg)}
+            title="Xem chi tiết"
+            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#FFB800]/15 transition-colors cursor-pointer"
+            aria-label="Xem chi tiết"
+          >
+            <EyeViewIcon className="w-[18px] h-[18px]" color="#FFB800" />
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden">
@@ -250,177 +425,23 @@ export function MemberPackagesTable({
         </div>
       </div>
 
-      {/* Bảng dữ liệu chuẩn thiết kế các biên bản vi phạm */}
-      <div className="w-full overflow-hidden border border-[#E2E8F0] rounded-[8px]">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[13.5px]">
-            <thead>
-              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold text-[12px] uppercase tracking-wider">
-                <th className="py-3 px-4 w-[5%] whitespace-nowrap">STT</th>
-                <th className="py-3 px-4 w-[13%] whitespace-nowrap">Mã hợp đồng</th>
-                <th className="py-3 px-4 w-[18%]">Hội viên</th>
-                <th className="py-3 px-4 w-[14%]">Gói tập</th>
-                <th className="py-3 px-4 w-[13%]">PT phụ trách</th>
-                <th className="py-3 px-4 w-[14%]">Thời gian hiệu lực</th>
-                <th className="py-3 px-4 w-[11%]">Giá tiền</th>
-                <th className="py-3 px-4 w-[12%] text-center">Trạng thái</th>
-                <th className="py-3 px-4 w-[8%] text-right whitespace-nowrap">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F5F9] bg-white">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={9} className="py-16 text-center text-[#64748B]">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="w-6 h-6 animate-spin text-[#064343]" />
-                      <span className="text-[13px]">Đang tải danh sách hợp đồng...</span>
-                    </div>
-                  </td>
-                </tr>
-              ) : items.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="py-16 text-center text-[#64748B]">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <Sparkles className="w-8 h-8 text-slate-300" />
-                      <p className="text-[14px] font-medium text-[#202939]">
-                        Không có dữ liệu hợp đồng
-                      </p>
-                      <p className="text-[12px] text-[#64748B]">
-                        Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm.
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                items.map((pkg, idx) => {
-                  const stt = (page - 1) * pageSize + idx + 1;
-                  const contractCode = pkg.contractNumber || pkg.packageCode || pkg.id.slice(0, 8).toUpperCase();
-                  return (
-                    <tr
-                      key={pkg.id}
-                      onClick={() => onSelectPackage(pkg)}
-                      className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
-                    >
-                      {/* STT */}
-                      <td className="py-3.5 px-4 text-[#64748B] font-medium">
-                        {stt}
-                      </td>
-
-                      {/* Mã hợp đồng */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-[13px] text-[#064343]">
-                          {contractCode}
-                        </span>
-                      </td>
-
-                      {/* Hội viên */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-[10px]">
-                          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-                            <span className="font-semibold text-xs text-[#064343]">
-                              {pkg.memberName?.charAt(0)?.toUpperCase() || 'H'}
-                            </span>
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-normal text-[#202939] group-hover:underline truncate text-[13.5px]">
-                              {pkg.memberName}
-                            </p>
-                            <p className="text-[11.5px] text-[#64748B] truncate">
-                              {pkg.memberCode} {pkg.memberPhone ? `· ${pkg.memberPhone}` : ''}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Gói tập */}
-                      <td className="py-3.5 px-4">
-                        <div>
-                          <p className="font-medium text-[#202939] text-[13.5px]">
-                            {pkg.packageName}
-                          </p>
-                          <p className="text-[11.5px] text-[#64748B]">
-                            {pkg.categoryName || pkg.packageCode}
-                          </p>
-                        </div>
-                      </td>
-
-                      {/* PT phụ trách */}
-                      <td className="py-3.5 px-4 text-[13px] text-[#202939]">
-                        {pkg.trainerName ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-medium text-[12px]">
-                            {pkg.trainerName}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 text-[12px]">Chưa chọn</span>
-                        )}
-                      </td>
-
-                      {/* Thời gian hiệu lực */}
-                      <td className="py-3.5 px-4">
-                        <div className="text-[13px] text-[#202939]">
-                          <p>{formatDate(pkg.startDate)}</p>
-                          <p className="text-[11.5px] text-[#64748B]">đến {formatDate(pkg.endDate)}</p>
-                        </div>
-                      </td>
-
-                      {/* Giá tiền */}
-                      <td className="py-3.5 px-4 font-semibold text-[#064343] whitespace-nowrap">
-                        {formatVND(pkg.price)}
-                      </td>
-
-                      {/* Trạng thái */}
-                      <td className="py-3.5 px-4 text-center">
-                        {getStatusBadge(pkg.status, pkg.daysRemaining)}
-                      </td>
-
-                      {/* Thao tác */}
-                      <td
-                        className="py-3.5 px-4 text-right whitespace-nowrap"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-center justify-end gap-2">
-                          {quickActionType === 'renew' && onQuickAction && pkg.status === 'ACTIVE' && (
-                            <button
-                              type="button"
-                              onClick={() => onQuickAction('renew', pkg)}
-                              className="px-2.5 py-1 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
-                              title="Gia hạn gói này"
-                            >
-                              <RefreshCw className="w-3 h-3" />
-                              <span>Gia hạn</span>
-                            </button>
-                          )}
-
-                          {quickActionType === 'reinstate' && onQuickAction && pkg.status === 'SUSPENDED' && (
-                            <button
-                              type="button"
-                              onClick={() => onQuickAction('reinstate', pkg)}
-                              className="px-2.5 py-1 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
-                              title="Mở lại gói"
-                            >
-                              <CheckCircle2 className="w-3 h-3" />
-                              <span>Mở lại</span>
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => onSelectPackage(pkg)}
-                            className="w-[32px] h-[32px] rounded-full border border-[#F59E0B] text-[#F59E0B] hover:bg-[#F59E0B]/10 flex items-center justify-center transition-colors cursor-pointer"
-                            title="Xem chi tiết hợp đồng"
-                            aria-label="Xem chi tiết"
-                          >
-                            <EyeViewIcon className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+      {/* Bảng dữ liệu chuẩn thiết kế theo component DataTable */}
+      <div className="w-full flex-1 flex flex-col">
+        <DataTable
+          data={items}
+          columns={columns}
+          isLoading={isLoading}
+          keyExtractor={(pkg) => pkg.id}
+          onRowClick={(pkg) => onSelectPackage(pkg)}
+          onClearFilter={() => {
+            setLocalSearch('');
+            setSearch('');
+            setStatus('ALL');
+            setExpiringInDays(undefined);
+            setPage(1);
+          }}
+          rowHeightClass="h-[43px]"
+        />
       </div>
 
       {/* Phân trang chuẩn ViolationPagination */}

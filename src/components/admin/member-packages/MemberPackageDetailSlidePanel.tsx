@@ -25,7 +25,7 @@ import type {
 import type { MemberPackageStatus } from '@/types/package';
 import { MEMBER_PACKAGE_STATUS_LABELS } from '@/types/member';
 import { cn } from '@/lib/utils';
-import { Tabs } from '@/components/ui';
+import { Badge, DataTable, type ColumnDef, Tabs } from '@/components/ui';
 
 interface MemberPackageDetailSlidePanelProps {
   packageId: string | null;
@@ -150,7 +150,81 @@ export function MemberPackageDetailSlidePanel({
 
   const durationText = pkg
     ? `${formatDate(pkg.startDate)} → ${formatDate(pkg.endDate)}`
-    : '—';
+    : 'Chưa chọn';
+
+  const invoiceColumns: ColumnDef<AdminMemberPackageInvoiceDto>[] = [
+    {
+      key: 'invoiceNumber',
+      header: 'Mã hóa đơn',
+      width: 'w-[18%]',
+      className: 'whitespace-nowrap',
+      render: (inv) => (
+        <span className="font-semibold text-[13px] text-[#064343]">
+          {inv.invoiceNumber}
+        </span>
+      ),
+    },
+    {
+      key: 'referenceType',
+      header: 'Loại biên lai',
+      width: 'w-[18%]',
+      render: (inv) => (
+        <span className="text-[13px] text-[#202939]">
+          {inv.referenceType === 'PACKAGE' ? 'Đăng ký gói tập' : inv.referenceType}
+        </span>
+      ),
+    },
+    {
+      key: 'amount',
+      header: 'Số tiền',
+      width: 'w-[16%]',
+      className: 'whitespace-nowrap',
+      render: (inv) => (
+        <span className="font-bold text-[13px] text-[#202939]">
+          {formatVND(inv.amount)}
+        </span>
+      ),
+    },
+    {
+      key: 'paymentMethod',
+      header: 'Phương thức',
+      width: 'w-[18%]',
+      render: (inv) => (
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11.5px] font-medium bg-slate-100 text-slate-700">
+          {inv.paymentMethod === 'VIETQR' ? 'Chuyển khoản QR' : 'Tiền mặt tại quầy'}
+        </span>
+      ),
+    },
+    {
+      key: 'paidAt',
+      header: 'Thời gian',
+      width: 'w-[16%]',
+      className: 'whitespace-nowrap',
+      render: (inv) => (
+        <span className="text-[12.5px] text-[#64748B]">
+          {inv.paidAt ? formatDateTime(inv.paidAt) : formatDateTime(inv.issuedAt)}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      width: 'w-[14%]',
+      align: 'center',
+      className: 'whitespace-nowrap',
+      render: (inv) => {
+        const isPaid = inv.status === 'PAID';
+        return (
+          <Badge
+            variant={isPaid ? 'active' : 'inactive'}
+            className="text-[11.5px] font-medium leading-[16px] px-2.5 py-[2px] rounded-[6px]"
+          >
+            {isPaid ? 'Đã thanh toán' : inv.status}
+          </Badge>
+        );
+      },
+    },
+  ];
 
   return (
     <div
@@ -341,68 +415,26 @@ export function MemberPackageDetailSlidePanel({
               </div>
             </div>
           ) : activeTab === 'invoices' ? (
-            <div className="space-y-5">
-              <div className="border-b border-[#F1F5F9] pb-2.5 mb-4">
+            <div className="space-y-4">
+              <div className="border-b border-[#F1F5F9] pb-2.5 mb-2">
                 <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   DANH SÁCH HÓA ĐƠN &amp; BIÊN LAI THANH TOÁN ({invoices.length})
                 </h4>
               </div>
 
-              {invoices.length === 0 ? (
-                <div className="bg-slate-50 rounded-[10px] p-8 text-center text-[#64748B] border border-[#E2E8F0]">
-                  Chưa có lịch sử hóa đơn nào cho hợp đồng này.
-                </div>
-              ) : (
-                <div className="border border-[#E2E8F0] rounded-[8px] overflow-hidden">
-                  <table className="w-full text-left border-collapse text-[13px]">
-                    <thead>
-                      <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold text-[12px] uppercase">
-                        <th className="py-3 px-4">Mã hóa đơn</th>
-                        <th className="py-3 px-4">Loại biên lai</th>
-                        <th className="py-3 px-4">Số tiền</th>
-                        <th className="py-3 px-4">Phương thức</th>
-                        <th className="py-3 px-4">Thời gian</th>
-                        <th className="py-3 px-4 text-center">Trạng thái</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#F1F5F9] bg-white">
-                      {invoices.map((inv) => (
-                        <tr key={inv.invoiceId} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-4 font-semibold text-[#064343]">
-                            {inv.invoiceNumber}
-                          </td>
-                          <td className="py-3 px-4 text-[#202939]">
-                            {inv.referenceType === 'PACKAGE' ? 'Đăng ký gói tập' : inv.referenceType}
-                          </td>
-                          <td className="py-3 px-4 font-bold text-[#202939]">
-                            {formatVND(inv.amount)}
-                          </td>
-                          <td className="py-3 px-4">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11.5px] font-medium bg-slate-100 text-slate-700">
-                              {inv.paymentMethod === 'VIETQR' ? 'Chuyển khoản QR' : 'Tiền mặt tại quầy'}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-[#64748B]">
-                            {inv.paidAt ? formatDateTime(inv.paidAt) : formatDateTime(inv.issuedAt)}
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <span
-                              className={cn(
-                                'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold',
-                                inv.status === 'PAID'
-                                  ? 'bg-[#00D084]/15 text-[#00875A]'
-                                  : 'bg-amber-100 text-amber-800'
-                              )}
-                            >
-                              {inv.status === 'PAID' ? 'ĐÃ THANH TOÁN' : inv.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <div className="w-full">
+                <DataTable<AdminMemberPackageInvoiceDto>
+                  columns={invoiceColumns}
+                  data={invoices}
+                  keyExtractor={(inv) => inv.invoiceId}
+                  rowHeightClass="h-[43px]"
+                  emptyState={
+                    <div className="bg-slate-50 rounded-[10px] p-8 text-center text-[#64748B] border border-[#E2E8F0]">
+                      Chưa có lịch sử hóa đơn nào cho hợp đồng này.
+                    </div>
+                  }
+                />
+              </div>
             </div>
           ) : (
             <div className="space-y-6">
