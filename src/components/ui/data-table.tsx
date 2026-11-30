@@ -24,8 +24,10 @@ export interface DataTableProps<T> {
   emptyState?: React.ReactNode;
   onClearFilter?: () => void;
   className?: string;
+  tableClassName?: string;
   skeletonRowCount?: number;
   rowHeightClass?: string;
+  onRowClick?: (item: T, index: number) => void;
 }
 
 export function DataTable<T>({
@@ -36,8 +38,10 @@ export function DataTable<T>({
   emptyState,
   onClearFilter,
   className,
+  tableClassName,
   skeletonRowCount = 6,
   rowHeightClass = 'h-[43px]',
+  onRowClick,
 }: DataTableProps<T>) {
   if (isLoading) {
     return (
@@ -66,7 +70,7 @@ export function DataTable<T>({
 
   return (
     <div className={cn('w-full overflow-x-auto', className)}>
-      <table className="w-full min-w-[920px] text-left border-separate border-spacing-y-[4px] table-fixed">
+      <table className={cn('w-full text-left border-separate border-spacing-y-[4px] table-fixed', tableClassName || 'min-w-[920px]')}>
         <thead>
           <tr className="bg-white">
             {columns.map((col, idx) => {
@@ -94,7 +98,12 @@ export function DataTable<T>({
             return (
               <tr
                 key={rowKey}
-                className={cn('bg-[#F0F5F5] transition-colors hover:bg-[#E3EDED] group', rowHeightClass)}
+                onClick={onRowClick ? () => onRowClick(item, itemIdx) : undefined}
+                className={cn(
+                  'bg-[#F0F5F5] transition-colors hover:bg-[#E3EDED] group',
+                  onRowClick && 'cursor-pointer',
+                  rowHeightClass
+                )}
               >
                 {columns.map((col, colIdx) => {
                   const isFirst = colIdx === 0;

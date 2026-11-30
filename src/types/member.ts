@@ -54,6 +54,15 @@ export interface MemberPackageDetail {
   freezeReason?: string | null;
   transferredToMemberId?: string | null;
   transferredToMemberName?: string | null;
+  trainerId?: string | null;
+  trainerName?: string | null;
+  contractNumber?: string | null;
+  lastTicketCode?: string | null;
+  salesEmployeeName?: string | null;
+  freezeFee?: number | null;
+  transferFee?: number | null;
+  feePayer?: string | null;
+  note?: string | null;
   createdDate: string;
   paymentInfo?: PaymentGatewayInfo | null;
 }
@@ -124,6 +133,22 @@ export interface RegisterPackageRequest {
   price: number;
   paymentMethod: string;
   note?: string;
+  trainerId?: string;
+  contractNumber?: string;
+  contractDate?: string;
+  discountPercent?: number;
+  discountAmount?: number;
+  bonusMonths?: number;
+  bonusDays?: number;
+  bonusSessions?: number;
+  couponCode?: string;
+  promotionName?: string;
+  applyVat?: boolean;
+  vatPercent?: number;
+  salesEmployeeId?: string;
+  creatorEmployeeId?: string;
+  customerSignedDate?: string;
+  terms?: string;
 }
 
 export interface RenewPackageRequest {
@@ -133,12 +158,23 @@ export interface RenewPackageRequest {
   price: number;
   paymentMethod?: string;
   note?: string;
+  ticketCode?: string;
+  renewalType?: 'FROM_OLD_EXPIRY' | 'FROM_TODAY' | string;
+  extensionMonths?: number;
+  extensionDate?: string;
+  discountPercent?: number;
+  discountAmount?: number;
+  salesEmployeeId?: string;
 }
 
 export interface FreezePackageRequest {
   freezeDays: number;
-  reason: string;
+  reason?: string;
   note?: string;
+  ticketCode?: string;
+  freezeStartDate?: string;
+  freezeFee?: number;
+  paymentMethod?: string;
 }
 
 export interface TransferPackageRequest {
@@ -146,6 +182,10 @@ export interface TransferPackageRequest {
   transferFee?: number;
   paymentMethod?: string;
   note?: string;
+  ticketCode?: string;
+  newContractNumber?: string;
+  transferDate?: string;
+  feePayer?: 'RECIPIENT' | 'SENDER' | string;
 }
 
 export interface MemberQueryParams extends PaginationParams {

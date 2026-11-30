@@ -184,11 +184,19 @@ export const ENDPOINTS = {
     packages:     (id: string) => `${V1}/admin/members/${id}/packages`,
     registerPackage: (id: string) => `${V1}/admin/members/${id}/packages/register`,
     renew:        (id: string) => `${V1}/admin/members/${id}/packages/renew`,
+    freeze:       (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/freeze`,
     suspend:      (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/suspend`,
     reinstate:    (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/reinstate`,
+    activate:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/activate`,
+    cancelPackage:(id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancel`,
     transfer:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/transfer`,
     checkins:     (id: string) => `${V1}/admin/members/${id}/checkin-history`,
     transactions: (id: string) => `${V1}/admin/members/${id}/transactions`,
+  },
+
+  adminMemberPackages: {
+    list:         `${V1}/admin/member-packages`,
+    byId:         (id: string) => `${V1}/admin/member-packages/${id}`,
   },
 
   adminSchedules: {

@@ -188,7 +188,7 @@ export function ReceiptDetailSlidePanel({
                 onCancelInvoice(invoice);
                 onClose();
               }}
-              className="h-[40px] px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] rounded-[10px] text-[13.5px] font-medium text-[#202939] transition-colors cursor-pointer flex items-center justify-center"
+              className="h-[40px] px-5 bg-white hover:bg-slate-50 border border-[#CDD5DF] rounded-[10px] text-[13.5px] font-medium text-[#202939] transition-colors cursor-pointer flex items-center justify-center"
             >
               <span>Hủy giao dịch</span>
             </button>

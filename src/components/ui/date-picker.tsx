@@ -8,7 +8,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 
 interface DatePickerProps {
-  value?: string; // Format: YYYY-MM-DD
+  value?: string;
   onChange: (value: string) => void;
   placeholder?: string;
   disabled?: boolean;
@@ -81,7 +81,6 @@ export function DatePicker({
   const [open, setOpen] = React.useState(false);
   const isError = Boolean(hasError || error);
 
-  // Parse YYYY-MM-DD string to Date object
   const selectedDate = React.useMemo(() => {
     if (!value) return undefined;
     const parts = value.split('-');
@@ -113,7 +112,6 @@ export function DatePicker({
     setOpen(false);
   };
 
-  // Format display text DD/MM/YYYY
   const displayValue = React.useMemo(() => {
     if (!selectedDate) return '';
     const day = String(selectedDate.getDate()).padStart(2, '0');
@@ -144,12 +142,12 @@ export function DatePicker({
             onFocus?.();
           }}
           className={cn(
-            'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-2xs transition-colors focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:border-[#E2E8F0] disabled:text-[#94A3B8] disabled:opacity-60 disabled:select-none',
+            'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:border-[#E2E8F0] disabled:text-[#94A3B8] disabled:opacity-60 disabled:select-none',
             isError
               ? 'border-[#EE464C] bg-[#FFF5F5] hover:border-[#EE464C] focus:border-[#EE464C]'
               : 'border-[#E2E8F0] bg-slate-50 hover:border-[#064343] focus:border-[#064343] focus:bg-white',
             open && !isError && 'border-[#064343] bg-white ring-1 ring-[#064343]',
-            open && isError && 'border-[#EE464C] ring-1 ring-[#EE464C]',
+            open && isError && 'border-[#EE464C] bg-[#FFF5F5]',
             className
           )}
         >
@@ -173,13 +171,12 @@ export function DatePicker({
 
       <PopoverContent
         align="start"
-        side="bottom"
-        sideOffset={6}
-        avoidCollisions={false}
+        sideOffset={4}
+        collisionPadding={12}
         onCloseAutoFocus={(e) => {
           e.preventDefault();
         }}
-        className="w-[var(--radix-popover-trigger-width)] min-w-[280px] p-3.5 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
+        className="w-[280px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg z-50 overflow-hidden"
       >
         <Calendar
           mode="single"
@@ -202,7 +199,7 @@ export function DatePicker({
           }}
         />
 
-        <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-xs px-1">
+        <div className="pt-2 pb-1 px-2 border-t border-slate-100 flex items-center justify-between text-xs">
           {(!minDate || (() => {
             const now = new Date();
             now.setHours(0, 0, 0, 0);

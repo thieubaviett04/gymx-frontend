@@ -18,3 +18,4 @@ export type * from './revenue';
 export type * from './schedule';
 export type * from './pos';
 export type * from './payment';
+export type * from './memberPackage';
