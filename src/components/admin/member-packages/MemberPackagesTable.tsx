@@ -5,11 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Search,
   X,
-  Loader2,
   RefreshCw,
   CheckCircle2,
-  Clock,
-  Sparkles,
 } from 'lucide-react';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
@@ -20,7 +17,6 @@ import type {
 } from '@/types/memberPackage';
 import type { MemberPackageStatus } from '@/types/package';
 import { MEMBER_PACKAGE_STATUS_LABELS } from '@/types/member';
-import { cn } from '@/lib/utils';
 import {
   Badge,
   DataTable,
@@ -31,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
   EyeViewIcon,
+  TrashBinIcon,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 
@@ -49,6 +46,7 @@ const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string
   { value: 'ALL', label: 'Tất cả trạng thái' },
   { value: 'ACTIVE', label: 'Đang hiệu lực' },
   { value: 'PENDING_PAYMENT', label: 'Chờ thanh toán' },
+  { value: 'PENDING', label: 'Chưa kích hoạt' },
   { value: 'SUSPENDED', label: 'Đang bảo lưu' },
   { value: 'EXPIRED', label: 'Đã hết hạn' },
   { value: 'TRANSFERRED_OUT', label: 'Đã chuyển nhượng' },
@@ -59,7 +57,6 @@ export function MemberPackagesTable({
   title = 'Danh sách hợp đồng',
   subtitle = 'Danh sách các hợp đồng và gói tập của hội viên trong hệ thống',
   initialStatus = 'ALL',
-  initialExpiringInDays,
   fixedStatus = false,
   onSelectPackage,
   onQuickAction,
@@ -68,11 +65,9 @@ export function MemberPackagesTable({
   const [search, setSearch] = useState('');
   const [localSearch, setLocalSearch] = useState('');
   const [status, setStatus] = useState<MemberPackageStatus | 'ALL'>(initialStatus);
-  const [expiringInDays, setExpiringInDays] = useState<number | undefined>(initialExpiringInDays);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(localSearch);
@@ -84,7 +79,6 @@ export function MemberPackagesTable({
   const queryParams: AdminMemberPackageQueryParams = {
     search: search.trim() || undefined,
     status: status !== 'ALL' ? status : undefined,
-    expiringInDays: expiringInDays,
     page,
     pageSize,
   };
@@ -113,14 +107,47 @@ export function MemberPackagesTable({
 
   const totalPages = Math.ceil(totalCount / pageSize) || 1;
 
-  const getStatusBadge = (statusValue: MemberPackageStatus, daysRemaining?: number | null) => {
+  const hasActiveFilter = Boolean(localSearch.trim() || (status !== 'ALL' && !fixedStatus));
+
+  const handleResetFilters = () => {
+    setLocalSearch('');
+    setSearch('');
+    if (!fixedStatus) {
+      setStatus('ALL');
+    }
+    setPage(1);
+  };
+
+  const isFutureStartDate = (startDate?: string | null) => {
+    if (!startDate) return false;
+    const target = new Date(startDate);
+    target.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return target.getTime() > today.getTime();
+  };
+
+  const getStatusBadge = (statusValue: MemberPackageStatus, daysRemaining?: number | null, startDate?: string | null) => {
+    if (
+      statusValue === 'PENDING' ||
+      (statusValue === 'ACTIVE' && isFutureStartDate(startDate))
+    ) {
+      return (
+        <Badge
+          variant="upcoming"
+          className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+        >
+          Chưa kích hoạt
+        </Badge>
+      );
+    }
     switch (statusValue) {
       case 'ACTIVE':
         if (daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0) {
           return (
             <Badge
-              variant="inactive"
-              className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+              variant="upcoming"
+              className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
             >
               Sắp hết hạn ({daysRemaining}d)
             </Badge>
@@ -129,7 +156,7 @@ export function MemberPackagesTable({
         return (
           <Badge
             variant="active"
-            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             Đang hiệu lực
           </Badge>
@@ -138,7 +165,7 @@ export function MemberPackagesTable({
         return (
           <Badge
             variant="inactive"
-            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             Chờ thanh toán
           </Badge>
@@ -147,7 +174,7 @@ export function MemberPackagesTable({
         return (
           <Badge
             variant="processing"
-            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             Đang bảo lưu
           </Badge>
@@ -156,7 +183,7 @@ export function MemberPackagesTable({
         return (
           <Badge
             variant="muted"
-            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             Đã hết hạn
           </Badge>
@@ -165,7 +192,7 @@ export function MemberPackagesTable({
         return (
           <Badge
             variant="planning"
-            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             Đã chuyển nhượng
           </Badge>
@@ -174,7 +201,7 @@ export function MemberPackagesTable({
         return (
           <Badge
             variant="destructive"
-            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             Đã hủy
           </Badge>
@@ -183,7 +210,7 @@ export function MemberPackagesTable({
         return (
           <Badge
             variant="secondary"
-            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
+            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             {MEMBER_PACKAGE_STATUS_LABELS[statusValue] || statusValue}
           </Badge>
@@ -196,36 +223,57 @@ export function MemberPackagesTable({
       key: 'stt',
       header: 'STT',
       width: 'w-[4%]',
-      render: (_: unknown, idx: number) => (page - 1) * pageSize + idx + 1,
+      render: (_: unknown, idx: number) => (
+        <span className="text-[13px] font-normal text-[#202939]">
+          {(page - 1) * pageSize + idx + 1}
+        </span>
+      ),
     },
     {
       key: 'contractNumber',
       header: 'Mã hợp đồng',
-      width: 'w-[12%]',
+      width: 'w-[9%]',
       className: 'whitespace-nowrap',
+      pr: 'pr-3',
       render: (pkg) => (
-        <span className="font-semibold text-[13px] text-[#064343]">
+        <span
+          className="text-[13px] font-normal text-[#202939] truncate block"
+          title={pkg.contractNumber || pkg.packageCode || ''}
+        >
           {pkg.contractNumber || pkg.packageCode || pkg.id.slice(0, 8).toUpperCase()}
         </span>
       ),
     },
     {
-      key: 'memberName',
-      header: 'Hội viên',
-      width: 'w-[18%]',
-      truncate: true,
-      pr: 'pr-4',
+      key: 'memberCode',
+      header: 'Mã hội viên',
+      width: 'w-[8%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
       render: (pkg) => (
-        <div className="flex items-center gap-[10px]">
+        <span className="text-[13px] font-normal text-[#202939] truncate block" title={pkg.memberCode}>
+          {pkg.memberCode}
+        </span>
+      ),
+    },
+    {
+      key: 'memberName',
+      header: 'Tên hội viên',
+      width: 'w-[12%]',
+      truncate: true,
+      pr: 'pr-3',
+      render: (pkg) => (
+        <div className="flex items-center gap-[10px] min-w-0">
           <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
             <span className="font-semibold text-xs text-[#064343]">
-              {pkg.memberName?.charAt(0)?.toUpperCase() || 'H'}
+              {pkg.memberName?.trim()?.charAt(0)?.toUpperCase() || 'H'}
             </span>
           </div>
           <button
             type="button"
             onClick={() => onSelectPackage(pkg)}
-            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[13.5px]"
+            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[13px] 2xl:text-[13.5px]"
+            title={pkg.memberName}
           >
             {pkg.memberName}
           </button>
@@ -233,55 +281,73 @@ export function MemberPackagesTable({
       ),
     },
     {
+      key: 'memberPhone',
+      header: 'Số điện thoại',
+      width: 'w-[8%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
+      render: (pkg) => (
+        <span className="text-[13px] font-normal text-[#202939]">
+          {pkg.memberPhone || '—'}
+        </span>
+      ),
+    },
+    {
       key: 'packageName',
       header: 'Gói tập',
-      width: 'w-[16%]',
+      width: 'w-[12%]',
       truncate: true,
       pr: 'pr-3',
       render: (pkg) => (
-        <div className="min-w-0">
-          <span className="font-medium text-[#202939] text-[13px] truncate block" title={pkg.packageName}>
-            {pkg.packageName}
-          </span>
-          <span className="text-[11.5px] text-[#64748B] truncate block">
-            {pkg.categoryName || pkg.packageCode}
-          </span>
-        </div>
+        <span className="font-normal text-[#202939] text-[13px] truncate block" title={pkg.packageName}>
+          {pkg.packageName}
+        </span>
       ),
     },
     {
       key: 'trainerName',
       header: 'PT phụ trách',
-      width: 'w-[13%]',
+      width: 'w-[8%]',
       className: 'whitespace-nowrap',
-      render: (pkg) =>
-        pkg.trainerName ? (
-          <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-medium text-[12px]">
-            {pkg.trainerName}
-          </span>
-        ) : (
-          <span className="text-slate-400 text-[12.5px]">Chưa chọn</span>
-        ),
+      pr: 'pr-3',
+      render: (pkg) => (
+        <span className="text-[13px] font-normal text-[#202939] truncate block" title={pkg.trainerName || ''}>
+          {pkg.trainerName || '—'}
+        </span>
+      ),
     },
     {
-      key: 'validity',
-      header: 'Thời gian hiệu lực',
-      width: 'w-[13%]',
+      key: 'startDate',
+      header: 'Ngày bắt đầu',
+      width: 'w-[8%]',
       className: 'whitespace-nowrap',
+      pr: 'pr-3',
       render: (pkg) => (
-        <div className="text-[12.5px] text-[#202939] leading-tight">
-          <p>{formatDate(pkg.startDate)}</p>
-          <p className="text-[11px] text-[#64748B]">đến {formatDate(pkg.endDate)}</p>
-        </div>
+        <span className="text-[13px] font-normal text-[#202939]">
+          {formatDate(pkg.startDate)}
+        </span>
+      ),
+    },
+    {
+      key: 'endDate',
+      header: 'Ngày kết thúc',
+      width: 'w-[8%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
+      render: (pkg) => (
+        <span className="text-[13px] font-normal text-[#202939]">
+          {formatDate(pkg.endDate)}
+        </span>
       ),
     },
     {
       key: 'price',
-      header: 'Giá tiền',
-      width: 'w-[11%]',
+      header: 'Giá trị HĐ',
+      width: 'w-[8%]',
       className: 'whitespace-nowrap',
+      pr: 'pr-3',
       render: (pkg) => (
-        <span className="font-semibold text-[#064343]">
+        <span className="font-medium text-[13px] text-[#202939]">
           {formatVND(pkg.price)}
         </span>
       ),
@@ -290,15 +356,14 @@ export function MemberPackagesTable({
       key: 'status',
       header: 'Trạng thái',
       width: 'w-[11%]',
-      align: 'center',
       className: 'whitespace-nowrap',
-      render: (pkg) => getStatusBadge(pkg.status, pkg.daysRemaining),
+      render: (pkg) => getStatusBadge(pkg.status, pkg.daysRemaining, pkg.startDate),
     },
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[8%]',
-      headerClassName: 'text-left pl-[15px]',
+      width: 'w-[4%]',
+      headerClassName: 'text-left pl-[10px]',
       render: (pkg) => (
         <div className="flex items-center gap-[10px]" onClick={(e) => e.stopPropagation()}>
           {quickActionType === 'renew' && onQuickAction && pkg.status === 'ACTIVE' && (
@@ -341,10 +406,8 @@ export function MemberPackagesTable({
 
   return (
     <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden">
-      {/* Vạch chỉ báo xanh bên trái chuẩn thiết kế vi phạm */}
       <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
 
-      {/* Header & Thanh lọc Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
         <div>
           <div className="flex items-center">
@@ -358,7 +421,6 @@ export function MemberPackagesTable({
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 w-full lg:w-auto">
-          {/* Ô tìm kiếm */}
           <div className="relative w-full sm:w-[240px] md:w-[280px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
             <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
@@ -383,7 +445,6 @@ export function MemberPackagesTable({
             )}
           </div>
 
-          {/* Lọc trạng thái */}
           {!fixedStatus && (
             <Select
               value={status}
@@ -405,27 +466,20 @@ export function MemberPackagesTable({
             </Select>
           )}
 
-          {/* Nút lọc nhanh sắp hết hạn */}
-          <button
-            type="button"
-            onClick={() => {
-              setExpiringInDays((prev) => (prev ? undefined : 14));
-              setPage(1);
-            }}
-            className={cn(
-              'h-[48px] px-4 rounded-[8px] text-[13.5px] font-medium border transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shadow-2xs',
-              expiringInDays
-                ? 'bg-amber-50 border-amber-300 text-amber-800 font-semibold'
-                : 'bg-slate-50 border-slate-200 text-[#2F3D50] hover:bg-slate-100'
-            )}
-          >
-            <Clock className="w-4 h-4 text-amber-600" />
-            <span>Sắp hết hạn (14 ngày)</span>
-          </button>
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="h-[48px] px-5 min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              title="Xóa bộ lọc"
+            >
+              <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+              <span>Xóa bộ lọc</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Bảng dữ liệu chuẩn thiết kế theo component DataTable */}
       <div className="w-full flex-1 flex flex-col">
         <DataTable
           data={items}
@@ -433,18 +487,12 @@ export function MemberPackagesTable({
           isLoading={isLoading}
           keyExtractor={(pkg) => pkg.id}
           onRowClick={(pkg) => onSelectPackage(pkg)}
-          onClearFilter={() => {
-            setLocalSearch('');
-            setSearch('');
-            setStatus('ALL');
-            setExpiringInDays(undefined);
-            setPage(1);
-          }}
+          onClearFilter={handleResetFilters}
           rowHeightClass="h-[43px]"
+          tableClassName="w-full"
         />
       </div>
 
-      {/* Phân trang chuẩn ViolationPagination */}
       <ViolationPagination
         pageIndex={page}
         pageSize={pageSize}

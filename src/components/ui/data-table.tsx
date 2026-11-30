@@ -24,6 +24,7 @@ export interface DataTableProps<T> {
   emptyState?: React.ReactNode;
   onClearFilter?: () => void;
   className?: string;
+  tableClassName?: string;
   skeletonRowCount?: number;
   rowHeightClass?: string;
   onRowClick?: (item: T, index: number) => void;
@@ -37,6 +38,7 @@ export function DataTable<T>({
   emptyState,
   onClearFilter,
   className,
+  tableClassName,
   skeletonRowCount = 6,
   rowHeightClass = 'h-[43px]',
   onRowClick,
@@ -68,7 +70,7 @@ export function DataTable<T>({
 
   return (
     <div className={cn('w-full overflow-x-auto', className)}>
-      <table className="w-full min-w-[920px] text-left border-separate border-spacing-y-[4px] table-fixed">
+      <table className={cn('w-full text-left border-separate border-spacing-y-[4px] table-fixed', tableClassName || 'min-w-[920px]')}>
         <thead>
           <tr className="bg-white">
             {columns.map((col, idx) => {

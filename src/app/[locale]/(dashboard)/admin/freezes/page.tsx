@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/routing';
 import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, PauseCircle, PlusCircle } from 'lucide-react';
 import {
@@ -15,6 +16,7 @@ import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 
 export default function FreezesPage() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const initialTab = searchParams.get('tab') === 'list' ? 'list' : 'form';
@@ -89,7 +91,6 @@ export default function FreezesPage() {
         )}
       </div>
 
-      {/* Màn Chi tiết Hợp đồng / Gói tập chuẩn Figma 1532:10845 */}
       <MemberPackageDetailSlidePanel
         packageId={selectedDetailPackageId}
         isOpen={Boolean(selectedDetailPackageId)}

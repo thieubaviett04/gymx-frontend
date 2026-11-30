@@ -69,9 +69,33 @@ export const adminMemberPackageService = {
       {}
     ),
 
+  activatePackage: (memberId: string, packageId: string) =>
+    apiClient.patch<unknown, ApiResponse<MemberPackageDetail>>(
+      ENDPOINTS.adminMembers.activate(memberId, packageId),
+      {}
+    ),
+
+  cancelPackage: (memberId: string, packageId: string, reason?: string) =>
+    apiClient.patch<unknown, ApiResponse<boolean>>(
+      ENDPOINTS.adminMembers.cancelPackage(memberId, packageId),
+      { reason }
+    ),
+
   transferPackage: (memberId: string, packageId: string, payload: TransferPackageRequest) =>
     apiClient.post<unknown, ApiResponse<MemberPackageDetail>>(
       ENDPOINTS.adminMembers.transfer(memberId, packageId),
+      payload
+    ),
+
+  updatePackage: (memberId: string, packageId: string, payload: Record<string, unknown>) =>
+    apiClient.put<unknown, ApiResponse<MemberPackageDetail>>(
+      `${ENDPOINTS.adminMembers.list}/${memberId}/packages/${packageId}`,
+      payload
+    ),
+
+  payPackage: (memberId: string, packageId: string, payload: Record<string, unknown>) =>
+    apiClient.post<unknown, ApiResponse<MemberPackageDetail>>(
+      `${ENDPOINTS.adminMembers.list}/${memberId}/packages/${packageId}/pay`,
       payload
     ),
 };

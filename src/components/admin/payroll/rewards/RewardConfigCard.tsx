@@ -122,20 +122,22 @@ export function RewardConfigCard({
       <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#F1F5F9]">
-        <div className="flex items-center sm:-translate-y-[5px]">
-          <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-            Khen thưởng
-          </h2>
+        <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
+          <div className="flex items-center sm:-translate-y-[5px]">
+            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+              Khen thưởng
+            </h2>
+          </div>
+
+          {statsText && (
+            <div className="flex items-center gap-3 sm:gap-4 sm:-translate-y-[5px]">
+              <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
+              {statsText}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 ml-auto sm:ml-0 flex-wrap">
-          {statsText && (
-            <div className="flex items-center gap-3 sm:gap-4">
-              {statsText}
-              <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
-            </div>
-          )}
-
           <div className="flex items-center gap-2.5 ml-auto sm:ml-0">
             <button
               type="button"

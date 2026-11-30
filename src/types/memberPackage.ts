@@ -33,6 +33,9 @@ export interface AdminMemberPackageSummaryDto {
   discountAmount?: number;
   bonusMonths?: number;
   bonusDays?: number;
+  bonusSessions?: number;
+  couponCode?: string | null;
+  promotionName?: string | null;
   salesEmployeeId?: string | null;
   salesEmployeeName?: string | null;
   customerSignedDate?: string | null;
@@ -46,8 +49,112 @@ export interface AdminMemberPackageSummaryDto {
   createdDate: string;
 }
 
+export interface MemberPackageTrainerItemDto {
+  trainerId: string;
+  trainerName: string;
+  isPrimary: boolean;
+}
+
+export interface MemberPackageCompanyInvoiceDto {
+  taxCode?: string | null;
+  companyName?: string | null;
+  address?: string | null;
+  email?: string | null;
+}
+
+export interface MemberPackageFreezeLifecycleDto {
+  activatedAt?: string | null;
+  expiredAt?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  cancelledByName?: string | null;
+  freezeCount: number;
+  totalFreezeDays: number;
+  updatedAt?: string | null;
+}
+
+export interface MemberPackageFreezeHistoryItemDto {
+  id: string;
+  freezeNumber: number;
+  freezeStartDate: string;
+  resumeDate: string;
+  actualResumeDate?: string | null;
+  freezeDays: number;
+  freezeFee: number;
+  receiptCode?: string | null;
+  reason?: string | null;
+  note?: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface MemberPackageRenewalHistoryItemDto {
+  id: string;
+  renewalNumber: number;
+  previousEndDate: string;
+  newEndDate: string;
+  addedMonths: number;
+  addedDays: number;
+  addedSessions: number;
+  renewalFee: number;
+  receiptCode?: string | null;
+  note?: string | null;
+  createdByName?: string | null;
+  createdAt: string;
+}
+
+export interface MemberPackagePaymentSummaryDto {
+  totalPaid: number;
+  remainingDebt: number;
+  paymentStatus: string;
+  packagePrice: number;
+  unitPricePerSession?: number | null;
+  vatAmount: number;
+  lastPaymentDate?: string | null;
+}
+
+export interface MemberPackageUsageBenefitsDto {
+  packageMode: string;
+  packageUnit: string;
+  contractMonths: number;
+  contractSessions?: number | null;
+  contractDays: number;
+  applicableDays: string;
+  applicableAreas: string;
+  applicableTimeSlots: string;
+  applicableBranches: string;
+  services: string[];
+  benefits: string[];
+}
+
+export interface MemberPackageContractHistorySummaryDto {
+  contractDate?: string | null;
+  customerSignedDate?: string | null;
+  registeredAt: string;
+  expectedStartDate?: string | null;
+  signStatus: string;
+}
+
+export interface MemberPackageCheckinItemDto {
+  id: string;
+  memberCode: string;
+  memberName: string;
+  checkinDate: string;
+  branchName?: string | null;
+  checkinTime: string;
+  checkoutTime?: string | null;
+  status: string;
+  type: string;
+  trainerName?: string | null;
+  method: string;
+  deductedSessions: number;
+  isValid: boolean;
+  note?: string | null;
+}
+
 export interface AdminMemberPackageInvoiceDto {
-  invoiceId: string;
+  id?: string;
+  invoiceId?: string;
   invoiceNumber: string;
   referenceType: 'PACKAGE' | 'PT_SESSION' | 'DAY_TICKET' | 'GENERAL' | string;
   amount: number;
@@ -55,11 +162,34 @@ export interface AdminMemberPackageInvoiceDto {
   paymentMethod: 'CASH' | 'VIETQR' | string;
   issuedAt: string;
   paidAt: string | null;
+  paymentNumber?: number;
+  paymentType?: string;
+  branchName?: string | null;
+  salesEmployeeName?: string | null;
+  note?: string | null;
 }
 
 export interface AdminMemberPackageDetailDto {
   package: AdminMemberPackageSummaryDto;
   invoices: AdminMemberPackageInvoiceDto[];
+  memberDateOfBirth?: string | null;
+  branchName?: string | null;
+  packageType?: string;
+  effectiveEndDate?: string | null;
+  vatPercent?: number;
+  vatAmount?: number;
+  totalAmountWithVat?: number;
+  totalPaid?: number;
+  remainingDebt?: number;
+  companyInvoice?: MemberPackageCompanyInvoiceDto | null;
+  assistantTrainers?: MemberPackageTrainerItemDto[] | null;
+  freezeLifecycle?: MemberPackageFreezeLifecycleDto | null;
+  freezeHistory?: MemberPackageFreezeHistoryItemDto[] | null;
+  renewalHistory?: MemberPackageRenewalHistoryItemDto[] | null;
+  paymentSummary?: MemberPackagePaymentSummaryDto | null;
+  usageBenefits?: MemberPackageUsageBenefitsDto | null;
+  contractHistorySummary?: MemberPackageContractHistorySummaryDto | null;
+  checkinHistory?: MemberPackageCheckinItemDto[] | null;
 }
 
 export interface AdminMemberPackageQueryParams {
@@ -92,7 +222,13 @@ export interface PackageRegisterFormPayload {
   discountAmount?: number;
   bonusMonths?: number;
   bonusDays?: number;
+  bonusSessions?: number;
+  couponCode?: string;
+  promotionName?: string;
+  applyVat?: boolean;
+  vatPercent?: number;
   salesEmployeeId?: string;
+  creatorEmployeeId?: string;
   customerSignedDate?: string;
   terms?: string;
 }

@@ -349,3 +349,204 @@ export function RewardGiftIcon({
     </svg>
   );
 }
+
+export function ContractReloadIcon({
+  className,
+  color = 'currentColor',
+  size = 20,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <path
+        d="M3.6598 1.26246C4.07158 1.29754 4.37697 1.65979 4.34189 2.07158L4.26025 3.03003C5.71152 1.83397 7.54918 1.08033 9.57311 0.988843C14.5385 0.764404 18.7457 4.60771 18.9702 9.57311C19.0698 11.7767 18.3673 13.8328 17.1217 15.4558C16.8701 15.7836 16.4003 15.8454 16.0725 15.5938C15.7446 15.3422 15.6828 14.8724 15.9344 14.5446C16.9734 13.1909 17.5582 11.479 17.4751 9.64069C17.288 5.501 13.7804 2.29681 9.64069 2.48392C7.88657 2.56321 6.30059 3.23819 5.06887 4.30586L6.21336 4.28381C6.62656 4.27585 6.96798 4.60436 6.97594 5.01756C6.98391 5.43076 6.65539 5.77218 6.24219 5.78014L3.34838 5.83589C3.13641 5.83998 2.93265 5.75395 2.78774 5.59919C2.64283 5.44443 2.57037 5.23547 2.58836 5.02422L2.85068 1.94456C2.88576 1.53277 3.24801 1.22739 3.6598 1.26246ZM1.87861 8.23025C2.28886 8.28016 2.58098 8.65319 2.53107 9.06344C2.4813 9.47261 2.46463 9.89182 2.48391 10.3183C2.67103 14.458 6.1786 17.6622 10.3183 17.4751C11.3817 17.427 12.3816 17.1603 13.278 16.7211C13.6491 16.5393 14.0974 16.6927 14.2792 17.0639C14.4611 17.435 14.3076 17.8832 13.9365 18.0651C12.859 18.593 11.6584 18.9126 10.3859 18.9701C5.42047 19.1946 1.21327 15.3513 0.988828 10.3859C0.96579 9.87618 0.985664 9.37391 1.04541 8.88272C1.09532 8.47247 1.46835 8.18035 1.87861 8.23025Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+export function ContractLoopIcon({
+  className,
+  color = 'currentColor',
+  size = 20,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <path
+        d="M15.0526 1.04227C15.3471 0.748931 15.8246 0.748931 16.1191 1.04227L18.7791 3.69161C19.0549 3.96631 19.0749 4.40516 18.8252 4.70361L16.1652 7.88282C15.8986 8.20151 15.423 8.24457 15.1031 7.97899C14.7831 7.71341 14.7399 7.23977 15.0065 6.92108L16.6357 4.97389H7.37612C5.82896 4.97389 5.23318 4.98305 4.77193 5.13142C3.7726 5.45289 2.98926 6.23311 2.66651 7.22846C2.51754 7.68786 2.50834 8.28127 2.50834 9.82226C2.50834 10.2371 2.1707 10.5734 1.75419 10.5734C1.33769 10.5734 1.00005 10.2371 1.00005 9.82226C1.00005 9.77093 1.00003 9.72029 1.00002 9.67033C0.999708 8.3336 0.999506 7.48132 1.23122 6.76675C1.70294 5.31201 2.84782 4.17169 4.30838 3.70185C5.02581 3.47107 5.8815 3.47127 7.22357 3.47158C7.27374 3.47159 7.32458 3.4716 7.37612 3.4716H16.4251L15.0526 2.10454C14.7581 1.8112 14.7581 1.33561 15.0526 1.04227Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill={color}
+      />
+      <path
+        d="M4.94739 18.6023C4.65288 18.8956 4.17538 18.8956 3.88087 18.6023L1.22093 15.9529C0.945125 15.6782 0.925139 15.2394 1.17484 14.9409L3.83478 11.7617C4.10142 11.443 4.57696 11.4 4.89692 11.6655C5.21689 11.9311 5.26012 12.4048 4.99348 12.7235L3.36433 14.6706H12.6239C14.171 14.6706 14.7668 14.6615 15.2281 14.5131C16.2274 14.1916 17.0107 13.4114 17.3335 12.4161C17.4825 11.9567 17.4917 11.3633 17.4917 9.82226C17.4917 9.40742 17.8293 9.07112 18.2458 9.07112C18.6623 9.07112 19 9.40742 19 9.82226C19 9.8736 19 9.92424 19 9.9742C19.0003 11.3109 19.0005 12.1632 18.7688 12.8778C18.2971 14.3325 17.1522 15.4728 15.6916 15.9427C14.9742 16.1735 14.1185 16.1733 12.7764 16.173C12.7263 16.1729 12.6754 16.1729 12.6239 16.1729H3.57486L4.94739 17.54C5.2419 17.8333 5.2419 18.3089 4.94739 18.6023Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+export function ContractPauseIcon({
+  className,
+  color = 'currentColor',
+  size = 20,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <path
+        d="M11.8319 6.95369C11.4141 6.95369 11.0754 7.29236 11.0754 7.71012V12.2899C11.0754 12.7076 11.4141 13.0463 11.8319 13.0463C12.2496 13.0463 12.5883 12.7076 12.5883 12.2899V7.71012C12.5883 7.29236 12.2496 6.95369 11.8319 6.95369Z"
+        fill={color}
+      />
+      <path
+        d="M8.1681 6.95369C7.75034 6.95369 7.41168 7.29236 7.41168 7.71012V12.2899C7.41168 12.7076 7.75034 13.0463 8.1681 13.0463C8.58587 13.0463 8.92453 12.7076 8.92453 12.2899V7.71012C8.92453 7.29236 8.58587 6.95369 8.1681 6.95369Z"
+        fill={color}
+      />
+      <path
+        d="M10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1ZM2.51285 10C2.51285 5.86496 5.86496 2.51285 10 2.51285C14.135 2.51285 17.4872 5.86496 17.4872 10C17.4872 14.135 14.135 17.4872 10 17.4872C5.86496 17.4872 2.51285 14.135 2.51285 10Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+export function ContractDocumentIcon({
+  className,
+  color = 'currentColor',
+  size = 20,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <path
+        d="M6 7H12"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6 10H12"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6 13H9"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.99986 17H4.99995C3.8954 17 2.99999 16.2165 3 15.25L3.00008 4.74999C3.00008 3.7835 3.89549 3 5.00003 3H14C15.1046 3 16 3.7835 16 4.75V9.56252"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M13 13.9435L14.9548 12L17 14.0355M14.9548 12V17"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function VietQRIcon({
+  className,
+  size = 18,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <rect x="2" y="2" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="2" />
+      <rect x="4.5" y="4.5" width="3" height="3" rx="0.5" fill="currentColor" />
+      <rect x="14" y="2" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="2" />
+      <rect x="16.5" y="4.5" width="3" height="3" rx="0.5" fill="currentColor" />
+      <rect x="2" y="14" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="2" />
+      <rect x="4.5" y="16.5" width="3" height="3" rx="0.5" fill="currentColor" />
+      <path d="M14 14H17V17H14V14Z" fill="currentColor" />
+      <path d="M19 14H22V17H19V14Z" fill="currentColor" />
+      <path d="M14 19H17V22H14V19Z" fill="currentColor" />
+      <path d="M19 19H22V22H19V19Z" fill="currentColor" />
+    </svg>
+  );
+}

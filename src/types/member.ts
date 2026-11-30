@@ -140,7 +140,13 @@ export interface RegisterPackageRequest {
   discountAmount?: number;
   bonusMonths?: number;
   bonusDays?: number;
+  bonusSessions?: number;
+  couponCode?: string;
+  promotionName?: string;
+  applyVat?: boolean;
+  vatPercent?: number;
   salesEmployeeId?: string;
+  creatorEmployeeId?: string;
   customerSignedDate?: string;
   terms?: string;
 }

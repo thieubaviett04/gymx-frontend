@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/routing';
 import { ArrowLeftRight, History } from 'lucide-react';
 import {
   MemberPackageDetailSlidePanel,
@@ -11,6 +12,7 @@ import {
 } from '@/components/admin/member-packages';
 
 export default function TransfersPage() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') === 'list' ? 'list' : 'form';
   const initialMemberId = searchParams.get('memberId') || undefined;
@@ -50,7 +52,6 @@ export default function TransfersPage() {
         )}
       </div>
 
-      {/* Màn Chi tiết Hợp đồng / Gói tập chuẩn Figma 1532:10845 */}
       <MemberPackageDetailSlidePanel
         packageId={selectedDetailPackageId}
         isOpen={Boolean(selectedDetailPackageId)}

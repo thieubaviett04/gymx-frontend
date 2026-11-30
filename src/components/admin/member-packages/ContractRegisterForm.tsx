@@ -772,21 +772,31 @@ export function ContractRegisterForm({
               </div>
 
               {/* Nút gửi */}
-              <button
-                type="button"
-                onClick={handleSubmit}
-                disabled={isSubmitting || !selectedPackage || !selectedMemberId}
-                className="w-full h-[44px] bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Đang xử lý...</span>
-                  </>
-                ) : (
-                  <span>{paymentMethod === 'VIETQR' ? 'Tạo giao dịch VietQR' : 'Xác nhận tạo hợp đồng'}</span>
-                )}
-              </button>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPackage(null)}
+                  disabled={isSubmitting}
+                  className="h-[44px] bg-white hover:bg-slate-50 border border-slate-200 text-[#202939] text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={isSubmitting || !selectedPackage || !selectedMemberId}
+                  className="h-[44px] bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Đang xử lý...</span>
+                    </>
+                  ) : (
+                    <span>Đăng ký &amp; duyệt</span>
+                  )}
+                </button>
+              </div>
             </div>
           )}
         </div>

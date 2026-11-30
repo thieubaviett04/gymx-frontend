@@ -25,7 +25,7 @@ export default function RenewalsPage() {
   const [selectedDetailPackageId, setSelectedDetailPackageId] = useState<string | null>(null);
 
   const handleQuickAction = (
-    action: 'renew' | 'freeze' | 'reinstate' | 'transfer',
+    action: string,
     pkg: AdminMemberPackageSummaryDto
   ) => {
     if (action === 'renew') {
@@ -71,7 +71,6 @@ export default function RenewalsPage() {
         )}
       </div>
 
-      {/* Màn Chi tiết Hợp đồng / Gói tập chuẩn Figma 1532:10845 */}
       <MemberPackageDetailSlidePanel
         packageId={selectedDetailPackageId}
         isOpen={Boolean(selectedDetailPackageId)}
