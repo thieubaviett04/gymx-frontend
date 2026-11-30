@@ -23,15 +23,15 @@ export function AdminSidebar({ isOpen, onClose, activePath }: AdminSidebarProps)
       )}
 
       <aside
-        className={`fixed top-0 left-0 bottom-0 z-50 w-[260px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 bottom-0 z-50 w-[260px] lg:w-[236px] 2xl:w-[260px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex flex-col flex-1 overflow-y-auto">
           {/* Logo Header: GYMMAX centered as requested */}
-          <div className="h-[68px] px-6 border-b border-[#F1F5F9] flex items-center justify-center relative shrink-0">
+          <div className="h-[60px] 2xl:h-[68px] px-5 2xl:px-6 border-b border-[#F1F5F9] flex items-center justify-center relative shrink-0">
             <Link href="/admin" className="flex items-center gap-2 group">
-              <span className="text-2xl font-black tracking-tight text-[#0F172A] font-heading select-none">
+              <span className="text-[22px] 2xl:text-2xl font-black tracking-tight text-[#0F172A] font-heading select-none">
                 GYM<span className="text-[#064343]">MAX</span>
               </span>
             </Link>
@@ -49,7 +49,7 @@ export function AdminSidebar({ isOpen, onClose, activePath }: AdminSidebarProps)
           </div>
 
           {/* Navigation Links: only management tabs */}
-          <div className="p-4 pt-5 flex-1">
+          <div className="p-3 pt-4 2xl:p-4 2xl:pt-5 flex-1">
             <AdminNav
               items={ADMIN_NAV_ITEMS}
               activePath={activePath}

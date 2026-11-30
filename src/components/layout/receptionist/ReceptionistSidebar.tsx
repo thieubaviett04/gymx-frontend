@@ -1,15 +1,14 @@
 'use client';
 
 import React from 'react';
-import { Link } from '@/i18n/routing';
+import { Link, usePathname } from '@/i18n/routing';
 import {
-  Camera,
   CheckSquare,
   ClipboardList,
+  CreditCard,
   Dumbbell,
   LayoutDashboard,
   LogOut,
-  Scan,
   ShoppingBag,
   Tv,
   Users,
@@ -29,11 +28,14 @@ const navItems = [
   { label: 'Check-in hội viên', href: '/receptionist/check-in', icon: CheckSquare },
   { label: 'Quầy POS', href: '/receptionist/pos', icon: ShoppingBag },
   { label: 'Danh sách hội viên', href: '/receptionist/members', icon: Users },
+  { label: 'Đăng ký gói tập', href: '/receptionist/register-package', icon: CreditCard },
   { label: 'Màn hình phụ (POS)', href: '/receptionist/customer-display', icon: Tv },
   { label: 'Hàng đợi hôm nay', href: '/receptionist/queue', icon: ClipboardList },
 ];
 
-export function ReceptionistSidebar({ isOpen, onClose, activePath = '/receptionist' }: ReceptionistSidebarProps) {
+export function ReceptionistSidebar({ isOpen, onClose, activePath }: ReceptionistSidebarProps) {
+  const pathname = usePathname() || '';
+  const effectivePath = activePath && activePath !== '/receptionist' ? activePath : pathname || '/receptionist';
   const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } = useLogout();
 
   return (
@@ -80,7 +82,10 @@ export function ReceptionistSidebar({ isOpen, onClose, activePath = '/receptioni
             <nav className="pt-2 space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activePath === item.href;
+                const isActive =
+                  item.href === '/receptionist'
+                    ? effectivePath === '/receptionist'
+                    : effectivePath === item.href || effectivePath.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}

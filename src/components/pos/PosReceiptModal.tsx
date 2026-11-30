@@ -11,6 +11,7 @@ import {
   Sparkles,
   ShoppingBag,
 } from 'lucide-react';
+import { formatPaymentMethodLabel } from '@/lib/payments';
 import { formatVNDShort, formatDateTime } from '@/lib/utils';
 import type { PosCartItem, PosCheckoutResponse } from '@/types/pos';
 
@@ -160,7 +161,7 @@ export function PosReceiptModal({
             <div className="flex justify-between text-slate-600">
               <span>Hình thức thanh toán:</span>
               <span className="font-semibold text-slate-800">
-                {paymentMethod === 'VIETQR' ? 'Chuyển khoản VietQR' : 'Tiền mặt'}
+                {formatPaymentMethodLabel(paymentMethod)}
               </span>
             </div>
             {paymentMethod === 'CASH' && cashGiven !== undefined && cashGiven > 0 && (

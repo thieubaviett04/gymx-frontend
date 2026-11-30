@@ -50,8 +50,10 @@ export function TrainerExpertiseSection({
           >
             <SelectTrigger
               id="specializationId"
-              className={`h-[42px] w-full rounded-[8px] bg-slate-50 border border-slate-200 px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none transition-all focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] disabled:opacity-100 disabled:cursor-not-allowed ${
-                errors.specializationId ? 'border-red-400 bg-red-50/20' : ''
+              className={`h-[42px] w-full rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none transition-colors disabled:opacity-100 disabled:cursor-not-allowed ${
+                errors.specializationId
+                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
+                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
               }`}
             >
               <SelectValue placeholder="Chọn chuyên môn" />
@@ -65,7 +67,7 @@ export function TrainerExpertiseSection({
             </SelectContent>
           </Select>
           {errors.specializationId && isTrainer && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.specializationId}
             </p>
           )}
@@ -77,10 +79,10 @@ export function TrainerExpertiseSection({
             Số năm kinh nghiệm {isTrainer && <span className="text-[#EE0033]">*</span>}
           </label>
           <div
-            className={`h-[42px] px-3.5 py-2 rounded-[8px] bg-slate-50 border border-slate-200 flex items-center transition-all ${
+            className={`h-[42px] px-3.5 py-2 rounded-[8px] border flex items-center transition-colors ${
               errors.experienceYears
-                ? 'border-red-400 bg-red-50/20'
-                : 'focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
             }`}
           >
             <input
@@ -102,7 +104,7 @@ export function TrainerExpertiseSection({
             </span>
           </div>
           {errors.experienceYears && isTrainer && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.experienceYears}
             </p>
           )}
@@ -114,10 +116,10 @@ export function TrainerExpertiseSection({
             Giá buổi tập {isTrainer && <span className="text-[#EE0033]">*</span>}
           </label>
           <div
-            className={`h-[42px] px-3.5 py-2 rounded-[8px] bg-slate-50 border border-slate-200 flex items-center justify-between transition-all ${
+            className={`h-[42px] px-3.5 py-2 rounded-[8px] border flex items-center justify-between transition-colors ${
               errors.pricePerSession
-                ? 'border-red-400 bg-red-50/20'
-                : 'focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
             }`}
           >
             <input
@@ -141,7 +143,7 @@ export function TrainerExpertiseSection({
             </div>
           </div>
           {errors.pricePerSession && isTrainer && (
-            <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
               {errors.pricePerSession}
             </p>
           )}

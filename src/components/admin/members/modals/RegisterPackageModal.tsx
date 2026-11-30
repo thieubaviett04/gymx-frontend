@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   X,
   Check,
@@ -8,20 +9,30 @@ import {
   Loader2,
   Banknote,
   QrCode,
-  Calendar,
+  CreditCard,
   ChevronRight,
   ChevronLeft,
   Printer,
   Copy,
   Sparkles,
   AlertCircle,
+  AlertTriangle,
   Receipt,
   Search,
 } from 'lucide-react';
-import { adminMemberService, packageService } from '@/lib/api';
+import { adminMemberService, packageService, paymentService } from '@/lib/api';
+import { GatewayPaymentPanel } from '@/components/shared';
+import { DatePicker } from '@/components/ui';
+import { formatPaymentMethodLabel } from '@/lib/payments';
 import { formatSalaryNumber, formatDate } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils/error-helper';
 import type { PackageSummary } from '@/types/package';
-import type { RegisterPackageRequest } from '@/types/member';
+import type { MemberPackageDetail, RegisterPackageRequest } from '@/types/member';
+import type {
+  PaymentGatewayInfo,
+  PaymentMethodType,
+  PaymentNotificationPayload,
+} from '@/types/payment';
 
 interface RegisterPackageModalProps {
   open: boolean;
@@ -33,7 +44,12 @@ interface RegisterPackageModalProps {
 }
 
 type Step = 1 | 2 | 3;
-type PaymentMethod = 'CASH' | 'VIETQR';
+
+const STEP_LABELS: { step: Step; title: string }[] = [
+  { step: 1, title: 'Chọn gói & Thời hạn' },
+  { step: 2, title: 'Thanh toán POS' },
+  { step: 3, title: 'Hoàn tất & Hóa đơn' },
+];
 
 export function RegisterPackageModal({
   open,
@@ -47,26 +63,42 @@ export function RegisterPackageModal({
   const [packages, setPackages] = useState<PackageSummary[]>([]);
   const [isLoadingPackages, setIsLoadingPackages] = useState(false);
   const [packageSearch, setPackageSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedPackage, setSelectedPackage] = useState<PackageSummary | null>(null);
 
-  const todayStr = useMemo(() => {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+  const todayDate = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
   }, []);
 
+  const todayStr = useMemo(() => {
+    const y = todayDate.getFullYear();
+    const m = String(todayDate.getMonth() + 1).padStart(2, '0');
+    const d = String(todayDate.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }, [todayDate]);
+
+  const queryClient = useQueryClient();
   const [startDate, setStartDate] = useState(todayStr);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('VIETQR');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('VIETQR');
   const [cashGiven, setCashGiven] = useState<number | ''>('');
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState('');
 
   const channelRef = useRef<BroadcastChannel | null>(null);
+
+  const { data: memberPackagesRes } = useQuery({
+    queryKey: ['admin-member-packages', memberId],
+    queryFn: () => adminMemberService.packages(memberId),
+    enabled: open && !!memberId,
+  });
+
+  const existingMemberPackages: MemberPackageDetail[] = memberPackagesRes?.data ?? [];
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -89,11 +121,14 @@ export function RegisterPackageModal({
   useEffect(() => {
     if (!open) {
       setStep(1);
+      setPackageSearch('');
+      setSelectedCategory('ALL');
       setSelectedPackage(null);
       setStartDate(todayStr);
       setPaymentMethod('VIETQR');
       setCashGiven('');
       setNote('');
+      setPendingPayment(null);
       setErrorMessage(null);
       if (channelRef.current) {
         try {
@@ -109,29 +144,31 @@ export function RegisterPackageModal({
       try {
         const res = await packageService.getPackages({ pageSize: 100 });
         let items: PackageSummary[] = [];
-        if (res && res.data && Array.isArray((res.data as any).items)) {
-          items = (res.data as any).items;
+        if (res?.data && Array.isArray((res.data as { items?: PackageSummary[] }).items)) {
+          items = (res.data as { items: PackageSummary[] }).items;
         } else if (res && Array.isArray(res.data)) {
-          items = res.data as any;
+          items = res.data as PackageSummary[];
         } else {
           const adminRes = await packageService.adminList({ pageSize: 100 });
-          if (adminRes && adminRes.data && Array.isArray((adminRes.data as any).items)) {
-            items = (adminRes.data as any).items;
+          if (adminRes?.data && Array.isArray((adminRes.data as { items?: PackageSummary[] }).items)) {
+            items = (adminRes.data as { items: PackageSummary[] }).items;
           }
         }
-        setPackages(items);
-        if (items.length > 0 && !selectedPackage) {
-          const activeFirst = items.find((p) => p.status === 'ACTIVE') || items[0];
-          setSelectedPackage(activeFirst);
+        const activeItems = items.filter((p) => p.status === 'ACTIVE');
+        const usableItems = activeItems.length > 0 ? activeItems : items;
+        setPackages(usableItems);
+        if (usableItems.length > 0) {
+          setSelectedPackage(usableItems[0]);
         }
       } catch {
         try {
           const adminRes = await packageService.adminList({ pageSize: 100 });
-          if (adminRes && adminRes.data && Array.isArray((adminRes.data as any).items)) {
-            setPackages((adminRes.data as any).items);
-            if ((adminRes.data as any).items.length > 0) {
-              setSelectedPackage((adminRes.data as any).items[0]);
-            }
+          const adminItems = (adminRes?.data as { items?: PackageSummary[] })?.items || [];
+          const activeItems = adminItems.filter((p) => p.status === 'ACTIVE');
+          const usableItems = activeItems.length > 0 ? activeItems : adminItems;
+          setPackages(usableItems);
+          if (usableItems.length > 0) {
+            setSelectedPackage(usableItems[0]);
           }
         } catch {
           setErrorMessage('Không thể tải danh sách gói tập. Vui lòng thử lại sau.');
@@ -144,17 +181,40 @@ export function RegisterPackageModal({
     loadPackages();
   }, [open, todayStr]);
 
+  const categories = useMemo(() => {
+    const names = Array.from(
+      new Set(
+        packages
+          .map((p) => p.categoryName?.trim())
+          .filter((name): name is string => Boolean(name))
+      )
+    );
+    return names;
+  }, [packages]);
+
+  const duplicateActivePackage = useMemo(() => {
+    if (!selectedPackage) return null;
+    return (
+      existingMemberPackages.find(
+        (mp) =>
+          mp.packageId === selectedPackage.id &&
+          (mp.status === 'ACTIVE' || mp.status === 'SUSPENDED')
+      ) || null
+    );
+  }, [existingMemberPackages, selectedPackage]);
+
   const calculatedEndDate = useMemo(() => {
     if (!startDate || !selectedPackage) return '';
     const [y, m, d] = startDate.split('-').map(Number);
     const start = new Date(y, m - 1, d);
     if (isNaN(start.getTime())) return '';
 
-    const daysToAdd = selectedPackage.durationDays > 0
-      ? selectedPackage.durationDays
-      : selectedPackage.durationMonths > 0
-      ? selectedPackage.durationMonths * 30
-      : 30;
+    const daysToAdd =
+      selectedPackage.durationDays > 0
+        ? selectedPackage.durationDays
+        : selectedPackage.durationMonths > 0
+        ? selectedPackage.durationMonths * 30
+        : 30;
 
     const end = new Date(start);
     end.setDate(end.getDate() + daysToAdd);
@@ -164,19 +224,6 @@ export function RegisterPackageModal({
     return `${ey}-${em}-${ed}`;
   }, [startDate, selectedPackage]);
 
-  const transferContent = useMemo(() => {
-    const code = memberCode ? memberCode.trim().toUpperCase() : 'DK';
-    const pkgCode = selectedPackage?.packageCode || 'PKG';
-    return `GYMX ${code} ${pkgCode}`;
-  }, [memberCode, selectedPackage]);
-
-  const vietQrUrl = useMemo(() => {
-    if (!selectedPackage) return '';
-    const amount = selectedPackage.price;
-    const addInfo = encodeURIComponent(transferContent);
-    const accountName = encodeURIComponent('GYMX FITNESS');
-    return `https://img.vietqr.io/image/970422-0901234567-compact2.png?amount=${amount}&addInfo=${addInfo}&accountName=${accountName}`;
-  }, [selectedPackage, transferContent]);
 
   const changeAmount = useMemo(() => {
     if (!selectedPackage || cashGiven === '') return 0;
@@ -184,15 +231,20 @@ export function RegisterPackageModal({
   }, [cashGiven, selectedPackage]);
 
   const filteredPackages = useMemo(() => {
-    if (!packageSearch.trim()) return packages;
-    const q = packageSearch.toLowerCase();
-    return packages.filter(
-      (p) =>
+    return packages.filter((p) => {
+      const matchesCat =
+        selectedCategory === 'ALL' ||
+        (p.categoryName?.trim() || '') === selectedCategory;
+      if (!matchesCat) return false;
+      if (!packageSearch.trim()) return true;
+      const q = packageSearch.toLowerCase();
+      return (
         p.name.toLowerCase().includes(q) ||
         p.packageCode.toLowerCase().includes(q) ||
         (p.categoryName && p.categoryName.toLowerCase().includes(q))
-    );
-  }, [packages, packageSearch]);
+      );
+    });
+  }, [packages, packageSearch, selectedCategory]);
 
   const quickCashOptions = useMemo(() => {
     if (!selectedPackage) return [];
@@ -219,25 +271,35 @@ export function RegisterPackageModal({
     return options;
   }, [selectedPackage]);
 
-  const broadcastPaymentPending = (method: PaymentMethod, currentCash: number | '') => {
+  const broadcastPaymentPending = (
+    method: PaymentMethodType,
+    currentCash: number | '',
+    gatewayInfo?: PaymentGatewayInfo | null,
+    qrDataUrl?: string
+  ) => {
     if (!channelRef.current || !selectedPackage) return;
     try {
       channelRef.current.postMessage({
         type: 'PAYMENT_PENDING',
         data: {
+          orderCode: gatewayInfo?.orderCode,
           memberName,
           memberCode,
           packageName: selectedPackage.name,
           packageCode: selectedPackage.packageCode,
-          amount: selectedPackage.price,
+          amount: gatewayInfo?.amount ?? selectedPackage.price,
           paymentMethod: method,
           cashGiven: currentCash === '' ? 0 : Number(currentCash),
-          changeAmount: currentCash === '' ? 0 : Math.max(0, Number(currentCash) - selectedPackage.price),
-          qrUrl: vietQrUrl,
-          transferContent,
-          bankName: 'MB Bank (Quân Đội)',
-          accountNo: '0901234567',
+          changeAmount:
+            currentCash === ''
+              ? 0
+              : Math.max(0, Number(currentCash) - selectedPackage.price),
+          qrUrl: qrDataUrl,
+          transferContent: gatewayInfo ? `Đơn #${gatewayInfo.orderCode}` : `GYMX ${memberCode || 'DK'} ${selectedPackage.packageCode}`,
+          bankName: gatewayInfo ? 'PayOS VietQR' : 'VietQR 24/7',
+          accountNo: gatewayInfo ? String(gatewayInfo.orderCode) : '',
           accountName: 'GYMX FITNESS AND YOGA',
+          invoiceCode: gatewayInfo?.invoiceNumber,
         },
       });
     } catch {}
@@ -249,21 +311,28 @@ export function RegisterPackageModal({
       return;
     }
     if (!startDate) {
-      setErrorMessage('Vui lòng chọn ngày bắt đầu.');
+      setErrorMessage('Vui lòng chọn ngày bắt đầu hiệu lực.');
       return;
     }
     setErrorMessage(null);
+    setPendingPayment(null);
     setStep(2);
-    broadcastPaymentPending(paymentMethod, cashGiven);
+    if (paymentMethod !== 'VIETQR') {
+      broadcastPaymentPending(paymentMethod, cashGiven);
+    }
   };
 
-  const handlePaymentMethodChange = (m: PaymentMethod) => {
+  const handlePaymentMethodChange = (m: PaymentMethodType) => {
     setPaymentMethod(m);
-    broadcastPaymentPending(m, cashGiven);
+    setErrorMessage(null);
+    if (m !== 'VIETQR') {
+      broadcastPaymentPending(m, cashGiven);
+    }
   };
 
   const handleCashGivenChange = (val: number | '') => {
     setCashGiven(val);
+    setErrorMessage(null);
     broadcastPaymentPending('CASH', val);
   };
 
@@ -273,6 +342,50 @@ export function RegisterPackageModal({
       setCopiedField(field);
       setTimeout(() => setCopiedField(null), 2000);
     }
+  };
+
+  const handleGatewayPaid = (payload: PaymentNotificationPayload) => {
+    if (!selectedPackage) return;
+    const finalInv = payload.invoiceNumber || pendingPayment?.invoiceNumber || invoiceNumber;
+    setInvoiceNumber(finalInv);
+    setPendingPayment(null);
+
+    queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
+    queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
+    queryClient.invalidateQueries({ queryKey: ['admin-member-transactions', memberId] });
+
+    if (channelRef.current) {
+      try {
+        channelRef.current.postMessage({
+          type: 'PAYMENT_SUCCESS',
+          data: {
+            orderCode: payload.orderCode,
+            memberName,
+            memberCode,
+            packageName: selectedPackage.name,
+            amount: payload.amount || selectedPackage.price,
+            invoiceCode: finalInv,
+          },
+        });
+      } catch {}
+    }
+    setStep(3);
+  };
+
+  const handleGatewayCancelled = (payload?: Partial<PaymentNotificationPayload>) => {
+    const orderCode = payload?.orderCode || pendingPayment?.orderCode;
+    if (orderCode) {
+      paymentService.cancel(orderCode).catch(() => {});
+    }
+    setPendingPayment(null);
+    queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
+    if (channelRef.current) {
+      try {
+        channelRef.current.postMessage({ type: 'RESET_STANDBY' });
+      } catch {}
+    }
+    const isExp = payload?.status === 'EXPIRED';
+    setErrorMessage(isExp ? 'Mã QR thanh toán đã hết hạn.' : 'Giao dịch thanh toán đã bị hủy.');
   };
 
   const handleConfirmPayment = async () => {
@@ -287,19 +400,31 @@ export function RegisterPackageModal({
     setIsSubmitting(true);
     setErrorMessage(null);
 
-    const generatedInv = `INV-${Date.now().toString().slice(-8)}`;
-    setInvoiceNumber(generatedInv);
-
     const payload: RegisterPackageRequest = {
       packageId: selectedPackage.id,
-      startDate: `${startDate}T00:00:00.000Z`,
+      startDate,
       price: selectedPackage.price,
-      paymentMethod: paymentMethod === 'VIETQR' ? 'TRANSFER' : 'CASH',
+      paymentMethod,
       note: note.trim() || undefined,
     };
 
     try {
-      await adminMemberService.registerPackage(memberId, payload);
+      const res = await adminMemberService.registerPackage(memberId, payload);
+      const created = res?.data;
+
+      if (created?.paymentInfo) {
+        setInvoiceNumber(created.paymentInfo.invoiceNumber || '');
+        setPendingPayment(created.paymentInfo);
+        broadcastPaymentPending('VIETQR', '', created.paymentInfo);
+        return;
+      }
+
+      const generatedInv = `INV-${Date.now().toString().slice(-8)}`;
+      setInvoiceNumber(generatedInv);
+      queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-transactions', memberId] });
+
       if (channelRef.current) {
         try {
           channelRef.current.postMessage({
@@ -315,18 +440,41 @@ export function RegisterPackageModal({
         } catch {}
       }
       setStep(3);
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Có lỗi xảy ra khi đăng ký gói tập.';
-      setErrorMessage(msg);
+    } catch (err: unknown) {
+      setErrorMessage(getErrorMessage(err) || 'Có lỗi xảy ra khi đăng ký gói tập.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handlePrint = () => {
-    if (typeof window !== 'undefined') {
+    if (typeof window === 'undefined') return;
+    const printEl = document.getElementById('register-receipt-print-area');
+    if (!printEl) {
       window.print();
+      return;
     }
+    const printWin = window.open('', '_blank', 'width=520,height=700');
+    if (!printWin) {
+      window.print();
+      return;
+    }
+    printWin.document.write(
+      `<!DOCTYPE html><html><head><title>Hóa đơn ${invoiceNumber}</title><style>body{font-family:Inter,system-ui,sans-serif;padding:24px;color:#0F172A;margin:0}h4{margin:0 0 8px;text-align:center}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #CBD5E1;font-size:13px}.total{font-weight:700;font-size:15px;color:#064343;border-bottom:none;padding-top:12px}</style></head><body>` +
+        `<h4>GYMMAX FITNESS &amp; YOGA</h4>` +
+        `<p style="text-align:center;font-size:12px;color:#64748B;margin:0 0 16px">Biên nhận đăng ký gói tập</p>` +
+        `<div class="row"><span>Mã hóa đơn:</span><strong>${invoiceNumber}</strong></div>` +
+        `<div class="row"><span>Hội viên:</span><strong>${memberName}${memberCode ? ` (${memberCode})` : ''}</strong></div>` +
+        `<div class="row"><span>Gói tập:</span><strong>${selectedPackage?.name || ''}</strong></div>` +
+        `<div class="row"><span>Thời hạn:</span><span>${formatDate(startDate)} - ${formatDate(calculatedEndDate)}</span></div>` +
+        `<div class="row"><span>Thanh toán:</span><span>${formatPaymentMethodLabel(paymentMethod)}</span></div>` +
+        `<div class="row total"><span>Tổng thanh toán:</span><span>${formatSalaryNumber(selectedPackage?.price || 0)} ₫</span></div>` +
+        `</body></html>`
+    );
+    printWin.document.close();
+    printWin.focus();
+    printWin.print();
+    printWin.close();
   };
 
   const handleFinish = () => {
@@ -337,214 +485,267 @@ export function RegisterPackageModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-[12px] shadow-2xl w-full max-w-[820px] max-h-[92vh] flex flex-col overflow-hidden border border-[#E2E8F0]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-slate-50/70">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[10px] bg-[#064343] text-white flex items-center justify-center shadow-xs">
-              <Sparkles className="w-5 h-5 text-emerald-300" />
-            </div>
-            <div>
-              <h3 className="text-[17px] font-bold text-[#011010] leading-snug">
-                Đăng ký gói tập mới
-              </h3>
-              <p className="text-[12px] text-[#64748B]">
-                Hội viên: <span className="font-semibold text-[#064343]">{memberName}</span>
-                {memberCode && <span className="ml-1 text-slate-500 font-mono">({memberCode})</span>}
-              </p>
-            </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Đăng ký gói tập mới"
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px] animate-in fade-in duration-200"
+      onClick={() => {
+        if (!isSubmitting) onClose();
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full sm:w-[820px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+      >
+        <div className="pt-5 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex flex-col border-l-[4px] border-[#064343] pl-5 min-w-0">
+            <h2 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-tight tracking-[-0.025em]">
+              Đăng ký gói tập mới
+            </h2>
+            <p className="text-[12.5px] text-[#64748B] mt-0.5 truncate">
+              Hội viên: <span className="font-semibold text-[#064343]">{memberName}</span>
+              {memberCode && <span className="ml-1.5 text-slate-500 font-mono">({memberCode})</span>}
+            </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-1.5 mr-3">
-              <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold ${
-                  step === 1
-                    ? 'bg-[#064343] text-white'
-                    : 'bg-emerald-100 text-emerald-800'
-                }`}
-              >
-                {step > 1 ? <Check className="w-4 h-4 stroke-[2.5]" /> : '1'}
-              </div>
-              <div className="w-6 h-[2px] bg-slate-200" />
-              <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold ${
-                  step === 2
-                    ? 'bg-[#064343] text-white'
-                    : step > 2
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-slate-100 text-slate-400'
-                }`}
-              >
-                {step > 2 ? <Check className="w-4 h-4 stroke-[2.5]" /> : '2'}
-              </div>
-              <div className="w-6 h-[2px] bg-slate-200" />
-              <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold ${
-                  step === 3 ? 'bg-[#064343] text-white' : 'bg-slate-100 text-slate-400'
-                }`}
-              >
-                3
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-9 h-9 rounded-[8px] hover:bg-slate-200/80 text-slate-500 transition-colors inline-flex items-center justify-center"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#525252] flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+            aria-label="Đóng"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <div className="px-6 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+          {STEP_LABELS.map((item, idx) => {
+            const isActive = step === item.step;
+            const isDone = step > item.step;
+            return (
+              <React.Fragment key={item.step}>
+                {idx > 0 && <div className="hidden sm:block flex-1 h-[1px] bg-[#E2E8F0] min-w-[24px]" />}
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold transition-colors ${
+                      isActive
+                        ? 'bg-[#064343] text-white'
+                        : isDone
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-slate-200 text-slate-500'
+                    }`}
+                  >
+                    {isDone ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : item.step}
+                  </div>
+                  <span
+                    className={`text-[13px] whitespace-nowrap ${
+                      isActive
+                        ? 'font-semibold text-[#011010]'
+                        : isDone
+                        ? 'font-medium text-emerald-700'
+                        : 'font-normal text-[#64748B]'
+                    }`}
+                  >
+                    {item.title}
+                  </span>
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {errorMessage && (
-            <div className="p-3.5 bg-red-50 border border-red-200 rounded-[10px] flex items-start gap-3 text-red-700 animate-in fade-in duration-150">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
-              <div className="text-[13px] leading-relaxed">{errorMessage}</div>
+            <div className="p-3.5 bg-[#FFF5F5] border border-[#EE464C] rounded-[8px] flex items-start gap-2.5 text-[#EE464C] animate-in fade-in duration-150">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="text-[13px] leading-snug">{errorMessage}</div>
             </div>
           )}
 
           {step === 1 && (
-            <div className="space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h4 className="text-[15px] font-bold text-[#011010]">
-                    Bước 1: Chọn gói tập & Thời hạn áp dụng
+            <div className="space-y-6">
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                    CHỌN GÓI TẬP
                   </h4>
-                  <p className="text-[12px] text-[#64748B]">
-                    Chọn gói tập phù hợp và thiết lập ngày bắt đầu kích hoạt
-                  </p>
+
+                  <div className="relative w-full sm:w-[260px]">
+                    <Search className="w-4 h-4 text-[#9EA5C0] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Tìm tên hoặc mã gói..."
+                      className="w-full h-[38px] pl-9 pr-3 text-[13px] bg-slate-50 rounded-[8px] border border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none transition-colors"
+                      value={packageSearch}
+                      onChange={(e) => setPackageSearch(e.target.value)}
+                    />
+                  </div>
                 </div>
 
-                <div className="relative w-full sm:w-[260px]">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    placeholder="Tìm tên hoặc mã gói..."
-                    className="w-full h-[38px] pl-9 pr-3 text-[13px] rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
-                    value={packageSearch}
-                    onChange={(e) => setPackageSearch(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              {isLoadingPackages ? (
-                <div className="h-[220px] flex flex-col items-center justify-center gap-3 bg-slate-50 rounded-[10px] border border-slate-100">
-                  <Loader2 className="w-7 h-7 animate-spin text-[#064343]" />
-                  <p className="text-[13px] text-slate-500">Đang tải danh sách gói tập...</p>
-                </div>
-              ) : filteredPackages.length === 0 ? (
-                <div className="h-[180px] flex flex-col items-center justify-center gap-2 bg-slate-50 rounded-[10px] border border-dashed border-slate-300">
-                  <p className="text-[13px] text-slate-600 font-medium">Không tìm thấy gói tập phù hợp</p>
-                  <p className="text-[12px] text-slate-400">Vui lòng thử lại với từ khóa tìm kiếm khác</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[280px] overflow-y-auto pr-1">
-                  {filteredPackages.map((pkg) => {
-                    const isSelected = selectedPackage?.id === pkg.id;
-                    const durationText = pkg.durationDays
-                      ? `${pkg.durationDays} ngày`
-                      : pkg.durationMonths
-                      ? `${pkg.durationMonths} tháng`
-                      : '30 ngày';
-
-                    return (
-                      <div
-                        key={pkg.id}
-                        onClick={() => setSelectedPackage(pkg)}
-                        className={`p-4 rounded-[10px] border transition-all cursor-pointer flex flex-col justify-between gap-2 relative ${
-                          isSelected
-                            ? 'border-[#064343] bg-[#064343]/5 ring-2 ring-[#064343]/20 shadow-xs'
-                            : 'border-[#E2E8F0] bg-white hover:border-[#064343]/40 hover:bg-slate-50/50'
+                {categories.length > 0 && (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCategory('ALL')}
+                      className={`px-3 py-1.5 rounded-[8px] text-[12.5px] font-medium transition-colors cursor-pointer ${
+                        selectedCategory === 'ALL'
+                          ? 'bg-[#064343] text-white'
+                          : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100'
+                      }`}
+                    >
+                      Tất cả
+                    </button>
+                    {categories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-3 py-1.5 rounded-[8px] text-[12.5px] font-medium transition-colors cursor-pointer ${
+                          selectedCategory === cat
+                            ? 'bg-[#064343] text-white'
+                            : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100'
                         }`}
                       >
-                        {isSelected && (
-                          <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#064343] text-white flex items-center justify-center shadow-xs">
-                            <Check className="w-3.5 h-3.5 stroke-[3]" />
-                          </div>
-                        )}
-                        <div>
-                          <span className="text-[11px] font-mono uppercase text-[#064343] font-semibold tracking-wider">
-                            {pkg.packageCode}
-                          </span>
-                          <h5 className="text-[14px] font-bold text-[#011010] mt-0.5 line-clamp-1">
-                            {pkg.name}
-                          </h5>
-                          {pkg.description && (
-                            <p className="text-[12px] text-[#64748B] line-clamp-2 mt-1">
-                              {pkg.description}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                          <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-[4px]">
-                            {durationText}
-                          </span>
-                          <span className="text-[14px] font-extrabold text-[#064343]">
-                            {formatSalaryNumber(pkg.price)} ₫
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-[10px] bg-slate-50/90 border border-slate-200">
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-semibold text-[#202939] flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-[#064343]" />
-                    <span>Ngày bắt đầu hiệu lực</span>
-                  </label>
-                  <input
-                    type="date"
-                    min={todayStr}
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full h-[40px] px-3 text-[13px] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none font-medium"
-                  />
-                  <p className="text-[11px] text-slate-500">Mặc định tính từ ngày hôm nay</p>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-semibold text-[#202939]">
-                    Xem trước ngày hết hạn
-                  </label>
-                  <div className="h-[40px] px-3 bg-white rounded-[8px] border border-[#E2E8F0] flex items-center justify-between">
-                    <span className="text-[13px] font-bold text-[#064343]">
-                      {calculatedEndDate ? formatDate(calculatedEndDate) : '—'}
-                    </span>
-                    <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px]">
-                      {selectedPackage
-                        ? selectedPackage.durationDays
-                          ? `${selectedPackage.durationDays} ngày`
-                          : `${selectedPackage.durationMonths || 1} tháng`
-                        : '—'}
-                    </span>
+                        {cat}
+                      </button>
+                    ))}
                   </div>
-                  <p className="text-[11px] text-slate-500">Tự động cộng thời hạn của gói tập</p>
-                </div>
+                )}
+
+                {isLoadingPackages ? (
+                  <div className="h-[220px] flex flex-col items-center justify-center gap-3 bg-slate-50 rounded-[10px] border border-slate-100">
+                    <Loader2 className="w-7 h-7 animate-spin text-[#064343]" />
+                    <p className="text-[13px] text-slate-500">Đang tải danh sách gói tập...</p>
+                  </div>
+                ) : filteredPackages.length === 0 ? (
+                  <div className="h-[180px] flex flex-col items-center justify-center gap-1.5 bg-slate-50 rounded-[10px] border border-dashed border-slate-300">
+                    <p className="text-[13.5px] text-slate-600 font-medium">
+                      Không tìm thấy gói tập phù hợp
+                    </p>
+                    <p className="text-[12px] text-slate-400">
+                      Vui lòng thử lại với từ khóa hoặc danh mục khác
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {filteredPackages.map((pkg) => {
+                      const isSelected = selectedPackage?.id === pkg.id;
+                      const durationText = pkg.durationDays
+                        ? `${pkg.durationDays} ngày`
+                        : pkg.durationMonths
+                        ? `${pkg.durationMonths} tháng`
+                        : '30 ngày';
+
+                      return (
+                        <div
+                          key={pkg.id}
+                          onClick={() => setSelectedPackage(pkg)}
+                          className={`p-3.5 rounded-[10px] border transition-all cursor-pointer flex flex-col justify-between gap-2.5 relative ${
+                            isSelected
+                              ? 'border-[#064343] bg-[#064343]/5 ring-2 ring-[#064343]/20 shadow-xs'
+                              : 'border-[#E2E8F0] bg-white hover:border-[#064343]/40 hover:bg-slate-50/60'
+                          }`}
+                        >
+                          {isSelected && (
+                            <div className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#064343] text-white flex items-center justify-center shadow-xs">
+                              <Check className="w-3.5 h-3.5 stroke-[3]" />
+                            </div>
+                          )}
+
+                          <div className="pr-6">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[11px] font-mono uppercase text-[#064343] font-semibold tracking-wider">
+                                {pkg.packageCode}
+                              </span>
+                              {pkg.categoryName && (
+                                <span className="text-[10.5px] font-medium text-[#525252] bg-slate-100 px-1.5 py-0.5 rounded-[4px]">
+                                  {pkg.categoryName}
+                                </span>
+                              )}
+                            </div>
+                            <h5 className="text-[14px] font-bold text-[#011010] mt-1 line-clamp-1">
+                              {pkg.name}
+                            </h5>
+                            {pkg.description && (
+                              <p className="text-[12px] text-[#64748B] line-clamp-2 mt-0.5">
+                                {pkg.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span className="text-[11.5px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-[4px]">
+                              {durationText}
+                            </span>
+                            <span className="text-[14px] font-extrabold text-[#064343]">
+                              {formatSalaryNumber(pkg.price)} ₫
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              {selectedPackage && (
-                <div className="p-4 rounded-[10px] bg-[#064343]/5 border border-[#064343]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[12px] text-slate-500">Gói đã chọn:</span>
-                    <p className="text-[15px] font-bold text-[#064343]">
-                      {selectedPackage.name} ({selectedPackage.packageCode})
-                    </p>
-                  </div>
-                  <div className="text-left sm:text-right">
-                    <span className="text-[12px] text-slate-500">Tổng tiền thanh toán:</span>
-                    <p className="text-[20px] font-extrabold text-[#064343] leading-none mt-0.5">
-                      {formatSalaryNumber(selectedPackage.price)} ₫
-                    </p>
-                  </div>
+              {duplicateActivePackage && (
+                <div className="p-3.5 rounded-[10px] bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-amber-800">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                  <p className="text-[12.5px] leading-relaxed">
+                    Hội viên đang có gói <strong>{duplicateActivePackage.packageName}</strong> còn hiệu lực đến{' '}
+                    <strong>{formatDate(duplicateActivePackage.endDate)}</strong>. Nếu muốn cộng nối tiếp thời hạn, hãy dùng chức năng <strong>Gia hạn</strong> ở bảng gói tập.
+                  </p>
                 </div>
               )}
+
+              <div className="space-y-3">
+                <div className="border-b border-[#F1F5F9] pb-2">
+                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                    THIẾT LẬP THỜI HẠN ÁP DỤNG
+                  </h4>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-medium text-[#202939]">
+                      Ngày bắt đầu hiệu lực <span className="text-[#EE0033]">*</span>
+                    </label>
+                    <DatePicker
+                      value={startDate}
+                      minDate={todayDate}
+                      onChange={(val) => setStartDate(val)}
+                      placeholder="Chọn ngày bắt đầu"
+                      className="h-[42px] w-full bg-slate-50 border-slate-200"
+                    />
+                    <span className="text-[11.5px] text-[#64748B]">
+                      Mặc định tính từ ngày hôm nay
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[13px] font-medium text-[#202939]">
+                      Ngày hết hạn dự kiến
+                    </label>
+                    <div className="h-[42px] px-3.5 bg-slate-50 rounded-[8px] border border-slate-200 flex items-center justify-between cursor-not-allowed">
+                      <span className="text-[14px] font-semibold text-[#064343]">
+                        {calculatedEndDate ? formatDate(calculatedEndDate) : '—'}
+                      </span>
+                      <span className="text-[11.5px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px]">
+                        {selectedPackage
+                          ? selectedPackage.durationDays
+                            ? `${selectedPackage.durationDays} ngày`
+                            : `${selectedPackage.durationMonths || 1} tháng`
+                          : '—'}
+                      </span>
+                    </div>
+                    <span className="text-[11.5px] text-[#64748B]">
+                      Tự động cộng thời hạn của gói tập
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -552,141 +753,75 @@ export function RegisterPackageModal({
             <div className="space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
-                  <h4 className="text-[15px] font-bold text-[#011010]">
-                    Bước 2: Thu tiền POS & Xác nhận thanh toán
+                  <h4 className="text-[14px] font-bold text-[#011010]">
+                    Thu tiền POS &amp; Xác nhận thanh toán
                   </h4>
-                  <p className="text-[12px] text-[#64748B]">
+                  <p className="text-[12.5px] text-[#64748B]">
                     Màn hình phụ khách hàng đang đồng bộ thông tin thanh toán theo thời gian thực
                   </p>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-[11px] uppercase font-bold text-slate-400">Số tiền cần thu</span>
+                <div className="text-right shrink-0">
+                  <span className="text-[11px] uppercase font-bold text-slate-400">
+                    Số tiền cần thu
+                  </span>
                   <p className="text-[18px] font-black text-[#064343] leading-tight">
                     {formatSalaryNumber(selectedPackage.price)} ₫
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => handlePaymentMethodChange('VIETQR')}
-                  className={`p-3.5 rounded-[10px] border flex items-center justify-center gap-2.5 transition-all font-semibold text-[13px] ${
-                    paymentMethod === 'VIETQR'
-                      ? 'border-[#064343] bg-[#064343] text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <QrCode className="w-4 h-4" />
-                  <span>Chuyển khoản VietQR</span>
-                </button>
+              {pendingPayment ? (
+                <GatewayPaymentPanel
+                  paymentInfo={pendingPayment}
+                  onPaid={handleGatewayPaid}
+                  onCancelled={handleGatewayCancelled}
+                  onQrReady={(qrUrl) =>
+                    broadcastPaymentPending('VIETQR', '', pendingPayment, qrUrl)
+                  }
+                />
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handlePaymentMethodChange('VIETQR')}
+                      className={`p-3 rounded-[10px] border flex items-center justify-center gap-2 transition-all font-semibold text-[12.5px] cursor-pointer ${
+                        paymentMethod === 'VIETQR'
+                          ? 'border-[#064343] bg-[#064343] text-white shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <QrCode className="w-4 h-4 shrink-0" />
+                      <span>Chuyển khoản VietQR</span>
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => handlePaymentMethodChange('CASH')}
-                  className={`p-3.5 rounded-[10px] border flex items-center justify-center gap-2.5 transition-all font-semibold text-[13px] ${
-                    paymentMethod === 'CASH'
-                      ? 'border-[#064343] bg-[#064343] text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <Banknote className="w-4 h-4" />
-                  <span>Tiền mặt tại quầy</span>
-                </button>
-              </div>
-
-              {paymentMethod === 'VIETQR' && (
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-5 p-4 rounded-[12px] bg-slate-50 border border-slate-200">
-                  <div className="md:col-span-5 flex flex-col items-center justify-center p-3 bg-white rounded-[10px] border border-slate-200 shadow-xs">
-                    <div className="relative w-[190px] h-[190px] flex items-center justify-center">
-                      <img
-                        src={vietQrUrl}
-                        alt="Mã VietQR Thanh toán"
-                        className="w-full h-full object-contain rounded-[6px]"
-                      />
-                    </div>
-                    <span className="text-[11px] text-slate-500 font-medium mt-2 flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                      Quét mã bằng mọi App Ngân hàng
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handlePaymentMethodChange('CASH')}
+                      className={`p-3 rounded-[10px] border flex items-center justify-center gap-2 transition-all font-semibold text-[12.5px] cursor-pointer ${
+                        paymentMethod === 'CASH'
+                          ? 'border-[#064343] bg-[#064343] text-white shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Banknote className="w-4 h-4 shrink-0" />
+                      <span>Tiền mặt tại quầy</span>
+                    </button>
                   </div>
 
-                  <div className="md:col-span-7 flex flex-col justify-between space-y-3">
-                    <div className="space-y-2.5 text-[13px]">
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-                        <span className="text-slate-500">Ngân hàng thụ hưởng:</span>
-                        <span className="font-semibold text-slate-900">MB Bank (Quân Đội)</span>
-                      </div>
-
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-                        <span className="text-slate-500">Số tài khoản:</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-slate-900">0901234567</span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy('0901234567', 'acc')}
-                            className="p-1 text-slate-400 hover:text-[#064343]"
-                            title="Sao chép"
-                          >
-                            {copiedField === 'acc' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-                        <span className="text-slate-500">Chủ tài khoản:</span>
-                        <span className="font-semibold text-slate-900 uppercase">GYMX FITNESS AND YOGA</span>
-                      </div>
-
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-                        <span className="text-slate-500">Số tiền:</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-extrabold text-[#064343]">
-                            {formatSalaryNumber(selectedPackage.price)} ₫
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(String(selectedPackage.price), 'amt')}
-                            className="p-1 text-slate-400 hover:text-[#064343]"
-                            title="Sao chép"
-                          >
-                            {copiedField === 'amt' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">Nội dung chuyển khoản:</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px] border border-emerald-200">
-                            {transferContent}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(transferContent, 'content')}
-                            className="p-1 text-slate-400 hover:text-[#064343]"
-                            title="Sao chép"
-                          >
-                            {copiedField === 'content' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </button>
-                        </div>
-                      </div>
+                  {paymentMethod === 'VIETQR' && (
+                    <div className="p-4 rounded-[10px] bg-slate-50 border border-slate-200 text-[13px] text-slate-600 leading-relaxed">
+                      Nhấn <strong className="text-[#064343]">Tạo giao dịch QR</strong> bên dưới để lấy mã QR PayOS và theo dõi kết quả tự động qua SignalR.
                     </div>
+                  )}
 
-                    <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-[8px] text-[12px] text-blue-800 leading-snug">
-                      Đã hiển thị VietQR lên màn hình phụ cho hội viên quét mã. Lễ tân kiểm tra biến động số dư trước khi bấm xác nhận.
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {paymentMethod === 'CASH' && (
+                  {paymentMethod === 'CASH' && (
                 <div className="p-4 rounded-[12px] bg-slate-50 border border-slate-200 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[13px] font-semibold text-[#202939]">
-                        Số tiền khách đưa <span className="text-red-500">*</span>
+                      <label className="text-[13px] font-medium text-[#202939]">
+                        Số tiền khách đưa <span className="text-[#EE0033]">*</span>
                       </label>
                       <div className="relative">
                         <input
@@ -695,9 +830,11 @@ export function RegisterPackageModal({
                           min={0}
                           value={cashGiven}
                           onChange={(e) =>
-                            handleCashGivenChange(e.target.value === '' ? '' : Number(e.target.value))
+                            handleCashGivenChange(
+                              e.target.value === '' ? '' : Number(e.target.value)
+                            )
                           }
-                          className="w-full h-[44px] px-3.5 pr-8 text-[15px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
+                          className="w-full h-[42px] px-3.5 pr-8 text-[15px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold text-slate-400">
                           ₫
@@ -706,16 +843,16 @@ export function RegisterPackageModal({
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[13px] font-semibold text-[#202939]">
+                      <label className="text-[13px] font-medium text-[#202939]">
                         Tiền thối lại cho khách
                       </label>
                       <div
-                        className={`h-[44px] px-3.5 rounded-[8px] border flex items-center justify-between font-bold text-[15px] ${
+                        className={`h-[42px] px-3.5 rounded-[8px] border flex items-center justify-between font-bold text-[15px] ${
                           cashGiven === ''
                             ? 'bg-white border-slate-200 text-slate-400'
                             : changeAmount >= 0
                             ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                            : 'bg-red-50 border-red-300 text-red-600'
+                            : 'bg-[#FFF5F5] border-[#EE464C] text-[#EE464C]'
                         }`}
                       >
                         <span>
@@ -744,7 +881,7 @@ export function RegisterPackageModal({
                           key={amt}
                           type="button"
                           onClick={() => handleCashGivenChange(amt)}
-                          className={`px-3 py-1.5 rounded-[6px] text-[12px] font-semibold border transition-all ${
+                          className={`px-3 py-1.5 rounded-[6px] text-[12px] font-semibold border transition-all cursor-pointer ${
                             cashGiven === amt
                               ? 'bg-[#064343] text-white border-[#064343]'
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -759,7 +896,7 @@ export function RegisterPackageModal({
               )}
 
               <div className="space-y-1.5">
-                <label className="text-[13px] font-semibold text-[#202939]">
+                <label className="text-[13px] font-medium text-[#202939]">
                   Ghi chú thanh toán (tùy chọn)
                 </label>
                 <textarea
@@ -767,20 +904,22 @@ export function RegisterPackageModal({
                   placeholder="Nhập ghi chú giao dịch, voucher hoặc yêu cầu đặc biệt..."
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full p-2.5 text-[13px] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none resize-none"
+                  className="w-full p-3 text-[13.5px] bg-slate-50 rounded-[8px] border border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none resize-none"
                 />
               </div>
+                </>
+              )}
             </div>
           )}
 
           {step === 3 && selectedPackage && (
-            <div className="space-y-5 animate-in fade-in duration-200">
+            <div id="register-receipt-print-area" className="space-y-5 animate-in fade-in duration-200">
               <div className="text-center py-4 space-y-2">
                 <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
                   <CheckCircle2 className="w-10 h-10 stroke-[2.5]" />
                 </div>
                 <h4 className="text-[20px] font-extrabold text-[#011010]">
-                  Đăng ký & Kích hoạt gói tập thành công!
+                  Đăng ký &amp; Kích hoạt gói tập thành công!
                 </h4>
                 <p className="text-[13px] text-[#64748B] max-w-md mx-auto">
                   Gói tập của hội viên đã được kích hoạt trên hệ thống. Hóa đơn và biên nhận đã được tạo thành công.
@@ -811,7 +950,7 @@ export function RegisterPackageModal({
                 <div className="flex items-center justify-between pb-2 border-b border-dashed border-slate-300">
                   <span className="text-slate-500 font-sans">Hình thức thanh toán:</span>
                   <span className="font-sans font-semibold text-slate-800">
-                    {paymentMethod === 'VIETQR' ? 'Chuyển khoản VietQR' : 'Tiền mặt tại quầy'}
+                    {formatPaymentMethodLabel(paymentMethod)}
                   </span>
                 </div>
                 {paymentMethod === 'CASH' && cashGiven !== '' && (
@@ -833,60 +972,91 @@ export function RegisterPackageModal({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-[#E2E8F0] bg-slate-50/70 flex items-center justify-between">
+        <div className="h-[76px] px-6 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-4 shrink-0">
           {step === 1 && (
             <>
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-[40px] px-5 border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-white transition-colors"
-              >
-                Hủy
-              </button>
+              <div className="min-w-0 hidden sm:block">
+                {selectedPackage ? (
+                  <div>
+                    <span className="text-[11.5px] text-[#64748B] block leading-tight truncate">
+                      {selectedPackage.name} ({selectedPackage.packageCode})
+                    </span>
+                    <span className="text-[16px] font-extrabold text-[#064343]">
+                      {formatSalaryNumber(selectedPackage.price)} ₫
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-[13px] text-[#64748B]">Chưa chọn gói tập</span>
+                )}
+              </div>
 
-              <button
-                type="button"
-                onClick={handleGoToStep2}
-                disabled={!selectedPackage}
-                className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-50"
-              >
-                <span>Tiếp tục thanh toán</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2.5 ml-auto">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  Hủy
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleGoToStep2}
+                  disabled={!selectedPackage}
+                  className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                >
+                  <span>Tiếp tục thanh toán</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </>
           )}
 
           {step === 2 && (
-            <>
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                disabled={isSubmitting}
-                className="h-[40px] px-5 border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Quay lại</span>
-              </button>
+            pendingPayment ? (
+              <p className="text-[12.5px] text-[#64748B] mx-auto">
+                Đang chờ xác nhận thanh toán cho đơn{' '}
+                <span className="font-mono font-semibold text-[#064343]">
+                  #{pendingPayment.orderCode}
+                </span>
+                .
+              </p>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  disabled={isSubmitting}
+                  className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Quay lại</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleConfirmPayment}
-                disabled={isSubmitting}
-                className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Đang xử lý kích hoạt...</span>
-                  </>
-                ) : (
-                  <>
-                    <Receipt className="w-4 h-4" />
-                    <span>Xác nhận đã thanh toán</span>
-                  </>
-                )}
-              </button>
-            </>
+                <button
+                  type="button"
+                  onClick={handleConfirmPayment}
+                  disabled={isSubmitting}
+                  className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Đang xử lý kích hoạt...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Receipt className="w-4 h-4" />
+                      <span>
+                        {paymentMethod === 'VIETQR'
+                          ? 'Tạo giao dịch QR'
+                          : 'Xác nhận đã thanh toán'}
+                      </span>
+                    </>
+                  )}
+                </button>
+              </>
+            )
           )}
 
           {step === 3 && (
@@ -894,7 +1064,7 @@ export function RegisterPackageModal({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="h-[40px] px-5 border border-slate-300 text-slate-700 text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-2 transition-colors"
+                className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-slate-700 text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 inline-flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 <span>In hóa đơn / biên nhận</span>
@@ -903,7 +1073,7 @@ export function RegisterPackageModal({
               <button
                 type="button"
                 onClick={handleFinish}
-                className="h-[40px] px-7 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs"
+                className="h-[40px] px-7 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs cursor-pointer"
               >
                 <Check className="w-4 h-4 stroke-[3]" />
                 <span>Hoàn tất</span>

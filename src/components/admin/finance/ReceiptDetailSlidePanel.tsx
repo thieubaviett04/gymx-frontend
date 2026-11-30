@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { X } from 'lucide-react';
+import { Ban, X } from 'lucide-react';
 import { Badge } from '@/components/ui';
 import { formatDate, formatPhoneNumber, formatVND } from '@/lib/utils/formatters';
+import { formatPaymentMethodLabel } from '@/lib/payments';
 import type { InvoiceSummaryDto } from '@/types/finance';
 import { getCustomerDisplayName, getReferenceTypeLabel } from './ReceiptsTable';
 
@@ -11,6 +12,7 @@ interface ReceiptDetailSlidePanelProps {
   invoice: InvoiceSummaryDto | null;
   isOpen: boolean;
   onClose: () => void;
+  onCancelInvoice?: (invoice: InvoiceSummaryDto) => void;
 }
 
 function InfoItem({
@@ -44,6 +46,7 @@ export function ReceiptDetailSlidePanel({
   invoice,
   isOpen,
   onClose,
+  onCancelInvoice,
 }: ReceiptDetailSlidePanelProps) {
   if (!isOpen || !invoice) return null;
 
@@ -129,7 +132,10 @@ export function ReceiptDetailSlidePanel({
                 label="Nguồn thu"
                 value={getReferenceTypeLabel(invoice.referenceType)}
               />
-              <InfoItem label="Phương thức thanh toán" value={invoice.paymentMethod || 'Tiền mặt'} />
+              <InfoItem
+                label="Phương thức thanh toán"
+                value={formatPaymentMethodLabel(invoice.paymentMethod)}
+              />
               <InfoItem
                 label="Số tiền thu"
                 value={
@@ -174,7 +180,20 @@ export function ReceiptDetailSlidePanel({
           </div>
         </div>
 
-        <div className="h-[68px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end shrink-0">
+        <div className="h-[68px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0">
+          {isPending && onCancelInvoice && (
+            <button
+              type="button"
+              onClick={() => {
+                onCancelInvoice(invoice);
+                onClose();
+              }}
+              className="h-[40px] px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] rounded-[10px] text-[13.5px] font-medium text-[#202939] transition-colors cursor-pointer flex items-center justify-center"
+            >
+              <span>Hủy giao dịch</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onClose}

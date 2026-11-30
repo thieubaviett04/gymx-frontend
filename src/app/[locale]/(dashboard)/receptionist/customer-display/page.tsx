@@ -14,9 +14,11 @@ import {
   Clock,
   Radio,
 } from 'lucide-react';
+import { useOrderPaymentSync } from '@/lib/payments';
 import { formatSalaryNumber } from '@/lib/utils';
 
 interface PosPaymentData {
+  orderCode?: number;
   memberName: string;
   memberCode?: string;
   packageName: string;
@@ -94,6 +96,28 @@ export default function CustomerDisplayPage() {
       }
     };
   }, []);
+
+  useOrderPaymentSync({
+    orderCode: displayState === 'PAYMENT' ? paymentData?.orderCode : null,
+    enabled: displayState === 'PAYMENT' && Boolean(paymentData?.orderCode),
+    onPaid: (payload) => {
+      setPaymentData((prev) =>
+        prev
+          ? {
+              ...prev,
+              invoiceCode: payload.invoiceNumber || prev.invoiceCode,
+              amount: payload.amount || prev.amount,
+            }
+          : null
+      );
+      setDisplayState('SUCCESS');
+      setCountdown(5);
+    },
+    onCancelled: () => {
+      setDisplayState('STANDBY');
+      setPaymentData(null);
+    },
+  });
 
   useEffect(() => {
     if (displayState !== 'SUCCESS') return;
@@ -230,7 +254,8 @@ export default function CustomerDisplayPage() {
                   </div>
                 </div>
 
-                {paymentData.paymentMethod === 'VIETQR' && (
+                {(paymentData.paymentMethod === 'VIETQR' ||
+                  paymentData.paymentMethod === 'ONLINE_GATEWAY') && (
                   <div className="space-y-2.5 text-[14px] p-4 rounded-[12px] bg-[#021B1B]/60 border border-emerald-500/20">
                     <div className="flex items-center justify-between pb-2 border-b border-emerald-900/40">
                       <span className="text-emerald-200/60">Ngân hàng thụ hưởng:</span>
@@ -293,7 +318,8 @@ export default function CustomerDisplayPage() {
               </div>
 
               <div className="lg:col-span-5 flex flex-col items-center justify-center">
-                {paymentData.paymentMethod === 'VIETQR' && (
+                {(paymentData.paymentMethod === 'VIETQR' ||
+                  paymentData.paymentMethod === 'ONLINE_GATEWAY') && (
                   <div className="w-full max-w-[340px] p-5 rounded-[16px] bg-white text-slate-900 flex flex-col items-center shadow-2xl ring-4 ring-emerald-500/30">
                     <div className="w-full flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
                       <span className="text-[12px] font-bold text-slate-700 uppercase tracking-wider">VietQR 24/7</span>

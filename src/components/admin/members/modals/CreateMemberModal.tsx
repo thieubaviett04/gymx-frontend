@@ -30,8 +30,7 @@ type Errors = Partial<Record<keyof CreateMemberRequest, string>>;
 function validate(data: CreateMemberRequest): Errors {
   const errs: Errors = {};
   if (!data.fullName.trim()) errs.fullName = 'Vui lòng nhập họ tên';
-  if (!data.email.trim()) errs.email = 'Vui lòng nhập email';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errs.email = 'Email không hợp lệ';
+  if (data.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) errs.email = 'Email không hợp lệ';
   if (!data.phoneNumber.trim()) errs.phoneNumber = 'Vui lòng nhập số điện thoại';
   else if (!/^0\d{9}$/.test(data.phoneNumber)) errs.phoneNumber = 'SĐT phải 10 chữ số bắt đầu bằng 0';
   return errs;
@@ -73,7 +72,7 @@ export function CreateMemberModal({ open, onClose, onSubmit, isLoading }: Create
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { key: 'fullName' as const, label: 'Họ và tên', required: true, type: 'text', placeholder: 'Nguyễn Văn A' },
-              { key: 'email' as const, label: 'Email', required: true, type: 'email', placeholder: 'nguyenvana@gmail.com' },
+              { key: 'email' as const, label: 'Email', required: false, type: 'email', placeholder: 'nguyenvana@gmail.com' },
               { key: 'phoneNumber' as const, label: 'Số điện thoại', required: true, type: 'tel', placeholder: '0987654321' },
               { key: 'dateOfBirth' as const, label: 'Ngày sinh', required: false, type: 'date', placeholder: '' },
               { key: 'address' as const, label: 'Địa chỉ', required: false, type: 'text', placeholder: '123 Đường Láng, Hà Nội' },

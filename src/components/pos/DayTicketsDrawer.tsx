@@ -266,7 +266,25 @@ export function DayTicketsDrawer({
             filteredTickets.map((t) => {
               const isActive = t.status === 'ACTIVE';
               const isUsed = t.status === 'USED';
+              const isPendingPayment = t.status === 'PENDING_PAYMENT';
+              const isCancelled = t.status === 'CANCELLED';
               const isBusy = processingId === t.id;
+
+              const statusBadgeClass = isActive
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : isPendingPayment
+                ? 'bg-sky-100 text-sky-800 border border-sky-200'
+                : isCancelled
+                ? 'bg-red-100 text-red-700 border border-red-200'
+                : 'bg-slate-200 text-slate-700';
+
+              const statusLabel = isActive
+                ? 'Chờ vào tập'
+                : isPendingPayment
+                ? 'Chờ thanh toán'
+                : isCancelled
+                ? 'Đã hủy'
+                : 'Đã vào tập';
 
               return (
                 <div
@@ -284,13 +302,9 @@ export function DayTicketsDrawer({
                           {t.ticketCode}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                            isActive
-                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                              : 'bg-slate-200 text-slate-700'
-                          }`}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${statusBadgeClass}`}
                         >
-                          {isActive ? 'Chờ vào tập' : 'Đã vào tập'}
+                          {statusLabel}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 mt-1 text-xs text-slate-700 font-semibold">
@@ -337,11 +351,23 @@ export function DayTicketsDrawer({
                           </>
                         )}
                       </button>
+                    ) : isPendingPayment ? (
+                      <div className="w-full flex items-center justify-center gap-1.5 py-1.5 bg-sky-50 rounded-[10px] text-sky-700 text-xs font-medium">
+                        <Clock className="w-3.5 h-3.5 text-sky-600" />
+                        <span>Đang chờ thanh toán qua cổng PayOS</span>
+                      </div>
+                    ) : isCancelled ? (
+                      <div className="w-full flex items-center justify-center gap-1.5 py-1.5 bg-red-50 rounded-[10px] text-red-600 text-xs font-medium">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-500" />
+                        <span>Vé ngày đã bị hủy</span>
+                      </div>
                     ) : (
                       <div className="w-full flex items-center justify-center gap-1.5 py-1.5 bg-slate-100 rounded-[10px] text-slate-500 text-xs font-medium">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                         <span>
-                          Đã check-in lúc {t.usedAt ? formatDateTime(t.usedAt) : 'trong ngày'}
+                          {isUsed
+                            ? `Đã check-in lúc ${t.usedAt ? formatDateTime(t.usedAt) : 'trong ngày'}`
+                            : 'Không khả dụng'}
                         </span>
                       </div>
                     )}

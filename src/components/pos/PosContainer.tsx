@@ -30,8 +30,10 @@ import {
   Flame,
   ArrowRight,
 } from 'lucide-react';
-import { adminPosService, adminMemberService } from '@/lib/api';
+import { adminPosService, adminMemberService, paymentService } from '@/lib/api';
+import { GatewayPaymentPanel } from '@/components/shared';
 import { formatVNDShort } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils/error-helper';
 import type {
   PosItem,
   PosCartItem,
@@ -41,11 +43,15 @@ import type {
   DayTicket,
 } from '@/types/pos';
 import type { MemberSummary } from '@/types/member';
+import type {
+  PaymentGatewayInfo,
+  PaymentMethodType,
+  PaymentNotificationPayload,
+} from '@/types/payment';
 import { PosReceiptModal } from './PosReceiptModal';
 import { DayTicketsDrawer } from './DayTicketsDrawer';
 
 type CategoryFilter = 'ALL' | 'DAY_PASS' | 'DRINK' | 'SUPPLEMENT' | 'ACCESSORY';
-type PaymentMethod = 'CASH' | 'VIETQR';
 type CustomerType = 'GUEST' | 'MEMBER';
 
 const DEFAULT_CATALOG_ITEMS: PosItem[] = [
@@ -237,13 +243,17 @@ export function PosContainer() {
   const [isSearchingMember, setIsSearchingMember] = useState(false);
   const [selectedMember, setSelectedMember] = useState<MemberSummary | null>(null);
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('VIETQR');
   const [cashGiven, setCashGiven] = useState<number | ''>('');
   const [note, setNote] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
+  const [pendingCheckout, setPendingCheckout] = useState<PosCheckoutResponse | null>(null);
+  const [pendingCartSnapshot, setPendingCartSnapshot] = useState<PosCartItem[]>([]);
 
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptData, setReceiptData] = useState<PosCheckoutResponse | null>(null);
@@ -253,6 +263,49 @@ export function PosContainer() {
   const [todayTickets, setTodayTickets] = useState<DayTicket[]>([]);
 
   const channelRef = useRef<BroadcastChannel | null>(null);
+  const POS_PAYMENT_SESSION_KEY = 'gymx_pending_pos_payment';
+
+  // Khôi phục phiên QR POS nếu lễ tân chuyển trang rồi quay lại trong vòng 60s
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(POS_PAYMENT_SESSION_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data?.paymentInfo) return;
+
+      const exp = data.paymentInfo.expiresAt ?? data.paymentInfo.expireAt ?? data.paymentInfo.expiredAt;
+      let isStillValid = false;
+      if (typeof exp === 'number') {
+        const expMs = exp > 1_000_000_000_000 ? exp : exp > 1_000_000_000 ? exp * 1000 : (data.savedAt || Date.now()) + exp * 1000;
+        isStillValid = expMs > Date.now();
+      } else if (typeof exp === 'string') {
+        const dt = new Date(exp).getTime();
+        isStillValid = !isNaN(dt) && dt > Date.now();
+      } else if (data.savedAt) {
+        isStillValid = data.savedAt + 60_000 > Date.now();
+      }
+
+      if (isStillValid) {
+        if (data.cart && Array.isArray(data.cart)) {
+          setCart(data.cart);
+          setPendingCartSnapshot([...data.cart]);
+        }
+        if (data.customerType) {
+          setCustomerType(data.customerType);
+        }
+        if (data.selectedMember) {
+          setSelectedMember(data.selectedMember);
+        }
+        if (data.pendingCheckout) {
+          setPendingCheckout(data.pendingCheckout);
+        }
+        setPaymentMethod('VIETQR');
+        setPendingPayment(data.paymentInfo);
+      } else {
+        sessionStorage.removeItem(POS_PAYMENT_SESSION_KEY);
+      }
+    } catch {}
+  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -372,20 +425,18 @@ export function PosContainer() {
     return `GYMX POS ${code} ${stamp}`;
   }, [customerType, selectedMember, guestPhone]);
 
-  const vietQrUrl = useMemo(() => {
-    if (totalAmount <= 0) return '';
-    const addInfo = encodeURIComponent(transferContent);
-    const accountName = encodeURIComponent('GYMX FITNESS');
-    const baseUrl = ['https:', '', 'img.vietqr.io', 'image', '970422-0901234567-compact2.png'].join('/');
-    return `${baseUrl}?amount=${totalAmount}&addInfo=${addInfo}&accountName=${accountName}`;
-  }, [totalAmount, transferContent]);
 
   const changeAmount = useMemo(() => {
     if (cashGiven === '' || cashGiven === 0) return 0;
     return Number(cashGiven) - totalAmount;
   }, [cashGiven, totalAmount]);
 
-  const broadcastPaymentState = (method: PaymentMethod, currentCash: number | '') => {
+  const broadcastPaymentState = (
+    method: PaymentMethodType,
+    currentCash: number | '',
+    gatewayInfo?: PaymentGatewayInfo | null,
+    qrDataUrl?: string
+  ) => {
     if (!channelRef.current || totalAmount <= 0) return;
     const custName =
       customerType === 'MEMBER' && selectedMember
@@ -402,34 +453,37 @@ export function PosContainer() {
       channelRef.current.postMessage({
         type: 'PAYMENT_PENDING',
         data: {
+          orderCode: gatewayInfo?.orderCode,
           memberName: custName,
           memberCode: custCode,
           packageName: itemsSummary,
-          amount: totalAmount,
+          amount: gatewayInfo?.amount ?? totalAmount,
           paymentMethod: method,
           cashGiven: currentCash === '' ? totalAmount : Number(currentCash),
           changeAmount: currentCash === '' ? 0 : Math.max(0, Number(currentCash) - totalAmount),
-          qrUrl: vietQrUrl,
-          transferContent,
-          bankName: 'MB Bank (Quân Đội)',
-          accountNo: '0901234567',
+          qrUrl: qrDataUrl,
+          transferContent: gatewayInfo ? `Đơn #${gatewayInfo.orderCode}` : `GYMX POS ${custCode || 'VANG-LAI'}`,
+          bankName: gatewayInfo ? 'PayOS VietQR' : 'VietQR 24/7',
+          accountNo: gatewayInfo ? String(gatewayInfo.orderCode) : '',
           accountName: 'GYMX FITNESS AND YOGA',
+          invoiceCode: gatewayInfo?.invoiceNumber,
         },
       });
     } catch {}
   };
 
   useEffect(() => {
-    if (cart.length > 0) {
+    if (pendingPayment) return;
+    if (cart.length > 0 && paymentMethod !== 'VIETQR') {
       broadcastPaymentState(paymentMethod, cashGiven);
-    } else {
+    } else if (cart.length === 0) {
       if (channelRef.current) {
         try {
           channelRef.current.postMessage({ type: 'RESET_STANDBY' });
         } catch {}
       }
     }
-  }, [cart, paymentMethod, cashGiven, totalAmount]);
+  }, [cart, paymentMethod, cashGiven, totalAmount, pendingPayment]);
 
   const addToCart = (item: PosItem) => {
     setErrorMessage(null);
@@ -497,6 +551,69 @@ export function PosContainer() {
     broadcastPaymentState(paymentMethod, totalAmount);
   };
 
+  const handleGatewayPaid = (payload: PaymentNotificationPayload) => {
+    if (!pendingCheckout) return;
+
+    const completedCheckout: PosCheckoutResponse = {
+      ...pendingCheckout,
+      invoiceStatus: 'PAID',
+      invoiceNumber: payload.invoiceNumber || pendingCheckout.invoiceNumber,
+      dayTicketsCreated: (pendingCheckout.dayTicketsCreated || []).map((t) => ({
+        ...t,
+        status: 'ACTIVE',
+      })),
+    };
+
+    if (channelRef.current) {
+      try {
+        channelRef.current.postMessage({
+          type: 'PAYMENT_SUCCESS',
+          data: {
+            orderCode: payload.orderCode,
+            invoiceCode: completedCheckout.invoiceNumber,
+            amount: completedCheckout.totalAmount,
+          },
+        });
+      } catch {}
+    }
+
+    setLastCartSnapshot(pendingCartSnapshot);
+    setReceiptData(completedCheckout);
+    setReceiptModalOpen(true);
+
+    setPendingPayment(null);
+    setPendingCheckout(null);
+    setPendingCartSnapshot([]);
+    try {
+      sessionStorage.removeItem(POS_PAYMENT_SESSION_KEY);
+    } catch {}
+    setCart([]);
+    setCashGiven('');
+    setNote('');
+    loadTodayTickets();
+  };
+
+  const handleGatewayCancelled = (payload?: Partial<PaymentNotificationPayload>) => {
+    const orderCode = payload?.orderCode || pendingPayment?.orderCode;
+    if (orderCode) {
+      paymentService.cancel(orderCode).catch(() => {});
+    }
+    setPendingPayment(null);
+    setPendingCheckout(null);
+    setPendingCartSnapshot([]);
+    try {
+      sessionStorage.removeItem(POS_PAYMENT_SESSION_KEY);
+    } catch {}
+    if (channelRef.current) {
+      try {
+        channelRef.current.postMessage({ type: 'RESET_STANDBY' });
+      } catch {}
+    }
+    const isExp = payload?.status === 'EXPIRED';
+    setErrorMessage(isExp ? 'Mã QR thanh toán đã hết hạn.' : 'Giao dịch thanh toán đã bị hủy.');
+    loadTodayTickets();
+  };
+
   const handleCheckout = async () => {
     if (cart.length === 0) {
       setErrorMessage('Giỏ hàng đang trống. Vui lòng chọn ít nhất một sản phẩm.');
@@ -544,31 +661,33 @@ export function PosContainer() {
 
     try {
       const res = await adminPosService.checkout(payload);
-      const checkoutRes: PosCheckoutResponse =
-        res && res.data
-          ? res.data
-          : {
-              invoiceId: `inv-${Date.now()}`,
-              invoiceNumber: `HD-POS-${Date.now().toString().slice(-6)}`,
-              totalAmount,
-              paymentMethod,
-              createdAt: new Date().toISOString(),
-              tickets: cart
-                .filter((c) => c.item.category === 'DAY_PASS')
-                .flatMap((c) =>
-                  Array.from({ length: c.quantity }).map((_, idx) => ({
-                    id: `ticket-${c.item.id}-${idx}-${Date.now()}`,
-                    ticketCode: `VTN-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
-                      1000 + Math.random() * 9000
-                    )}`,
-                    guestName: customerType === 'MEMBER' ? selectedMember?.fullName : guestName,
-                    guestPhone: customerType === 'MEMBER' ? (selectedMember?.phoneNumber || '') : guestPhone,
-                    price: c.item.price,
-                    status: 'ACTIVE',
-                    createdAt: new Date().toISOString(),
-                  }))
-                ),
-            };
+      const checkoutRes: PosCheckoutResponse | undefined = res?.data;
+
+      if (!checkoutRes) {
+        throw new Error('Không nhận được phản hồi đơn hàng từ máy chủ.');
+      }
+
+      if (checkoutRes.paymentInfo) {
+        setPendingCartSnapshot([...cart]);
+        setPendingCheckout(checkoutRes);
+        setPendingPayment(checkoutRes.paymentInfo);
+        try {
+          sessionStorage.setItem(
+            POS_PAYMENT_SESSION_KEY,
+            JSON.stringify({
+              cart,
+              customerType,
+              selectedMember,
+              pendingCheckout: checkoutRes,
+              paymentInfo: checkoutRes.paymentInfo,
+              savedAt: Date.now(),
+            })
+          );
+        } catch {}
+        broadcastPaymentState('VIETQR', '', checkoutRes.paymentInfo);
+        loadTodayTickets();
+        return;
+      }
 
       if (channelRef.current) {
         try {
@@ -590,8 +709,10 @@ export function PosContainer() {
       setCashGiven('');
       setNote('');
       loadTodayTickets();
-    } catch {
-      setErrorMessage('Không thể hoàn tất thanh toán. Vui lòng thử lại hoặc kiểm tra kết nối.');
+    } catch (err: unknown) {
+      setErrorMessage(
+        getErrorMessage(err) || 'Không thể hoàn tất thanh toán. Vui lòng thử lại hoặc kiểm tra kết nối.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -777,7 +898,7 @@ export function PosContainer() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
             {filteredCatalogItems.map((item) => {
               const inCart = cart.find((c) => c.item.id === item.id);
               const isDayPass = item.category === 'DAY_PASS';
@@ -881,7 +1002,7 @@ export function PosContainer() {
                 Giỏ hàng POS ({totalItemsCount})
               </h2>
             </div>
-            {cart.length > 0 && (
+            {cart.length > 0 && !pendingPayment && (
               <button
                 type="button"
                 onClick={clearCart}
@@ -1090,35 +1211,53 @@ export function PosContainer() {
               <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider block">
                 Phương thức thanh toán
               </span>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setPaymentMethod('CASH')}
-                  className={`py-2 px-3 rounded-[10px] text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                    paymentMethod === 'CASH'
-                      ? 'bg-[#064343] text-white shadow-xs'
-                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <Banknote className="w-4 h-4" />
-                  <span>Tiền mặt (Cash)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('VIETQR')}
-                  className={`py-2 px-3 rounded-[10px] text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                  disabled={Boolean(pendingPayment)}
+                  onClick={() => {
+                    setPaymentMethod('VIETQR');
+                    setErrorMessage(null);
+                  }}
+                  className={`py-2 px-2 rounded-[10px] text-[11px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 ${
                     paymentMethod === 'VIETQR'
                       ? 'bg-[#064343] text-white shadow-xs'
                       : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <QrCode className="w-4 h-4" />
-                  <span>Chuyển khoản VietQR</span>
+                  <QrCode className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Chuyển khoản VietQR</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(pendingPayment)}
+                  onClick={() => {
+                    setPaymentMethod('CASH');
+                    setErrorMessage(null);
+                  }}
+                  className={`py-2 px-2 rounded-[10px] text-[11px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 ${
+                    paymentMethod === 'CASH'
+                      ? 'bg-[#064343] text-white shadow-xs'
+                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Banknote className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Tiền mặt</span>
                 </button>
               </div>
             </div>
 
-            {paymentMethod === 'CASH' ? (
+            {pendingPayment ? (
+              <GatewayPaymentPanel
+                compact
+                paymentInfo={pendingPayment}
+                onPaid={handleGatewayPaid}
+                onCancelled={handleGatewayCancelled}
+                onQrReady={(qrUrl) =>
+                  broadcastPaymentState('VIETQR', '', pendingPayment, qrUrl)
+                }
+              />
+            ) : paymentMethod === 'CASH' ? (
               <div className="p-3 bg-white rounded-[12px] border border-slate-200 space-y-2.5 text-xs">
                 <div>
                   <div className="flex justify-between items-center mb-1">
@@ -1173,56 +1312,8 @@ export function PosContainer() {
                 </div>
               </div>
             ) : (
-              <div className="p-3 bg-white rounded-[12px] border border-slate-200 space-y-2 text-xs">
-                <div className="flex items-center gap-3">
-                  {totalAmount > 0 ? (
-                    <img
-                      src={vietQrUrl}
-                      alt="VietQR Code"
-                      className="w-24 h-24 rounded-lg border border-slate-200 object-contain shadow-xs shrink-0 bg-white"
-                    />
-                  ) : (
-                    <div className="w-24 h-24 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
-                      <QrCode className="w-8 h-8" />
-                    </div>
-                  )}
-
-                  <div className="space-y-1 flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-slate-400">MB Bank (Quân Đội)</span>
-                      <span className="text-[10px] font-bold text-emerald-700">QR Động</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-slate-800 text-xs">
-                        0901234567
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy('0901234567', 'acc')}
-                        className="text-[10px] text-[#064343] font-semibold flex items-center gap-0.5"
-                      >
-                        {copiedField === 'acc' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                        <span>Sao chép</span>
-                      </button>
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate">
-                      Tên TK: GYMX FITNESS
-                    </div>
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-                      <span className="text-[10px] text-slate-400 font-mono truncate max-w-[120px]">
-                        {transferContent}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(transferContent, 'content')}
-                        className="text-[10px] text-[#064343] font-semibold flex items-center gap-0.5"
-                      >
-                        {copiedField === 'content' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                        <span>Nội dung</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
+              <div className="p-3 bg-white rounded-[12px] border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                Nhấn <span className="font-bold text-[#064343]">Tạo đơn thanh toán QR</span> bên dưới để tạo mã PayOS và đồng bộ trạng thái tự động qua SignalR.
               </div>
             )}
 
@@ -1233,24 +1324,30 @@ export function PosContainer() {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleCheckout}
-              disabled={cart.length === 0 || isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-[12px] bg-[#064343] hover:bg-[#085a5a] text-white text-xs font-bold transition-all shadow-md shadow-emerald-950/20 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-emerald-300" />
-                  <span>Đang xử lý thanh toán &amp; xuất vé...</span>
-                </>
-              ) : (
-                <>
-                  <Receipt className="w-4 h-4 text-emerald-300" />
-                  <span>Thanh toán &amp; Xuất vé ({formatVNDShort(totalAmount)})</span>
-                </>
-              )}
-            </button>
+            {!pendingPayment && (
+              <button
+                type="button"
+                onClick={handleCheckout}
+                disabled={cart.length === 0 || isSubmitting}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-[12px] bg-[#064343] hover:bg-[#085a5a] text-white text-xs font-bold transition-all shadow-md shadow-emerald-950/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-emerald-300" />
+                    <span>Đang xử lý thanh toán &amp; xuất vé...</span>
+                  </>
+                ) : (
+                  <>
+                    <Receipt className="w-4 h-4 text-emerald-300" />
+                    <span>
+                      {paymentMethod === 'VIETQR'
+                        ? `Tạo đơn thanh toán QR (${formatVNDShort(totalAmount)})`
+                        : `Thanh toán & Xuất vé (${formatVNDShort(totalAmount)})`}
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>

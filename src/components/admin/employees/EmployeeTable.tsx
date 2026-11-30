@@ -69,7 +69,7 @@ export function EmployeeTable({
 
   return (
     <div className="w-full overflow-x-auto">
-      <table className="w-full text-left border-separate border-spacing-y-[4px] table-fixed">
+      <table className="w-full min-w-[960px] text-left border-separate border-spacing-y-[4px] table-fixed">
         <thead>
           <tr className="bg-white">
             <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[5%]">

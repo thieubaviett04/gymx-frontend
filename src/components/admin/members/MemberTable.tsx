@@ -1,11 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Badge } from '@/components/ui';
+import { Badge, DataTable, type ColumnDef } from '@/components/ui';
 import { EyeViewIcon, EditPencilIcon, TrashBinIcon } from '@/components/ui/icons';
 import { getMediaUrl } from '@/lib/utils/media-url';
-import { formatDateTime } from '@/lib/utils';
-import { EmptySearchState } from '@/components/shared';
+import { formatDate } from '@/lib/utils';
 import {
   MEMBER_STATUS_LABELS,
   getMemberStatusBadgeVariant,
@@ -33,150 +32,144 @@ export function MemberTable({
   onDelete,
   onClearFilter,
 }: MemberTableProps) {
-  if (isLoading) {
-    return (
-      <div className="w-full bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-        <div className="p-8 space-y-4">
-          <div className="h-6 bg-slate-100 rounded-md w-1/4 animate-pulse" />
-          <div className="space-y-3">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-12 bg-slate-50 rounded-lg animate-pulse" />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const columns: ColumnDef<MemberSummary>[] = [
+    {
+      key: 'stt',
+      header: 'STT',
+      width: 'w-[5%]',
+      render: (_item, idx) => (pageIndex - 1) * pageSize + idx + 1,
+    },
+    {
+      key: 'memberCode',
+      header: 'Mã HV',
+      width: 'w-[10%]',
+      className: 'whitespace-nowrap',
+      render: (member) => (
+        <span className="text-[#064343] font-normal">{member.memberCode}</span>
+      ),
+    },
+    {
+      key: 'fullName',
+      header: 'Họ & Tên',
+      width: 'w-[19%]',
+      pr: 'pr-3',
+      render: (member) => {
+        const avatarSrc = member.avatarUrl ? getMediaUrl(member.avatarUrl) : null;
+        const initial = member.fullName?.trim()?.charAt(0)?.toUpperCase() || 'H';
 
-  if (!items || items.length === 0) {
-    return <EmptySearchState onClearFilter={onClearFilter} />;
-  }
+        return (
+          <div className="flex items-center gap-[10px] min-w-0">
+            <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+              <span className="font-semibold text-xs text-[#064343]">{initial}</span>
+              {avatarSrc && (
+                <img
+                  src={avatarSrc}
+                  alt={member.fullName}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => onView(member)}
+              className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
+              title={member.fullName}
+            >
+              {member.fullName}
+            </button>
+          </div>
+        );
+      },
+    },
+    {
+      key: 'phoneNumber',
+      header: 'Số điện thoại',
+      width: 'w-[12%]',
+      className: 'whitespace-nowrap',
+      render: (member) => member.phoneNumber || '—',
+    },
+    {
+      key: 'activePackageName',
+      header: 'Gói tập đang dùng',
+      width: 'w-[17%]',
+      truncate: true,
+      render: (member) =>
+        member.activePackageName ? (
+          <span title={member.activePackageName}>{member.activePackageName}</span>
+        ) : (
+          <span className="text-[#9EA5C0]">Chưa có gói</span>
+        ),
+    },
+    {
+      key: 'activePackageExpiry',
+      header: 'Hạn dùng',
+      width: 'w-[12%]',
+      className: 'whitespace-nowrap',
+      render: (member) =>
+        member.activePackageExpiry ? formatDate(member.activePackageExpiry) : '—',
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      width: 'w-[14%]',
+      render: (member) => (
+        <Badge variant={getMemberStatusBadgeVariant(member.status)} className="whitespace-nowrap">
+          {MEMBER_STATUS_LABELS[member.status] || member.status}
+        </Badge>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Hành động',
+      width: 'w-[11%]',
+      headerClassName: 'pl-[15px]',
+      render: (member) => (
+        <div className="flex items-center gap-[10px]">
+          <button
+            type="button"
+            onClick={() => onView(member)}
+            title="Xem chi tiết"
+            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#FFB800]/15 transition-colors cursor-pointer"
+            aria-label="Xem chi tiết"
+          >
+            <EyeViewIcon className="w-[18px] h-[18px]" color="#FFB800" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onEdit(member)}
+            title="Chỉnh sửa thông tin"
+            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#064343]/10 transition-colors cursor-pointer"
+            aria-label="Chỉnh sửa"
+          >
+            <EditPencilIcon className="w-[18px] h-[18px]" color="#064343" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onDelete(member)}
+            title="Xóa hội viên"
+            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#EE464C]/10 transition-colors cursor-pointer"
+            aria-label="Xóa hội viên"
+          >
+            <TrashBinIcon className="w-[18px] h-[18px]" color="#EE464C" />
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   return (
-    <div className="w-full overflow-x-auto">
-      <table className="w-full text-left border-separate border-spacing-y-[4px] table-fixed">
-        <thead>
-          <tr className="bg-white">
-            <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[5%]">
-              STT
-            </th>
-            <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
-              Mã HV
-            </th>
-            <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[22%]">
-              Họ & Tên
-            </th>
-            <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[13%]">
-              Số điện thoại
-            </th>
-            <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[18%]">
-              Gói tập đang dùng
-            </th>
-            <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[13%]">
-              Hạn dùng
-            </th>
-            <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[9%]">
-              Trạng thái
-            </th>
-            <th className="py-2 pl-[15px] pr-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] text-left select-none whitespace-nowrap w-[10%]">
-              Hành động
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {items.map((member, idx) => {
-            const globalIdx = (pageIndex - 1) * pageSize + idx + 1;
-            const avatarSrc = member.avatarUrl ? getMediaUrl(member.avatarUrl) : null;
-            const initials = member.fullName
-              .split(' ')
-              .slice(-2)
-              .map((w) => w[0])
-              .join('')
-              .toUpperCase();
-
-            return (
-              <tr
-                key={member.id}
-                className="bg-white hover:bg-[#F8FAFC] transition-colors group"
-              >
-                <td className="py-3 px-2.5 text-[13px] text-[#64748B] rounded-l-[8px]">
-                  {globalIdx}
-                </td>
-                <td className="py-3 px-2.5 text-[13px] font-semibold text-[#064343]">
-                  {member.memberCode}
-                </td>
-                <td className="py-3 px-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {avatarSrc ? (
-                      <img
-                        src={avatarSrc}
-                        alt={member.fullName}
-                        className="w-8 h-8 rounded-full object-cover shrink-0"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-[#064343]/10 flex items-center justify-center shrink-0">
-                        <span className="text-[11px] font-semibold text-[#064343]">{initials}</span>
-                      </div>
-                    )}
-                    <span className="text-[13px] font-medium text-[#202939] truncate">
-                      {member.fullName}
-                    </span>
-                  </div>
-                </td>
-                <td className="py-3 px-2.5 text-[13px] text-[#202939]">
-                  {member.phoneNumber || '—'}
-                </td>
-                <td className="py-3 px-2.5 text-[13px] text-[#202939] truncate">
-                  {member.activePackageName || <span className="text-[#9EA5C0]">Chưa có gói</span>}
-                </td>
-                <td className="py-3 px-2.5 text-[13px] text-[#202939]">
-                  {member.activePackageExpiry
-                    ? formatDateTime(member.activePackageExpiry)
-                    : '—'}
-                </td>
-                <td className="py-3 px-2.5">
-                  <Badge
-                    variant={getMemberStatusBadgeVariant(member.status)}
-                    className="text-[12px] font-normal leading-[18px] px-2.5 py-[3px] rounded-[6px]"
-                  >
-                    {MEMBER_STATUS_LABELS[member.status] || member.status}
-                  </Badge>
-                </td>
-                <td className="py-3 pl-[15px] pr-2.5 rounded-r-[8px]">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      title="Xem chi tiết"
-                      onClick={() => onView(member)}
-                      className="w-8 h-8 rounded-[6px] bg-[#F0F4F3] hover:bg-[#064343]/10 text-[#064343] inline-flex items-center justify-center transition-colors"
-                    >
-                      <EyeViewIcon className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      title="Chỉnh sửa"
-                      onClick={() => onEdit(member)}
-                      className="w-8 h-8 rounded-[6px] bg-[#F0F4F3] hover:bg-[#064343]/10 text-[#064343] inline-flex items-center justify-center transition-colors"
-                    >
-                      <EditPencilIcon className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      title="Xóa"
-                      onClick={() => onDelete(member)}
-                      className="w-8 h-8 rounded-[6px] bg-[#FFF0F0] hover:bg-red-100 text-[#EE0033] inline-flex items-center justify-center transition-colors"
-                    >
-                      <TrashBinIcon className="w-4 h-4" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      columns={columns}
+      data={items}
+      isLoading={isLoading}
+      keyExtractor={(member) => member.id}
+      onClearFilter={onClearFilter}
+    />
   );
 }
 

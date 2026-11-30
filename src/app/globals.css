@@ -78,36 +78,36 @@
   }
   h1 {
     font-family: var(--font-family-h1);
-    font-size: 48px;
-    line-height: var(--line-height-h1, 48px);
+    font-size: 24px;
+    line-height: 32px;
     letter-spacing: var(--letter-spacing-h1, -0.012em);
     font-weight: var(--font-weight-bold, 700);
   }
   h2 {
     font-family: var(--font-family-h2);
-    font-size: 30px;
-    line-height: var(--line-height-h2, 36px);
+    font-size: 20px;
+    line-height: 28px;
     letter-spacing: var(--letter-spacing-h2, -0.0075em);
     font-weight: var(--font-weight-semibold, 600);
   }
   h3 {
     font-family: var(--font-family-h3);
-    font-size: 24px;
-    line-height: var(--line-height-h3, 32px);
+    font-size: 18px;
+    line-height: 24px;
     letter-spacing: var(--letter-spacing-h3, -0.006em);
     font-weight: var(--font-weight-semibold, 600);
   }
   h4 {
     font-family: var(--font-family-h4);
-    font-size: 20px;
-    line-height: var(--line-height-h4, 28px);
+    font-size: 16px;
+    line-height: 22px;
     letter-spacing: var(--letter-spacing-h4, -0.005em);
     font-weight: var(--font-weight-semibold, 600);
   }
   p {
     font-family: var(--font-family-p);
-    font-size: 16px;
-    line-height: var(--line-height-p, 28px);
+    font-size: 14px;
+    line-height: 20px;
     letter-spacing: var(--letter-spacing-p, 0);
     font-weight: var(--font-weight-normal, 400);
   }

@@ -26,11 +26,32 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
     };
   }
 
+  if (cleanPath.includes('/admin/register-package')) {
+    return {
+      title: 'Đăng ký gói tập',
+      breadcrumbs: [{ label: 'Đăng ký gói tập' }],
+    };
+  }
+
   if (cleanPath.includes('/admin/members')) {
+    const isCreate = cleanPath.includes('/create');
+    const isRegisterPackage = cleanPath.includes('/register-package');
     const isDeep = segments.length > 2;
+    const memberId = segments[2];
     return {
       title: 'Quản lý hội viên',
-      breadcrumbs: isDeep
+      breadcrumbs: isCreate
+        ? [
+            { label: 'Danh sách hội viên', href: '/admin/members' },
+            { label: 'Thêm mới hội viên' },
+          ]
+        : isRegisterPackage
+        ? [
+            { label: 'Danh sách hội viên', href: '/admin/members' },
+            { label: 'Chi tiết hội viên', href: memberId ? `/admin/members/${memberId}` : '/admin/members' },
+            { label: 'Đăng ký gói tập' },
+          ]
+        : isDeep
         ? [
             { label: 'Danh sách hội viên', href: '/admin/members' },
             { label: 'Chi tiết hội viên' },
@@ -201,14 +222,14 @@ export function AdminDashboardLayout({
         onClose={() => setMobileMenuOpen(false)}
         activePath={activePath}
       />
-      <div className="flex-1 lg:pl-[260px] flex flex-col min-h-screen relative z-10">
+      <div className="flex-1 lg:pl-[236px] 2xl:pl-[260px] flex flex-col min-h-screen min-w-0 relative z-10">
         <AdminHeader
           title={effectiveTitle}
           breadcrumbs={effectiveBreadcrumbs}
           onToggleSidebar={() => setMobileMenuOpen(!isMobileMenuOpen)}
           actions={actions}
         />
-        <main className="flex-1 px-4 md:px-6 lg:px-8 pt-4 md:pt-[26px] pb-10 w-full flex flex-col">
+        <main className="flex-1 px-4 md:px-5 lg:px-6 2xl:px-8 pt-3.5 md:pt-5 2xl:pt-[26px] pb-8 2xl:pb-10 w-full flex flex-col">
           {children}
         </main>
       </div>
