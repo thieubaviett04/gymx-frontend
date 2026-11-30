@@ -1,13 +1,16 @@
 'use client';
 
 import React from 'react';
-import { Link } from '@/i18n/routing';
+import { Link, usePathname } from '@/i18n/routing';
 import {
   CheckSquare,
   ClipboardList,
+  CreditCard,
   Dumbbell,
   LayoutDashboard,
   LogOut,
+  ShoppingBag,
+  Tv,
   Users,
   X,
 } from 'lucide-react';
@@ -23,11 +26,16 @@ interface ReceptionistSidebarProps {
 const navItems = [
   { label: 'Tổng quan', href: '/receptionist', icon: LayoutDashboard },
   { label: 'Check-in hội viên', href: '/receptionist/check-in', icon: CheckSquare },
+  { label: 'Quầy POS', href: '/receptionist/pos', icon: ShoppingBag },
   { label: 'Danh sách hội viên', href: '/receptionist/members', icon: Users },
+  { label: 'Đăng ký gói tập', href: '/receptionist/register-package', icon: CreditCard },
+  { label: 'Màn hình phụ (POS)', href: '/receptionist/customer-display', icon: Tv },
   { label: 'Hàng đợi hôm nay', href: '/receptionist/queue', icon: ClipboardList },
 ];
 
-export function ReceptionistSidebar({ isOpen, onClose, activePath = '/receptionist' }: ReceptionistSidebarProps) {
+export function ReceptionistSidebar({ isOpen, onClose, activePath }: ReceptionistSidebarProps) {
+  const pathname = usePathname() || '';
+  const effectivePath = activePath && activePath !== '/receptionist' ? activePath : pathname || '/receptionist';
   const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } = useLogout();
 
   return (
@@ -74,7 +82,10 @@ export function ReceptionistSidebar({ isOpen, onClose, activePath = '/receptioni
             <nav className="pt-2 space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activePath === item.href;
+                const isActive =
+                  item.href === '/receptionist'
+                    ? effectivePath === '/receptionist'
+                    : effectivePath === item.href || effectivePath.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}
@@ -106,7 +117,6 @@ export function ReceptionistSidebar({ isOpen, onClose, activePath = '/receptioni
         </div>
       </aside>
 
-      {/* Pop Up xác nhận đăng xuất chuẩn Figma 51:401 */}
       <ConfirmDialog
         isOpen={isLogoutOpen}
         onClose={() => setIsLogoutOpen(false)}

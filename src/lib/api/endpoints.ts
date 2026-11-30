@@ -1,13 +1,6 @@
-/**
- * Tập trung tất cả URL của GymX Backend API tại đây.
- * Thay vì hard-code URL rải rác trong từng service,
- * chỉ cần import ENDPOINTS và dùng hàm helper build().
- */
-
 const V1 = '/v1';
 
 export const ENDPOINTS = {
-  // ─── Auth ────────────────────────────────────────────────────────────────
   auth: {
     login:          `${V1}/auth/login`,
     register:       `${V1}/auth/register`,
@@ -20,7 +13,6 @@ export const ENDPOINTS = {
     googleLogin:    `${V1}/auth/google-login`,
   },
 
-  // ─── Members ─────────────────────────────────────────────────────────────
   members: {
     list:           `${V1}/members`,
     me:             `${V1}/members/me`,
@@ -31,7 +23,6 @@ export const ENDPOINTS = {
     qrCode:         (id: string) => `${V1}/members/${id}/qr-code`,
   },
 
-  // ─── Trainers ─────────────────────────────────────────────────────────────
   trainers: {
     list:           `${V1}/trainers`,
     byId:           (id: string) => `${V1}/trainers/${id}`,
@@ -39,7 +30,6 @@ export const ENDPOINTS = {
     schedule:       (id: string) => `${V1}/trainers/${id}/schedule`,
   },
 
-  // ─── Training Sessions ────────────────────────────────────────────────────
   sessions: {
     list:           `${V1}/sessions`,
     byId:           (id: string) => `${V1}/sessions/${id}`,
@@ -49,32 +39,186 @@ export const ENDPOINTS = {
     noShow:         (id: string) => `${V1}/sessions/${id}/no-show`,
   },
 
-  // ─── Packages ─────────────────────────────────────────────────────────────
   packages: {
     list:           `${V1}/packages`,
     byId:           (id: string) => `${V1}/packages/${id}`,
     purchase:       `${V1}/packages/purchase`,
   },
 
-  // ─── Attendance ───────────────────────────────────────────────────────────
-  attendance: {
-    list:           `${V1}/attendance`,
-    checkIn:        `${V1}/attendance/check-in`,
-    checkOut:       (id: string) => `${V1}/attendance/${id}/check-out`,
-    today:          `${V1}/attendance/today`,
+  adminPackages: {
+    list:           `${V1}/admin/packages`,
+    byId:           (id: string) => `${V1}/admin/packages/${id}`,
+    create:         `${V1}/admin/packages`,
+    update:         (id: string) => `${V1}/admin/packages/${id}`,
+    delete:         (id: string) => `${V1}/admin/packages/${id}`,
+    discontinue:    (id: string) => `${V1}/admin/packages/${id}/discontinue`,
   },
 
-  // ─── Branches ─────────────────────────────────────────────────────────────
+  adminPackageCategories: {
+    list:           `${V1}/admin/package-categories`,
+    lookup:         `${V1}/admin/package-categories/lookup`,
+    byId:           (id: string) => `${V1}/admin/package-categories/${id}`,
+    create:         `${V1}/admin/package-categories`,
+    update:         (id: string) => `${V1}/admin/package-categories/${id}`,
+    delete:         (id: string) => `${V1}/admin/package-categories/${id}`,
+  },
+
   branches: {
     list:           `${V1}/branches`,
     byId:           (id: string) => `${V1}/branches/${id}`,
   },
 
-  // ─── Admin ────────────────────────────────────────────────────────────────
   admin: {
     users:          `${V1}/admin/users`,
     userById:       (id: string) => `${V1}/admin/users/${id}`,
     stats:          `${V1}/admin/stats`,
     revenue:        `${V1}/admin/revenue`,
+  },
+
+  employees: {
+    list:           `${V1}/admin/employees`,
+    byId:           (id: string) => `${V1}/admin/employees/${id}`,
+    create:         `${V1}/admin/employees`,
+    update:         (id: string) => `${V1}/admin/employees/${id}`,
+    delete:         (id: string) => `${V1}/admin/employees/${id}`,
+    me:             `${V1}/employees/me`,
+    face:           (id: string) => `${V1}/admin/employees/${id}/face`,
+    faceByCode:     (code: string) => `${V1}/admin/employees/code/${code}/face`,
+  },
+
+  adminPenaltyRules: {
+    list:           `${V1}/admin/penalty-rules`,
+    lookup:         `${V1}/admin/penalty-rules/lookup`,
+    byId:           (id: string) => `${V1}/admin/penalty-rules/${id}`,
+    create:         `${V1}/admin/penalty-rules`,
+    update:         (id: string) => `${V1}/admin/penalty-rules/${id}`,
+    delete:         (id: string) => `${V1}/admin/penalty-rules/${id}`,
+    discontinue:    (id: string) => `${V1}/admin/penalty-rules/${id}/discontinue`,
+  },
+
+  adminViolations: {
+    list:            `${V1}/admin/violations`,
+    byId:            (id: string) => `${V1}/admin/violations/${id}`,
+    create:          `${V1}/admin/violations`,
+    delete:          (id: string) => `${V1}/admin/violations/${id}`,
+    uploadEvidence:  `${V1}/admin/violations/upload-evidence`,
+    employeesLookup: `${V1}/admin/violations/employees-lookup`,
+  },
+
+  adminPayroll: {
+    formulas: {
+      list: `${V1}/admin/payroll/formulas`,
+      lookup: `${V1}/admin/payroll/formulas/lookup`,
+      byId: (id: string) => `${V1}/admin/payroll/formulas/${id}`,
+      create: `${V1}/admin/payroll/formulas`,
+      update: (id: string) => `${V1}/admin/payroll/formulas/${id}`,
+      toggleStatus: (id: string) => `${V1}/admin/payroll/formulas/${id}/status`,
+    },
+    periods: {
+      list: `${V1}/admin/payroll/periods`,
+      byId: (id: string) => `${V1}/admin/payroll/periods/${id}`,
+      calculate: `${V1}/admin/payroll/periods/calculate`,
+      lock: (id: string) => `${V1}/admin/payroll/periods/${id}/lock`,
+    },
+    payslips: {
+      list: `${V1}/admin/payroll/payslips`,
+      byId: (id: string) => `${V1}/admin/payroll/payslips/${id}`,
+      updateKpiBonus: (id: string) => `${V1}/admin/payroll/payslips/${id}/kpi-bonus`,
+    },
+    bonuses: {
+      list: `${V1}/admin/payroll/bonuses`,
+      employeesLookup: `${V1}/admin/payroll/bonuses/employees-lookup`,
+      byId: (id: string) => `${V1}/admin/payroll/bonuses/${id}`,
+    },
+  },
+
+  adminFinance: {
+    expenses: {
+      list: `${V1}/admin/expenses`,
+      categories: `${V1}/admin/expenses/categories`,
+      byId: (id: string) => `${V1}/admin/expenses/${id}`,
+      create: `${V1}/admin/expenses`,
+      cancel: (id: string) => `${V1}/admin/expenses/${id}/cancel`,
+    },
+    invoices: {
+      list: `${V1}/admin/invoices`,
+      create: `${V1}/admin/invoices`,
+    },
+    analytics: {
+      revenue: `${V1}/admin/analytics/revenue`,
+      export: `${V1}/admin/analytics/export`,
+    },
+  },
+
+  adminKpi: {
+    templates: {
+      list: `${V1}/admin/kpi-templates`,
+      lookup: `${V1}/admin/kpi-templates/lookup`,
+      byId: (id: string) => `${V1}/admin/kpi-templates/${id}`,
+      create: `${V1}/admin/kpi-templates`,
+      update: (id: string) => `${V1}/admin/kpi-templates/${id}`,
+      delete: (id: string) => `${V1}/admin/kpi-templates/${id}`,
+    },
+    employeeKpis: {
+      list: `${V1}/admin/employee-kpis`,
+      byId: (id: string) => `${V1}/admin/employee-kpis/${id}`,
+      assign: `${V1}/admin/employee-kpis/assign`,
+      update: (id: string) => `${V1}/admin/employee-kpis/${id}`,
+      delete: (id: string) => `${V1}/admin/employee-kpis/${id}`,
+    },
+  },
+
+  employeeKpi: {
+    myKpi: `${V1}/employees/my-kpi`,
+  },
+  staffPayroll: {
+    myPayslips: `${V1}/staff/payroll/my-payslips`,
+  },
+
+  adminMembers: {
+    list:         `${V1}/admin/members`,
+    byId:         (id: string) => `${V1}/admin/members/${id}`,
+    create:       `${V1}/admin/members`,
+    update:       (id: string) => `${V1}/admin/members/${id}`,
+    delete:       (id: string) => `${V1}/admin/members/${id}`,
+    packages:     (id: string) => `${V1}/admin/members/${id}/packages`,
+    registerPackage: (id: string) => `${V1}/admin/members/${id}/packages/register`,
+    renew:        (id: string) => `${V1}/admin/members/${id}/packages/renew`,
+    freeze:       (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/freeze`,
+    suspend:      (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/suspend`,
+    reinstate:    (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/reinstate`,
+    activate:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/activate`,
+    cancelPackage:(id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancel`,
+    transfer:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/transfer`,
+    checkins:     (id: string) => `${V1}/admin/members/${id}/checkin-history`,
+    transactions: (id: string) => `${V1}/admin/members/${id}/transactions`,
+  },
+
+  adminMemberPackages: {
+    list:         `${V1}/admin/member-packages`,
+    byId:         (id: string) => `${V1}/admin/member-packages/${id}`,
+  },
+
+  adminSchedules: {
+    weekly:      `${V1}/admin/schedules/weekly`,
+    pending:     `${V1}/admin/schedules/pending`,
+    approve:     (id: string) => `${V1}/admin/schedules/${id}/approve`,
+    reject:      (id: string) => `${V1}/admin/schedules/${id}/reject`,
+    bulkApprove: `${V1}/admin/schedules/bulk-approve`,
+    assign:      `${V1}/admin/schedules/assign`,
+    delete:      (id: string) => `${V1}/admin/schedules/${id}`,
+  },
+
+  pos: {
+    checkout:    `${V1}/admin/pos/checkout`,
+    catalog:     `${V1}/admin/pos/catalog`,
+    tickets:     `${V1}/admin/pos/tickets`,
+    useTicket:   (id: string) => `${V1}/admin/pos/tickets/${id}/use`,
+  },
+
+  payments: {
+    create: `${V1}/payments`,
+    status: (orderCode: number | string) => `${V1}/payments/${orderCode}/status`,
+    cancel: (orderCode: number | string) => `${V1}/payments/${orderCode}/cancel`,
   },
 } as const;

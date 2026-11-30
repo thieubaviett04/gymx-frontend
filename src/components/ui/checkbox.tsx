@@ -57,14 +57,15 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           <div
             className={cn(
               "w-4 h-4 rounded-[4px] border transition-all duration-150 flex items-center justify-center",
-              "bg-white border-border peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40",
-              "peer-checked:bg-primary peer-checked:border-primary",
-              error && "border-danger ring-1 ring-danger/20",
-              !disabled && !checked && "hover:border-[#D4D4D4]"
+              "peer-focus-visible:ring-2 peer-focus-visible:ring-[#064343]/30",
+              checked
+                ? "bg-[#064343] border-[#064343]"
+                : "bg-white border-[#CDD5DF] hover:border-[#064343]",
+              error && "border-danger ring-1 ring-danger/20"
             )}
           >
             {checked && (
-              <Check className="w-3 h-3 text-primary-foreground stroke-[3]" />
+              <Check className="w-3 h-3 text-white stroke-[2.5]" />
             )}
           </div>
         </div>

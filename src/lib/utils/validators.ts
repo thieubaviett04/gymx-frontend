@@ -1,4 +1,6 @@
 import { REGEX, VALIDATION_LIMITS } from './constants';
+import type { EmployeeFormData, EmployeeFormErrors } from '@/types/employee';
+import type { PackageFormData, PackageFormErrors } from '@/types/package';
 
 export type RegisterFormData = {
   fullName: string;
@@ -114,6 +116,193 @@ export function validateLoginForm(data: LoginFormData): FormErrors {
 
   if (!data.password) {
     errors.password = 'Mật khẩu không được để trống.';
+  }
+
+  return errors;
+}
+
+/**
+ * Validate form thêm mới nhân viên
+ */
+export function validateCreateEmployee(form: EmployeeFormData): EmployeeFormErrors {
+  const errors: EmployeeFormErrors = {};
+
+  // 1. Họ và tên
+  if (!form.fullName.trim()) {
+    errors.fullName = 'Họ và tên không được để trống.';
+  } else if (form.fullName.trim().length > VALIDATION_LIMITS.FULL_NAME_MAX_LENGTH) {
+    errors.fullName = `Họ và tên tối đa ${VALIDATION_LIMITS.FULL_NAME_MAX_LENGTH} ký tự.`;
+  }
+
+  // 2. Email
+  if (!form.email.trim()) {
+    errors.email = 'Email không được để trống.';
+  } else if (!REGEX.EMAIL.test(form.email.trim())) {
+    errors.email = 'Email không đúng định dạng.';
+  }
+
+  // 3. Vai trò
+  if (!form.position) {
+    errors.position = 'Vui lòng chọn vai trò làm việc.';
+  }
+
+  // 4. Số điện thoại (Nếu nhập thì phải có 10 chữ số bắt đầu bằng 0)
+  if (form.phoneNumber.trim()) {
+    const cleanPhone = form.phoneNumber.replace(/\s/g, '');
+    if (!/^0\d{9}$/.test(cleanPhone)) {
+      errors.phoneNumber = 'Số điện thoại phải có 10 chữ số và bắt đầu bằng số 0.';
+    }
+  }
+
+  // 5. Số CCCD (Bắt buộc đúng 12 chữ số theo BE & thực tế)
+  if (!form.nationalId.trim()) {
+    errors.nationalId = 'Số CCCD không được để trống.';
+  } else if (!/^\d{12}$/.test(form.nationalId.trim())) {
+    errors.nationalId = 'Số CCCD phải bao gồm đúng 12 chữ số.';
+  }
+
+  // 6. Mức lương cơ bản
+  if (
+    form.baseSalaryRate === '' ||
+    isNaN(Number(form.baseSalaryRate)) ||
+    Number(form.baseSalaryRate) < 0
+  ) {
+    errors.baseSalaryRate = 'Mức lương cơ bản phải là số không âm.';
+  }
+
+  // 7. Địa chỉ thường trú
+  if (!form.address.trim()) {
+    errors.address = 'Địa chỉ thường trú không được để trống.';
+  }
+
+  // 8. Ràng buộc riêng khi chọn Huấn luyện viên
+  if (form.position === 'TRAINER') {
+    if (!form.specializationId) {
+      errors.specializationId = 'Vui lòng chọn chuyên môn HLV.';
+    }
+
+    if (
+      form.experienceYears === '' ||
+      isNaN(Number(form.experienceYears)) ||
+      Number(form.experienceYears) <= 0
+    ) {
+      errors.experienceYears = 'Số năm kinh nghiệm của HLV phải lớn hơn 0.';
+    }
+
+    if (
+      form.pricePerSession === '' ||
+      isNaN(Number(form.pricePerSession)) ||
+      Number(form.pricePerSession) < 0
+    ) {
+      errors.pricePerSession = 'Giá buổi tập phải lớn hơn hoặc bằng 0.';
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Validate form cập nhật nhân viên (In-place edit / Edit form)
+ */
+export function validateUpdateEmployee(form: EmployeeFormData): EmployeeFormErrors {
+  const errors: EmployeeFormErrors = {};
+
+  if (!form.fullName.trim()) {
+    errors.fullName = 'Họ tên nhân viên không được để trống.';
+  }
+
+  if (!form.email.trim()) {
+    errors.email = 'Email không được để trống.';
+  } else if (!REGEX.EMAIL.test(form.email.trim())) {
+    errors.email = 'Email không đúng định dạng.';
+  }
+
+  if (!form.position) {
+    errors.position = 'Vui lòng chọn vai trò làm việc.';
+  }
+
+  if (
+    form.baseSalaryRate === '' ||
+    isNaN(Number(form.baseSalaryRate)) ||
+    Number(form.baseSalaryRate) < 0
+  ) {
+    errors.baseSalaryRate = 'Mức lương cơ bản phải là số không âm.';
+  }
+
+  if (form.phoneNumber.trim()) {
+    const cleanPhone = form.phoneNumber.replace(/\s/g, '');
+    if (!/^0\d{9}$/.test(cleanPhone)) {
+      errors.phoneNumber = 'Số điện thoại phải có 10 chữ số và bắt đầu bằng số 0.';
+    }
+  }
+
+  if (form.position === 'TRAINER') {
+    if (!form.specializationId) {
+      errors.specializationId = 'Vui lòng chọn chuyên môn HLV.';
+    }
+    if (
+      form.experienceYears === '' ||
+      isNaN(Number(form.experienceYears)) ||
+      Number(form.experienceYears) <= 0
+    ) {
+      errors.experienceYears = 'Số năm kinh nghiệm phải lớn hơn 0 (tối thiểu 1 năm).';
+    }
+    if (
+      form.pricePerSession !== undefined &&
+      form.pricePerSession !== '' &&
+      (isNaN(Number(form.pricePerSession)) || Number(form.pricePerSession) < 0)
+    ) {
+      errors.pricePerSession = 'Giá buổi tập phải lớn hơn hoặc bằng 0.';
+    }
+  }
+
+  return errors;
+}
+
+export function validatePackageForm(
+  form: PackageFormData,
+  isEdit = false
+): PackageFormErrors {
+  const errors: PackageFormErrors = {};
+
+  if (!form.name.trim()) {
+    errors.name = 'Tên gói tập không được để trống.';
+  } else if (form.name.trim().length > 100) {
+    errors.name = 'Tên gói tập tối đa 100 ký tự.';
+  }
+
+  if (form.price === '' || form.price === undefined || form.price === null) {
+    errors.price = 'Vui lòng nhập giá của gói tập.';
+  } else {
+    const numPrice = Number(form.price);
+    if (isNaN(numPrice) || numPrice < 0) {
+      errors.price = 'Giá gói tập phải là số thực không âm.';
+    }
+  }
+
+  if (form.durationMonths === '' || form.durationMonths === undefined || form.durationMonths === null) {
+    errors.durationMonths = 'Vui lòng nhập thời hạn gói tập.';
+  } else {
+    const numMonths = Number(form.durationMonths);
+    if (isNaN(numMonths) || numMonths <= 0 || !Number.isInteger(numMonths)) {
+      errors.durationMonths = 'Thời hạn gói tập phải là số nguyên dương lớn hơn 0.';
+    }
+  }
+
+  if (form.status !== 'INACTIVE' && form.status !== 'DISCONTINUED') {
+    if (!form.effectiveStartDate) {
+      errors.effectiveStartDate = 'Vui lòng chọn ngày bắt đầu áp dụng.';
+    } else {
+      const d = new Date();
+      const todayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (!isEdit && form.effectiveStartDate < todayStr) {
+        errors.effectiveStartDate = 'Ngày bắt đầu áp dụng không được chọn ngày ở quá khứ.';
+      } else if ((form.status === 'PENDING' || (form.status as string) === 'UPCOMING') && form.effectiveStartDate <= todayStr) {
+        errors.effectiveStartDate = 'Trạng thái chưa áp dụng không thể chọn ngày hiện tại, quá khứ';
+      } else if (form.status === 'ACTIVE' && form.effectiveStartDate > todayStr) {
+        errors.effectiveStartDate = 'Trạng thái đang áp dụng không thể chọn ngày tương lai';
+      }
+    }
   }
 
   return errors;

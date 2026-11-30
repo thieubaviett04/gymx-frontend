@@ -1,58 +1,235 @@
 'use client';
 
-import React from 'react';
-import { Menu, Plus, Search } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Search, Settings, LogOut, ChevronRight, Menu } from 'lucide-react';
+import { Link } from '@/i18n/routing';
 import { NotificationBell } from '@/components/shared';
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  type BreadcrumbItemData,
+  ConfirmDialog,
+} from '@/components/ui';
+import { getMediaUrl } from '@/lib/utils/media-url';
+import { useAuthStore } from '@/lib/store/authStore';
+import { useUiStore } from '@/lib/store/uiStore';
+import { useLogout } from '@/lib/hooks';
 
-interface AdminHeaderProps {
+export interface AdminHeaderProps {
   onToggleSidebar?: () => void;
   title?: string;
+  breadcrumbs?: BreadcrumbItemData[];
+  showSearch?: boolean;
+  actions?: React.ReactNode;
 }
 
-export function AdminHeader({ onToggleSidebar, title = 'Tổng quan hệ thống' }: AdminHeaderProps) {
+export function AdminHeader({
+  onToggleSidebar,
+  title = 'Tổng quan hệ thống',
+  breadcrumbs = [{ label: 'Tổng quan' }],
+  actions,
+}: AdminHeaderProps) {
+  const { user } = useAuthStore();
+  const { headerRightContent } = useUiStore();
+  const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } = useLogout();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+      }
+    }
+
+    if (isMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMenuOpen]);
+
+  const initials = user?.fullName
+    ? user.fullName
+        .trim()
+        .split(' ')
+        .filter(Boolean)
+        .slice(-2)
+        .map((w) => w[0].toUpperCase())
+        .join('')
+    : 'AD';
+
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] px-6 flex items-center justify-between">
-      <div className="flex items-center gap-4">
-        {onToggleSidebar && (
-          <button
-            onClick={onToggleSidebar}
-            className="lg:hidden p-2 rounded-xl text-[#6A7282] hover:bg-[#F3F4F6] transition-colors"
-            aria-label="Toggle menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-        )}
-        <h1 className="text-lg font-bold text-foreground font-heading">
-          {title}
-        </h1>
-      </div>
+    <>
+      <header className="sticky top-0 z-30 bg-transparent px-4 md:px-5 lg:px-6 2xl:px-8 pt-3 md:pt-3.5 pb-0 transition-all">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            {onToggleSidebar && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                className="lg:hidden p-2 -ml-2 text-white hover:bg-white/10 rounded-lg transition-colors shrink-0"
+                aria-label="Toggle navigation menu"
+              >
+                <Menu className="w-5 h-5 text-white" />
+              </button>
+            )}
 
-      <div className="flex items-center gap-3">
-        {/* Quick Search */}
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-xs text-[#6A7282] w-64 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:bg-white transition-all">
-          <Search className="w-3.5 h-3.5 text-[#99A1AF]" />
-          <input
-            type="text"
-            placeholder="Tìm hội viên, gói tập..."
-            className="bg-transparent outline-none w-full text-xs text-foreground placeholder:text-[#99A1AF]"
-          />
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <h1 className="text-[18px] md:text-[20px] 2xl:text-[22px] font-semibold tracking-tight text-white font-heading truncate drop-shadow-xs leading-[24px] md:leading-[26px] 2xl:leading-[28px] pt-0.5 pb-0 flex items-center">
+                {title}
+              </h1>
+
+              {breadcrumbs && breadcrumbs.length > 0 && (
+                <Breadcrumb>
+                  <BreadcrumbList className="text-[12.5px] sm:text-[13px] font-normal !font-normal gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
+                    {breadcrumbs.map((crumb, index) => {
+                      const isLast = index === breadcrumbs.length - 1;
+                      return (
+                        <React.Fragment key={crumb.label}>
+                          {index > 0 && (
+                            <BreadcrumbSeparator className="text-white/40 [&>svg]:size-3.5">
+                              <ChevronRight className="w-3.5 h-3.5 text-white/40" />
+                            </BreadcrumbSeparator>
+                          )}
+                          <BreadcrumbItem>
+                            {crumb.href && !isLast ? (
+                              <BreadcrumbLink
+                                href={crumb.href}
+                                className="text-white hover:text-white/80 font-normal !font-normal transition-colors"
+                              >
+                                {crumb.label}
+                              </BreadcrumbLink>
+                            ) : (
+                              <BreadcrumbPage className="text-[#B1B5C3] font-normal !font-normal">
+                                {crumb.label}
+                              </BreadcrumbPage>
+                            )}
+                          </BreadcrumbItem>
+                        </React.Fragment>
+                      );
+                    })}
+                  </BreadcrumbList>
+                </Breadcrumb>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            {headerRightContent ? (
+              <div className="flex items-center gap-3">{headerRightContent}</div>
+            ) : (
+              <>
+                {actions && <div className="flex items-center gap-2.5">{actions}</div>}
+
+                <div className="flex items-center">
+                  <NotificationBell className="text-white hover:text-white hover:bg-white/10" />
+                </div>
+
+                <div className="relative" ref={menuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsMenuOpen((prev) => !prev)}
+                    className="w-10 h-10 md:w-11 md:h-11 rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/30 transition-transform hover:scale-105"
+                    aria-expanded={isMenuOpen}
+                    aria-haspopup="true"
+                    aria-label="Menu tài khoản quản trị"
+                  >
+                    <div className="relative w-full h-full rounded-full overflow-hidden p-[2px] bg-gradient-to-tr from-[#064343] via-[#BAFD00] to-[#71E1E1] shadow-xs">
+                      <div className="relative w-full h-full rounded-full overflow-hidden bg-[#064343] flex items-center justify-center">
+                        <span className="font-bold text-xs text-[#BAFD00]">
+                          {initials}
+                        </span>
+                        <img
+                          src={user?.avatarUrl ? getMediaUrl(user.avatarUrl) : '/images/avatar-user.png'}
+                          alt={user?.fullName || 'Admin Avatar'}
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                          }}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  </button>
+
+                  {isMenuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-3 py-2.5 mb-1 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]/60">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-9 h-9 rounded-full bg-[#064343] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#BAFD00]/30 shadow-xs shrink-0">
+                            {initials}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold text-[#0F172A] truncate">
+                              {user?.fullName || 'Quản trị viên'}
+                            </p>
+                            <p className="text-[11px] text-[#64748B] truncate">
+                              {user?.email || 'admin@gymx.vn'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-2 pt-2 border-t border-[#E2E8F0]/60 flex items-center justify-between">
+                          <span className="text-[10px] font-semibold text-[#64748B] uppercase tracking-wider">
+                            Vai trò
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#064343] text-white">
+                            {user?.roles?.[0] || 'ADMIN'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-0.5">
+                        <Link
+                          href="/admin/settings"
+                          onClick={() => setIsMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
+                        >
+                          <Settings className="w-4 h-4 text-[#64748B]" />
+                          <span>Cài đặt</span>
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            setIsLogoutOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer border-t border-[#F1F5F9]"
+                        >
+                          <LogOut className="w-4 h-4 text-red-600" />
+                          <span>Đăng xuất</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
+      </header>
 
-        {/* Quick Action Button */}
-        <button className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold shadow-sm transition-all">
-          <Plus className="w-3.5 h-3.5" />
-          <span>Thêm hội viên</span>
-        </button>
-
-        {/* Notification */}
-        <NotificationBell />
-
-        {/* Profile Avatar */}
-        <div className="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-xs ring-2 ring-primary/40 cursor-pointer">
-          A
-        </div>
-      </div>
-    </header>
+      <ConfirmDialog
+        isOpen={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={handleLogout}
+        state="logout"
+        isLoading={isLoggingOut}
+      />
+    </>
   );
 }
 

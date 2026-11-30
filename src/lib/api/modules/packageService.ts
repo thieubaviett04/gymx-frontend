@@ -1,25 +1,53 @@
 import apiClient from '@/lib/api/core/client';
 import { ENDPOINTS } from '@/lib/api/endpoints';
-import type { ApiResponse, PaginatedResponse } from '@/types/api';
-import type { Package, PackageQueryParams } from '@/types/package';
-import type { MemberPackage } from '@/types/package';
+import type { ApiResponse } from '@/types/api';
+import type {
+  CreatePackagePayload,
+  MemberPackage,
+  Package,
+  PackageCategoryLookup,
+  PackageDetail,
+  PackageQueryParams,
+  PagedPackageResult,
+  UpdatePackagePayload,
+} from '@/types/package';
 
 export const packageService = {
-  /** Danh sách gói tập (public) */
-  list: (params?: PackageQueryParams) =>
-    apiClient.get<unknown, ApiResponse<PaginatedResponse<Package>>>(ENDPOINTS.packages.list, { params }),
+  getPackages: (params?: PackageQueryParams) =>
+    apiClient.get<unknown, ApiResponse<PagedPackageResult>>(ENDPOINTS.packages.list, { params }),
 
-  /** Chi tiết một gói tập */
+  list: (params?: PackageQueryParams) =>
+    apiClient.get<unknown, ApiResponse<PagedPackageResult>>(ENDPOINTS.packages.list, { params }),
+
   byId: (id: string) =>
     apiClient.get<unknown, ApiResponse<Package>>(ENDPOINTS.packages.byId(id)),
 
-  /** Đăng ký / mua gói tập */
   purchase: (packageId: string, memberId: string) =>
     apiClient.post<unknown, ApiResponse<MemberPackage>>(ENDPOINTS.packages.purchase, { packageId, memberId }),
 
-  /** Danh sách gói tập của một hội viên */
   memberPackages: (memberId: string) =>
     apiClient.get<unknown, ApiResponse<MemberPackage[]>>(ENDPOINTS.members.packages(memberId)),
+
+  adminList: (params?: PackageQueryParams) =>
+    apiClient.get<unknown, ApiResponse<PagedPackageResult>>(ENDPOINTS.adminPackages.list, { params }),
+
+  adminById: (id: string) =>
+    apiClient.get<unknown, ApiResponse<PackageDetail>>(ENDPOINTS.adminPackages.byId(id)),
+
+  create: (payload: CreatePackagePayload) =>
+    apiClient.post<unknown, ApiResponse<PackageDetail>>(ENDPOINTS.adminPackages.create, payload),
+
+  update: (id: string, payload: UpdatePackagePayload) =>
+    apiClient.put<unknown, ApiResponse<PackageDetail>>(ENDPOINTS.adminPackages.update(id), payload),
+
+  delete: (id: string) =>
+    apiClient.delete<unknown, ApiResponse<null>>(ENDPOINTS.adminPackages.delete(id)),
+
+  discontinue: (id: string) =>
+    apiClient.patch<unknown, ApiResponse<null>>(ENDPOINTS.adminPackages.discontinue(id)),
+
+  categoryLookup: () =>
+    apiClient.get<unknown, ApiResponse<PackageCategoryLookup[]>>(ENDPOINTS.adminPackageCategories.lookup),
 };
 
 export default packageService;

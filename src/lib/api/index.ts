@@ -1,10 +1,20 @@
-// Barrel export – import mọi service từ một nơi:
-// import { authService, memberService, ... } from '@/lib/api'
-
 export { default as authService } from './auth/authService';
 export { default as memberService } from './modules/memberService';
 export { default as packageService } from './modules/packageService';
-export { default as attendanceService } from './modules/attendanceService';
+export { default as packageCategoryService } from './modules/packageCategoryService';
+export { default as penaltyRuleService } from './modules/penaltyRuleService';
+export { default as violationService } from './modules/violationService';
+export { default as salaryFormulaService } from './modules/salaryFormulaService';
+export { default as payrollPeriodService } from './modules/payrollPeriodService';
+export { default as payrollBonusService } from './modules/payrollBonusService';
 export { default as trainerService } from './modules/trainerService';
+export { default as employeeService } from './modules/employeeService';
+export { financeService } from './modules/financeService';
+export { default as kpiService } from './modules/kpiService';
+export { default as adminMemberService } from './modules/adminMemberService';
+export { default as adminMemberPackageService } from './modules/adminMemberPackageService';
+export { default as adminPosService } from './modules/adminPosService';
+export { default as paymentService } from './modules/paymentService';
+export { default as workScheduleService } from './modules/workScheduleService';
 export { default as apiClient } from './core/client';
 export { ENDPOINTS } from './endpoints';
