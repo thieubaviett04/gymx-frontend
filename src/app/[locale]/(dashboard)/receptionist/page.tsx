@@ -5,7 +5,9 @@ import {
   Users,
   CheckSquare,
   ClipboardList,
+  ShoppingBag,
   Sparkles,
+  Tv,
 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 
@@ -19,9 +21,26 @@ export default function ReceptionistDashboardPage() {
             Hệ thống tiếp đón hội viên, hỗ trợ đăng ký thẻ tập và phục vụ khách hàng GymX.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/receptionist/pos"
+            className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] transition-all inline-flex items-center gap-2 shadow-xs cursor-pointer active:scale-[0.98]"
+          >
+            <ShoppingBag className="w-4 h-4 text-emerald-300" />
+            <span>Quầy POS Bán lẻ &amp; Vé ngày</span>
+          </Link>
+          <Link
+            href="/receptionist/customer-display"
+            target="_blank"
+            className="h-[40px] px-4 bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[#064343] text-[13px] font-semibold rounded-[8px] transition-all inline-flex items-center gap-2 shadow-xs cursor-pointer active:scale-[0.98]"
+          >
+            <Tv className="w-4 h-4 text-[#064343]" />
+            <span>Mở Màn hình phụ (POS)</span>
+          </Link>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-white rounded-[12px] p-6 border border-[#E2E8F0] shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <div className="w-10 h-10 rounded-full bg-[#064343]/10 text-[#064343] flex items-center justify-center">
@@ -79,6 +98,27 @@ export default function ReceptionistDashboardPage() {
           >
             <ClipboardList className="w-4 h-4" />
             <span>Xem hàng đợi</span>
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-[12px] p-6 border border-[#E2E8F0] shadow-xs flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
+            <div className="w-10 h-10 rounded-full bg-emerald-50 text-[#064343] flex items-center justify-center">
+              <Tv className="w-5 h-5 stroke-[2.2]" />
+            </div>
+            <h3 className="text-[16px] font-bold text-[#0A0A0A]">Màn hình phụ (POS)</h3>
+            <p className="text-[13px] text-[#64748B] leading-relaxed">
+              Mở màn hình hướng về khách hàng hiển thị mã VietQR thanh toán và Face check-in.
+            </p>
+          </div>
+
+          <Link
+            href="/receptionist/customer-display"
+            target="_blank"
+            className="w-full h-[40px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+          >
+            <Tv className="w-4 h-4" />
+            <span>Khởi chạy màn hình</span>
           </Link>
         </div>
       </div>

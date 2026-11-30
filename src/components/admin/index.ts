@@ -5,3 +5,5 @@ export * from './package-categories';
 export * from './penalty-rules';
 export * from './violations';
 export * from './payroll/formulas';
+export * from './members';
+export * from './schedules';

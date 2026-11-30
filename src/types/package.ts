@@ -153,7 +153,7 @@ export interface Package {
   createdAt?: string;
 }
 
-export type MemberPackageStatus = 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | 'PENDING';
+export type MemberPackageStatus = 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | 'PENDING' | 'FROZEN' | 'TRANSFERRED' | 'CANCELLED';
 
 export interface MemberPackage {
   id: string;

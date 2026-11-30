@@ -15,11 +15,43 @@ interface AdminDashboardLayoutProps {
   actions?: React.ReactNode;
 }
 
-/** Tự động sinh title và breadcrumbs theo route Figma 1329:14548 & 1329:14213 */
 function getRouteMetadata(pathname: string): { title: string; breadcrumbs: BreadcrumbItemData[] } {
-  // Chuẩn hóa path loại bỏ locale prefix (ví dụ /vi/admin/employees -> /admin/employees)
   const cleanPath = pathname.replace(/^\/(?:vi|en)/, '');
   const segments = cleanPath.split('/').filter(Boolean);
+
+  if (cleanPath.includes('/admin/pos')) {
+    return {
+      title: 'Quầy POS Bán lẻ & Vé ngày',
+      breadcrumbs: [{ label: 'Quầy POS' }],
+    };
+  }
+
+  if (cleanPath.includes('/admin/members')) {
+    const isDeep = segments.length > 2;
+    return {
+      title: 'Quản lý hội viên',
+      breadcrumbs: isDeep
+        ? [
+            { label: 'Danh sách hội viên', href: '/admin/members' },
+            { label: 'Chi tiết hội viên' },
+          ]
+        : [{ label: 'Danh sách hội viên' }],
+    };
+  }
+
+  if (cleanPath.includes('/admin/schedules')) {
+    return {
+      title: 'Lịch làm việc nhân viên',
+      breadcrumbs: [{ label: 'Lịch làm việc' }],
+    };
+  }
+
+  if (cleanPath.includes('/admin/face-enrollment')) {
+    return {
+      title: 'Lấy dữ liệu khuôn mặt',
+      breadcrumbs: [{ label: 'Lấy khuôn mặt' }],
+    };
+  }
 
   if (cleanPath.includes('/admin/employees') || cleanPath.includes('/admin/staff')) {
     const isCreate = cleanPath.includes('/create');
@@ -157,12 +189,10 @@ export function AdminDashboardLayout({
 
   return (
     <div className="min-h-screen bg-[#011010] relative flex text-foreground font-sans selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
-      {/* Background for Admin pages (exact same as Auth pages: login/register) */}
       <div 
         className="fixed inset-0 bg-cover bg-center bg-no-repeat pointer-events-none z-0"
         style={{ backgroundImage: `url('/images/auth/auth-bg.png')` }}
       >
-        {/* Subtle dark + blur overlay matching Auth layout per Figma 1329:14548 */}
         <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
       </div>
 
@@ -186,6 +216,4 @@ export function AdminDashboardLayout({
   );
 }
 
-
 export default AdminDashboardLayout;
-

@@ -14,8 +14,11 @@ import {
   LayoutDashboard,
   LucideIcon,
   Receipt,
+  ShoppingBag,
   Target,
   TrendingUp,
+  UserCheck,
+  CalendarDays,
   Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -35,6 +38,11 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
+    label: 'Quầy POS',
+    href: '/admin/pos',
+    icon: ShoppingBag,
+  },
+  {
     label: 'Lấy khuôn mặt',
     href: '/admin/face-enrollment',
     icon: Camera,
@@ -43,6 +51,16 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: 'Quản lý nhân viên',
     href: '/admin/employees',
     icon: Users,
+  },
+  {
+    label: 'Quản lý hội viên',
+    href: '/admin/members',
+    icon: UserCheck,
+  },
+  {
+    label: 'Lịch làm việc',
+    href: '/admin/schedules',
+    icon: CalendarDays,
   },
   {
     label: 'Quản lý gói tập',
