@@ -14,6 +14,7 @@ import {
   Dumbbell,
   FileCheck,
   FileText,
+  FileX2,
   Layers,
   LayoutDashboard,
   LucideIcon,
@@ -63,24 +64,29 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: UserCheck,
   },
   {
-    label: 'Hợp đồng',
+    label: 'Quản lý hợp đồng',
     href: '/admin/contracts',
     icon: FileCheck,
   },
   {
-    label: 'Gia hạn',
+    label: 'Phiếu gia hạn',
     href: '/admin/renewals',
     icon: RefreshCw,
   },
   {
-    label: 'Bảo lưu',
+    label: 'Phiếu bảo lưu',
     href: '/admin/freezes',
     icon: PauseCircle,
   },
   {
-    label: 'Sang nhượng',
+    label: 'Phiếu sang nhượng',
     href: '/admin/transfers',
     icon: ArrowLeftRight,
+  },
+  {
+    label: 'Phiếu hủy hợp đồng',
+    href: '/admin/cancellations',
+    icon: FileX2,
   },
   {
     label: 'Lịch làm việc',

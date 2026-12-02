@@ -196,6 +196,7 @@ export interface AdminMemberPackageQueryParams {
   search?: string;
   status?: MemberPackageStatus | 'ALL' | '';
   expiringInDays?: number;
+  includeExpired?: boolean;
   page?: number;
   pageSize?: number;
 }
@@ -273,4 +274,278 @@ export interface PackageTransferFormPayload {
   newContractNumber?: string;
   transferDate?: string;
   feePayer?: 'RECIPIENT' | 'SENDER';
+}
+
+export interface TicketQueryParams {
+  search?: string;
+  status?: string;
+  fromDate?: string;
+  toDate?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PagedTicketResponse<T> {
+  items: T[];
+  totalCount: number;
+  pageIndex?: number;
+  pageSize?: number;
+  page?: number;
+}
+
+export interface TicketImpactSnapshotDto {
+  packageName?: string | null;
+  beforeStartDate?: string | null;
+  afterStartDate?: string | null;
+  beforeEndDate?: string | null;
+  afterEndDate?: string | null;
+  beforeTotalSessions?: number | null;
+  afterTotalSessions?: number | null;
+  beforeTotalAmount?: number | null;
+  afterTotalAmount?: number | null;
+  beforeRemainingDebt?: number | null;
+  afterRemainingDebt?: number | null;
+  beforeStatus?: string | null;
+  afterStatus?: string | null;
+}
+
+export interface RenewalTicketSummaryDto {
+  id: string;
+  ticketCode: string;
+  memberPackageId: string;
+  contractNumber?: string | null;
+  memberId: string;
+  memberCode: string;
+  memberName: string;
+  memberPhone?: string | null;
+  packageName: string;
+  renewalType: 'FROM_OLD_EXPIRY' | 'FROM_TODAY' | string;
+  extensionDate: string;
+  previousEndDate: string;
+  newEndDate: string;
+  addedMonths: number;
+  addedDays: number;
+  addedSessions: number;
+  basePrice: number;
+  discountPercent: number;
+  discountAmount: number;
+  applyVat: boolean;
+  vatPercent: number;
+  vatAmount: number;
+  priceIncludesVat: boolean;
+  totalAmount: number;
+  paidAmount: number;
+  remainingDebt: number;
+  paymentMethod?: string | null;
+  status: string;
+  salesEmployeeName?: string | null;
+  note?: string | null;
+  createdAt: string;
+}
+
+export interface RenewalTicketDetailDto extends RenewalTicketSummaryDto {
+  previousStartDate?: string | null;
+  newStartDate?: string | null;
+  previousPackageStatus?: string | null;
+  salesEmployeeId?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  cancelledByName?: string | null;
+  impact?: TicketImpactSnapshotDto | null;
+  invoices: AdminMemberPackageInvoiceDto[];
+}
+
+export interface UpdateRenewalTicketPayload {
+  extensionMonths?: number;
+  extensionDays?: number;
+  additionalSessions?: number;
+  extensionDate?: string;
+  note?: string;
+}
+
+export interface FreezeTicketSummaryDto {
+  id: string;
+  ticketCode: string;
+  memberPackageId: string;
+  contractNumber?: string | null;
+  memberId: string;
+  memberCode: string;
+  memberName: string;
+  memberPhone?: string | null;
+  packageName: string;
+  freezeNumber: number;
+  freezeStartDate: string;
+  resumeDate: string;
+  actualResumeDate?: string | null;
+  freezeMonths: number;
+  freezeDays: number;
+  addedExtensionDays: number;
+  applyVat: boolean;
+  vatPercent: number;
+  vatAmount: number;
+  priceIncludesVat: boolean;
+  freezeFee: number;
+  totalAmount: number;
+  paidAmount: number;
+  remainingDebt: number;
+  paymentMethod?: string | null;
+  reason?: string | null;
+  note?: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface FreezeTicketDetailDto extends FreezeTicketSummaryDto {
+  salesEmployeeId?: string | null;
+  salesEmployeeName?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  cancelledByName?: string | null;
+  impact?: TicketImpactSnapshotDto | null;
+  invoices: AdminMemberPackageInvoiceDto[];
+}
+
+export interface UpdateFreezeTicketPayload {
+  freezeDays?: number;
+  freezeMonths?: number;
+  freezeStartDate?: string;
+  resumeDate?: string;
+  reason?: string;
+  note?: string;
+}
+
+export interface SequentialPackageOptionDto {
+  memberPackageId: string;
+  contractNumber?: string | null;
+  packageName: string;
+  endDate: string;
+  status: string;
+}
+
+export interface TransferPreviewDto {
+  sourcePaidAmount: number;
+  usedValue: number;
+  remainingValue: number;
+  remainingDays: number;
+  remainingSessions: number;
+  remainingDebt: number;
+  sequentialPackages: SequentialPackageOptionDto[];
+}
+
+export interface TransferTicketSummaryDto {
+  id: string;
+  ticketCode: string;
+  sourceMemberPackageId: string;
+  targetMemberPackageId?: string | null;
+  sequentialPackageId?: string | null;
+  sourceContractNumber?: string | null;
+  newContractNumber?: string | null;
+  sourceMemberId: string;
+  sourceMemberCode: string;
+  sourceMemberName: string;
+  sourceMemberPhone?: string | null;
+  targetMemberId: string;
+  targetMemberCode: string;
+  targetMemberName: string;
+  targetMemberPhone?: string | null;
+  packageName: string;
+  transferDate: string;
+  remainingDays: number;
+  remainingSessions: number;
+  sourcePaidSnapshot: number;
+  usedValueSnapshot: number;
+  remainingValueSnapshot: number;
+  transferredDebtAmount: number;
+  newStartDate: string;
+  newEndDate: string;
+  transferFee: number;
+  feePayer: 'RECIPIENT' | 'SENDER' | string;
+  applyVat: boolean;
+  vatPercent: number;
+  vatAmount: number;
+  priceIncludesVat: boolean;
+  totalAmount: number;
+  paidAmount: number;
+  remainingDebt: number;
+  paymentMethod?: string | null;
+  activateImmediately: boolean;
+  reason?: string | null;
+  note?: string | null;
+  status: string;
+  createdByName?: string | null;
+  createdAt: string;
+}
+
+export interface TransferTicketDetailDto extends TransferTicketSummaryDto {
+  salesEmployeeId?: string | null;
+  salesEmployeeName?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  cancelledByName?: string | null;
+  impact?: TicketImpactSnapshotDto | null;
+  invoices: AdminMemberPackageInvoiceDto[];
+}
+
+export interface UpdateTransferTicketPayload {
+  transferDate?: string;
+  reason?: string;
+  note?: string;
+}
+
+export interface CancelPreviewDto {
+  totalPaid: number;
+  usedValue: number;
+  packagePrice: number;
+  remainingDebt: number;
+  currentStatus: string;
+}
+
+export interface CancellationTicketSummaryDto {
+  id: string;
+  ticketCode: string;
+  memberPackageId: string;
+  contractNumber?: string | null;
+  memberId: string;
+  memberCode: string;
+  memberName: string;
+  memberPhone?: string | null;
+  packageName: string;
+  cancelDate: string;
+  totalPaidSnapshot: number;
+  usedValueSnapshot: number;
+  cancelFee: number;
+  refundAmount: number;
+  refundDate?: string | null;
+  refundPaymentMethod?: string | null;
+  reason: string;
+  note?: string | null;
+  previousPackageStatus: string;
+  status: string;
+  createdByName?: string | null;
+  createdAt: string;
+}
+
+export interface CancellationTicketDetailDto extends CancellationTicketSummaryDto {
+  revokedAt?: string | null;
+  revokedByName?: string | null;
+  revokeReason?: string | null;
+  impact?: TicketImpactSnapshotDto | null;
+  invoices: AdminMemberPackageInvoiceDto[];
+}
+
+export interface UpdateCancellationTicketPayload {
+  cancelFee?: number;
+  refundAmount?: number;
+  refundDate?: string;
+  refundPaymentMethod?: string;
+  reason?: string;
+  note?: string;
+}
+
+export interface PayMemberPackagePayload {
+  amount: number;
+  paymentMethod: 'CASH' | 'VIETQR';
+  note?: string;
+  ticketId?: string;
+  ticketType?: 'RENEWAL' | 'FREEZE' | 'TRANSFER';
 }

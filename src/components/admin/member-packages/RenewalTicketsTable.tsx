@@ -1,0 +1,314 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
+import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { formatDate, formatVND } from '@/lib/utils/formatters';
+import type { RenewalTicketSummaryDto } from '@/types/memberPackage';
+import {
+  Badge,
+  DataTable,
+  type ColumnDef,
+  EyeViewIcon,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  TrashBinIcon,
+} from '@/components/ui';
+import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
+import { TicketEmptyState } from './shared/TicketEmptyState';
+
+interface RenewalTicketsTableProps {
+  onSelectTicket: (ticket: RenewalTicketSummaryDto) => void;
+}
+
+const STATUS_BADGE: Record<
+  string,
+  { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'processing' | 'muted' }
+> = {
+  ACTIVE: { label: 'Hiệu lực', variant: 'success' },
+  SCHEDULED: { label: 'Lên lịch', variant: 'processing' },
+  PENDING_PAYMENT: { label: 'Chờ thanh toán', variant: 'warning' },
+  INACTIVE: { label: 'Ngừng hiệu lực', variant: 'muted' },
+  CANCELLED: { label: 'Đã hủy', variant: 'destructive' },
+};
+
+export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps) {
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [status, setStatus] = useState<string>('ALL');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-renewal-tickets', debouncedSearch, status, page, pageSize],
+    queryFn: async () => {
+      const res = await adminMemberPackageService.getRenewalTickets({
+        search: debouncedSearch || undefined,
+        status: status !== 'ALL' ? status : undefined,
+        page,
+        pageSize,
+      });
+      return (res as any)?.data ?? res;
+    },
+  });
+
+  const items = data?.items ?? [];
+  const totalCount = data?.totalCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const hasFilters = Boolean(searchInput || status !== 'ALL');
+
+  const handleResetFilters = () => {
+    setSearchInput('');
+    setDebouncedSearch('');
+    setStatus('ALL');
+    setPage(1);
+  };
+
+  const columns: ColumnDef<RenewalTicketSummaryDto>[] = [
+    {
+      key: 'stt',
+      header: 'STT',
+      width: 'w-[4%]',
+      render: (_item, idx) => (
+        <span className="text-[13px] font-normal text-[#202939]">
+          {(page - 1) * pageSize + idx + 1}
+        </span>
+      ),
+    },
+    {
+      key: 'ticketCode',
+      header: 'Mã phiếu',
+      width: 'w-[12%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
+      render: (item) => (
+        <span className="text-[13px] font-normal text-[#202939]">{item.ticketCode}</span>
+      ),
+    },
+    {
+      key: 'contractNumber',
+      header: 'Mã HĐ',
+      width: 'w-[12%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
+      render: (item) => (
+        <span className="text-[13px] font-normal text-[#202939]">
+          {item.contractNumber || '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'memberName',
+      header: 'Hội viên',
+      width: 'w-[13%]',
+      truncate: true,
+      pr: 'pr-3',
+      render: (item) => (
+        <span className="text-[13px] font-normal text-[#202939] truncate block" title={item.memberName}>
+          {item.memberName}
+        </span>
+      ),
+    },
+    {
+      key: 'content',
+      header: 'Gói tập / Gia hạn',
+      width: 'w-[15%]',
+      truncate: true,
+      pr: 'pr-3',
+      render: (item) => (
+        <span className="text-[13px] font-normal text-[#202939] truncate block" title={item.packageName}>
+          {item.packageName}
+        </span>
+      ),
+    },
+    {
+      key: 'newEndDate',
+      header: 'Hạn mới',
+      width: 'w-[9%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
+      render: (item) => (
+        <span className="text-[13px] font-normal text-[#202939]">{formatDate(item.newEndDate)}</span>
+      ),
+    },
+    {
+      key: 'extensionDate',
+      header: 'Ngày gia hạn',
+      width: 'w-[9%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
+      render: (item) => (
+        <span className="text-[13px] font-normal text-[#202939]">{formatDate(item.extensionDate)}</span>
+      ),
+    },
+    {
+      key: 'totalAmount',
+      header: 'Phí gia hạn',
+      width: 'w-[9%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
+      render: (item) => (
+        <span className="text-[13px] font-medium text-[#202939]">{formatVND(item.totalAmount)}</span>
+      ),
+    },
+    {
+      key: 'remainingDebt',
+      header: 'Còn nợ',
+      width: 'w-[8%]',
+      className: 'whitespace-nowrap',
+      pr: 'pr-3',
+      render: (item) => (
+        <span
+          className={
+            item.remainingDebt > 0
+              ? 'text-[13px] font-medium text-[#EE464C]'
+              : 'text-[13px] font-normal text-[#202939]'
+          }
+        >
+          {formatVND(item.remainingDebt)}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      width: 'w-[9%]',
+      className: 'whitespace-nowrap',
+      render: (item) => {
+        const cfg = STATUS_BADGE[item.status] || { label: item.status, variant: 'default' as const };
+        return (
+          <Badge
+            variant={cfg.variant}
+            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+          >
+            {cfg.label}
+          </Badge>
+        );
+      },
+    },
+    {
+      key: 'actions',
+      header: 'Thao tác',
+      width: 'w-[5%]',
+      headerClassName: 'text-left pl-[10px]',
+      render: (item) => (
+        <button
+          type="button"
+          onClick={() => onSelectTicket(item)}
+          className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#FFB800]/15 transition-colors cursor-pointer"
+          title="Xem chi tiết"
+          aria-label="Xem chi tiết"
+        >
+          <EyeViewIcon className="w-[18px] h-[18px]" color="#FFB800" />
+        </button>
+      ),
+    },
+  ];
+
+  return (
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-5 sm:p-6 shadow-xs space-y-5 relative overflow-hidden">
+      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
+
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+            Danh sách phiếu gia hạn
+          </h2>
+          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+            Theo dõi toàn bộ lịch sử phiếu gia hạn hợp đồng
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-3 w-full lg:w-auto">
+          <div className="relative w-full sm:w-[240px] md:w-[260px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Tìm mã phiếu, mã HĐ, hội viên..."
+              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+            />
+          </div>
+
+          <Select
+            value={status}
+            onValueChange={(val) => {
+              setStatus(val);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-[180px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+              <SelectValue placeholder="Trạng thái" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
+              <SelectItem value="ACTIVE">Hiệu lực</SelectItem>
+              <SelectItem value="SCHEDULED">Lên lịch</SelectItem>
+              <SelectItem value="PENDING_PAYMENT">Chờ thanh toán</SelectItem>
+              <SelectItem value="CANCELLED">Đã hủy</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="w-full sm:w-auto h-[48px] px-5 min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              title="Xóa bộ lọc"
+            >
+              <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+              <span>Xóa bộ lọc</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="w-full flex-1 flex flex-col overflow-x-auto">
+        <DataTable
+          columns={columns}
+          data={items}
+          isLoading={isLoading}
+          onClearFilter={handleResetFilters}
+          rowHeightClass="h-[43px]"
+          tableClassName="w-full min-w-[820px]"
+          emptyState={
+            <TicketEmptyState
+              title={hasFilters ? 'Không tìm thấy phiếu gia hạn phù hợp' : 'Chưa có phiếu gia hạn nào'}
+              subtitle={
+                hasFilters
+                  ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.'
+                  : 'Danh sách phiếu gia hạn hợp đồng sẽ hiển thị tại đây sau khi được tạo.'
+              }
+            />
+          }
+        />
+      </div>
+
+      <ViolationPagination
+        pageIndex={page}
+        pageSize={pageSize}
+        totalCount={totalCount}
+        totalPages={totalPages}
+        hasPreviousPage={page > 1}
+        hasNextPage={page < totalPages}
+        onPageChange={setPage}
+        onPageSizeChange={() => {}}
+      />
+    </div>
+  );
+}
+
+export default RenewalTicketsTable;

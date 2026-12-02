@@ -190,6 +190,13 @@ export const ENDPOINTS = {
     activate:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/activate`,
     cancelPackage:(id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancel`,
     transfer:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/transfer`,
+    transferPreview: (id: string, pkgId: string, targetMemberId?: string) =>
+      targetMemberId
+        ? `${V1}/admin/members/${id}/packages/${pkgId}/transfer-preview?targetMemberId=${encodeURIComponent(targetMemberId)}`
+        : `${V1}/admin/members/${id}/packages/${pkgId}/transfer-preview`,
+    cancelPreview: (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancel-preview`,
+    cancellations: (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancellations`,
+    pay:          (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/pay`,
     checkins:     (id: string) => `${V1}/admin/members/${id}/checkin-history`,
     transactions: (id: string) => `${V1}/admin/members/${id}/transactions`,
   },
@@ -197,6 +204,30 @@ export const ENDPOINTS = {
   adminMemberPackages: {
     list:         `${V1}/admin/member-packages`,
     byId:         (id: string) => `${V1}/admin/member-packages/${id}`,
+  },
+
+  packageRenewals: {
+    list:         `${V1}/admin/package-renewals`,
+    byId:         (ticketId: string) => `${V1}/admin/package-renewals/${ticketId}`,
+    cancel:       (ticketId: string) => `${V1}/admin/package-renewals/${ticketId}/cancel`,
+  },
+
+  packageFreezes: {
+    list:         `${V1}/admin/package-freezes`,
+    byId:         (ticketId: string) => `${V1}/admin/package-freezes/${ticketId}`,
+    cancel:       (ticketId: string) => `${V1}/admin/package-freezes/${ticketId}/cancel`,
+  },
+
+  packageTransfers: {
+    list:         `${V1}/admin/package-transfers`,
+    byId:         (ticketId: string) => `${V1}/admin/package-transfers/${ticketId}`,
+    cancel:       (ticketId: string) => `${V1}/admin/package-transfers/${ticketId}/cancel`,
+  },
+
+  packageCancellations: {
+    list:         `${V1}/admin/package-cancellations`,
+    byId:         (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}`,
+    revoke:       (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}/revoke`,
   },
 
   adminSchedules: {

@@ -162,30 +162,63 @@ export interface RenewPackageRequest {
   renewalType?: 'FROM_OLD_EXPIRY' | 'FROM_TODAY' | string;
   extensionMonths?: number;
   extensionDate?: string;
+  newEndDate?: string;
   discountPercent?: number;
   discountAmount?: number;
+  applyVat?: boolean;
+  vatPercent?: number;
+  priceIncludesVat?: boolean;
+  paidAmount?: number;
+  activateImmediately?: boolean;
   salesEmployeeId?: string;
 }
 
 export interface FreezePackageRequest {
   freezeDays: number;
+  freezeMonths?: number;
   reason?: string;
   note?: string;
   ticketCode?: string;
   freezeStartDate?: string;
+  resumeDate?: string;
   freezeFee?: number;
   paymentMethod?: string;
+  applyVat?: boolean;
+  vatPercent?: number;
+  priceIncludesVat?: boolean;
+  paidAmount?: number;
+  activateImmediately?: boolean;
+  salesEmployeeId?: string;
 }
 
 export interface TransferPackageRequest {
   targetMemberId: string;
+  sequentialPackageId?: string;
   transferFee?: number;
   paymentMethod?: string;
+  reason?: string;
   note?: string;
   ticketCode?: string;
   newContractNumber?: string;
   transferDate?: string;
   feePayer?: 'RECIPIENT' | 'SENDER' | string;
+  applyVat?: boolean;
+  vatPercent?: number;
+  priceIncludesVat?: boolean;
+  paidAmount?: number;
+  activateImmediately?: boolean;
+  salesEmployeeId?: string;
+}
+
+export interface CreateCancellationTicketRequest {
+  cancelDate?: string;
+  cancelFee?: number;
+  refundAmount?: number;
+  refundDate?: string;
+  refundPaymentMethod?: string;
+  reason: string;
+  note?: string;
+  ticketCode?: string;
 }
 
 export interface MemberQueryParams extends PaginationParams {
