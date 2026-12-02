@@ -57,6 +57,7 @@ export function MemberPackagesTable({
   title = 'Danh sách hợp đồng',
   subtitle = 'Danh sách các hợp đồng và gói tập của hội viên trong hệ thống',
   initialStatus = 'ALL',
+  initialExpiringInDays,
   fixedStatus = false,
   onSelectPackage,
   onQuickAction,
@@ -65,6 +66,7 @@ export function MemberPackagesTable({
   const [search, setSearch] = useState('');
   const [localSearch, setLocalSearch] = useState('');
   const [status, setStatus] = useState<MemberPackageStatus | 'ALL'>(initialStatus);
+  const [expiringInDays, setExpiringInDays] = useState<number | undefined>(initialExpiringInDays);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -79,6 +81,7 @@ export function MemberPackagesTable({
   const queryParams: AdminMemberPackageQueryParams = {
     search: search.trim() || undefined,
     status: status !== 'ALL' ? status : undefined,
+    expiringInDays,
     page,
     pageSize,
   };
@@ -444,6 +447,26 @@ export function MemberPackagesTable({
               </button>
             )}
           </div>
+
+          {initialExpiringInDays !== undefined && (
+            <Select
+              value={expiringInDays !== undefined ? String(expiringInDays) : 'ALL'}
+              onValueChange={(val) => {
+                setExpiringInDays(val === 'ALL' ? undefined : Number(val));
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="w-full sm:w-[160px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+                <SelectValue placeholder="Sắp hết hạn" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7">7 ngày tới</SelectItem>
+                <SelectItem value="14">14 ngày tới</SelectItem>
+                <SelectItem value="30">30 ngày tới</SelectItem>
+                <SelectItem value="ALL">Tất cả thời hạn</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
 
           {!fixedStatus && (
             <Select

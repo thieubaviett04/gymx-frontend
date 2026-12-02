@@ -176,7 +176,7 @@ export function DatePicker({
         onCloseAutoFocus={(e) => {
           e.preventDefault();
         }}
-        className="w-[280px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg z-50 overflow-hidden"
+        className="w-[280px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg z-[200] overflow-hidden"
       >
         <Calendar
           mode="single"

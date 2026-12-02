@@ -633,7 +633,7 @@ export function MemberPackageDetailSlidePanel({
       width: 'w-[10%]',
       align: 'center',
       render: (r) => (
-        <span className="font-semibold text-[13px] text-[#064343]">
+        <span className="font-normal text-[13px] text-[#064343] whitespace-nowrap">
           #{r.renewalNumber}
         </span>
       ),
@@ -641,9 +641,9 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'previousEndDate',
       header: 'Hạn cũ',
-      width: 'w-[13%]',
+      width: 'w-[14%]',
       render: (r) => (
-        <span className="text-[13px] text-[#64748B]">
+        <span className="font-normal text-[13px] text-[#64748B] whitespace-nowrap">
           {formatDate(r.previousEndDate)}
         </span>
       ),
@@ -651,9 +651,9 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'newEndDate',
       header: 'Hạn mới',
-      width: 'w-[13%]',
+      width: 'w-[14%]',
       render: (r) => (
-        <span className="font-medium text-[13px] text-[#011010]">
+        <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
           {formatDate(r.newEndDate)}
         </span>
       ),
@@ -661,22 +661,25 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'addedDuration',
       header: 'Gia hạn thêm',
-      width: 'w-[14%]',
+      width: 'w-[15%]',
       render: (r) => (
-        <span className="text-[13px] text-[#011010]">
-          {r.addedMonths > 0 ? `${r.addedMonths} tháng ` : ''}
-          {r.addedDays > 0 ? `${r.addedDays} ngày` : ''}
-          {!r.addedMonths && !r.addedDays ? '—' : ''}
+        <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
+          {r.addedMonths > 0
+            ? `${r.addedMonths} tháng${r.addedDays > 0 ? ` ${r.addedDays} ngày` : ''}`
+            : r.addedSessions > 0
+            ? `${r.addedSessions} buổi`
+            : r.addedDays > 0
+            ? `${r.addedDays} ngày`
+            : '—'}
         </span>
       ),
     },
     {
       key: 'addedSessions',
       header: 'Buổi thêm',
-      width: 'w-[10%]',
-      align: 'center',
+      width: 'w-[12%]',
       render: (r) => (
-        <span className="text-[13px] text-[#011010]">
+        <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
           {r.addedSessions > 0 ? `+${r.addedSessions}` : '—'}
         </span>
       ),
@@ -684,29 +687,19 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'renewalFee',
       header: 'Phí gia hạn',
-      width: 'w-[14%]',
+      width: 'w-[15%]',
       render: (r) => (
-        <span className="font-medium text-[13px] text-[#011010]">
+        <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
           {formatVND(r.renewalFee)}
-        </span>
-      ),
-    },
-    {
-      key: 'createdByName',
-      header: 'Người tạo',
-      width: 'w-[13%]',
-      render: (r) => (
-        <span className="text-[13px] text-[#011010]">
-          {r.createdByName || '—'}
         </span>
       ),
     },
     {
       key: 'createdAt',
       header: 'Ngày gia hạn',
-      width: 'w-[13%]',
+      width: 'w-[20%]',
       render: (r) => (
-        <span className="text-[12px] text-[#64748B]">
+        <span className="font-normal text-[13px] text-[#64748B] whitespace-nowrap">
           {formatDateTime(r.createdAt)}
         </span>
       ),

@@ -3,12 +3,17 @@
 import React from 'react';
 import { Link, usePathname } from '@/i18n/routing';
 import {
+  ArrowLeftRight,
   CheckSquare,
   ClipboardList,
   CreditCard,
   Dumbbell,
+  FileCheck,
+  FileX2,
   LayoutDashboard,
   LogOut,
+  PauseCircle,
+  RefreshCw,
   ShoppingBag,
   Tv,
   Users,
@@ -29,6 +34,11 @@ const navItems = [
   { label: 'Quầy POS', href: '/receptionist/pos', icon: ShoppingBag },
   { label: 'Danh sách hội viên', href: '/receptionist/members', icon: Users },
   { label: 'Đăng ký gói tập', href: '/receptionist/register-package', icon: CreditCard },
+  { label: 'Quản lý hợp đồng', href: '/receptionist/contracts', icon: FileCheck },
+  { label: 'Phiếu gia hạn', href: '/receptionist/renewals', icon: RefreshCw },
+  { label: 'Phiếu bảo lưu', href: '/receptionist/freezes', icon: PauseCircle },
+  { label: 'Phiếu sang nhượng', href: '/receptionist/transfers', icon: ArrowLeftRight },
+  { label: 'Phiếu hủy hợp đồng', href: '/receptionist/cancellations', icon: FileX2 },
   { label: 'Màn hình phụ (POS)', href: '/receptionist/customer-display', icon: Tv },
   { label: 'Hàng đợi hôm nay', href: '/receptionist/queue', icon: ClipboardList },
 ];
