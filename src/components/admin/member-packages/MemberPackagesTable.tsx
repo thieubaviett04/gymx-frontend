@@ -53,7 +53,7 @@ const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string
   { value: 'PENDING', label: 'Chưa kích hoạt' },
   { value: 'SUSPENDED', label: 'Đang bảo lưu' },
   { value: 'EXPIRED', label: 'Đã hết hạn' },
-  { value: 'TRANSFERRED_OUT', label: 'Đã chuyển nhượng' },
+  { value: 'TRANSFERRED_OUT', label: 'Đã sang nhượng' },
   { value: 'CANCELLED', label: 'Đã hủy' },
 ];
 
@@ -137,11 +137,44 @@ export function MemberPackagesTable({
     return target.getTime() > today.getTime();
   };
 
+  const renderStatusDot = (label: string, dotClass: string, textClass: string) => (
+    <span className={`inline-flex items-center gap-2 text-[13px] font-medium whitespace-nowrap ${textClass}`}>
+      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`} />
+      <span>{label}</span>
+    </span>
+  );
+
   const getStatusBadge = (statusValue: MemberPackageStatus, daysRemaining?: number | null, startDate?: string | null) => {
-    if (
+    const isUpcoming =
       statusValue === 'PENDING' ||
-      (statusValue === 'ACTIVE' && isFutureStartDate(startDate))
-    ) {
+      (statusValue === 'ACTIVE' && isFutureStartDate(startDate));
+
+    if (embedded) {
+      if (isUpcoming) {
+        return renderStatusDot('Chưa kích hoạt', 'bg-[#F59E0B]', 'text-[#D97706]');
+      }
+      switch (statusValue) {
+        case 'ACTIVE':
+          if (daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0) {
+            return renderStatusDot(`Sắp hết hạn (${daysRemaining}d)`, 'bg-[#F97316]', 'text-[#F97316]');
+          }
+          return renderStatusDot('Đang hiệu lực', 'bg-[#064343]', 'text-[#064343]');
+        case 'PENDING_PAYMENT':
+          return renderStatusDot('Chờ thanh toán', 'bg-[#F97316]', 'text-[#F97316]');
+        case 'SUSPENDED':
+          return renderStatusDot('Đang bảo lưu', 'bg-[#0284C7]', 'text-[#0284C7]');
+        case 'EXPIRED':
+          return renderStatusDot('Đã hết hạn', 'bg-[#64748B]', 'text-[#64748B]');
+        case 'TRANSFERRED_OUT':
+          return renderStatusDot('Đã sang nhượng', 'bg-[#7C3AED]', 'text-[#7C3AED]');
+        case 'CANCELLED':
+          return renderStatusDot('Đã hủy', 'bg-[#DC2626]', 'text-[#DC2626]');
+        default:
+          return renderStatusDot(MEMBER_PACKAGE_STATUS_LABELS[statusValue] || statusValue, 'bg-[#64748B]', 'text-[#64748B]');
+      }
+    }
+
+    if (isUpcoming) {
       return (
         <Badge
           variant="upcoming"
@@ -204,7 +237,7 @@ export function MemberPackagesTable({
             variant="planning"
             className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
-            Đã chuyển nhượng
+            Đã sang nhượng
           </Badge>
         );
       case 'CANCELLED':

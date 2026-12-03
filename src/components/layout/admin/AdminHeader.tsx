@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Settings, LogOut, ChevronRight, Menu } from 'lucide-react';
+import { Settings, LogOut, ChevronRight, Menu, FileText } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { NotificationBell } from '@/components/shared';
 import {
@@ -76,33 +76,36 @@ export function AdminHeader({
     <>
       <header className="sticky top-0 z-30 bg-transparent px-4 md:px-5 lg:px-6 2xl:px-8 pt-3 md:pt-3.5 pb-0 transition-all">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            {onToggleSidebar && (
-              <button
-                type="button"
-                onClick={onToggleSidebar}
-                className="lg:hidden p-2 -ml-2 text-white hover:bg-white/10 rounded-lg transition-colors shrink-0"
-                aria-label="Toggle navigation menu"
-              >
-                <Menu className="w-5 h-5 text-white" />
-              </button>
-            )}
+          <div className="flex flex-col gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              {onToggleSidebar && (
+                <button
+                  type="button"
+                  onClick={onToggleSidebar}
+                  className="p-1 -ml-1 text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 cursor-pointer"
+                  aria-label="Toggle navigation menu"
+                >
+                  <Menu className="w-6 h-6 text-white" />
+                </button>
+              )}
 
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <h1 className="text-[18px] md:text-[20px] 2xl:text-[22px] font-semibold tracking-tight text-white font-heading truncate drop-shadow-xs leading-[24px] md:leading-[26px] 2xl:leading-[28px] pt-0.5 pb-0 flex items-center">
+              <h1 className="text-[18px] md:text-[20px] font-bold tracking-tight text-white font-heading truncate drop-shadow-xs leading-[24px] flex items-center">
                 {title}
               </h1>
+            </div>
 
-              {breadcrumbs && breadcrumbs.length > 0 && (
+            {breadcrumbs && breadcrumbs.length > 0 && (
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-[18px] h-[18px] text-white/85 shrink-0" />
                 <Breadcrumb>
-                  <BreadcrumbList className="text-[12.5px] sm:text-[13px] font-normal !font-normal gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
+                  <BreadcrumbList className="text-[13px] sm:text-[14px] font-normal !font-normal gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
                     {breadcrumbs.map((crumb, index) => {
                       const isLast = index === breadcrumbs.length - 1;
                       return (
                         <React.Fragment key={crumb.label}>
                           {index > 0 && (
-                            <BreadcrumbSeparator className="text-white/40 [&>svg]:size-3.5">
-                              <ChevronRight className="w-3.5 h-3.5 text-white/40" />
+                            <BreadcrumbSeparator className="text-white/50 [&>svg]:size-3.5">
+                              <ChevronRight className="w-3.5 h-3.5 text-white/50" />
                             </BreadcrumbSeparator>
                           )}
                           <BreadcrumbItem>
@@ -124,8 +127,8 @@ export function AdminHeader({
                     })}
                   </BreadcrumbList>
                 </Breadcrumb>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">

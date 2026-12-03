@@ -157,11 +157,85 @@ export function GatewayPaymentPanel({
 
   return (
     <div className="space-y-4 pt-1">
-      <div className="flex flex-col items-center justify-center pt-1 pb-1">
+      <div className="w-full flex flex-col items-center justify-center pt-1 pb-1">
+        <div className="mx-auto relative overflow-hidden flex flex-col items-center bg-white rounded-[14px] px-6 py-4 shadow-[0px_4px_20px_rgba(15,23,42,0.06)]">
+          <div className="relative flex items-center justify-center">
+            {qrDataUrl ? (
+              <>
+                <img
+                  src={qrDataUrl}
+                  alt={`VietQR Order ${paymentInfo.orderCode}`}
+                  className={
+                    compact
+                      ? 'w-[220px] h-[220px] object-contain'
+                      : 'w-[260px] h-[260px] object-contain'
+                  }
+                />
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-[10px] bg-white shadow-xs flex items-center justify-center">
+                    <svg viewBox="0 0 32 32" className="w-7 h-7" fill="none">
+                      <path
+                        d="M5 7L14.2 25H17.8L27 7H22.2L16 19.6L9.8 7H5Z"
+                        fill="#E11D48"
+                      />
+                    </svg>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div
+                className={`flex flex-col items-center justify-center bg-slate-50 rounded-[6px] text-slate-400 gap-2 ${
+                  compact ? 'w-[220px] h-[220px]' : 'w-[260px] h-[260px]'
+                }`}
+              >
+                <QrCode className="w-12 h-12 animate-pulse text-[#064343]" />
+                <span className="text-[12px] text-slate-500">Đang tạo mã QR...</span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-center gap-3 mt-3 select-none">
+            <div className="flex items-center gap-0.5">
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded-[3px] bg-[#E11D48] text-white font-black text-[10px] leading-none">
+                V
+              </span>
+              <span className="text-[12px] font-extrabold tracking-tight text-[#0A4A7A]">
+                IET<span className="text-[#E11D48]">QR</span>
+              </span>
+            </div>
+            <span className="w-[1px] h-3.5 bg-slate-200" />
+            <span className="text-[11.5px] font-bold text-[#0A4A7A]">
+              napas <span className="text-[#16A34A]">247</span>
+            </span>
+          </div>
+
+          {isExpired && (
+            <div className="absolute inset-0 bg-white/95 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 text-center z-10 transition-all rounded-[14px]">
+              <div className="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-500 mb-2">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <p className="text-[13px] font-bold text-slate-900 leading-tight">
+                Mã QR đã hết hạn
+              </p>
+              <p className="text-[11px] text-[#64748B] mt-1 mb-3 max-w-[180px] leading-snug">
+                Thời gian quét mã thanh toán (60s) đã kết thúc. Vui lòng tạo mã mới.
+              </p>
+              <button
+                type="button"
+                onClick={handleCreateNewQr}
+                className="px-3.5 py-1.5 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-semibold rounded-[8px] transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                <span>Tạo mã QR mới</span>
+              </button>
+            </div>
+          )}
+        </div>
+
         <div
           className={cn(
-            'w-full space-y-1.5 mb-2',
-            compact ? 'max-w-[200px]' : 'max-w-[240px]'
+            'mx-auto w-full space-y-1.5 mt-3 mb-2',
+            compact ? 'max-w-[220px]' : 'max-w-[260px]'
           )}
         >
           <div className="flex items-center justify-between text-[12px]">
@@ -197,55 +271,6 @@ export function GatewayPaymentPanel({
                 : 'bg-[#064343]'
             }
           />
-        </div>
-
-        <p className="text-[12.5px] text-[#64748B] text-center mb-3 leading-snug">
-          Mở ứng dụng Ngân hàng hoặc Ví điện tử để quét mã thanh toán
-        </p>
-
-        <div className="p-3.5 bg-white rounded-[14px] border border-[#E2E8F0] relative overflow-hidden">
-          {qrDataUrl ? (
-            <img
-              src={qrDataUrl}
-              alt={`VietQR Order ${paymentInfo.orderCode}`}
-              className={
-                compact
-                  ? 'w-[180px] h-[180px] object-contain rounded-[6px]'
-                  : 'w-[220px] h-[220px] object-contain rounded-[6px]'
-              }
-            />
-          ) : (
-            <div
-              className={`flex flex-col items-center justify-center bg-slate-50 rounded-[6px] text-slate-400 gap-2 ${
-                compact ? 'w-[180px] h-[180px]' : 'w-[220px] h-[220px]'
-              }`}
-            >
-              <QrCode className="w-12 h-12 animate-pulse text-[#064343]" />
-              <span className="text-[12px] text-slate-500">Đang tạo mã QR...</span>
-            </div>
-          )}
-
-          {isExpired && (
-            <div className="absolute inset-0 bg-white/95 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 text-center z-10 transition-all rounded-[14px]">
-              <div className="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-500 mb-2">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <p className="text-[13px] font-bold text-slate-900 leading-tight">
-                Mã QR đã hết hạn
-              </p>
-              <p className="text-[11px] text-[#64748B] mt-1 mb-3 max-w-[180px] leading-snug">
-                Thời gian quét mã thanh toán (60s) đã kết thúc. Vui lòng tạo mã mới.
-              </p>
-              <button
-                type="button"
-                onClick={handleCreateNewQr}
-                className="px-3.5 py-1.5 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-semibold rounded-[8px] transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
-              >
-                <RotateCw className="w-3.5 h-3.5" />
-                <span>Tạo mã QR mới</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
 

@@ -16,7 +16,7 @@ interface AdminDashboardLayoutProps {
 }
 
 function getRouteMetadata(pathname: string): { title: string; breadcrumbs: BreadcrumbItemData[] } {
-  const cleanPath = pathname.replace(/^\/(?:vi|en)/, '');
+  const cleanPath = pathname.replace(/^\/(?:vi|en)(?=\/|$)/, '').toLowerCase();
   const segments = cleanPath.split('/').filter(Boolean);
 
   if (cleanPath.includes('/admin/pos')) {
@@ -29,7 +29,57 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
   if (cleanPath.includes('/admin/register-package')) {
     return {
       title: 'Đăng ký gói tập',
-      breadcrumbs: [{ label: 'Đăng ký gói tập' }],
+      breadcrumbs: [
+        { label: 'Quản lý hợp đồng', href: '/admin/contracts' },
+        { label: 'Đăng ký gói tập' },
+      ],
+    };
+  }
+
+  if (cleanPath.includes('/admin/contracts')) {
+    return {
+      title: 'Quản lý hợp đồng',
+      breadcrumbs: [{ label: 'Quản lý hợp đồng' }],
+    };
+  }
+
+  if (cleanPath.includes('/admin/renewals')) {
+    return {
+      title: 'Phiếu gia hạn',
+      breadcrumbs: [
+        { label: 'Quản lý hợp đồng', href: '/admin/contracts?tab=list' },
+        { label: 'Phiếu gia hạn' },
+      ],
+    };
+  }
+
+  if (cleanPath.includes('/admin/freezes')) {
+    return {
+      title: 'Phiếu bảo lưu',
+      breadcrumbs: [
+        { label: 'Quản lý hợp đồng', href: '/admin/contracts?tab=list' },
+        { label: 'Phiếu bảo lưu' },
+      ],
+    };
+  }
+
+  if (cleanPath.includes('/admin/transfers')) {
+    return {
+      title: 'Phiếu sang nhượng',
+      breadcrumbs: [
+        { label: 'Quản lý hợp đồng', href: '/admin/contracts?tab=list' },
+        { label: 'Phiếu sang nhượng' },
+      ],
+    };
+  }
+
+  if (cleanPath.includes('/admin/cancellations')) {
+    return {
+      title: 'Phiếu hủy hợp đồng',
+      breadcrumbs: [
+        { label: 'Quản lý hợp đồng', href: '/admin/contracts?tab=list' },
+        { label: 'Phiếu hủy hợp đồng' },
+      ],
     };
   }
 
@@ -158,10 +208,46 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
         : [{ label: 'Quản lý KPI' }],
     };
   }
+  if (cleanPath.includes('/admin/payroll/formulas')) {
+    return {
+      title: 'Công thức tính lương',
+      breadcrumbs: [
+        { label: 'Quản lý bảng lương', href: '/admin/payroll' },
+        { label: 'Công thức tính lương' },
+      ],
+    };
+  }
+  if (cleanPath.includes('/admin/payroll/rewards')) {
+    return {
+      title: 'Khen thưởng',
+      breadcrumbs: [
+        { label: 'Quản lý bảng lương', href: '/admin/payroll' },
+        { label: 'Khen thưởng' },
+      ],
+    };
+  }
+  if (cleanPath.includes('/admin/payroll/bonuses')) {
+    return {
+      title: 'Thưởng & Phụ cấp',
+      breadcrumbs: [
+        { label: 'Quản lý bảng lương', href: '/admin/payroll' },
+        { label: 'Thưởng & Phụ cấp' },
+      ],
+    };
+  }
+  if (cleanPath.includes('/admin/payroll')) {
+    return {
+      title: 'Quản lý bảng lương',
+      breadcrumbs: [{ label: 'Quản lý bảng lương' }],
+    };
+  }
   if (cleanPath.includes('/admin/finance/analytics')) {
     return {
       title: 'Thống kê doanh thu',
-      breadcrumbs: [{ label: 'Thống kê doanh thu' }],
+      breadcrumbs: [
+        { label: 'Khoản thu & chi', href: '/admin/finance' },
+        { label: 'Thống kê doanh thu' },
+      ],
     };
   }
   if (cleanPath.includes('/admin/finance')) {
@@ -201,12 +287,20 @@ export function AdminDashboardLayout({
   activePath,
   actions,
 }: AdminDashboardLayoutProps) {
-  const { isMobileMenuOpen, setMobileMenuOpen } = useUiStore();
+  const { isSidebarOpen, toggleSidebar, isMobileMenuOpen, setMobileMenuOpen } = useUiStore();
   const pathname = usePathname() || '';
   const routeMeta = getRouteMetadata(pathname);
 
   const effectiveTitle = title ?? routeMeta.title;
   const effectiveBreadcrumbs = breadcrumbs ?? routeMeta.breadcrumbs;
+
+  const handleToggleSidebar = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setMobileMenuOpen(!isMobileMenuOpen);
+    } else {
+      toggleSidebar();
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#011010] relative flex text-foreground font-sans selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
@@ -219,14 +313,19 @@ export function AdminDashboardLayout({
 
       <AdminSidebar
         isOpen={isMobileMenuOpen}
+        isCollapsed={!isSidebarOpen}
         onClose={() => setMobileMenuOpen(false)}
         activePath={activePath}
       />
-      <div className="flex-1 lg:pl-[236px] 2xl:pl-[260px] flex flex-col min-h-screen min-w-0 relative z-10">
+      <div
+        className={`flex-1 flex flex-col min-h-screen min-w-0 relative z-10 transition-all duration-300 ease-in-out ${
+          isSidebarOpen ? 'lg:pl-[236px] 2xl:pl-[260px]' : 'lg:pl-0'
+        }`}
+      >
         <AdminHeader
           title={effectiveTitle}
           breadcrumbs={effectiveBreadcrumbs}
-          onToggleSidebar={() => setMobileMenuOpen(!isMobileMenuOpen)}
+          onToggleSidebar={handleToggleSidebar}
           actions={actions}
         />
         <main className="flex-1 px-4 md:px-5 lg:px-6 2xl:px-8 pt-3.5 md:pt-5 2xl:pt-[26px] pb-8 2xl:pb-10 w-full flex flex-col">

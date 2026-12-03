@@ -20,12 +20,20 @@ import type { TransferTicketSummaryDto } from '@/types/memberPackage';
 export default function TransfersPage() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'list' ? 'list' : 'form';
+  const ticketIdParam = searchParams.get('ticketId');
+  const initialTab = searchParams.get('tab') === 'list' || Boolean(ticketIdParam) ? 'list' : 'form';
   const initialMemberId = searchParams.get('memberId') || undefined;
   const initialPackageId = searchParams.get('packageId') || undefined;
 
   const [activeTab, setActiveTab] = useState<'form' | 'list'>(initialTab);
-  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(ticketIdParam || null);
+
+  useEffect(() => {
+    if (ticketIdParam) {
+      setActiveTab('list');
+      setSelectedTicketId(ticketIdParam);
+    }
+  }, [ticketIdParam]);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);

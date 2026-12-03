@@ -53,6 +53,9 @@ const buildTicketQueryString = (params: TicketQueryParams = {}) => {
   if (params.pageSize !== undefined) {
     searchParams.set('pageSize', String(params.pageSize));
   }
+  if (params.memberPackageId) {
+    searchParams.set('memberPackageId', params.memberPackageId);
+  }
   return searchParams.toString();
 };
 
@@ -113,10 +116,10 @@ export const adminMemberPackageService = {
       resumeDate ? { resumeDate } : {}
     ),
 
-  activatePackage: (memberId: string, packageId: string) =>
+  activatePackage: (memberId: string, packageId: string, activationDate?: string) =>
     apiClient.patch<unknown, ApiResponse<MemberPackageDetail>>(
       ENDPOINTS.adminMembers.activate(memberId, packageId),
-      {}
+      activationDate ? { activationDate } : {}
     ),
 
   cancelPackage: (memberId: string, packageId: string, reason?: string) =>

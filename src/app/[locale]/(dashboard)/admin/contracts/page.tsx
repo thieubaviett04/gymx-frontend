@@ -80,6 +80,9 @@ export default function ContractsPage() {
       case 'reinstate':
         router.push(`/admin/freezes?tab=list`);
         break;
+      case 'cancel':
+        router.push(`/admin/cancellations?memberId=${pkg.memberId}&packageId=${pkg.id}`);
+        break;
       case 'edit':
         setActiveTab('form');
         break;

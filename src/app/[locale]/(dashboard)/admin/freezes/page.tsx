@@ -25,12 +25,20 @@ const getTodayLocalStr = () => {
 export default function FreezesPage() {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const initialTab = searchParams.get('tab') === 'list' ? 'list' : 'form';
+  const ticketIdParam = searchParams.get('ticketId');
+  const initialTab = searchParams.get('tab') === 'list' || Boolean(ticketIdParam) ? 'list' : 'form';
   const initialMemberId = searchParams.get('memberId') || undefined;
   const initialPackageId = searchParams.get('packageId') || undefined;
 
   const [activeTab, setActiveTab] = useState<'form' | 'list'>(initialTab);
-  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(ticketIdParam || null);
+
+  useEffect(() => {
+    if (ticketIdParam) {
+      setActiveTab('list');
+      setSelectedTicketId(ticketIdParam);
+    }
+  }, [ticketIdParam]);
   const [reinstateConfirmOpen, setReinstateConfirmOpen] = useState(false);
   const [reinstateDate, setReinstateDate] = useState(getTodayLocalStr);
   const [isReinstating, setIsReinstating] = useState(false);

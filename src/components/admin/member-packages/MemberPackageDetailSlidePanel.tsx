@@ -29,9 +29,9 @@ import type {
   AdminMemberPackageDetailDto,
   AdminMemberPackageInvoiceDto,
   AdminMemberPackageSummaryDto,
-  MemberPackageCheckinItemDto,
   MemberPackageFreezeHistoryItemDto,
   MemberPackageRenewalHistoryItemDto,
+  TransferTicketSummaryDto,
 } from '@/types/memberPackage';
 import type { MemberPackageStatus } from '@/types/package';
 import { MEMBER_PACKAGE_STATUS_LABELS } from '@/types/member';
@@ -40,7 +40,6 @@ import {
   DataTable,
   type ColumnDef,
   Tabs,
-  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogHeader,
@@ -65,7 +64,8 @@ import {
 } from '@/components/ui';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { employeeService, trainerService } from '@/lib/api';
-import type { PaymentMethod } from '@/types/payment';
+import type { PaymentGatewayInfo, PaymentMethod } from '@/types/payment';
+import { GatewayPaymentPanel } from '@/components/shared/GatewayPaymentPanel';
 
 export type MemberPackageActionType =
   | 'renew'
@@ -214,10 +214,15 @@ const DETAIL_TABS = [
   { id: 'payment', label: 'Hóa đơn & Thanh toán' },
   { id: 'renewal', label: 'Lịch sử gia hạn' },
   { id: 'freeze', label: 'Lịch sử bảo lưu' },
-  { id: 'checkin', label: 'Lịch sử check-in' },
+  { id: 'transfer', label: 'Sang nhượng' },
 ] as const;
 
 type DetailTabKey = (typeof DETAIL_TABS)[number]['id'];
+
+const getTodayLocalStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 export function MemberPackageDetailSlidePanel({
   packageId,
@@ -228,9 +233,14 @@ export function MemberPackageDetailSlidePanel({
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<DetailTabKey>('general');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
-  const [isCancelling, setIsCancelling] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
+  const [activateModalOpen, setActivateModalOpen] = useState(false);
+  const [activateDate, setActivateDate] = useState(getTodayLocalStr);
+  const [activateDateError, setActivateDateError] = useState<string | null>(null);
+  const [reinstateModalOpen, setReinstateModalOpen] = useState(false);
+  const [reinstateDate, setReinstateDate] = useState(getTodayLocalStr);
+  const [reinstateDateError, setReinstateDateError] = useState<string | null>(null);
+  const [isReinstating, setIsReinstating] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
@@ -275,26 +285,9 @@ export function MemberPackageDetailSlidePanel({
   const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [cashGiven, setCashGiven] = useState<number | ''>('');
   const [cashError, setCashError] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [gatewayPaymentInfo, setGatewayPaymentInfo] = useState<PaymentGatewayInfo | null>(null);
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
-  const [qrTimeLeft, setQrTimeLeft] = useState<number>(60);
-  const [copiedField, setCopiedField] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!showPaymentModal || paymentMethod !== 'VIETQR') return;
-    setQrTimeLeft(60);
-    const timer = setInterval(() => {
-      setQrTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [showPaymentModal, paymentMethod]);
-
-  const handleCopy = (text: string, field: string) => {
-    if (navigator?.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedField(field);
-      setTimeout(() => setCopiedField(null), 2000);
-    }
-  };
 
   const { data: trainersData } = useQuery({
     queryKey: ['admin-trainers-list'],
@@ -339,6 +332,21 @@ export function MemberPackageDetailSlidePanel({
   const invoices = detailData?.invoices || [];
   const freezeHistory = detailData?.freezeHistory || [];
   const renewalHistory = detailData?.renewalHistory || [];
+  const { data: transferHistory = [], isLoading: isLoadingTransfers } = useQuery<TransferTicketSummaryDto[]>({
+    queryKey: ['member-package-transfer-history', packageId],
+    queryFn: async () => {
+      if (!packageId) return [];
+      const res = await adminMemberPackageService.getTransferTickets({
+        memberPackageId: packageId,
+        page: 1,
+        pageSize: 50,
+      });
+      const payload = res as unknown as { data?: { items?: TransferTicketSummaryDto[] }; items?: TransferTicketSummaryDto[] };
+      return payload?.data?.items ?? payload?.items ?? [];
+    },
+    enabled: Boolean(packageId && isOpen && activeTab === 'transfer'),
+  });
+
   const checkinHistory = detailData?.checkinHistory || [];
   const usageBenefits = detailData?.usageBenefits;
   const freezeLifecycle = detailData?.freezeLifecycle;
@@ -466,8 +474,27 @@ export function MemberPackageDetailSlidePanel({
     }
   };
 
+  const handlePaymentSuccessCleanup = async () => {
+    if (!pkg) return;
+    await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-member-transactions'] });
+    setGatewayPaymentInfo(null);
+    setShowPaymentModal(false);
+    window.dispatchEvent(
+      new CustomEvent('gymx:flash-toast', {
+        detail: {
+          type: 'success',
+          message: `Thanh toán hợp đồng "${pkg.contractNumber || pkg.packageName}" thành công!`,
+        },
+      })
+    );
+    onClose();
+  };
+
   const handleSubmitPayment = async () => {
     if (!pkg || !pkg.memberId) return;
+    setPaymentError(null);
     if (paymentMethod === 'CASH') {
       if (cashGiven === '' || Number(cashGiven) < remainingDebtAmount) {
         setCashError('Số tiền khách đưa phải lớn hơn hoặc bằng số tiền cần thanh toán');
@@ -476,16 +503,20 @@ export function MemberPackageDetailSlidePanel({
     }
     setIsSubmittingPayment(true);
     try {
-      await adminMemberPackageService.payPackage(pkg.memberId, pkg.id, {
+      const res = await adminMemberPackageService.payPackage(pkg.memberId, pkg.id, {
         paymentMethod,
         paymentDate: paymentMethod === 'CASH' ? paymentDate : undefined,
         cashGiven: paymentMethod === 'CASH' ? Number(cashGiven) : undefined,
       });
-      await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
-      await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
-      setShowPaymentModal(false);
+      const resObj = res as unknown as { data?: { paymentInfo?: PaymentGatewayInfo } };
+      const info = resObj?.data?.paymentInfo ?? (resObj as unknown as { paymentInfo?: PaymentGatewayInfo })?.paymentInfo;
+      if (paymentMethod === 'VIETQR' && info) {
+        setGatewayPaymentInfo(info);
+        return;
+      }
+      await handlePaymentSuccessCleanup();
     } catch {
-      setShowPaymentModal(false);
+      setPaymentError('Không thể khởi tạo thanh toán. Vui lòng thử lại.');
     } finally {
       setIsSubmittingPayment(false);
     }
@@ -498,43 +529,100 @@ export function MemberPackageDetailSlidePanel({
     window.print();
   };
 
-  const handleConfirmCancel = async () => {
-    if (!pkg) return;
-    setIsCancelling(true);
+  const handleOpenActivateModal = () => {
+    setActivateDate(getTodayLocalStr());
+    setActivateDateError(null);
+    setActivateModalOpen(true);
+  };
+
+  const handleConfirmActivate = async () => {
+    if (!pkg || !pkg.memberId) return;
+    const todayStr = getTodayLocalStr();
+    if (!activateDate) {
+      setActivateDateError('Vui lòng chọn ngày kích hoạt.');
+      return;
+    }
+    if (activateDate < todayStr) {
+      setActivateDateError('Ngày kích hoạt không được trước ngày hôm nay.');
+      return;
+    }
+    const maxIso = pkg.startDate?.slice(0, 10);
+    if (maxIso && maxIso >= todayStr && activateDate > maxIso) {
+      setActivateDateError('Ngày kích hoạt không được vượt quá ngày bắt đầu hợp đồng.');
+      return;
+    }
+    setActivateDateError(null);
+    setIsActivating(true);
     try {
-      if (pkg.memberId) {
-        await adminMemberPackageService.cancelPackage(pkg.memberId, pkg.id);
-        queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
-        queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
-      }
-      if (onNavigateAction) {
-        onNavigateAction('cancel', pkg);
-      }
-      setIsCancelConfirmOpen(false);
+      await adminMemberPackageService.activatePackage(pkg.memberId, pkg.id, activateDate);
+      await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      setActivateModalOpen(false);
+      window.dispatchEvent(
+        new CustomEvent('gymx:flash-toast', {
+          detail: {
+            type: 'success',
+            message: `Kích hoạt hợp đồng "${pkg.contractNumber || pkg.packageName}" thành công!`,
+          },
+        })
+      );
       onClose();
     } catch {
-      if (onNavigateAction) {
-        onNavigateAction('cancel', pkg);
-      }
-      setIsCancelConfirmOpen(false);
-      onClose();
+      setActivateDateError('Không thể kích hoạt hợp đồng. Vui lòng thử lại.');
     } finally {
-      setIsCancelling(false);
+      setIsActivating(false);
     }
   };
 
-  const handleActivatePackage = async () => {
+  const handleOpenReinstateModal = () => {
+    const todayStr = getTodayLocalStr();
+    const minIso = pkg?.freezeStartDate?.slice(0, 10);
+    const maxIso = pkg?.frozenUntil?.slice(0, 10);
+    let initial = todayStr;
+    if (minIso && initial < minIso) initial = minIso;
+    if (maxIso && initial > maxIso) initial = maxIso;
+    setReinstateDate(initial);
+    setReinstateDateError(null);
+    setReinstateModalOpen(true);
+  };
+
+  const handleConfirmReinstate = async () => {
     if (!pkg || !pkg.memberId) return;
-    setIsActivating(true);
+    const minIso = pkg.freezeStartDate?.slice(0, 10);
+    const maxIso = pkg.frozenUntil?.slice(0, 10);
+    if (!reinstateDate) {
+      setReinstateDateError('Vui lòng chọn ngày mở bảo lưu.');
+      return;
+    }
+    if (minIso && reinstateDate < minIso) {
+      setReinstateDateError('Ngày mở bảo lưu không được trước ngày bắt đầu bảo lưu.');
+      return;
+    }
+    if (maxIso && reinstateDate > maxIso) {
+      setReinstateDateError('Ngày mở bảo lưu không được vượt quá ngày tập lại dự kiến.');
+      return;
+    }
+    setReinstateDateError(null);
+    setIsReinstating(true);
     try {
-      await adminMemberPackageService.activatePackage(pkg.memberId, pkg.id);
-      queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
-      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
-      if (onNavigateAction) {
-        onNavigateAction('activate', pkg);
-      }
+      await adminMemberPackageService.reinstatePackage(pkg.memberId, pkg.id, reinstateDate);
+      await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
+      setReinstateModalOpen(false);
+      window.dispatchEvent(
+        new CustomEvent('gymx:flash-toast', {
+          detail: {
+            type: 'success',
+            message: `Mở bảo lưu hợp đồng "${pkg.contractNumber || pkg.packageName}" thành công!`,
+          },
+        })
+      );
+      onClose();
+    } catch {
+      setReinstateDateError('Không thể mở bảo lưu hợp đồng. Vui lòng thử lại.');
     } finally {
-      setIsActivating(false);
+      setIsReinstating(false);
     }
   };
 
@@ -545,13 +633,23 @@ export function MemberPackageDetailSlidePanel({
     progressPercent = Math.min(100, Math.max(0, Math.round((usedSessions / totalSessions) * 100)));
     progressRatioText = `${usedSessions}/${totalSessions} Buổi`;
   } else if (pkg?.startDate && pkg?.endDate) {
+    const dayMs = 1000 * 60 * 60 * 24;
     const startMs = new Date(pkg.startDate).getTime();
     const endMs = new Date(pkg.endDate).getTime();
-    const totalDays = Math.max(1, Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)));
-    const nowMs = Date.now();
-    const elapsedDays = Math.min(totalDays, Math.max(0, Math.round((nowMs - startMs) / (1000 * 60 * 60 * 24))));
-    progressPercent = Math.min(100, Math.max(0, Math.round((elapsedDays / totalDays) * 100)));
-    progressRatioText = `${elapsedDays}/${totalDays} Ngày`;
+    const spanDays = Math.max(1, Math.round((endMs - startMs) / dayMs));
+    const isSuspended = pkg.status === 'SUSPENDED';
+    const frozenDays =
+      isSuspended && pkg.freezeStartDate && pkg.frozenUntil
+        ? Math.max(0, Math.round((new Date(pkg.frozenUntil).getTime() - new Date(pkg.freezeStartDate).getTime()) / dayMs))
+        : 0;
+    const activeTotalDays = Math.max(1, spanDays - frozenDays);
+    const referenceMs =
+      isSuspended && pkg.freezeStartDate
+        ? new Date(pkg.freezeStartDate).getTime()
+        : Date.now();
+    const elapsedDays = Math.min(activeTotalDays, Math.max(0, Math.round((referenceMs - startMs) / dayMs)));
+    progressPercent = Math.min(100, Math.max(0, Math.round((elapsedDays / activeTotalDays) * 100)));
+    progressRatioText = `${elapsedDays}/${activeTotalDays} Ngày`;
   }
 
   const bonusTimeText = (pkg?.bonusMonths ?? 0) > 0
@@ -581,7 +679,7 @@ export function MemberPackageDetailSlidePanel({
     },
     {
       key: 'referenceType',
-      header: 'Nội dung',
+      header: 'Nguồn thu',
       width: 'w-[22%]',
       pr: 'pr-2',
       render: (inv) => (
@@ -617,7 +715,7 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'paymentMethod',
       header: 'Phương thức',
-      width: 'w-[24%]',
+      width: 'w-[21%]',
       pr: 'pr-4',
       className: 'whitespace-nowrap',
       render: (inv) => (
@@ -629,7 +727,7 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'paidAt',
       header: 'Thời gian',
-      width: 'w-[19%]',
+      width: 'w-[22%]',
       className: 'whitespace-nowrap',
       render: (inv) => (
         <span className="text-[13px] text-[#64748B]">
@@ -641,20 +739,27 @@ export function MemberPackageDetailSlidePanel({
 
   const renewalColumns: ColumnDef<MemberPackageRenewalHistoryItemDto>[] = [
     {
-      key: 'renewalNumber',
-      header: 'Lần GH',
-      width: 'w-[10%]',
-      align: 'center',
+      key: 'ticketCode',
+      header: 'Mã phiếu',
+      width: 'w-[25%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (r) => (
-        <span className="font-normal text-[13px] text-[#064343] whitespace-nowrap">
-          #{r.renewalNumber}
-        </span>
+        <Link
+          href={`/admin/renewals?tab=list&ticketId=${r.id}`}
+          onClick={onClose}
+          className="font-normal text-[13px] text-[#064343] hover:underline whitespace-nowrap"
+        >
+          {r.ticketCode || `#${r.renewalNumber}`}
+        </Link>
       ),
     },
     {
       key: 'previousEndDate',
       header: 'Hạn cũ',
       width: 'w-[14%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (r) => (
         <span className="font-normal text-[13px] text-[#64748B] whitespace-nowrap">
           {formatDate(r.previousEndDate)}
@@ -665,6 +770,8 @@ export function MemberPackageDetailSlidePanel({
       key: 'newEndDate',
       header: 'Hạn mới',
       width: 'w-[14%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (r) => (
         <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
           {formatDate(r.newEndDate)}
@@ -674,7 +781,9 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'addedDuration',
       header: 'Gia hạn thêm',
-      width: 'w-[15%]',
+      width: 'w-[17%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (r) => (
         <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
           {r.addedMonths > 0
@@ -688,19 +797,11 @@ export function MemberPackageDetailSlidePanel({
       ),
     },
     {
-      key: 'addedSessions',
-      header: 'Buổi thêm',
-      width: 'w-[12%]',
-      render: (r) => (
-        <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
-          {r.addedSessions > 0 ? `+${r.addedSessions}` : '—'}
-        </span>
-      ),
-    },
-    {
       key: 'renewalFee',
       header: 'Phí gia hạn',
       width: 'w-[15%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (r) => (
         <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
           {formatVND(r.renewalFee)}
@@ -710,10 +811,11 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'createdAt',
       header: 'Ngày gia hạn',
-      width: 'w-[20%]',
+      width: 'w-[15%]',
+      className: 'whitespace-nowrap',
       render: (r) => (
         <span className="font-normal text-[13px] text-[#64748B] whitespace-nowrap">
-          {formatDateTime(r.createdAt)}
+          {formatDate(r.createdAt)}
         </span>
       ),
     },
@@ -721,32 +823,41 @@ export function MemberPackageDetailSlidePanel({
 
   const freezeColumns: ColumnDef<MemberPackageFreezeHistoryItemDto>[] = [
     {
-      key: 'freezeNumber',
-      header: 'Lần BL',
-      width: 'w-[9%]',
-      align: 'center',
+      key: 'ticketCode',
+      header: 'Mã phiếu',
+      width: 'w-[24%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="font-semibold text-[13px] text-[#064343]">
-          #{f.freezeNumber}
-        </span>
+        <Link
+          href={`/admin/freezes?tab=list&ticketId=${f.id}`}
+          onClick={onClose}
+          className="font-normal text-[13px] text-[#064343] hover:underline whitespace-nowrap"
+        >
+          {f.ticketCode || `#${f.freezeNumber}`}
+        </Link>
       ),
     },
     {
       key: 'freezeStartDate',
       header: 'Từ ngày',
-      width: 'w-[13%]',
+      width: 'w-[14%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="text-[13px] text-[#011010]">
+        <span className="text-[13px] text-[#011010] whitespace-nowrap">
           {formatDate(f.freezeStartDate)}
         </span>
       ),
     },
     {
       key: 'resumeDate',
-      header: 'Đến ngày dự kiến',
-      width: 'w-[14%]',
+      header: 'Tập lại dự kiến',
+      width: 'w-[16%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="text-[13px] text-[#011010]">
+        <span className="text-[13px] text-[#011010] whitespace-nowrap">
           {formatDate(f.resumeDate)}
         </span>
       ),
@@ -754,9 +865,11 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'actualResumeDate',
       header: 'Mở lại thực tế',
-      width: 'w-[13%]',
+      width: 'w-[16%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="text-[13px] text-[#64748B]">
+        <span className="text-[13px] text-[#64748B] whitespace-nowrap">
           {f.actualResumeDate ? formatDate(f.actualResumeDate) : '—'}
         </span>
       ),
@@ -764,10 +877,12 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'freezeDays',
       header: 'Số ngày',
-      width: 'w-[10%]',
+      width: 'w-[13%]',
+      pr: 'pr-3',
       align: 'center',
+      className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="font-medium text-[13px] text-[#011010]">
+        <span className="font-medium text-[13px] text-[#011010] whitespace-nowrap">
           {f.freezeDays} ngày
         </span>
       ),
@@ -775,124 +890,90 @@ export function MemberPackageDetailSlidePanel({
     {
       key: 'freezeFee',
       header: 'Phí bảo lưu',
-      width: 'w-[13%]',
+      width: 'w-[17%]',
+      className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="text-[13px] text-[#011010]">
+        <span className="text-[13px] text-[#011010] whitespace-nowrap">
           {f.freezeFee > 0 ? formatVND(f.freezeFee) : 'Miễn phí'}
         </span>
       ),
     },
-    {
-      key: 'reason',
-      header: 'Lý do',
-      width: 'w-[16%]',
-      render: (f) => (
-        <span className="text-[13px] text-[#64748B] line-clamp-1" title={f.reason || ''}>
-          {f.reason || '—'}
-        </span>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Trạng thái',
-      width: 'w-[12%]',
-      align: 'center',
-      render: (f) => {
-        const isOngoing = f.status === 'Đang bảo lưu';
-        return (
-          <Badge
-            variant={isOngoing ? 'processing' : 'active'}
-            className="text-[11.5px] font-normal leading-[16px] px-2.5 py-[2px] rounded-[6px]"
-          >
-            {f.status}
-          </Badge>
-        );
-      },
-    },
   ];
 
-  const checkinColumns: ColumnDef<MemberPackageCheckinItemDto>[] = [
+  const transferColumns: ColumnDef<TransferTicketSummaryDto>[] = [
     {
-      key: 'stt',
-      header: 'STT',
-      width: 'w-[6%]',
-      align: 'center',
-      render: (_: unknown, idx: number) => idx + 1,
-    },
-    {
-      key: 'checkinDate',
-      header: 'Ngày tập',
-      width: 'w-[14%]',
-      render: (c) => (
-        <span className="font-medium text-[13px] text-[#011010]">
-          {formatDate(c.checkinDate)}
-        </span>
-      ),
-    },
-    {
-      key: 'checkinTime',
-      header: 'Giờ vào',
-      width: 'w-[11%]',
-      align: 'center',
-      render: (c) => (
-        <span className="font-semibold text-[13px] text-[#064343]">
-          {c.checkinTime}
-        </span>
-      ),
-    },
-    {
-      key: 'checkoutTime',
-      header: 'Giờ ra',
-      width: 'w-[11%]',
-      align: 'center',
-      render: (c) => (
-        <span className="text-[13px] text-[#64748B]">
-          {c.checkoutTime || '—'}
-        </span>
-      ),
-    },
-    {
-      key: 'branchName',
-      header: 'Chi nhánh',
-      width: 'w-[18%]',
-      render: (c) => (
-        <span className="text-[13px] text-[#011010]">
-          {c.branchName || detailData?.branchName || '—'}
-        </span>
-      ),
-    },
-    {
-      key: 'trainerName',
-      header: 'PT phụ trách',
-      width: 'w-[16%]',
-      render: (c) => (
-        <span className="text-[13px] text-[#011010]">
-          {c.trainerName || '—'}
-        </span>
-      ),
-    },
-    {
-      key: 'method',
-      header: 'Hình thức',
-      width: 'w-[12%]',
-      render: (c) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11.5px] font-medium bg-slate-100 text-slate-700">
-          {c.method}
-        </span>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Trạng thái',
-      width: 'w-[12%]',
-      align: 'center',
-      render: (c) => (
-        <Badge
-          variant={c.isValid ? 'active' : 'destructive'}
-          className="text-[11.5px] font-normal leading-[16px] px-2.5 py-[2px] rounded-[6px]"
+      key: 'ticketCode',
+      header: 'Mã phiếu',
+      width: 'w-[24%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
+      render: (t) => (
+        <Link
+          href={`/admin/transfers?tab=list&ticketId=${t.id}`}
+          onClick={onClose}
+          className="font-normal text-[13px] text-[#064343] hover:underline whitespace-nowrap"
         >
-          {c.isValid ? 'Thành công' : 'Thất bại'}
-        </Badge>
+          {t.ticketCode}
+        </Link>
+      ),
+    },
+    {
+      key: 'transferDate',
+      header: 'Ngày chuyển',
+      width: 'w-[14%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
+      render: (t) => (
+        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+          {formatDate(t.transferDate)}
+        </span>
+      ),
+    },
+    {
+      key: 'sourceMemberName',
+      header: 'Người chuyển',
+      width: 'w-[18%]',
+      pr: 'pr-3',
+      truncate: true,
+      render: (t) => (
+        <span className="text-[13px] text-[#011010] truncate block" title={t.sourceMemberName}>
+          {t.sourceMemberName}
+        </span>
+      ),
+    },
+    {
+      key: 'targetMemberName',
+      header: 'Người nhận',
+      width: 'w-[18%]',
+      pr: 'pr-3',
+      truncate: true,
+      render: (t) => (
+        <span className="text-[13px] text-[#011010] truncate block" title={t.targetMemberName}>
+          {t.targetMemberName}
+        </span>
+      ),
+    },
+    {
+      key: 'remainingDays',
+      header: 'Thời gian',
+      width: 'w-[12%]',
+      pr: 'pr-3',
+      className: 'whitespace-nowrap',
+      render: (t) => (
+        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+          {t.remainingDays} ngày
+        </span>
+      ),
+    },
+    {
+      key: 'totalAmount',
+      header: 'Phí chuyển',
+      width: 'w-[14%]',
+      className: 'whitespace-nowrap',
+      render: (t) => (
+        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+          {t.totalAmount > 0 ? formatVND(t.totalAmount) : 'Miễn phí'}
+        </span>
       ),
     },
   ];
@@ -1323,7 +1404,11 @@ export function MemberPackageDetailSlidePanel({
                     label="Thời hạn còn lại"
                     value={
                       pkg.daysRemaining !== null ? (
-                        pkg.daysRemaining > 0 ? `Còn ${pkg.daysRemaining} ngày` : 'Đã hết hạn'
+                        pkg.status === 'SUSPENDED'
+                          ? `Còn ${Math.max(0, pkg.daysRemaining)} ngày (Tạm dừng${pkg.frozenUntil ? ` đến ${formatDate(pkg.frozenUntil)}` : ''})`
+                          : pkg.daysRemaining > 0
+                            ? `Còn ${pkg.daysRemaining} ngày`
+                            : 'Đã hết hạn'
                       ) : (
                         '—'
                       )
@@ -1578,23 +1663,30 @@ export function MemberPackageDetailSlidePanel({
             <div className="space-y-4">
               <div className="border-b border-[#F1F5F9] pb-2">
                 <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                  LỊCH SỬ ĐI TẬP &amp; CHECK-IN ({checkinHistory.length})
+                  LỊCH SỬ SANG NHƯỢNG ({transferHistory.length})
                 </h4>
               </div>
 
-              <DataTable<MemberPackageCheckinItemDto>
-                columns={checkinColumns}
-                data={checkinHistory}
-                keyExtractor={(c) => c.id}
-                rowHeightClass="h-[43px]"
-                tableClassName="min-w-full"
-                emptyState={
-                  <TabEmptyState
-                    title="Chưa có lịch sử check-in"
-                    subtitle="Chưa có lượt điểm danh tập luyện nào được ghi nhận cho gói tập này."
-                  />
-                }
-              />
+              {isLoadingTransfers ? (
+                <div className="py-10 flex items-center justify-center gap-2 text-[#64748B] text-[13px]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
+                  <span>Đang tải lịch sử sang nhượng...</span>
+                </div>
+              ) : (
+                <DataTable<TransferTicketSummaryDto>
+                  columns={transferColumns}
+                  data={transferHistory}
+                  keyExtractor={(t) => t.id}
+                  rowHeightClass="h-[43px]"
+                  tableClassName="min-w-full"
+                  emptyState={
+                    <TabEmptyState
+                      title="Chưa có lịch sử sang nhượng"
+                      subtitle="Hợp đồng này chưa có giao dịch sang nhượng nào."
+                    />
+                  }
+                />
+              )}
             </div>
           )}
         </div>
@@ -1635,7 +1727,10 @@ export function MemberPackageDetailSlidePanel({
               {pkg && pkg.status !== 'CANCELLED' && (
                 <button
                   type="button"
-                  onClick={() => setIsCancelConfirmOpen(true)}
+                  onClick={() => {
+                    onClose();
+                    onNavigateAction?.('cancel', pkg);
+                  }}
                   className="h-[40px] px-3.5 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
                 >
                   <TrashBinIcon className="w-4 h-4 text-rose-600" color="currentColor" />
@@ -1718,7 +1813,12 @@ export function MemberPackageDetailSlidePanel({
               {pkg && pkg.status === 'PENDING_PAYMENT' && (
                 <button
                   type="button"
-                  onClick={() => setShowPaymentModal(true)}
+                  onClick={() => {
+                    setGatewayPaymentInfo(null);
+                    setPaymentError(null);
+                    setCashError(null);
+                    setShowPaymentModal(true);
+                  }}
                   className="h-[40px] px-4.5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
                 >
                   <VietQRIcon className="w-4 h-4 text-white" />
@@ -1730,7 +1830,7 @@ export function MemberPackageDetailSlidePanel({
                 <button
                   type="button"
                   disabled={isActivating}
-                  onClick={handleActivatePackage}
+                  onClick={handleOpenActivateModal}
                   className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
                 >
                   {isActivating ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <Power className="w-4 h-4 text-white stroke-[2.2]" />}
@@ -1741,10 +1841,7 @@ export function MemberPackageDetailSlidePanel({
               {pkg && pkg.status === 'SUSPENDED' && (
                 <button
                   type="button"
-                  onClick={() => {
-                    onClose();
-                    onNavigateAction?.('reinstate', pkg);
-                  }}
+                  onClick={handleOpenReinstateModal}
                   className="h-[40px] px-4.5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
                 >
                   <ContractReloadIcon className="w-4 h-4 text-white" />
@@ -1782,166 +1879,99 @@ export function MemberPackageDetailSlidePanel({
       </div>
 
       {showPaymentModal && (
-        <Dialog isOpen={showPaymentModal} onClose={() => setShowPaymentModal(false)} size="lg">
-          <DialogHeader>
-            <DialogTitle className="text-[18px] font-bold text-[#011010]">
-              Phương thức thanh toán
-            </DialogTitle>
-            <DialogDescription className="text-[13px] text-[#64748B]">
-              Chọn phương thức để hoàn tất thanh toán hợp đồng
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="px-6 pb-6 pt-1 space-y-4">
-            <div className="flex flex-col gap-1.5 w-full">
-              <label className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
-                Phương thức thanh toán <span className="text-[#EE0033]">*</span>
-              </label>
-              <Select
-                value={paymentMethod}
-                onValueChange={(val) => {
-                  setPaymentMethod(val as PaymentMethod);
-                  setCashError(null);
-                }}
-              >
-                <SelectTrigger className="h-[42px] px-3.5 border-[#E2E8F0] rounded-[8px] text-[14px] text-[#0A0A0A]">
-                  <SelectValue placeholder="Chọn phương thức thanh toán" />
-                </SelectTrigger>
-                <SelectContent className="z-[200]">
-                  <SelectItem value="VIETQR">
-                    <div className="flex items-center gap-2.5">
-                      <VietQRIcon className="w-4 h-4 text-[#064343]" />
-                      <span>Chuyển khoản VietQR</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="CASH">
-                    <div className="flex items-center gap-2.5">
-                      <Banknote className="w-4 h-4 text-[#064343]" />
-                      <span>Tiền mặt tại quầy</span>
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+        <Dialog
+          isOpen={showPaymentModal}
+          onClose={() => {
+            setGatewayPaymentInfo(null);
+            setPaymentError(null);
+            setShowPaymentModal(false);
+          }}
+          size="lg"
+          showCloseButton={false}
+          className="p-0 overflow-visible"
+        >
+          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9] bg-white rounded-t-[12px]">
+            <div>
+              <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
+                Phương thức thanh toán
+              </h3>
+              <p className="text-[13px] text-[#64748B] mt-1">
+                Chọn phương thức để hoàn tất thanh toán hợp đồng
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setGatewayPaymentInfo(null);
+                setPaymentError(null);
+                setShowPaymentModal(false);
+              }}
+              className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+              aria-label="Đóng"
+            >
+              <X className="w-5 h-5 text-[#64748B]" />
+            </button>
+          </div>
+
+          <div className={cn('p-6 space-y-4', !gatewayPaymentInfo && paymentMethod === 'VIETQR' && 'min-h-[175px]')}>
+            {!gatewayPaymentInfo && (
+              <div className="flex flex-col gap-1.5 w-full">
+                <label className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
+                  Phương thức thanh toán <span className="text-[#EE0033]">*</span>
+                </label>
+                <Select
+                  value={paymentMethod}
+                  onValueChange={(val) => {
+                    setPaymentMethod(val as PaymentMethod);
+                    setCashError(null);
+                    setPaymentError(null);
+                  }}
+                >
+                  <SelectTrigger className="h-[42px] px-3.5 bg-white border-[#E2E8F0] rounded-[8px] text-[14px] text-[#0A0A0A]">
+                    <SelectValue placeholder="Chọn phương thức thanh toán" />
+                  </SelectTrigger>
+                  <SelectContent className="z-[200]">
+                    <SelectItem value="VIETQR">
+                      <div className="flex items-center gap-2.5">
+                        <VietQRIcon className="w-4 h-4 text-[#064343]" />
+                        <span>Chuyển khoản VietQR</span>
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="CASH">
+                      <div className="flex items-center gap-2.5">
+                        <Banknote className="w-4 h-4 text-[#064343]" />
+                        <span>Tiền mặt tại quầy</span>
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {paymentError && (
+              <p className="text-[12.5px] text-[#EE464C]">{paymentError}</p>
+            )}
 
             {paymentMethod === 'VIETQR' ? (
-              <div className="space-y-4 pt-1">
-                <div className="flex flex-col items-center justify-center pt-1 pb-1">
-                  <p className="text-[12.5px] text-[#64748B] text-center mb-3 leading-snug">
-                    Mở ứng dụng Ngân hàng hoặc Ví điện tử để quét mã thanh toán
-                  </p>
-
-                  <div className="p-3.5 bg-white rounded-[14px] border border-[#E2E8F0] relative overflow-hidden flex flex-col items-center">
-                    <img
-                      src={`https://img.vietqr.io/image/970422-0989867777-compact2.png?amount=${remainingDebtAmount}&addInfo=${encodeURIComponent(invoices[0]?.invoiceNumber || pkg?.contractNumber || 'GymX')}&accountName=GYMX%20FITNESS`}
-                      alt="VietQR PayOS"
-                      className="w-[220px] h-[220px] object-contain rounded-[6px]"
-                    />
-
-                    {qrTimeLeft <= 0 && (
-                      <div className="absolute inset-0 bg-white/95 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 text-center z-10 transition-all rounded-[14px]">
-                        <div className="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-500 mb-2">
-                          <AlertTriangle className="w-5 h-5" />
-                        </div>
-                        <p className="text-[13px] font-bold text-slate-900 leading-tight">
-                          Mã QR đã hết hạn
-                        </p>
-                        <p className="text-[11px] text-[#64748B] mt-1 mb-3 max-w-[180px] leading-snug">
-                          Thời gian quét mã thanh toán (60s) đã kết thúc. Vui lòng tạo mã mới.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setQrTimeLeft(60)}
-                          className="px-3.5 py-1.5 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-semibold rounded-[8px] transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
-                        >
-                          <RotateCw className="w-3.5 h-3.5" />
-                          <span>Tạo mã QR mới</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="w-full max-w-[240px] space-y-1.5 mt-3 mb-1">
-                    <div className="flex items-center justify-between text-[12px]">
-                      <Timer
-                        className={cn(
-                          'w-4 h-4 transition-colors',
-                          qrTimeLeft <= 0 || qrTimeLeft <= 15
-                            ? 'text-rose-500 animate-pulse'
-                            : 'text-[#064343]'
-                        )}
-                      />
-                      <span
-                        className={cn(
-                          'font-semibold text-[13px] px-2 py-0.5 rounded-[4px] transition-colors',
-                          qrTimeLeft <= 0
-                            ? 'bg-rose-100 text-rose-700 font-bold'
-                            : qrTimeLeft <= 15
-                            ? 'bg-rose-50 text-rose-600 font-bold animate-pulse'
-                            : 'bg-[#F0F5F5] text-[#064343]'
-                        )}
-                      >
-                        {String(Math.floor(qrTimeLeft / 60)).padStart(2, '0')}:{String(qrTimeLeft % 60).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <Progress
-                      value={(qrTimeLeft / 60) * 100}
-                      className="h-1.5 bg-slate-100"
-                      indicatorClassName={
-                        qrTimeLeft <= 0 || qrTimeLeft <= 15
-                          ? 'bg-rose-500'
-                          : qrTimeLeft <= 30
-                          ? 'bg-amber-500'
-                          : 'bg-[#064343]'
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3 pt-3 border-t border-dashed border-[#E2E8F0]">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[13px] text-[#64748B]">Số tiền thanh toán</span>
-                    <span className="text-[14px] font-medium text-[#202939]">
-                      {formatSalaryNumber(remainingDebtAmount)} ₫
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[13px] text-[#64748B]">Mã đơn hàng</span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(invoices[0]?.invoiceNumber || pkg?.contractNumber || 'GymX', 'orderCode')}
-                      className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#202939] hover:text-[#064343] cursor-pointer"
-                      title="Sao chép mã đơn"
-                    >
-                      <span>#{invoices[0]?.invoiceNumber || pkg?.contractNumber || 'GymX'}</span>
-                      {copiedField === 'orderCode' ? (
-                        <Check className="w-3.5 h-3.5 text-[#06D7A0] shrink-0" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[13px] text-[#64748B]">Mã hóa đơn</span>
-                    <span className="text-[14px] font-medium text-[#202939]">
-                      {invoices[0]?.invoiceNumber || pkg?.contractNumber || '—'}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              gatewayPaymentInfo ? (
+                <GatewayPaymentPanel
+                  paymentInfo={gatewayPaymentInfo}
+                  onPaid={handlePaymentSuccessCleanup}
+                  onCancelled={() => {
+                    setGatewayPaymentInfo(null);
+                  }}
+                />
+              ) : null
             ) : (
               <div className="space-y-4 pt-1">
                 <div className="flex flex-col gap-1.5 min-w-0">
                   <label className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
                     Ngày thanh toán <span className="text-[#EE0033]">*</span>
                   </label>
-                  <input
-                    type="date"
+                  <DatePicker
                     value={paymentDate}
-                    onChange={(e) => setPaymentDate(e.target.value)}
-                    className="h-[42px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[14px] text-[#0A0A0A] outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                    onChange={(val) => setPaymentDate(val || getTodayLocalStr())}
+                    className="bg-white"
                   />
                 </div>
 
@@ -2033,7 +2063,10 @@ export function MemberPackageDetailSlidePanel({
               </div>
             )}
 
-            <div className="h-[60px] pt-4 flex items-center justify-between border-t border-[#E2E8F0]">
+          </div>
+
+          {!gatewayPaymentInfo && (
+            <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between rounded-b-[12px]">
               <div className="flex items-center gap-2">
                 <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
                 <span className="text-[16px] font-semibold text-[#064343] leading-none">
@@ -2041,20 +2074,23 @@ export function MemberPackageDetailSlidePanel({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setShowPaymentModal(false)}
+                  onClick={() => {
+                    setGatewayPaymentInfo(null);
+                    setShowPaymentModal(false);
+                  }}
                   disabled={isSubmittingPayment}
-                  className="h-[38px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
+                  className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  Hủy
+                  Quay lại
                 </button>
                 <button
                   type="button"
                   onClick={handleSubmitPayment}
                   disabled={isSubmittingPayment}
-                  className="h-[38px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {isSubmittingPayment ? (
                     <>
@@ -2074,21 +2110,162 @@ export function MemberPackageDetailSlidePanel({
                 </button>
               </div>
             </div>
+          )}
+        </Dialog>
+      )}
+
+      {activateModalOpen && pkg && (
+        <Dialog
+          isOpen={activateModalOpen}
+          onClose={() => !isActivating && setActivateModalOpen(false)}
+          size="md"
+          showCloseButton={false}
+          className="max-w-[460px] w-full p-0 overflow-visible shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
+        >
+          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9]">
+            <div>
+              <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
+                Xác nhận kích hoạt hợp đồng
+              </h3>
+              <p className="text-[13px] text-[#64748B] mt-1">
+                Chọn ngày bắt đầu kích hoạt gói tập cho hội viên {pkg.memberName}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActivateModalOpen(false)}
+              disabled={isActivating}
+              className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5 text-[#64748B]" />
+            </button>
+          </div>
+
+          <div className="p-6 space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#2F3D50] block">
+                Ngày kích hoạt <span className="text-red-500">*</span>
+              </label>
+              <DatePicker
+                value={activateDate}
+                onChange={(val) => {
+                  setActivateDate(val || getTodayLocalStr());
+                  if (activateDateError) setActivateDateError(null);
+                }}
+                disabledDays={(date) => {
+                  const y = date.getFullYear();
+                  const m = String(date.getMonth() + 1).padStart(2, '0');
+                  const d = String(date.getDate()).padStart(2, '0');
+                  const iso = `${y}-${m}-${d}`;
+                  const todayStr = getTodayLocalStr();
+                  const maxIso = pkg.startDate?.slice(0, 10);
+                  if (iso < todayStr) return true;
+                  if (maxIso && maxIso >= todayStr && iso > maxIso) return true;
+                  return false;
+                }}
+              />
+              {activateDateError && (
+                <p className="text-[12px] text-[#EE464C] leading-none pt-1">{activateDateError}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 rounded-b-[16px]">
+            <button
+              type="button"
+              onClick={() => setActivateModalOpen(false)}
+              disabled={isActivating}
+              className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              disabled={isActivating}
+              onClick={handleConfirmActivate}
+              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {isActivating ? 'Đang xử lý...' : 'Xác nhận kích hoạt'}
+            </button>
           </div>
         </Dialog>
       )}
 
-      {isCancelConfirmOpen && (
-        <ConfirmDialog
-          isOpen={isCancelConfirmOpen}
-          onClose={() => setIsCancelConfirmOpen(false)}
-          onConfirm={handleConfirmCancel}
-          title="Xác nhận hủy hợp đồng"
-          description={`Bạn có chắc chắn muốn hủy hợp đồng "${pkg?.contractNumber || pkg?.packageName}" của hội viên ${pkg?.memberName}? Thao tác này sẽ chuyển trạng thái hợp đồng sang Đã hủy.`}
-          confirmText="Hủy hợp đồng"
-          cancelText="Đóng"
-          isLoading={isCancelling}
-        />
+      {reinstateModalOpen && pkg && (
+        <Dialog
+          isOpen={reinstateModalOpen}
+          onClose={() => !isReinstating && setReinstateModalOpen(false)}
+          size="md"
+          showCloseButton={false}
+          className="max-w-[460px] w-full p-0 overflow-visible shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
+        >
+          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9]">
+            <div>
+              <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
+                Xác nhận mở bảo lưu
+              </h3>
+              <p className="text-[13px] text-[#64748B] mt-1">
+                Chọn ngày mở lại gói tập cho hội viên {pkg.memberName}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReinstateModalOpen(false)}
+              disabled={isReinstating}
+              className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5 text-[#64748B]" />
+            </button>
+          </div>
+
+          <div className="p-6 space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#2F3D50] block">
+                Ngày mở bảo lưu <span className="text-red-500">*</span>
+              </label>
+              <DatePicker
+                value={reinstateDate}
+                onChange={(val) => {
+                  setReinstateDate(val || getTodayLocalStr());
+                  if (reinstateDateError) setReinstateDateError(null);
+                }}
+                disabledDays={(date) => {
+                  const y = date.getFullYear();
+                  const m = String(date.getMonth() + 1).padStart(2, '0');
+                  const d = String(date.getDate()).padStart(2, '0');
+                  const iso = `${y}-${m}-${d}`;
+                  const minIso = pkg.freezeStartDate?.slice(0, 10);
+                  const maxIso = pkg.frozenUntil?.slice(0, 10);
+                  if (minIso && iso < minIso) return true;
+                  if (maxIso && iso > maxIso) return true;
+                  return false;
+                }}
+              />
+              {reinstateDateError && (
+                <p className="text-[12px] text-[#EE464C] leading-none pt-1">{reinstateDateError}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 rounded-b-[16px]">
+            <button
+              type="button"
+              onClick={() => setReinstateModalOpen(false)}
+              disabled={isReinstating}
+              className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              disabled={isReinstating}
+              onClick={handleConfirmReinstate}
+              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {isReinstating ? 'Đang xử lý...' : 'Xác nhận mở bảo lưu'}
+            </button>
+          </div>
+        </Dialog>
       )}
     </div>
   );

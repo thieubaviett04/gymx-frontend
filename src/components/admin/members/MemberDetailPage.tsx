@@ -753,6 +753,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
             renew: `${base}/renewals?memberId=${member.id}&packageId=${pkg.id}`,
             freeze: `${base}/freezes?memberId=${member.id}&packageId=${pkg.id}`,
             transfer: `${base}/transfers?memberId=${member.id}&packageId=${pkg.id}`,
+            cancel: `${base}/cancellations?memberId=${member.id}&packageId=${pkg.id}`,
           };
           setSelectedContractId(null);
           if (routeMap[action]) {

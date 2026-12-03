@@ -47,12 +47,11 @@ export function PackageCancellationForm({
     if (!preselectedPackageId) return;
     let active = true;
     adminMemberPackageService
-      .getMemberPackages({ search: preselectedPackageId, page: 1, pageSize: 5 })
+      .getMemberPackageDetail(preselectedPackageId)
       .then((res) => {
         if (!active) return;
-        const items = Array.isArray(res.data) ? res.data : res.data?.items ?? [];
-        const matched = items.find((p) => p.id === preselectedPackageId);
-        if (matched) setSelectedContract(matched);
+        const pkg = res.data?.package;
+        if (pkg) setSelectedContract(pkg);
       })
       .catch(() => {});
     return () => {
