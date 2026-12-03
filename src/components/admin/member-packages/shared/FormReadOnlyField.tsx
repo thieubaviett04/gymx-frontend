@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 
 interface FormReadOnlyFieldProps {
   label: string;
+  labelRight?: React.ReactNode;
   value?: React.ReactNode;
   placeholder?: string;
   suffix?: string;
@@ -15,6 +16,7 @@ interface FormReadOnlyFieldProps {
 
 export function FormReadOnlyField({
   label,
+  labelRight,
   value,
   placeholder = 'Chưa chọn',
   suffix,
@@ -27,7 +29,10 @@ export function FormReadOnlyField({
 
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label className="text-[13px] font-medium text-[#2F3D50] block">{label}</label>
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <label className="text-[13px] font-medium text-[#2F3D50] shrink-0">{label}</label>
+        {labelRight}
+      </div>
       <div
         className={cn(
           'h-[42px] px-3.5 rounded-[8px] border bg-slate-50 border-slate-200 flex items-center justify-between gap-2 text-[13.5px]',

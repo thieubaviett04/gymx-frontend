@@ -268,6 +268,8 @@ export function PackageRenewForm({
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
       handleReset();
       onSuccess?.();
     } catch (err) {
@@ -608,6 +610,8 @@ export function PackageRenewForm({
           });
           queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
           queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
           handleReset();
           onSuccess?.();
         }}

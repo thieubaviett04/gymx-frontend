@@ -253,6 +253,8 @@ export function PackageFreezeForm({
       queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
       queryClient.invalidateQueries({ queryKey: ['member-package-detail-freeze-count'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
       handleReset();
       onSuccess?.();
     } catch (err) {

@@ -1,12 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Ban, X } from 'lucide-react';
-import { Badge } from '@/components/ui';
+import { X } from 'lucide-react';
+import { Link } from '@/i18n/routing';
+import { Badge, TrashBinIcon } from '@/components/ui';
 import { formatDate, formatPhoneNumber, formatVND } from '@/lib/utils/formatters';
 import { formatPaymentMethodLabel } from '@/lib/payments';
 import type { InvoiceSummaryDto } from '@/types/finance';
-import { getCustomerDisplayName, getReferenceTypeLabel } from './ReceiptsTable';
+import { getCustomerDisplayName, getReceiptDescription, getReferenceTypeLabel } from './ReceiptsTable';
 
 interface ReceiptDetailSlidePanelProps {
   invoice: InvoiceSummaryDto | null;
@@ -52,6 +53,15 @@ export function ReceiptDetailSlidePanel({
 
   const isPaid = invoice.status === 'PAID';
   const isPending = invoice.status === 'PENDING';
+  const isContractReferenceType = [
+    'PACKAGE',
+    'PT_SESSION',
+    'PT_PACKAGE',
+    'PACKAGE_RENEWAL',
+    'PACKAGE_FREEZE',
+    'PACKAGE_TRANSFER',
+    'PACKAGE_CANCELLATION',
+  ].includes((invoice.referenceType || '').toUpperCase());
 
   return (
     <div
@@ -144,6 +154,20 @@ export function ReceiptDetailSlidePanel({
                   </span>
                 }
               />
+              {isContractReferenceType && invoice.referenceId && (
+                <InfoItem
+                  label="Hợp đồng liên quan"
+                  value={
+                    <Link
+                      href={`/admin/contracts?tab=list&contractId=${invoice.referenceId}`}
+                      onClick={onClose}
+                      className="text-[#064343] hover:underline font-medium"
+                    >
+                      HD-{invoice.referenceId.slice(0, 8).toUpperCase()}
+                    </Link>
+                  }
+                />
+              )}
             </div>
           </div>
 
@@ -156,25 +180,7 @@ export function ReceiptDetailSlidePanel({
 
             <div className="px-5">
               <p className="text-[14px] text-[#011010] leading-relaxed whitespace-pre-wrap break-words">
-                {(() => {
-                  switch (invoice.referenceType) {
-                    case 'PACKAGE':
-                      return `Ghi nhận khoản thu tiền thanh toán gói tập hội viên theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'PT_SESSION':
-                    case 'PT_PACKAGE':
-                      return `Ghi nhận khoản thu tiền thanh toán gói tập PT theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'DAY_TICKET':
-                      return `Ghi nhận khoản thu bán vé tập lượt trong ngày cho khách hàng theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'SERVICE_FEE':
-                      return `Ghi nhận khoản thu phí dịch vụ & tiện ích hội viên theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'RETAIL':
-                      return `Ghi nhận khoản thu từ bán lẻ quầy (nước uống, thực phẩm bổ sung, phụ kiện) theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'OTHER':
-                      return `Ghi nhận khoản thu khác (thanh lý tài sản, thuê sảnh, hoàn ứng) theo phiếu thu ${invoice.invoiceNumber}.`;
-                    default:
-                      return `Ghi nhận khoản thu theo phiếu thu ${invoice.invoiceNumber}.`;
-                  }
-                })()}
+                {getReceiptDescription(invoice)}
               </p>
             </div>
           </div>
@@ -188,8 +194,9 @@ export function ReceiptDetailSlidePanel({
                 onCancelInvoice(invoice);
                 onClose();
               }}
-              className="h-[40px] px-5 bg-white hover:bg-slate-50 border border-[#CDD5DF] rounded-[10px] text-[13.5px] font-medium text-[#202939] transition-colors cursor-pointer flex items-center justify-center"
+              className="h-[40px] px-4 rounded-[10px] text-[13px] font-medium leading-[20px] text-[#EE0033] bg-white hover:bg-red-50 transition-colors cursor-pointer flex items-center gap-1.5 border border-red-200"
             >
+              <TrashBinIcon className="w-4 h-4 text-[#EE0033]" color="#EE0033" />
               <span>Hủy giao dịch</span>
             </button>
           )}

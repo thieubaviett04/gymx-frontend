@@ -63,7 +63,7 @@ export function FormulaConfigCard({
     : 'Công chuẩn';
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-7 sm:pt-6 sm:pb-8 shadow-xs space-y-7 relative overflow-hidden">
       <div className="absolute left-0 top-[24px] sm:top-[28px] w-[4px] h-6 bg-[#064343] rounded-none" />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#F1F5F9]">
         <div className="flex items-center">
@@ -112,7 +112,7 @@ export function FormulaConfigCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-7">
         <div className="flex flex-col gap-1.5 min-w-0" onClick={() => onClearError('name')}>
           <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
             Tên công thức <span className="text-[#EE0033]">*</span>
@@ -340,7 +340,7 @@ export function FormulaConfigCard({
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-7">
         <div className="flex flex-col gap-1.5 min-w-0" onClick={() => onClearError('effectiveDate')}>
           <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
             Ngày hiệu lực <span className="text-[#EE0033]">*</span>

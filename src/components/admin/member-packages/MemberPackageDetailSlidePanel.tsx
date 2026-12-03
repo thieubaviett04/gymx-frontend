@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@/i18n/routing';
 import {
   X,
   Loader2,
@@ -569,9 +570,13 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-2',
       className: 'whitespace-nowrap',
       render: (inv) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <Link
+          href={`/admin/finance?tab=receipts&search=${encodeURIComponent(inv.invoiceNumber)}&status=ALL&open=1`}
+          onClick={onClose}
+          className="text-[13px] font-normal text-[#064343] hover:underline whitespace-nowrap"
+        >
           {inv.invoiceNumber}
-        </span>
+        </Link>
       ),
     },
     {
@@ -585,7 +590,15 @@ export function MemberPackageDetailSlidePanel({
             ? 'Đăng ký gói tập'
             : inv.referenceType === 'PT_SESSION'
               ? 'Gói PT'
-              : (inv.referenceType || 'Gói tập')}
+              : inv.referenceType === 'PACKAGE_RENEWAL'
+                ? 'Gia hạn gói tập'
+                : inv.referenceType === 'PACKAGE_FREEZE'
+                  ? 'Phí bảo lưu'
+                  : inv.referenceType === 'PACKAGE_TRANSFER'
+                    ? 'Phí sang nhượng'
+                    : inv.referenceType === 'PACKAGE_CANCELLATION'
+                      ? 'Phí hủy hợp đồng'
+                      : (inv.referenceType || 'Gói tập')}
         </span>
       ),
     },

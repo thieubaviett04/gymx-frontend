@@ -35,6 +35,10 @@ const RECEIPT_CATEGORIES = [
   { value: 'DAY_TICKET', label: 'Vé tập theo ngày' },
   { value: 'PACKAGE', label: 'Gói tập hội viên' },
   { value: 'PT_SESSION', label: 'Gói tập PT' },
+  { value: 'PACKAGE_RENEWAL', label: 'Gia hạn gói tập' },
+  { value: 'PACKAGE_FREEZE', label: 'Phí bảo lưu hợp đồng' },
+  { value: 'PACKAGE_TRANSFER', label: 'Phí sang nhượng hợp đồng' },
+  { value: 'PACKAGE_CANCELLATION', label: 'Phí hủy hợp đồng' },
 ];
 
 const PAYMENT_METHODS = [

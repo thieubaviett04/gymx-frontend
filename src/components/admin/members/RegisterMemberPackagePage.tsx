@@ -48,7 +48,7 @@ import {
   type MemberSummary,
   type RegisterPackageRequest,
 } from '@/types/member';
-import type { PackageSummary } from '@/types/package';
+import { isPtPackage, type PackageSummary } from '@/types/package';
 import type {
   PaymentGatewayInfo,
   PaymentMethod,
@@ -70,6 +70,7 @@ function getDurationDays(pkg: PackageSummary | null): number {
 
 function FormReadOnlyField({
   label,
+  labelRight,
   value,
   placeholder = 'Chưa chọn',
   required = false,
@@ -78,6 +79,7 @@ function FormReadOnlyField({
   className,
 }: {
   label: string;
+  labelRight?: React.ReactNode;
   value?: string | null;
   placeholder?: string;
   required?: boolean;
@@ -88,10 +90,13 @@ function FormReadOnlyField({
   const hasValue = Boolean(value && value.trim() !== '');
   return (
     <div className={cn('flex flex-col gap-1.5 min-w-0', className)}>
-      <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-        <span>{label}</span>
-        {required && <span className="text-[#EE0033]">*</span>}
-      </label>
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1 shrink-0">
+          <span>{label}</span>
+          {required && <span className="text-[#EE0033]">*</span>}
+        </label>
+        {labelRight}
+      </div>
       <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors">
         <span
           className={cn(
@@ -239,13 +244,7 @@ export function RegisterMemberPackagePage({
   const channelRef = useRef<BroadcastChannel | null>(null);
   const SESSION_STORAGE_KEY = 'gymx_pending_register_package';
 
-  const isPt = useMemo(() => {
-    if (!selectedPackage) return false;
-    const catName = (selectedPackage.categoryName || '').toLowerCase();
-    const name = (selectedPackage.name || '').toLowerCase();
-    const code = (selectedPackage.packageCode || '').toLowerCase();
-    return catName.includes('pt') || name.includes('pt') || code.includes('pt');
-  }, [selectedPackage]);
+  const isPt = useMemo(() => isPtPackage(selectedPackage), [selectedPackage]);
 
   const { data: trainersData } = useQuery({
     queryKey: ['trainers-active-lookup-admin-page'],
@@ -267,6 +266,7 @@ export function RegisterMemberPackagePage({
       id: tr.id,
       fullName: tr.user?.fullName || tr.fullName || 'Huấn luyện viên',
       specialties: tr.specialties || (tr.specializationName ? [tr.specializationName] : []),
+      pricePerSession: Number(tr.pricePerSession ?? 0),
     }));
   }, [trainersData]);
 
@@ -556,7 +556,20 @@ export function RegisterMemberPackagePage({
     return `${ey}-${em}-${ed}`;
   }, [startDate, selectedPackage, durationDays, bonusMonths, bonusDays]);
 
-  const basePrice = selectedPackage?.price ?? 0;
+  const hasPtDynamicPricing = Boolean(
+    isPt && selectedPackage?.totalSessions && selectedPackage.totalSessions > 0
+  );
+
+  const basePrice = useMemo(() => {
+    if (!selectedPackage) return 0;
+    if (hasPtDynamicPricing) {
+      if (selectedTrainer && selectedTrainer.pricePerSession > 0) {
+        return selectedPackage.totalSessions! * selectedTrainer.pricePerSession;
+      }
+      return selectedPackage.price ?? 0;
+    }
+    return selectedPackage.price ?? 0;
+  }, [selectedPackage, hasPtDynamicPricing, selectedTrainer]);
   const discountNum = Number(discountAmount) || 0;
   const effectivePrice = Math.max(0, basePrice - discountNum);
 
@@ -909,7 +922,7 @@ export function RegisterMemberPackagePage({
     const payload: RegisterPackageRequest = {
       packageId: selectedPackage.id,
       startDate,
-      price: selectedPackage.price,
+      price: basePrice,
       paymentMethod,
       note: note.trim() || undefined,
       trainerId: isPt && selectedTrainerId ? selectedTrainerId : undefined,
@@ -1366,13 +1379,15 @@ export function RegisterMemberPackagePage({
                                   {pkg.name}
                                 </p>
                                 <p className="text-[12px] text-[#64748B] truncate">
-                                  {pkg.packageCode} · {pkgDays} ngày
+                                  {pkg.packageCode} · {pkg.totalSessions && pkg.totalSessions > 0 ? `${pkg.totalSessions} buổi · ` : ''}{pkgDays} ngày
                                   {pkg.categoryName ? ` · ${pkg.categoryName}` : ''}
                                 </p>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
                                 <span className="text-[13px] font-semibold text-[#064343]">
-                                  {formatSalaryNumber(pkg.price)}đ
+                                  {isPtPackage(pkg) && pkg.totalSessions && pkg.totalSessions > 0 && pkg.price === 0
+                                    ? 'Theo giá HLV'
+                                    : `${formatSalaryNumber(pkg.price)}đ`}
                                 </span>
                                 {isCurrent && <Check className="w-4 h-4 text-[#064343]" />}
                               </div>
@@ -1395,10 +1410,24 @@ export function RegisterMemberPackagePage({
               </div>
 
               <FormReadOnlyField
-                label="Thời hạn gói"
-                value={selectedPackage ? String(durationDays) : ''}
+                label={
+                  selectedPackage && isPt && selectedPackage.totalSessions && selectedPackage.totalSessions > 0
+                    ? 'Số buổi / Hạn sử dụng'
+                    : 'Thời hạn gói'
+                }
+                value={
+                  selectedPackage
+                    ? isPt && selectedPackage.totalSessions && selectedPackage.totalSessions > 0
+                      ? `${selectedPackage.totalSessions} buổi · ${durationDays} ngày`
+                      : String(durationDays)
+                    : ''
+                }
                 placeholder="Chưa chọn"
-                suffix="Ngày"
+                suffix={
+                  selectedPackage && isPt && selectedPackage.totalSessions && selectedPackage.totalSessions > 0
+                    ? undefined
+                    : 'Ngày'
+                }
               />
 
               <div className="flex flex-col gap-1.5 min-w-0">
@@ -1485,15 +1514,23 @@ export function RegisterMemberPackagePage({
                 </div>
               )}
 
-              <FormReadOnlyField
-                label="Tổng ưu đãi thêm"
-                value={
-                  isPt
-                    ? (Number(bonusSessions) > 0 ? `+${bonusSessions} buổi` : '')
-                    : (Number(bonusMonths) > 0 ? `+${bonusMonths} tháng` : '')
-                }
-                placeholder="Không có"
-              />
+              {isPt && selectedPackage?.totalSessions && selectedPackage.totalSessions > 0 ? (
+                <FormReadOnlyField
+                  label="Tổng số buổi tập"
+                  value={`${selectedPackage.totalSessions + (Number(bonusSessions) || 0)} buổi${Number(bonusSessions) > 0 ? ` (${selectedPackage.totalSessions} + ${bonusSessions} tặng)` : ''}`}
+                  highlight
+                />
+              ) : (
+                <FormReadOnlyField
+                  label="Tổng ưu đãi thêm"
+                  value={
+                    isPt
+                      ? (Number(bonusSessions) > 0 ? `+${bonusSessions} buổi` : '')
+                      : (Number(bonusMonths) > 0 ? `+${bonusMonths} tháng` : '')
+                  }
+                  placeholder="Không có"
+                />
+              )}
             </div>
           </section>
 
@@ -1631,7 +1668,7 @@ export function RegisterMemberPackagePage({
                       >
                         <span className={cn('truncate', !selectedTrainer ? 'text-slate-400' : 'text-[#202939] font-medium')}>
                           {selectedTrainer
-                            ? `${selectedTrainer.fullName}${selectedTrainer.specialties && selectedTrainer.specialties.length > 0 ? ` · ${selectedTrainer.specialties.join(', ')}` : ''}`
+                            ? `${selectedTrainer.fullName}${selectedTrainer.pricePerSession > 0 ? ` · ${formatSalaryNumber(selectedTrainer.pricePerSession)}đ/buổi` : ''}`
                             : 'Chọn huấn luyện viên (PT)'}
                         </span>
                         <div className="flex items-center gap-1.5 shrink-0 ml-2">
@@ -1703,7 +1740,19 @@ export function RegisterMemberPackagePage({
                                     </p>
                                   )}
                                 </div>
-                                {isCurrent && <Check className="w-4 h-4 text-[#064343] shrink-0" />}
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <span
+                                    className={cn(
+                                      'text-[12.5px] shrink-0',
+                                      tr.pricePerSession > 0 ? 'font-semibold text-[#064343]' : 'text-[#94A3B8]'
+                                    )}
+                                  >
+                                    {tr.pricePerSession > 0
+                                      ? `${formatSalaryNumber(tr.pricePerSession)}đ/buổi`
+                                      : 'Chưa cài giá'}
+                                  </span>
+                                  {isCurrent && <Check className="w-4 h-4 text-[#064343] shrink-0" />}
+                                </div>
                               </button>
                             );
                           })
@@ -1855,10 +1904,29 @@ export function RegisterMemberPackagePage({
             <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <FormReadOnlyField
                 label="Giá gói tập"
-                value={selectedPackage ? formatSalaryNumber(selectedPackage.price) : ''}
-                placeholder="Chưa chọn"
-                suffix="VND"
-                highlight={Boolean(selectedPackage)}
+                labelRight={
+                  hasPtDynamicPricing && selectedTrainer ? (
+                    selectedTrainer.pricePerSession > 0 ? (
+                      <span className="text-[11.5px] text-[#064343] font-medium truncate">
+                        {selectedPackage!.totalSessions} buổi × {formatSalaryNumber(selectedTrainer.pricePerSession)} đ/buổi
+                      </span>
+                    ) : (
+                      <span className="text-[11.5px] text-amber-600 font-medium truncate">
+                        Chưa cài giá/buổi
+                      </span>
+                    )
+                  ) : undefined
+                }
+                value={
+                  hasPtDynamicPricing && !selectedTrainer
+                    ? ''
+                    : selectedPackage
+                      ? formatSalaryNumber(basePrice)
+                      : ''
+                }
+                placeholder={hasPtDynamicPricing && !selectedTrainer ? 'Chọn HLV để tính giá' : 'Chưa chọn'}
+                suffix={hasPtDynamicPricing && !selectedTrainer ? undefined : 'VND'}
+                highlight={Boolean(selectedPackage) && !(hasPtDynamicPricing && !selectedTrainer)}
               />
 
               <div className="flex flex-col gap-1.5 min-w-0">
@@ -2214,6 +2282,15 @@ export function RegisterMemberPackagePage({
                     </div>
                   )}
 
+                  {isPt && selectedPackage?.totalSessions && selectedPackage.totalSessions > 0 && (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[#64748B]">Số buổi gói</span>
+                      <span className="font-normal text-[#0A0A0A]">
+                        {selectedPackage.totalSessions} buổi
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[#64748B]">Ngày bắt đầu</span>
                     <span className="font-normal text-[#0A0A0A]">
@@ -2255,8 +2332,13 @@ export function RegisterMemberPackagePage({
 
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[#64748B]">Giá niêm yết</span>
-                    <span className="font-normal text-[#0A0A0A]">
-                      {selectedPackage ? `${formatSalaryNumber(selectedPackage.price)} ₫` : '0 ₫'}
+                    <span className="font-normal text-[#0A0A0A] text-right">
+                      {selectedPackage ? `${formatSalaryNumber(basePrice)} ₫` : '0 ₫'}
+                      {hasPtDynamicPricing && selectedTrainer && selectedTrainer.pricePerSession > 0 && (
+                        <span className="block text-[11.5px] text-[#64748B]">
+                          ({selectedPackage!.totalSessions} buổi × {formatSalaryNumber(selectedTrainer.pricePerSession)} ₫)
+                        </span>
+                      )}
                     </span>
                   </div>
 

@@ -246,12 +246,17 @@ export function MemberPackagesTable({
       className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (pkg) => (
-        <span
-          className="text-[13px] font-normal text-[#202939] truncate block"
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectPackage(pkg);
+          }}
+          className="text-[13px] font-normal text-[#064343] hover:underline cursor-pointer truncate block text-left"
           title={pkg.contractNumber || pkg.packageCode || ''}
         >
           {pkg.contractNumber || pkg.packageCode || pkg.id.slice(0, 8).toUpperCase()}
-        </span>
+        </button>
       ),
     },
     {

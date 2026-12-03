@@ -30,6 +30,7 @@ export interface PagedResult<T> {
   pageIndex: number;
   pageSize: number;
   totalCount: number;
+  totalAmount?: number | null;
   totalPages: number;
   hasPreviousPage: boolean;
   hasNextPage: boolean;

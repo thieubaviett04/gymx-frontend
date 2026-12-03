@@ -1,15 +1,16 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
-import type {
-  CreatePackagePayload,
-  PackageDetail,
-  PackageFormData,
-  PackageFormErrors,
-  PackageFormStatus,
-  PackageStatus,
-  PackageSummary,
-  UpdatePackagePayload,
+import {
+  isPtPackage,
+  type CreatePackagePayload,
+  type PackageDetail,
+  type PackageFormData,
+  type PackageFormErrors,
+  type PackageFormStatus,
+  type PackageStatus,
+  type PackageSummary,
+  type UpdatePackagePayload,
 } from '@/types/package';
 import { validatePackageForm } from '@/lib/utils/validators';
 
@@ -43,6 +44,8 @@ const INITIAL_PACKAGE_FORM: PackageFormData = {
   name: '',
   price: '',
   durationMonths: '1',
+  totalSessions: '',
+  isPt: false,
   categoryId: '',
   description: '',
   status: 'ACTIVE',
@@ -61,6 +64,8 @@ export function usePackageForm({ initialData, isEdit = false }: UsePackageFormOp
         name: initialData.name || '',
         price: initialData.price !== undefined ? String(initialData.price) : '',
         durationMonths: initialData.durationMonths ? String(initialData.durationMonths) : '1',
+        totalSessions: initialData.totalSessions ? String(initialData.totalSessions) : '',
+        isPt: isPtPackage(initialData),
         categoryId: initialData.categoryId || '',
         description: initialData.description || '',
         status: resolveInitialStatus(initialData),
@@ -78,6 +83,8 @@ export function usePackageForm({ initialData, isEdit = false }: UsePackageFormOp
         name: initialData.name || '',
         price: initialData.price !== undefined ? String(initialData.price) : '',
         durationMonths: initialData.durationMonths ? String(initialData.durationMonths) : '1',
+        totalSessions: initialData.totalSessions ? String(initialData.totalSessions) : '',
+        isPt: isPtPackage(initialData),
         categoryId: initialData.categoryId || '',
         description: initialData.description || '',
         status: resolveInitialStatus(initialData),
@@ -128,6 +135,11 @@ export function usePackageForm({ initialData, isEdit = false }: UsePackageFormOp
           [field]: undefined,
         };
 
+        if (field === 'isPt') {
+          updated.price = undefined;
+          updated.totalSessions = undefined;
+        }
+
         if (field === 'status' || field === 'effectiveStartDate') {
           if (nextStatus === 'INACTIVE' || nextStatus === 'DISCONTINUED') {
             updated.effectiveStartDate = undefined;
@@ -156,6 +168,8 @@ export function usePackageForm({ initialData, isEdit = false }: UsePackageFormOp
         name: initialData.name || '',
         price: initialData.price !== undefined ? String(initialData.price) : '',
         durationMonths: initialData.durationMonths ? String(initialData.durationMonths) : '1',
+        totalSessions: initialData.totalSessions ? String(initialData.totalSessions) : '',
+        isPt: isPtPackage(initialData),
         categoryId: initialData.categoryId || '',
         description: initialData.description || '',
         status: resolveInitialStatus(initialData),
@@ -168,7 +182,7 @@ export function usePackageForm({ initialData, isEdit = false }: UsePackageFormOp
   }, [initialData]);
 
   const validate = useCallback((): boolean => {
-    const errs = validatePackageForm(formData, isEdit);
+    const errs = validatePackageForm(formData, isEdit, formData.isPt);
     setErrors(errs);
     return Object.keys(errs).length === 0;
   }, [formData, isEdit]);
@@ -177,9 +191,10 @@ export function usePackageForm({ initialData, isEdit = false }: UsePackageFormOp
     if (!validate()) return null;
     return {
       name: formData.name.trim(),
-      price: Number(formData.price),
+      price: formData.isPt ? 0 : Number(formData.price),
       status: formData.status,
       durationMonths: Number(formData.durationMonths),
+      totalSessions: formData.isPt ? Number(formData.totalSessions) : null,
       categoryId: formData.categoryId ? formData.categoryId : null,
       description: formData.description.trim() || null,
       effectiveStartDate: formData.effectiveStartDate.split('T')[0],
@@ -191,8 +206,9 @@ export function usePackageForm({ initialData, isEdit = false }: UsePackageFormOp
       if (!validate()) return null;
       return {
         name: formData.name.trim(),
-        price: Number(formData.price),
+        price: formData.isPt ? 0 : Number(formData.price),
         durationMonths: Number(formData.durationMonths),
+        totalSessions: formData.isPt ? Number(formData.totalSessions) : null,
         categoryId: formData.categoryId ? formData.categoryId : null,
         description: formData.description.trim() || null,
         status: formData.status,

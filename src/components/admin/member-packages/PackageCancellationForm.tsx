@@ -131,6 +131,9 @@ export function PackageCancellationForm({
       await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       await queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       await queryClient.invalidateQueries({ queryKey: ['cancellation-tickets'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-finance-expenses'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
       handleReset();
       onSuccess?.();
     } catch (error) {

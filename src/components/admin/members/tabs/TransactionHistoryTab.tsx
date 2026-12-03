@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@/i18n/routing';
 import { adminMemberService } from '@/lib/api';
 import { DataTable, type ColumnDef } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
@@ -19,11 +20,15 @@ const TRANSACTION_TYPE_LABELS: Record<string, string> = {
   PACKAGE: 'Đăng ký gói tập',
   PURCHASE: 'Mua gói',
   RENEW: 'Gia hạn gói',
+  PACKAGE_RENEWAL: 'Gia hạn gói tập',
   FREEZE: 'Bảo lưu gói',
   FREEZE_FEE: 'Phí bảo lưu',
+  PACKAGE_FREEZE: 'Phí bảo lưu hợp đồng',
   TRANSFER: 'Sang nhượng gói',
   TRANSFER_FEE: 'Phí sang nhượng',
+  PACKAGE_TRANSFER: 'Phí sang nhượng hợp đồng',
   CANCEL_FEE: 'Phí hủy hợp đồng',
+  PACKAGE_CANCELLATION: 'Phí hủy hợp đồng',
   PT_SESSION: 'Gói PT',
   DAY_TICKET: 'Vé ngày',
   OTHER: 'Khác',
@@ -95,7 +100,12 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
       width: 'w-[16%]',
       className: 'whitespace-nowrap',
       render: (tx) => (
-        <span className="text-[#064343] font-normal">{tx.invoiceCode}</span>
+        <Link
+          href={`/admin/finance?tab=receipts&search=${encodeURIComponent(tx.invoiceCode)}&status=ALL&open=1`}
+          className="text-[#064343] font-normal hover:underline"
+        >
+          {tx.invoiceCode}
+        </Link>
       ),
     },
     {

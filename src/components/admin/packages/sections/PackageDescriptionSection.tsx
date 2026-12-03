@@ -16,7 +16,7 @@ export function PackageDescriptionSection({
 }: PackageDescriptionSectionProps) {
   return (
     <div className="bg-white">
-      <div className="border-b border-[#F1F5F9] pb-2 mb-4">
+      <div className="border-b border-[#F1F5F9] pb-2 mb-4 mr-5">
         <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
           MÔ TẢ GÓI TẬP
         </h4>

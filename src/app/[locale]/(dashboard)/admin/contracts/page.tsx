@@ -16,12 +16,20 @@ import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
 export default function ContractsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'list' ? 'list' : 'form';
+  const contractIdParam = searchParams.get('contractId');
+  const initialTab = searchParams.get('tab') === 'list' || Boolean(contractIdParam) ? 'list' : 'form';
   const preselectedMemberId = searchParams.get('memberId') || undefined;
 
   const [activeTab, setActiveTab] = useState<'form' | 'list'>(initialTab);
-  const [selectedDetailPackageId, setSelectedDetailPackageId] = useState<string | null>(null);
+  const [selectedDetailPackageId, setSelectedDetailPackageId] = useState<string | null>(contractIdParam || null);
   const [flashToast, setFlashToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  useEffect(() => {
+    if (contractIdParam) {
+      setActiveTab('list');
+      setSelectedDetailPackageId(contractIdParam);
+    }
+  }, [contractIdParam]);
 
   useEffect(() => {
     try {
