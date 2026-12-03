@@ -27,7 +27,7 @@ export function ContractOperationShell({
 }: ContractOperationShellProps) {
   return (
     <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pb-16 lg:pb-20 shadow-xs space-y-6 relative overflow-hidden">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
+      <div className="absolute left-0 top-[22px] sm:top-[27px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-100">
         <div>

@@ -10,6 +10,7 @@ import {
   DatePicker,
 } from '@/components/ui';
 import type { EmployeeDetailTabProps } from '@/types/employee';
+import { ProvinceCombobox, WardCombobox } from '@/components/admin/members/VietnamAddressInputs';
 import {
   formatPosition,
   formatGender,
@@ -34,13 +35,13 @@ export function GeneralInfoTab({
     <div className="flex flex-col space-y-8">
       {/* ── KHỐI 1: THÔNG TIN CƠ BẢN ── */}
       <div className="bg-white">
-        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
+        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-5">
           <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             THÔNG TIN CƠ BẢN
           </h4>
         </div>
 
-        <div className="px-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+        <div className="px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
           {/* Họ và tên nhân viên */}
           <div className="flex flex-col gap-1.5 min-w-0">
             <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
@@ -184,18 +185,34 @@ export function GeneralInfoTab({
             )}
             {errors.position && <p className="text-xs text-red-500 mt-0.5">{errors.position}</p>}
           </div>
+
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-[13px] font-medium text-[#202939]">
+              Ngày vào làm chính thức
+            </label>
+            <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939]">
+              {formatDate(employee.hiredAt)}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-[13px] font-medium text-[#202939]">Ngày tạo</label>
+            <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939]">
+              {formatDateTime(employee.createdDate)}
+            </div>
+          </div>
         </div>
       </div>
 
       {/* ── KHỐI 2: THÔNG TIN LIÊN LẠC & LƯƠNG ── */}
       <div className="bg-white">
-        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
+        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-5">
           <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             THÔNG TIN LIÊN LẠC &amp; LƯƠNG
           </h4>
         </div>
 
-        <div className="px-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+        <div className="px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
           {/* Số điện thoại */}
           <div className="flex flex-col gap-1.5 min-w-0">
             <label className="text-[13px] font-medium text-[#202939]">
@@ -282,6 +299,42 @@ export function GeneralInfoTab({
             )}
           </div>
 
+          {/* Tỉnh/Thành phố */}
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-[13px] font-medium text-[#202939]">Tỉnh/Thành phố</label>
+            {isEditing ? (
+              <ProvinceCombobox
+                value={formData.province}
+                onChange={(val) => {
+                  onChangeField('province', val);
+                  if (val !== formData.province) {
+                    onChangeField('ward', '');
+                  }
+                }}
+              />
+            ) : (
+              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939] truncate">
+                {employee.province || '—'}
+              </div>
+            )}
+          </div>
+
+          {/* Phường/Xã */}
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <label className="text-[13px] font-medium text-[#202939]">Phường/Xã</label>
+            {isEditing ? (
+              <WardCombobox
+                province={formData.province}
+                value={formData.ward}
+                onChange={(val) => onChangeField('ward', val)}
+              />
+            ) : (
+              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939] truncate">
+                {employee.ward || '—'}
+              </div>
+            )}
+          </div>
+
           {/* Số CCCD (Khóa) */}
           <div className="flex flex-col gap-1.5 min-w-0">
             <label className="text-[13px] font-medium text-[#202939]">Số CCCD (Cố định)</label>
@@ -337,35 +390,6 @@ export function GeneralInfoTab({
               <p className="text-xs text-red-500 mt-0.5">{errors.baseSalaryRate}</p>
             )}
           </div>
-        </div>
-      </div>
-
-      {/* ── KHỐI 3: THÔNG TIN KHÁC ── */}
-      <div className="bg-white pb-2">
-        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
-          <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-            THÔNG TIN KHÁC
-          </h4>
-        </div>
-
-        <div className="px-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
-          {/* Ngày vào làm chính thức */}
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">
-              Ngày vào làm chính thức
-            </label>
-            <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939]">
-              {formatDate(employee.hiredAt)}
-            </div>
-          </div>
-
-          {/* Ngày tạo */}
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Ngày tạo</label>
-            <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939]">
-              {formatDateTime(employee.createdDate)}
-            </div>
-          </div>
 
           {/* Ghi chú */}
           <div className="flex flex-col gap-1.5 min-w-0">
@@ -374,8 +398,8 @@ export function GeneralInfoTab({
               <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                 <input
                   type="text"
-                  value={formData.description}
-                  onChange={(e) => onChangeField('description', e.target.value)}
+                  value={formData.internalNote}
+                  onChange={(e) => onChangeField('internalNote', e.target.value)}
                   placeholder="Nhập ghi chú"
                   className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
@@ -383,9 +407,9 @@ export function GeneralInfoTab({
             ) : (
               <div
                 className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939] truncate"
-                title={employee.trainerInfo?.description || formData.description || undefined}
+                title={employee.internalNote || undefined}
               >
-                {employee.trainerInfo?.description || formData.description || '—'}
+                {employee.internalNote || '—'}
               </div>
             )}
           </div>

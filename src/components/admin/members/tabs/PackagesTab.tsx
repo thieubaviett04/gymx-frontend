@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter, usePathname } from '@/i18n/routing';
+import { useRouter, usePathname, Link } from '@/i18n/routing';
 import {
   RefreshCw,
   SnowflakeIcon,
@@ -107,7 +107,12 @@ export function PackagesTab({
       width: 'w-[10%]',
       className: 'whitespace-nowrap',
       render: (pkg) => (
-        <span className="text-[#064343] font-normal">{pkg.packageCode}</span>
+        <Link
+          href={`/admin/contracts?tab=list&contractId=${pkg.id}`}
+          className="text-[#064343] font-normal hover:underline"
+        >
+          {pkg.packageCode}
+        </Link>
       ),
     },
     {

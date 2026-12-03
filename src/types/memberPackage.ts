@@ -75,6 +75,7 @@ export interface MemberPackageFreezeLifecycleDto {
 
 export interface MemberPackageFreezeHistoryItemDto {
   id: string;
+  ticketCode?: string | null;
   freezeNumber: number;
   freezeStartDate: string;
   resumeDate: string;
@@ -90,6 +91,7 @@ export interface MemberPackageFreezeHistoryItemDto {
 
 export interface MemberPackageRenewalHistoryItemDto {
   id: string;
+  ticketCode?: string | null;
   renewalNumber: number;
   previousEndDate: string;
   newEndDate: string;
@@ -283,6 +285,7 @@ export interface TicketQueryParams {
   toDate?: string;
   page?: number;
   pageSize?: number;
+  memberPackageId?: string;
 }
 
 export interface PagedTicketResponse<T> {

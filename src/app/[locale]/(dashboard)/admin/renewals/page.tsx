@@ -25,7 +25,8 @@ export default function RenewalsPage() {
   const queryClient = useQueryClient();
 
   const tabParam = searchParams.get('tab');
-  const initialTab: 'form' | 'list' = tabParam === 'list' ? 'list' : 'form';
+  const ticketIdParam = searchParams.get('ticketId');
+  const initialTab: 'form' | 'list' = tabParam === 'list' || Boolean(ticketIdParam) ? 'list' : 'form';
   const initialMemberId = searchParams.get('memberId') || undefined;
   const initialPackageId = searchParams.get('packageId') || undefined;
 
@@ -33,7 +34,14 @@ export default function RenewalsPage() {
   const [memberId, setMemberId] = useState<string | undefined>(initialMemberId);
   const [packageId, setPackageId] = useState<string | undefined>(initialPackageId);
   const [selectedDetailPackageId, setSelectedDetailPackageId] = useState<string | null>(null);
-  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(ticketIdParam || null);
+
+  useEffect(() => {
+    if (ticketIdParam) {
+      setActiveTab('list');
+      setSelectedTicketId(ticketIdParam);
+    }
+  }, [ticketIdParam]);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);

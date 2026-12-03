@@ -6,7 +6,7 @@ import {
   formatDate,
   formatDateTime,
 } from '@/lib/utils/formatters';
-import type { PackageDetail, PackageSummary } from '@/types/package';
+import { isPtPackage, type PackageDetail, type PackageSummary } from '@/types/package';
 
 interface PackageGeneralTabProps {
   packageData: PackageDetail | PackageSummary;
@@ -49,11 +49,15 @@ export function PackageGeneralTab({ packageData }: PackageGeneralTabProps) {
     : '—';
 
   const hasDescription = Boolean(packageData.description && packageData.description.trim());
+  const isDynamicPt =
+    isPtPackage(packageData) &&
+    Boolean(packageData.totalSessions && packageData.totalSessions > 0) &&
+    packageData.price === 0;
 
   return (
     <>
       <div className="bg-white rounded-xl">
-        <div className="border-b border-[#F1F5F9] pb-2 mb-4">
+        <div className="border-b border-[#F1F5F9] pb-2 mb-4 mr-5">
           <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             THÔNG TIN GÓI TẬP
           </h4>
@@ -69,7 +73,7 @@ export function PackageGeneralTab({ packageData }: PackageGeneralTabProps) {
 
           <InfoItem
             label="Giá niêm yết"
-            value={formatVND(packageData.price)}
+            value={isDynamicPt ? 'Theo giá/buổi của HLV' : formatVND(packageData.price)}
             isHighlight
           />
 
@@ -80,9 +84,17 @@ export function PackageGeneralTab({ packageData }: PackageGeneralTabProps) {
           />
 
           <InfoItem
-            label="Thời hạn"
+            label={packageData.totalSessions && packageData.totalSessions > 0 ? 'Hạn sử dụng' : 'Thời hạn'}
             value={durationText}
           />
+
+          {packageData.totalSessions && packageData.totalSessions > 0 && (
+            <InfoItem
+              label="Số buổi tập"
+              value={`${packageData.totalSessions} buổi`}
+              isHighlight
+            />
+          )}
 
           <InfoItem
             label="Thời gian bắt đầu"
@@ -112,7 +124,7 @@ export function PackageGeneralTab({ packageData }: PackageGeneralTabProps) {
       </div>
 
       <div className="bg-white rounded-xl pt-2">
-        <div className="border-b border-[#F1F5F9] pb-2 mb-4">
+        <div className="border-b border-[#F1F5F9] pb-2 mb-4 mr-5">
           <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             MÔ TẢ GÓI TẬP
           </h4>

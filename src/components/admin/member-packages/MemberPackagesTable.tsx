@@ -30,12 +30,16 @@ import {
   TrashBinIcon,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
+import { TicketEmptyState } from './shared/TicketEmptyState';
 
 interface MemberPackagesTableProps {
   title?: string;
   subtitle?: string;
   initialStatus?: MemberPackageStatus | 'ALL';
   initialExpiringInDays?: number;
+  initialSearch?: string;
+  lockedSearch?: string;
+  embedded?: boolean;
   fixedStatus?: boolean;
   onSelectPackage: (pkg: AdminMemberPackageSummaryDto) => void;
   onQuickAction?: (action: 'renew' | 'freeze' | 'reinstate' | 'transfer', pkg: AdminMemberPackageSummaryDto) => void;
@@ -49,7 +53,7 @@ const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string
   { value: 'PENDING', label: 'Chưa kích hoạt' },
   { value: 'SUSPENDED', label: 'Đang bảo lưu' },
   { value: 'EXPIRED', label: 'Đã hết hạn' },
-  { value: 'TRANSFERRED_OUT', label: 'Đã chuyển nhượng' },
+  { value: 'TRANSFERRED_OUT', label: 'Đã sang nhượng' },
   { value: 'CANCELLED', label: 'Đã hủy' },
 ];
 
@@ -58,13 +62,16 @@ export function MemberPackagesTable({
   subtitle = 'Danh sách các hợp đồng và gói tập của hội viên trong hệ thống',
   initialStatus = 'ALL',
   initialExpiringInDays,
+  initialSearch = '',
+  lockedSearch,
+  embedded = false,
   fixedStatus = false,
   onSelectPackage,
   onQuickAction,
   quickActionType,
 }: MemberPackagesTableProps) {
-  const [search, setSearch] = useState('');
-  const [localSearch, setLocalSearch] = useState('');
+  const [search, setSearch] = useState(lockedSearch || initialSearch);
+  const [localSearch, setLocalSearch] = useState(lockedSearch || initialSearch);
   const [status, setStatus] = useState<MemberPackageStatus | 'ALL'>(initialStatus);
   const [expiringInDays, setExpiringInDays] = useState<number | undefined>(initialExpiringInDays);
   const [page, setPage] = useState(1);
@@ -79,7 +86,7 @@ export function MemberPackagesTable({
   }, [localSearch]);
 
   const queryParams: AdminMemberPackageQueryParams = {
-    search: search.trim() || undefined,
+    search: (lockedSearch || search.trim()) || undefined,
     status: status !== 'ALL' ? status : undefined,
     expiringInDays,
     page,
@@ -110,7 +117,7 @@ export function MemberPackagesTable({
 
   const totalPages = Math.ceil(totalCount / pageSize) || 1;
 
-  const hasActiveFilter = Boolean(localSearch.trim() || (status !== 'ALL' && !fixedStatus));
+  const hasActiveFilter = Boolean((!lockedSearch && localSearch.trim()) || (status !== 'ALL' && !fixedStatus));
 
   const handleResetFilters = () => {
     setLocalSearch('');
@@ -130,11 +137,44 @@ export function MemberPackagesTable({
     return target.getTime() > today.getTime();
   };
 
+  const renderStatusDot = (label: string, dotClass: string, textClass: string) => (
+    <span className={`inline-flex items-center gap-2 text-[13px] font-medium whitespace-nowrap ${textClass}`}>
+      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`} />
+      <span>{label}</span>
+    </span>
+  );
+
   const getStatusBadge = (statusValue: MemberPackageStatus, daysRemaining?: number | null, startDate?: string | null) => {
-    if (
+    const isUpcoming =
       statusValue === 'PENDING' ||
-      (statusValue === 'ACTIVE' && isFutureStartDate(startDate))
-    ) {
+      (statusValue === 'ACTIVE' && isFutureStartDate(startDate));
+
+    if (embedded) {
+      if (isUpcoming) {
+        return renderStatusDot('Chưa kích hoạt', 'bg-[#F59E0B]', 'text-[#D97706]');
+      }
+      switch (statusValue) {
+        case 'ACTIVE':
+          if (daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0) {
+            return renderStatusDot(`Sắp hết hạn (${daysRemaining}d)`, 'bg-[#F97316]', 'text-[#F97316]');
+          }
+          return renderStatusDot('Đang hiệu lực', 'bg-[#064343]', 'text-[#064343]');
+        case 'PENDING_PAYMENT':
+          return renderStatusDot('Chờ thanh toán', 'bg-[#F97316]', 'text-[#F97316]');
+        case 'SUSPENDED':
+          return renderStatusDot('Đang bảo lưu', 'bg-[#0284C7]', 'text-[#0284C7]');
+        case 'EXPIRED':
+          return renderStatusDot('Đã hết hạn', 'bg-[#64748B]', 'text-[#64748B]');
+        case 'TRANSFERRED_OUT':
+          return renderStatusDot('Đã sang nhượng', 'bg-[#7C3AED]', 'text-[#7C3AED]');
+        case 'CANCELLED':
+          return renderStatusDot('Đã hủy', 'bg-[#DC2626]', 'text-[#DC2626]');
+        default:
+          return renderStatusDot(MEMBER_PACKAGE_STATUS_LABELS[statusValue] || statusValue, 'bg-[#64748B]', 'text-[#64748B]');
+      }
+    }
+
+    if (isUpcoming) {
       return (
         <Badge
           variant="upcoming"
@@ -197,7 +237,7 @@ export function MemberPackagesTable({
             variant="planning"
             className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
-            Đã chuyển nhượng
+            Đã sang nhượng
           </Badge>
         );
       case 'CANCELLED':
@@ -239,12 +279,17 @@ export function MemberPackagesTable({
       className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (pkg) => (
-        <span
-          className="text-[13px] font-normal text-[#202939] truncate block"
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectPackage(pkg);
+          }}
+          className="text-[13px] font-normal text-[#064343] hover:underline cursor-pointer truncate block text-left"
           title={pkg.contractNumber || pkg.packageCode || ''}
         >
           {pkg.contractNumber || pkg.packageCode || pkg.id.slice(0, 8).toUpperCase()}
-        </span>
+        </button>
       ),
     },
     {
@@ -408,23 +453,35 @@ export function MemberPackagesTable({
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
+    <div
+      className={
+        embedded
+          ? 'space-y-4'
+          : 'bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden'
+      }
+    >
+      {!embedded && (
+        <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
+      )}
 
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
-        <div>
-          <div className="flex items-center">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-              {title}
-            </h2>
+      {!embedded && (
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
+        {!embedded && (
+          <div>
+            <div className="flex items-center">
+              <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                {title}
+              </h2>
+            </div>
+            <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+              {subtitle}
+            </p>
           </div>
-          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
-            {subtitle}
-          </p>
-        </div>
+        )}
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 w-full lg:w-auto">
-          <div className="relative w-full sm:w-[240px] md:w-[280px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+          {!lockedSearch && (
+            <div className="relative w-full sm:w-[240px] md:w-[280px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
             <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
               type="text"
@@ -447,6 +504,7 @@ export function MemberPackagesTable({
               </button>
             )}
           </div>
+          )}
 
           {initialExpiringInDays !== undefined && (
             <Select
@@ -502,18 +560,30 @@ export function MemberPackagesTable({
           )}
         </div>
       </div>
+      )}
 
       <div className="w-full flex-1 flex flex-col">
-        <DataTable
-          data={items}
-          columns={columns}
-          isLoading={isLoading}
-          keyExtractor={(pkg) => pkg.id}
-          onRowClick={(pkg) => onSelectPackage(pkg)}
-          onClearFilter={handleResetFilters}
-          rowHeightClass="h-[43px]"
-          tableClassName="w-full"
-        />
+        {!isLoading && items.length === 0 ? (
+          <TicketEmptyState
+            title="Chưa có hợp đồng gói tập nào"
+            subtitle={
+              embedded
+                ? 'Hội viên chưa đăng ký hợp đồng gói tập nào.'
+                : 'Không tìm thấy hợp đồng gói tập nào phù hợp.'
+            }
+          />
+        ) : (
+          <DataTable
+            data={items}
+            columns={columns}
+            isLoading={isLoading}
+            keyExtractor={(pkg) => pkg.id}
+            onRowClick={(pkg) => onSelectPackage(pkg)}
+            onClearFilter={handleResetFilters}
+            rowHeightClass="h-[43px]"
+            tableClassName="w-full"
+          />
+        )}
       </div>
 
       <ViolationPagination

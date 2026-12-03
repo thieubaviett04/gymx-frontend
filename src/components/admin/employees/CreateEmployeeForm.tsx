@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useUiStore } from '@/lib/store/uiStore';
 import { Alert } from '@/components/ui';
 import { FolderOpenIcon } from '@/components/ui/icons';
@@ -26,7 +26,6 @@ export function CreateEmployeeForm({ onSuccess, onCancel }: CreateEmployeeFormPr
     toast,
     isSubmitting,
     isTrainer,
-    isReceptionist,
     changeField,
     clearFieldError,
     clearAllErrors,
@@ -97,41 +96,19 @@ export function CreateEmployeeForm({ onSuccess, onCancel }: CreateEmployeeFormPr
         </div>
       )}
 
-      {/* ─── Card duy nhất ─── */}
-      <div className="relative w-full flex-1 bg-white rounded-[12px] p-6 sm:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col min-h-[calc(100vh-140px)]">
-        {/* Thanh stroke 4px sát mép ngoài bên trái vuông góc theo đúng thiết kế */}
-        <div className="absolute left-0 top-7 w-[4px] h-6 bg-[#064343] rounded-none" />
+      <div className="relative w-full min-h-[50vh] bg-white rounded-[12px] px-5 sm:px-6 lg:px-8 pt-5 pb-12 sm:pb-16 lg:pb-20 border border-[#E2E8F0] shadow-xs overflow-visible flex flex-col">
+        <div className="absolute left-0 top-6 w-[4px] h-6 bg-[#064343] rounded-none" />
 
-        {/* Header Title & Badge thông báo */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
           <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
             Thêm mới nhân viên
           </h2>
-
-          {isReceptionist && (
-            <div className="inline-flex items-center gap-2 text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-[8px] px-3.5 py-1.5 animate-in fade-in duration-200">
-              <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-              <span className="font-normal">
-                Thông tin chuyên môn không dành cho <strong className="font-semibold text-red-700">Lễ tân</strong>.
-              </span>
-            </div>
-          )}
-
-          {formData.position && !isTrainer && !isReceptionist && (
-            <div className="inline-flex items-center gap-2 text-[13px] text-slate-600 bg-slate-50 border border-slate-200 rounded-[8px] px-3.5 py-1.5 animate-in fade-in duration-200">
-              <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
-              <span className="font-normal">
-                Thông tin chuyên môn chỉ áp dụng cho vai trò <strong className="font-semibold text-[#064343]">Huấn luyện viên</strong>.
-              </span>
-            </div>
-          )}
         </div>
 
-        {/* Toàn bộ các trường do người dùng nhập */}
         <form
           onSubmit={handleSubmit}
           onFocusCapture={clearAllErrors}
-          className="flex flex-col space-y-8"
+          className="flex flex-col space-y-6"
         >
           <BasicInfoSection
             formData={formData}
@@ -147,13 +124,15 @@ export function CreateEmployeeForm({ onSuccess, onCancel }: CreateEmployeeFormPr
             onClearFieldError={clearFieldError}
           />
 
-          <TrainerExpertiseSection
-            formData={formData}
-            errors={errors}
-            isTrainer={isTrainer}
-            onChangeField={changeField}
-            onClearFieldError={clearFieldError}
-          />
+          {isTrainer && (
+            <TrainerExpertiseSection
+              formData={formData}
+              errors={errors}
+              isTrainer={isTrainer}
+              onChangeField={changeField}
+              onClearFieldError={clearFieldError}
+            />
+          )}
         </form>
       </div>
     </div>

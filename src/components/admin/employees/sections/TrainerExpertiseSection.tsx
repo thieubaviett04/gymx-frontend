@@ -28,13 +28,13 @@ export function TrainerExpertiseSection({
 }: TrainerExpertiseSectionProps) {
   return (
     <div className="bg-white pb-2">
-      <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 flex items-center justify-between">
+      <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-5 flex items-center justify-between">
         <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
           THÔNG TIN CHUYÊN MÔN HLV
         </h4>
       </div>
 
-      <div className="px-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+      <div className="px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
         {/* 1. Chuyên môn (*) */}
         <div className="flex flex-col gap-1.5 min-w-0">
           <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
@@ -148,21 +148,21 @@ export function TrainerExpertiseSection({
             </p>
           )}
         </div>
-      </div>
-
-      {/* Ghi chú */}
-      <div className="px-5 mt-5 flex flex-col gap-1.5 min-w-0">
-        <label className="text-[13px] font-medium text-[#202939]">Ghi chú</label>
-        <textarea
-          id="description"
-          name="description"
-          rows={3}
-          disabled={!isTrainer}
-          placeholder="Nhập ghi chú"
-          value={formData.description}
-          onChange={(e) => onChangeField('description', e.target.value)}
-          className="w-full p-3.5 rounded-[8px] text-[14px] bg-slate-50 border border-slate-200 text-[#202939] placeholder:text-[#697586] outline-none transition-all resize-none min-h-[96px] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] disabled:cursor-not-allowed"
-        />
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <label className="text-[13px] font-medium text-[#202939]">Ghi chú</label>
+          <div className="h-[42px] px-3.5 py-2 rounded-[8px] border bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center transition-colors">
+            <input
+              id="description"
+              name="description"
+              type="text"
+              disabled={!isTrainer}
+              placeholder="Nhập ghi chú chuyên môn"
+              value={formData.description}
+              onChange={(e) => onChangeField('description', e.target.value)}
+              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none disabled:cursor-not-allowed"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

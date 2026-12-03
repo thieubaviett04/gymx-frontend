@@ -86,12 +86,11 @@ export function PackageTransferForm({
     if (!preselectedPackageId) return;
     let active = true;
     adminMemberPackageService
-      .getMemberPackages({ search: preselectedPackageId, page: 1, pageSize: 5 })
+      .getMemberPackageDetail(preselectedPackageId)
       .then((res) => {
         if (!active) return;
-        const items = Array.isArray(res.data) ? res.data : res.data?.items ?? [];
-        const matched = items.find((p) => p.id === preselectedPackageId);
-        if (matched) setSelectedContract(matched);
+        const pkg = res.data?.package;
+        if (pkg) setSelectedContract(pkg);
       })
       .catch(() => {});
     return () => {
@@ -136,6 +135,10 @@ export function PackageTransferForm({
     if (sequentialPackageId === 'NONE' || !transferPreview?.sequentialPackages) return null;
     return transferPreview.sequentialPackages.find((p) => p.memberPackageId === sequentialPackageId) ?? null;
   }, [sequentialPackageId, transferPreview]);
+
+  useEffect(() => {
+    setSequentialPackageId('NONE');
+  }, [selectedContract?.id, targetMember?.id]);
 
   useEffect(() => {
     if (selectedSequential) {
@@ -265,6 +268,8 @@ export function PackageTransferForm({
       await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       await queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       await queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
       handleReset();
       onSuccess?.();
     } catch (error) {
@@ -317,7 +322,7 @@ export function PackageTransferForm({
         isSubmitting={isSubmitting}
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
             <ContractSearchCombobox
               label="Chọn hợp đồng chuyển"
               value={selectedContract}
@@ -388,7 +393,7 @@ export function PackageTransferForm({
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 mr-2 sm:mr-5">
             <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               Bên nhận &amp; Thời điểm áp dụng
             </h3>
@@ -402,7 +407,7 @@ export function PackageTransferForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
             <div className="space-y-1.5">
               <label className="text-[13px] font-medium text-[#2F3D50] block">
                 Hội viên nhận <span className="text-red-500">*</span>
@@ -526,6 +531,16 @@ export function PackageTransferForm({
 
             <FormReadOnlyField
               label="HĐ mới bắt đầu"
+              labelRight={
+                selectedSequential ? (
+                  <span
+                    className="text-[11.5px] font-medium text-[#059669] truncate"
+                    title="HĐ mới sẽ bắt đầu nối tiếp sau khi HĐ này hết hạn"
+                  >
+                    Nối tiếp sau HĐ cũ hết hạn
+                  </span>
+                ) : undefined
+              }
               value={formatDate(computedDates.startStr)}
             />
 
@@ -537,7 +552,7 @@ export function PackageTransferForm({
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 mr-2 sm:mr-5">
             <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               Phí sang nhượng &amp; Thanh toán
             </h3>
@@ -551,7 +566,7 @@ export function PackageTransferForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
             <div className="space-y-1.5">
               <label className="text-[13px] font-medium text-[#2F3D50] block">
                 Phí sang nhượng

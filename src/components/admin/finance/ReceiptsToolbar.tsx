@@ -62,7 +62,7 @@ export function ReceiptsToolbar({
   }, [localSearch, onSearchChange, search]);
 
   const hasFilter = Boolean(
-    localSearch || status !== 'ALL' || month !== 'ALL' || year !== 'ALL'
+    localSearch || status !== 'PAID' || month !== 'ALL' || year !== 'ALL'
   );
 
   const handleMonthChange = (val: string) => {

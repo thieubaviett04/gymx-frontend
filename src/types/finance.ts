@@ -58,13 +58,21 @@ export type InvoiceReferenceType =
   | 'PACKAGE'
   | 'PT_SESSION'
   | 'DAY_TICKET'
-  | 'GENERAL';
+  | 'GENERAL'
+  | 'PACKAGE_RENEWAL'
+  | 'PACKAGE_FREEZE'
+  | 'PACKAGE_TRANSFER'
+  | 'PACKAGE_CANCELLATION';
 
 export const INVOICE_REFERENCE_TYPE_LABELS: Record<InvoiceReferenceType, string> = {
   PACKAGE: 'Gói tập hội viên',
   PT_SESSION: 'Gói tập PT',
   DAY_TICKET: 'Vé tập theo ngày',
   GENERAL: 'Bán lẻ & Dịch vụ khác',
+  PACKAGE_RENEWAL: 'Gia hạn gói tập',
+  PACKAGE_FREEZE: 'Phí bảo lưu hợp đồng',
+  PACKAGE_TRANSFER: 'Phí sang nhượng hợp đồng',
+  PACKAGE_CANCELLATION: 'Phí hủy hợp đồng',
 };
 
 export interface InvoiceSummaryDto {
@@ -85,6 +93,7 @@ export interface InvoiceSummaryDto {
   paidAt?: string | null;
   paymentMethod?: string | null;
   creatorName?: string | null;
+  description?: string | null;
 }
 
 export interface ExpenseQueryParams {

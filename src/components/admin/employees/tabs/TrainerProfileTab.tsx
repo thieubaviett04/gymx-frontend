@@ -12,7 +12,6 @@ import {
 import type { EmployeeDetailTabProps } from '@/types/employee';
 import { SPECIALIZATION_OPTIONS } from '@/types/employee';
 import { formatPosition, getSpecializationName } from '@/lib/utils';
-import { EmployeeTabEmptyState } from './EmployeeTabEmptyState';
 
 export function TrainerProfileTab({
   employee,
@@ -35,20 +34,17 @@ export function TrainerProfileTab({
           <strong className="text-[#202939]">{formatPosition(employee.position)}</strong>.
         </p>
         <p className="text-[13px] text-[#94A3B8]">
-          Mục Chuyên môn &amp; Đánh giá chỉ áp dụng cho bộ phận Huấn luyện viên (Trainer).
+          Mục Chuyên môn chỉ áp dụng cho bộ phận Huấn luyện viên (Trainer).
         </p>
       </div>
     );
   }
 
-  const ratingAvg = employee.trainerInfo?.ratingAvg ?? 4.9;
-  const ratingPercent = Math.min(100, Math.max(0, (ratingAvg / 5) * 100));
-
   return (
     <div className="flex flex-col space-y-8">
       {/* ── KHỐI 1: HỒ SƠ HLV ── */}
       <div className="bg-white">
-        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 flex items-center justify-between">
+        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-5 flex items-center justify-between">
           <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             HỒ SƠ HLV
           </h4>
@@ -182,32 +178,28 @@ export function TrainerProfileTab({
             )}
           </div>
 
-          {/* 4. Đánh giá */}
           <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Đánh giá</label>
-            <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between gap-3">
-              <div className="flex-1 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#064343] rounded-full transition-all duration-300"
-                  style={{ width: `${ratingPercent}%` }}
+            <label className="text-[13px] font-medium text-[#202939]">Ghi chú</label>
+            {isEditing ? (
+              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <input
+                  type="text"
+                  value={formData.description}
+                  onChange={(e) => onChangeField('description', e.target.value)}
+                  placeholder="Nhập ghi chú chuyên môn"
+                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
-              <span className="font-bold text-[13px] text-[#011010] shrink-0">
-                {ratingAvg.toFixed(1)}
-              </span>
-            </div>
+            ) : (
+              <div
+                className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939] truncate"
+                title={employee.trainerInfo?.description || undefined}
+              >
+                {employee.trainerInfo?.description || '—'}
+              </div>
+            )}
           </div>
         </div>
-      </div>
-
-      {/* ── KHỐI 2: ĐÁNH GIÁ GẦN ĐÂY ── */}
-      <div className="bg-white">
-        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 flex items-center justify-between">
-          <h4 className="text-[14px] font-semibold text-[#011010] tracking-[-0.0069em] uppercase">
-            ĐÁNH GIÁ GẦN ĐÂY
-          </h4>
-        </div>
-        <EmployeeTabEmptyState message="Chưa có đánh giá nào gần đây" />
       </div>
     </div>
   );

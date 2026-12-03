@@ -253,6 +253,8 @@ export function PackageFreezeForm({
       queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
       queryClient.invalidateQueries({ queryKey: ['member-package-detail-freeze-count'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
       handleReset();
       onSuccess?.();
     } catch (err) {
@@ -300,7 +302,7 @@ export function PackageFreezeForm({
       >
         <div className="space-y-8">
           <div className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="sm:col-span-2 lg:col-span-1 space-y-1">
                 <ContractSearchCombobox
                   value={selectedContract}
@@ -335,7 +337,7 @@ export function PackageFreezeForm({
           </div>
 
           <div className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2">
+            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
               <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 VÒNG ĐỜI &amp; THỜI GIAN BẢO LƯU
               </h3>
@@ -348,7 +350,7 @@ export function PackageFreezeForm({
               </label>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="space-y-1.5">
                 <label className="text-[13px] font-medium text-[#2F3D50] block">
                   Ngày bắt đầu bảo lưu <span className="text-red-500">*</span>
@@ -464,7 +466,7 @@ export function PackageFreezeForm({
           </div>
 
           <div className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2">
+            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
               <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 PHÍ BẢO LƯU &amp; VAT
               </h3>
@@ -478,7 +480,7 @@ export function PackageFreezeForm({
               </label>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="space-y-1.5">
                 <label className="text-[13px] font-medium text-[#2F3D50] block">Phí bảo lưu</label>
                 <div className="flex items-center h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">

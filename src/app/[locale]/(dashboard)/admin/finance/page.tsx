@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui';
 import { financeService, paymentService } from '@/lib/api';
@@ -56,17 +57,30 @@ function getDateRangeFromMonthYear(
 
 export default function AdminFinancePage() {
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const searchParam = searchParams.get('search') || '';
+  const statusParam = searchParams.get('status');
+  const openParam = searchParams.get('open') === '1';
 
-  const [activeTab, setActiveTab] = useState<FinanceTabType>('receipts');
+  const [activeTab, setActiveTab] = useState<FinanceTabType>(
+    tabParam === 'expenses' ? 'expenses' : 'receipts'
+  );
 
-  const [receiptSearch, setReceiptSearch] = useState('');
-  const [receiptStatus, setReceiptStatus] = useState('ALL');
+  const [receiptSearch, setReceiptSearch] = useState(
+    tabParam !== 'expenses' ? searchParam : ''
+  );
+  const [receiptStatus, setReceiptStatus] = useState(
+    statusParam ? statusParam.toUpperCase() : (tabParam !== 'expenses' && searchParam ? 'ALL' : 'PAID')
+  );
   const [receiptMonth, setReceiptMonth] = useState('ALL');
   const [receiptYear, setReceiptYear] = useState('ALL');
   const [receiptPageIndex, setReceiptPageIndex] = useState(1);
   const [receiptPageSize, setReceiptPageSize] = useState(10);
 
-  const [expenseSearch, setExpenseSearch] = useState('');
+  const [expenseSearch, setExpenseSearch] = useState(
+    tabParam === 'expenses' ? searchParam : ''
+  );
   const [expenseCategory, setExpenseCategory] = useState('ALL');
   const [expenseStatus, setExpenseStatus] = useState('ALL');
   const [expenseMonth, setExpenseMonth] = useState('ALL');
@@ -88,6 +102,19 @@ export default function AdminFinancePage() {
   const [isCreateExpenseOpen, setIsCreateExpenseOpen] = useState(false);
   const [selectedExpenseId, setSelectedExpenseId] = useState<string | null>(null);
   const [cancellingExpense, setCancellingExpense] = useState<ExpenseSummaryDto | null>(null);
+  const autoOpenedSearchRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (tabParam === 'expenses') {
+      setActiveTab('expenses');
+      if (searchParam) setExpenseSearch(searchParam);
+    } else if (tabParam === 'receipts' || searchParam) {
+      setActiveTab('receipts');
+      if (searchParam) setReceiptSearch(searchParam);
+      if (statusParam) setReceiptStatus(statusParam.toUpperCase());
+      else if (searchParam) setReceiptStatus('ALL');
+    }
+  }, [tabParam, searchParam, statusParam]);
 
   const [toast, setToast] = useState<{
     type: 'success' | 'error' | 'warning';
@@ -130,6 +157,25 @@ export default function AdminFinancePage() {
     enabled: activeTab === 'receipts',
   });
 
+  useEffect(() => {
+    if (
+      openParam &&
+      searchParam &&
+      activeTab === 'receipts' &&
+      autoOpenedSearchRef.current !== searchParam &&
+      receiptsData?.items?.length
+    ) {
+      const matched =
+        receiptsData.items.find(
+          (inv) => inv.invoiceNumber.toLowerCase() === searchParam.toLowerCase()
+        ) || receiptsData.items[0];
+      if (matched) {
+        setSelectedViewInvoice(matched);
+        autoOpenedSearchRef.current = searchParam;
+      }
+    }
+  }, [openParam, searchParam, activeTab, receiptsData?.items]);
+
   const {
     data: expensesData,
     isLoading: isLoadingExpenses,
@@ -162,16 +208,22 @@ export default function AdminFinancePage() {
   });
 
   const totalReceiptsAmount = useMemo(() => {
+    if (typeof receiptsData?.totalAmount === 'number') {
+      return receiptsData.totalAmount;
+    }
     return (receiptsData?.items || [])
       .filter((inv) => (inv.status || '').toUpperCase() === 'PAID')
       .reduce((acc, cur) => acc + (cur.totalAmount || 0), 0);
-  }, [receiptsData?.items]);
+  }, [receiptsData]);
 
   const totalExpensesAmount = useMemo(() => {
+    if (typeof expensesData?.totalAmount === 'number') {
+      return expensesData.totalAmount;
+    }
     return (expensesData?.items || [])
       .filter((e) => e.status !== 'CANCELLED')
       .reduce((acc, cur) => acc + (cur.amount || 0), 0);
-  }, [expensesData?.items]);
+  }, [expensesData]);
 
   const createExpenseMutation = useMutation({
     mutationFn: (payload: CreateExpensePayload) => financeService.createExpense(payload),
@@ -217,6 +269,10 @@ export default function AdminFinancePage() {
     onSuccess: (res, vars) => {
       queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
       queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
       setIsCreateReceiptOpen(false);
       showToast(
         'success',
@@ -246,6 +302,10 @@ export default function AdminFinancePage() {
       await paymentService.cancel(orderCode);
       queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
       queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
       setSelectedViewInvoice(null);
       showToast('success', `Đã hủy giao dịch #${invoice.invoiceNumber}.`);
     } catch (err) {
@@ -328,7 +388,7 @@ export default function AdminFinancePage() {
                   }}
                   onReset={() => {
                     setReceiptSearch('');
-                    setReceiptStatus('ALL');
+                    setReceiptStatus('PAID');
                     setReceiptMonth('ALL');
                     setReceiptYear('ALL');
                     setReceiptPageIndex(1);

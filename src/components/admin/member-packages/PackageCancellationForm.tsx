@@ -47,12 +47,11 @@ export function PackageCancellationForm({
     if (!preselectedPackageId) return;
     let active = true;
     adminMemberPackageService
-      .getMemberPackages({ search: preselectedPackageId, page: 1, pageSize: 5 })
+      .getMemberPackageDetail(preselectedPackageId)
       .then((res) => {
         if (!active) return;
-        const items = Array.isArray(res.data) ? res.data : res.data?.items ?? [];
-        const matched = items.find((p) => p.id === preselectedPackageId);
-        if (matched) setSelectedContract(matched);
+        const pkg = res.data?.package;
+        if (pkg) setSelectedContract(pkg);
       })
       .catch(() => {});
     return () => {
@@ -131,6 +130,9 @@ export function PackageCancellationForm({
       await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       await queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       await queryClient.invalidateQueries({ queryKey: ['cancellation-tickets'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-finance-expenses'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
       handleReset();
       onSuccess?.();
     } catch (error) {
@@ -151,7 +153,7 @@ export function PackageCancellationForm({
         isSubmitting={isSubmitting}
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
             <div className="space-y-1">
               <ContractSearchCombobox
                 label="Chọn hợp đồng cần hủy"
@@ -200,13 +202,13 @@ export function PackageCancellationForm({
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 mr-2 sm:mr-5">
             <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               THÔNG TIN PHIẾU HỦY
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
             <div className="space-y-1.5">
               <label className="text-[13px] font-medium text-[#2F3D50] block">
                 Lý do hủy <span className="text-red-500">*</span>

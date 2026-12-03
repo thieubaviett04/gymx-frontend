@@ -261,7 +261,8 @@ export function validateUpdateEmployee(form: EmployeeFormData): EmployeeFormErro
 
 export function validatePackageForm(
   form: PackageFormData,
-  isEdit = false
+  isEdit = false,
+  isPt = false
 ): PackageFormErrors {
   const errors: PackageFormErrors = {};
 
@@ -271,12 +272,30 @@ export function validatePackageForm(
     errors.name = 'Tên gói tập tối đa 100 ký tự.';
   }
 
-  if (form.price === '' || form.price === undefined || form.price === null) {
-    errors.price = 'Vui lòng nhập giá của gói tập.';
+  if (isPt) {
+    if (form.totalSessions === '' || form.totalSessions === undefined || form.totalSessions === null) {
+      errors.totalSessions = 'Vui lòng nhập số buổi tập cho gói PT.';
+    } else {
+      const numSessions = Number(form.totalSessions);
+      if (isNaN(numSessions) || numSessions <= 0 || !Number.isInteger(numSessions)) {
+        errors.totalSessions = 'Số buổi tập phải là số nguyên dương lớn hơn 0.';
+      }
+    }
+
+    if (form.price !== '' && form.price !== undefined && form.price !== null) {
+      const numPrice = Number(form.price);
+      if (isNaN(numPrice) || numPrice < 0) {
+        errors.price = 'Giá gói tập phải là số thực không âm.';
+      }
+    }
   } else {
-    const numPrice = Number(form.price);
-    if (isNaN(numPrice) || numPrice < 0) {
-      errors.price = 'Giá gói tập phải là số thực không âm.';
+    if (form.price === '' || form.price === undefined || form.price === null) {
+      errors.price = 'Vui lòng nhập giá của gói tập.';
+    } else {
+      const numPrice = Number(form.price);
+      if (isNaN(numPrice) || numPrice < 0) {
+        errors.price = 'Giá gói tập phải là số thực không âm.';
+      }
     }
   }
 

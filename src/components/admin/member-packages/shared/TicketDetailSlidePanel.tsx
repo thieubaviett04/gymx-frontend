@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Link } from '@/i18n/routing';
 import {
   X,
   FileText,
@@ -91,7 +92,15 @@ export function TicketDetailSlidePanel({
     {
       key: 'invoiceNumber',
       header: 'Mã hóa đơn',
-      render: (row) => <span className="font-normal text-[#064343]">{row.invoiceNumber}</span>,
+      render: (row) => (
+        <Link
+          href={`/admin/finance?tab=receipts&search=${encodeURIComponent(row.invoiceNumber)}&status=ALL&open=1`}
+          onClick={onClose}
+          className="font-normal text-[#064343] hover:underline whitespace-nowrap"
+        >
+          {row.invoiceNumber}
+        </Link>
+      ),
     },
     {
       key: 'amount',

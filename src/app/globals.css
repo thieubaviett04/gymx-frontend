@@ -119,11 +119,9 @@
   input:-webkit-autofill:active,
   textarea:-webkit-autofill,
   select:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-    box-shadow: 0 0 0 1000px #ffffff inset !important;
-    -webkit-text-fill-color: #011010 !important;
-    caret-color: #011010 !important;
-    transition: background-color 5000s ease-in-out 0s;
+    -webkit-text-fill-color: #202939 !important;
+    caret-color: #202939 !important;
+    transition: background-color 999999s ease-in-out 0s;
   }
 
   /* Placeholder style is always regular (font-weight 400) */

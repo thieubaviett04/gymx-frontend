@@ -205,26 +205,26 @@ export function ViolationConfigCard({
   };
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-5 relative overflow-hidden">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-7 sm:pt-6 sm:pb-8 shadow-xs space-y-6 relative overflow-hidden">
       <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#F1F5F9]">
-        <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
-          <div className="flex items-center sm:-translate-y-[5px]">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-              Ghi nhận vi phạm
-            </h2>
-          </div>
-
-          {statsText && (
-            <div className="flex items-center gap-3 sm:gap-4 sm:-translate-y-[5px]">
-              <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
-              {statsText}
-            </div>
-          )}
+        <div className="flex items-center sm:-translate-y-[5px]">
+          <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+            Ghi nhận vi phạm
+          </h2>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 ml-auto sm:ml-0 flex-wrap">
+          {statsText && (
+            <>
+              <div className="flex items-center gap-3 sm:gap-4">
+                {statsText}
+              </div>
+              <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
+            </>
+          )}
+
           <div className="flex items-center gap-2.5 ml-auto sm:ml-0">
             <button
               type="button"
@@ -257,8 +257,8 @@ export function ViolationConfigCard({
         </div>
       </div>
 
-      <div className="space-y-5">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5 sm:gap-x-6 gap-y-6">
           <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
             <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Kỳ tính lương <span className="text-[#EE0033]">*</span>

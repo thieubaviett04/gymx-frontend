@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { Link } from '@/i18n/routing';
 import { useQuery } from '@tanstack/react-query';
 import { PlayCircle, Search, X } from 'lucide-react';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
@@ -113,9 +114,18 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       pr: 'pr-3',
-      render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">{item.contractNumber || '—'}</span>
-      ),
+      render: (item) =>
+        item.memberPackageId ? (
+          <Link
+            href={`/admin/contracts?tab=list&contractId=${item.memberPackageId}`}
+            onClick={(e) => e.stopPropagation()}
+            className="text-[13px] font-normal text-[#064343] hover:underline whitespace-nowrap"
+          >
+            {item.contractNumber || item.memberPackageId.slice(0, 8)}
+          </Link>
+        ) : (
+          <span className="text-[13px] font-normal text-[#202939]">{item.contractNumber || '—'}</span>
+        ),
     },
     {
       key: 'memberName',

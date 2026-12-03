@@ -4,7 +4,7 @@ import React from 'react';
 import { EmptySearchState } from '@/components/shared';
 import { Badge, EditPencilIcon, EyeViewIcon, TrashBinIcon } from '@/components/ui';
 import { formatVND, formatPackageDuration } from '@/lib/utils/formatters';
-import { getPackageStatusBadge, type PackageSummary } from '@/types/package';
+import { getPackageStatusBadge, isPtPackage, type PackageSummary } from '@/types/package';
 
 interface PackageTableProps {
   items: PackageSummary[];
@@ -109,11 +109,17 @@ export function PackageTable({
                 </td>
 
                 <td className="h-[43px] px-[10px] py-0 align-middle text-[#064343] font-normal">
-                  {formatVND(pkg.price)}
+                  {isPtPackage(pkg) && pkg.totalSessions && pkg.totalSessions > 0 && pkg.price === 0 ? (
+                    <span className="text-[#064343] font-medium">Theo giá HLV</span>
+                  ) : (
+                    formatVND(pkg.price)
+                  )}
                 </td>
 
                 <td className="h-[43px] px-[10px] py-0 align-middle text-[#202939] font-normal">
-                  {formatPackageDuration(pkg.durationMonths, pkg.durationDays)}
+                  {pkg.totalSessions && pkg.totalSessions > 0
+                    ? `${pkg.totalSessions} buổi · ${formatPackageDuration(pkg.durationMonths, pkg.durationDays)}`
+                    : formatPackageDuration(pkg.durationMonths, pkg.durationDays)}
                 </td>
 
                 <td className="h-[43px] px-[10px] py-0 align-middle text-[#202939] font-normal">

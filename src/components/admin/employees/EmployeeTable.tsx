@@ -4,7 +4,7 @@ import React from "react";
 import { Badge, EyeViewIcon, EditPencilIcon, TrashBinIcon } from "@/components/ui";
 import { getMediaUrl } from "@/lib/utils/media-url";
 import type { EmployeeSummary } from "@/types/employee";
-import { EmptySearchState } from "@/components/shared";
+import { TicketEmptyState } from "@/components/admin/member-packages/shared/TicketEmptyState";
 
 interface EmployeeTableProps {
   items: EmployeeSummary[];
@@ -64,7 +64,12 @@ export function EmployeeTable({
   }
 
   if (!items || items.length === 0) {
-    return <EmptySearchState onClearFilter={onClearFilter} />;
+    return (
+      <TicketEmptyState
+        title="Chưa có nhân viên nào"
+        subtitle="Danh sách nhân viên sẽ hiển thị tại đây sau khi được tạo."
+      />
+    );
   }
 
   return (
@@ -89,6 +94,9 @@ export function EmployeeTable({
             </th>
             <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[18%]">
               Email
+            </th>
+            <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
+              Face ID
             </th>
             <th className="py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
               Trạng thái
@@ -154,9 +162,19 @@ export function EmployeeTable({
                 </td>
 
                 <td className="h-[43px] px-[10px] py-0 align-middle">
+                  <span className="text-[#202939] font-normal">
+                    {emp.hasFaceEnrolled ? 'Đã đăng ký' : 'Chưa có'}
+                  </span>
+                </td>
+
+                <td className="h-[43px] px-[10px] py-0 align-middle">
                   {isActive ? (
                     <Badge variant="active">
                       Đang làm
+                    </Badge>
+                  ) : (emp.employmentStatus || '').toUpperCase() === 'ON_LEAVE' ? (
+                    <Badge variant="upcoming">
+                      Tạm nghỉ
                     </Badge>
                   ) : (
                     <Badge variant="discontinued">

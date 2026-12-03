@@ -44,6 +44,7 @@ function normalizePagedResult<T>(
     return {
       items: data.items ?? [],
       totalCount: actualTotalCount,
+      totalAmount: data.totalAmount,
       pageIndex: actualPageIndex,
       pageSize: actualPageSize,
       totalPages: actualTotalPages,

@@ -45,6 +45,12 @@ const adminMemberService = {
       ENDPOINTS.adminMembers.delete(id)
     ),
 
+  changeStatus: (id: string, status: string) =>
+    apiClient.patch<unknown, ApiResponse<boolean>>(
+      `${ENDPOINTS.adminMembers.byId(id)}/status`,
+      { status }
+    ),
+
   packages: (id: string) =>
     apiClient.get<unknown, ApiResponse<MemberPackageDetail[]>>(
       ENDPOINTS.adminMembers.packages(id)
@@ -91,6 +97,45 @@ const adminMemberService = {
       ENDPOINTS.adminMembers.transfer(memberId, packageId),
       payload
     ),
+
+  registerFace: (memberId: string, file: Blob, fileName = 'face-capture.jpg') => {
+    const formData = new FormData();
+    formData.append('file', file, fileName);
+    return apiClient.post<unknown, ApiResponse<{
+      memberId: string;
+      userId: string;
+      memberCode: string;
+      fullName: string;
+      hasFaceEnrolled: boolean;
+      status: string;
+      provider?: string;
+      externalFaceId?: string;
+      enrolledAt?: string;
+      enrolledBy?: string;
+      enrolledByName?: string | null;
+      updatedAt?: string | null;
+    }>>(
+      `${ENDPOINTS.adminMembers.byId(memberId)}/face`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+  },
+
+  getFaceDetail: (memberId: string) =>
+    apiClient.get<unknown, ApiResponse<{
+      memberId: string;
+      userId: string;
+      memberCode: string;
+      fullName: string;
+      hasFaceEnrolled: boolean;
+      status: string;
+      provider?: string;
+      externalFaceId?: string;
+      enrolledAt?: string;
+      enrolledBy?: string;
+      enrolledByName?: string | null;
+      updatedAt?: string | null;
+    }>>(`${ENDPOINTS.adminMembers.byId(memberId)}/face`),
 };
 
 export default adminMemberService;

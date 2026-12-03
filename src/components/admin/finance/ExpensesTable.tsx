@@ -144,9 +144,9 @@ export function ExpensesTable({
       key: 'actions',
       header: 'Thao tác',
       width: 'w-[5%]',
-      align: 'right',
+      headerClassName: 'text-left pl-[10px]',
       render: (item: ExpenseSummaryDto) => (
-        <div className="flex items-center justify-end gap-[10px]">
+        <div className="flex items-center gap-[10px]">
           <button
             type="button"
             onClick={() => onView(item)}
