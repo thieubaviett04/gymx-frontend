@@ -30,12 +30,16 @@ import {
   TrashBinIcon,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
+import { TicketEmptyState } from './shared/TicketEmptyState';
 
 interface MemberPackagesTableProps {
   title?: string;
   subtitle?: string;
   initialStatus?: MemberPackageStatus | 'ALL';
   initialExpiringInDays?: number;
+  initialSearch?: string;
+  lockedSearch?: string;
+  embedded?: boolean;
   fixedStatus?: boolean;
   onSelectPackage: (pkg: AdminMemberPackageSummaryDto) => void;
   onQuickAction?: (action: 'renew' | 'freeze' | 'reinstate' | 'transfer', pkg: AdminMemberPackageSummaryDto) => void;
@@ -58,13 +62,16 @@ export function MemberPackagesTable({
   subtitle = 'Danh sách các hợp đồng và gói tập của hội viên trong hệ thống',
   initialStatus = 'ALL',
   initialExpiringInDays,
+  initialSearch = '',
+  lockedSearch,
+  embedded = false,
   fixedStatus = false,
   onSelectPackage,
   onQuickAction,
   quickActionType,
 }: MemberPackagesTableProps) {
-  const [search, setSearch] = useState('');
-  const [localSearch, setLocalSearch] = useState('');
+  const [search, setSearch] = useState(lockedSearch || initialSearch);
+  const [localSearch, setLocalSearch] = useState(lockedSearch || initialSearch);
   const [status, setStatus] = useState<MemberPackageStatus | 'ALL'>(initialStatus);
   const [expiringInDays, setExpiringInDays] = useState<number | undefined>(initialExpiringInDays);
   const [page, setPage] = useState(1);
@@ -79,7 +86,7 @@ export function MemberPackagesTable({
   }, [localSearch]);
 
   const queryParams: AdminMemberPackageQueryParams = {
-    search: search.trim() || undefined,
+    search: (lockedSearch || search.trim()) || undefined,
     status: status !== 'ALL' ? status : undefined,
     expiringInDays,
     page,
@@ -110,7 +117,7 @@ export function MemberPackagesTable({
 
   const totalPages = Math.ceil(totalCount / pageSize) || 1;
 
-  const hasActiveFilter = Boolean(localSearch.trim() || (status !== 'ALL' && !fixedStatus));
+  const hasActiveFilter = Boolean((!lockedSearch && localSearch.trim()) || (status !== 'ALL' && !fixedStatus));
 
   const handleResetFilters = () => {
     setLocalSearch('');
@@ -408,23 +415,35 @@ export function MemberPackagesTable({
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
+    <div
+      className={
+        embedded
+          ? 'space-y-4'
+          : 'bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden'
+      }
+    >
+      {!embedded && (
+        <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
+      )}
 
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
-        <div>
-          <div className="flex items-center">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-              {title}
-            </h2>
+      {!embedded && (
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
+        {!embedded && (
+          <div>
+            <div className="flex items-center">
+              <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                {title}
+              </h2>
+            </div>
+            <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+              {subtitle}
+            </p>
           </div>
-          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
-            {subtitle}
-          </p>
-        </div>
+        )}
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 w-full lg:w-auto">
-          <div className="relative w-full sm:w-[240px] md:w-[280px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+          {!lockedSearch && (
+            <div className="relative w-full sm:w-[240px] md:w-[280px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
             <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
               type="text"
@@ -447,6 +466,7 @@ export function MemberPackagesTable({
               </button>
             )}
           </div>
+          )}
 
           {initialExpiringInDays !== undefined && (
             <Select
@@ -502,18 +522,30 @@ export function MemberPackagesTable({
           )}
         </div>
       </div>
+      )}
 
       <div className="w-full flex-1 flex flex-col">
-        <DataTable
-          data={items}
-          columns={columns}
-          isLoading={isLoading}
-          keyExtractor={(pkg) => pkg.id}
-          onRowClick={(pkg) => onSelectPackage(pkg)}
-          onClearFilter={handleResetFilters}
-          rowHeightClass="h-[43px]"
-          tableClassName="w-full"
-        />
+        {!isLoading && items.length === 0 ? (
+          <TicketEmptyState
+            title="Chưa có hợp đồng gói tập nào"
+            subtitle={
+              embedded
+                ? 'Hội viên chưa đăng ký hợp đồng gói tập nào.'
+                : 'Không tìm thấy hợp đồng gói tập nào phù hợp.'
+            }
+          />
+        ) : (
+          <DataTable
+            data={items}
+            columns={columns}
+            isLoading={isLoading}
+            keyExtractor={(pkg) => pkg.id}
+            onRowClick={(pkg) => onSelectPackage(pkg)}
+            onClearFilter={handleResetFilters}
+            rowHeightClass="h-[43px]"
+            tableClassName="w-full"
+          />
+        )}
       </div>
 
       <ViolationPagination

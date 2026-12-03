@@ -33,7 +33,7 @@ export function BasicInfoSection({
 }: BasicInfoSectionProps) {
   return (
     <div className="bg-white">
-      <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
+      <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-5">
         <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
           THÔNG TIN CƠ BẢN
         </h4>

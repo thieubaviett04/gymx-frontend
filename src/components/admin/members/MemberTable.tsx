@@ -4,7 +4,8 @@ import React from 'react';
 import { Badge, DataTable, type ColumnDef } from '@/components/ui';
 import { EyeViewIcon, EditPencilIcon, TrashBinIcon } from '@/components/ui/icons';
 import { getMediaUrl } from '@/lib/utils/media-url';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatVND } from '@/lib/utils';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import {
   MEMBER_STATUS_LABELS,
   getMemberStatusBadgeVariant,
@@ -100,16 +101,40 @@ export function MemberTable({
         member.activePackageName ? (
           <span title={member.activePackageName}>{member.activePackageName}</span>
         ) : (
-          <span className="text-[#9EA5C0]">Chưa có gói</span>
+          <span>Chưa có gói</span>
         ),
     },
     {
       key: 'activePackageExpiry',
       header: 'Hạn dùng',
-      width: 'w-[12%]',
+      width: 'w-[10%]',
       className: 'whitespace-nowrap',
       render: (member) =>
         member.activePackageExpiry ? formatDate(member.activePackageExpiry) : '—',
+    },
+    {
+      key: 'remainingDebt',
+      header: 'Còn nợ',
+      width: 'w-[10%]',
+      className: 'whitespace-nowrap',
+      render: (member) => {
+        const debt = member.remainingDebt ?? 0;
+        return (
+          <span className={debt > 0 ? 'text-[#EE464C]' : 'text-[#202939]'}>
+            {formatVND(debt)}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'daysSinceLastCheckin',
+      header: 'Chưa đi tập',
+      width: 'w-[10%]',
+      className: 'whitespace-nowrap',
+      render: (member) =>
+        typeof member.daysSinceLastCheckin === 'number'
+          ? `${member.daysSinceLastCheckin} ngày`
+          : 'Chưa đi',
     },
     {
       key: 'status',
@@ -163,13 +188,22 @@ export function MemberTable({
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      data={items}
-      isLoading={isLoading}
-      keyExtractor={(member) => member.id}
-      onClearFilter={onClearFilter}
-    />
+    <div className="w-full overflow-x-auto">
+      <DataTable
+        columns={columns}
+        data={items}
+        isLoading={isLoading}
+        keyExtractor={(member) => member.id}
+        onClearFilter={onClearFilter}
+        tableClassName="w-full min-w-[920px]"
+        emptyState={
+          <TicketEmptyState
+            title="Chưa có hội viên nào"
+            subtitle="Danh sách hội viên sẽ hiển thị tại đây sau khi được tạo."
+          />
+        }
+      />
+    </div>
   );
 }
 

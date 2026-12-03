@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { DatePicker } from '@/components/ui';
+import { ProvinceCombobox, WardCombobox } from '@/components/admin/members/VietnamAddressInputs';
 import type { EmployeeFormData, EmployeeFormErrors } from '@/types/employee';
 
 interface ContactSalarySectionProps {
@@ -21,14 +22,13 @@ export function ContactSalarySection({
 }: ContactSalarySectionProps) {
   return (
     <div className="bg-white">
-      <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
+      <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-5">
         <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
           THÔNG TIN LIÊN LẠC &amp; LƯƠNG
         </h4>
       </div>
 
-      <div className="px-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
-        {/* 1. Số điện thoại di động */}
+      <div className="px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
         <div className="flex flex-col gap-1.5 min-w-0">
           <label className="text-[13px] font-medium text-[#202939]">
             Số điện thoại di động
@@ -60,7 +60,6 @@ export function ContactSalarySection({
           )}
         </div>
 
-        {/* 2. Email công vụ (*) */}
         <div className="flex flex-col gap-1.5 min-w-0">
           <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
             Email công vụ <span className="text-[#EE0033]">*</span>
@@ -92,7 +91,96 @@ export function ContactSalarySection({
           )}
         </div>
 
-        {/* 3. Mức lương cơ bản (*) */}
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <label className="text-[13px] font-medium text-[#202939]">Tỉnh/Thành phố</label>
+          <ProvinceCombobox
+            id="province"
+            value={formData.province}
+            onChange={(val) => {
+              onChangeField('province', val);
+              if (val !== formData.province) {
+                onChangeField('ward', '');
+              }
+            }}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <label className="text-[13px] font-medium text-[#202939]">Phường/Xã</label>
+          <WardCombobox
+            id="ward"
+            province={formData.province}
+            value={formData.ward}
+            onChange={(val) => onChangeField('ward', val)}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            Địa chỉ thường trú <span className="text-[#EE0033]">*</span>
+          </label>
+          <div
+            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
+              errors.address
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+            }`}
+          >
+            <input
+              id="address"
+              name="address"
+              type="text"
+              value={formData.address}
+              onChange={(e) => {
+                onChangeField('address', e.target.value);
+                onClearFieldError?.('address');
+              }}
+              placeholder="Nhập địa chỉ thường trú"
+              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+            />
+          </div>
+          {errors.address && (
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+              {errors.address}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            Số CCCD {isNationalIdDisabled ? '(Cố định)' : <span className="text-[#EE0033]">*</span>}
+          </label>
+          <div
+            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
+              isNationalIdDisabled
+                ? 'border-slate-200 bg-slate-50 cursor-not-allowed text-slate-500'
+                : errors.nationalId
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+            }`}
+          >
+            <input
+              id="nationalId"
+              name="nationalId"
+              type="text"
+              maxLength={12}
+              disabled={isNationalIdDisabled}
+              value={formData.nationalId}
+              onChange={(e) => {
+                onChangeField('nationalId', e.target.value.replace(/\D/g, ''));
+                onClearFieldError?.('nationalId');
+              }}
+              placeholder={isNationalIdDisabled ? '' : 'Nhập 12 chữ số CCCD'}
+              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none disabled:cursor-not-allowed"
+            />
+          </div>
+          {errors.nationalId && !isNationalIdDisabled && (
+            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+              {errors.nationalId}
+            </p>
+          )}
+        </div>
+
         <div className="flex flex-col gap-1.5 min-w-0">
           <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
             Mức lương cơ bản <span className="text-[#EE0033]">*</span>
@@ -130,75 +218,6 @@ export function ContactSalarySection({
           )}
         </div>
 
-        {/* 4. Địa chỉ thường trú (*) */}
-        <div className="flex flex-col gap-1.5 min-w-0">
-          <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-            Địa chỉ thường trú <span className="text-[#EE0033]">*</span>
-          </label>
-          <div
-            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
-              errors.address
-                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
-            }`}
-          >
-            <input
-              id="address"
-              name="address"
-              type="text"
-              value={formData.address}
-              onChange={(e) => {
-                onChangeField('address', e.target.value);
-                onClearFieldError?.('address');
-              }}
-              placeholder="Nhập địa chỉ thường trú"
-              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
-            />
-          </div>
-          {errors.address && (
-            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
-              {errors.address}
-            </p>
-          )}
-        </div>
-
-        {/* 5. Số CCCD (*) */}
-        <div className="flex flex-col gap-1.5 min-w-0">
-          <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-            Số CCCD {isNationalIdDisabled ? '(Cố định)' : <span className="text-[#EE0033]">*</span>}
-          </label>
-          <div
-            className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
-              isNationalIdDisabled
-                ? 'border-slate-200 bg-slate-50 cursor-not-allowed text-slate-500'
-                : errors.nationalId
-                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
-            }`}
-          >
-            <input
-              id="nationalId"
-              name="nationalId"
-              type="text"
-              maxLength={12}
-              disabled={isNationalIdDisabled}
-              value={formData.nationalId}
-              onChange={(e) => {
-                onChangeField('nationalId', e.target.value.replace(/\D/g, ''));
-                onClearFieldError?.('nationalId');
-              }}
-              placeholder={isNationalIdDisabled ? '' : 'Nhập 12 chữ số CCCD'}
-              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none disabled:cursor-not-allowed"
-            />
-          </div>
-          {errors.nationalId && !isNationalIdDisabled && (
-            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
-              {errors.nationalId}
-            </p>
-          )}
-        </div>
-
-        {/* 6. Ngày vào làm chính thức */}
         <div className="flex flex-col gap-1.5 min-w-0">
           <label className="text-[13px] font-medium text-[#202939]">
             Ngày vào làm chính thức
@@ -211,8 +230,22 @@ export function ContactSalarySection({
             className="h-[42px] w-full bg-slate-50 border-slate-200"
           />
         </div>
+
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <label className="text-[13px] font-medium text-[#202939]">Ghi chú</label>
+          <div className="h-[42px] px-3.5 py-2 border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] rounded-[8px] flex items-center transition-colors">
+            <input
+              id="internalNote"
+              name="internalNote"
+              type="text"
+              value={formData.internalNote}
+              onChange={(e) => onChangeField('internalNote', e.target.value)}
+              placeholder="Nhập ghi chú"
+              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-

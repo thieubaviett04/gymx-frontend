@@ -1,23 +1,24 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from '@/i18n/routing';
-import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Loader2, Plus } from 'lucide-react';
 import { employeeService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
-import { Alert, Badge } from '@/components/ui';
+import { Alert, Badge, DataTable, type ColumnDef } from '@/components/ui';
 import { EditPencilIcon, FolderOpenIcon } from '@/components/ui/icons';
 import type { EmployeeDetail, EmployeeDetailPageProps } from '@/types/employee';
 import { ConnectionErrorState } from '@/components/shared';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { EmployeeFaceScanSlidePanel } from './face/EmployeeFaceScanSlidePanel';
 import { useEmployeeDetailForm } from '@/lib/hooks';
 import { formatPosition, formatDateTime } from '@/lib/utils';
 import {
   GeneralInfoTab,
   TrainerProfileTab,
   HistoryTab,
-  NotesTab,
 } from './tabs';
 
 export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
@@ -26,6 +27,8 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
   const setHeaderRightContent = useUiStore((s) => s.setHeaderRightContent);
 
   const employeeId = propId || (params?.id as string);
+  const queryClient = useQueryClient();
+  const [isFacePanelOpen, setIsFacePanelOpen] = useState(false);
 
   const {
     data: employeeRes,
@@ -55,7 +58,16 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
     changeField,
     clearFieldError,
     dismissToast,
+    showToast,
   } = useEmployeeDetailForm(employeeId, employee);
+
+  const { data: faceDetailRes, isLoading: isFaceLoading } = useQuery({
+    queryKey: ['admin-employee-face', employeeId],
+    queryFn: () => employeeService.getFaceDetail(employeeId),
+    enabled: !!employeeId && activeTab === 'biometrics',
+  });
+  const faceDetail = faceDetailRes?.data;
+  const hasFaceEnrolled = Boolean(faceDetail?.hasFaceEnrolled ?? employee?.hasFaceEnrolled);
 
   const startEditRef = useRef(startEdit);
   startEditRef.current = startEdit;
@@ -67,7 +79,7 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
   saveEditRef.current = saveEdit;
 
   useEffect(() => {
-    if (activeTab === 'history' || activeTab === 'notes') {
+    if (activeTab === 'history') {
       setHeaderRightContent(
         <div className="flex items-center gap-3">
           <button
@@ -76,6 +88,36 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
             className="h-[44px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
           >
             <span>Quay lại</span>
+          </button>
+        </div>
+      );
+    } else if (activeTab === 'biometrics') {
+      setHeaderRightContent(
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.push('/admin/employees')}
+            className="h-[44px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+          >
+            <span>Quay lại</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsFacePanelOpen(true)}
+            className="h-[44px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+          >
+            {hasFaceEnrolled ? (
+              <>
+                <EditPencilIcon className="w-[18px] h-[18px]" color="#FFFFFF" />
+                <span>Cập nhật FaceID</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-[18px] h-[18px] stroke-[2.5]" />
+                <span>Thêm FaceID</span>
+              </>
+            )}
           </button>
         </div>
       );
@@ -132,7 +174,7 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
     return () => {
       setHeaderRightContent(null);
     };
-  }, [activeTab, isEditing, isSaving, router, setHeaderRightContent]);
+  }, [activeTab, isEditing, isSaving, hasFaceEnrolled, router, setHeaderRightContent]);
 
   if (isLoading) {
     return (
@@ -172,8 +214,8 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
         </div>
       )}
 
-      <div className="relative w-full flex-1 bg-white rounded-[12px] p-6 sm:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col min-h-[calc(100vh-140px)]">
-        <div className="absolute left-0 top-7 w-[4px] h-6 bg-[#064343] rounded-none" />
+      <div className="relative w-full min-h-[50vh] bg-white rounded-[12px] px-5 sm:px-6 lg:px-8 pt-5 pb-12 sm:pb-16 lg:pb-20 border border-[#E2E8F0] shadow-xs overflow-visible flex flex-col">
+        <div className="absolute left-0 top-6 w-[4px] h-6 bg-[#064343] rounded-none" />
 
         <div className="flex items-center">
           <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
@@ -204,9 +246,20 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
                     : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
                 }`}
               >
-                Chuyên môn &amp; Đánh giá
+                Chuyên môn
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => changeTab('biometrics')}
+              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'biometrics'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
+              }`}
+            >
+              Sinh trắc học
+            </button>
             <button
               type="button"
               onClick={() => changeTab('history')}
@@ -216,18 +269,7 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
-              Lịch sử
-            </button>
-            <button
-              type="button"
-              onClick={() => changeTab('notes')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'notes'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
-                  : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
-              }`}
-            >
-              Ghi chú
+              Lịch sử check-in
             </button>
           </div>
 
@@ -293,10 +335,145 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
           />
         )}
 
-        {activeTab === 'history' && <HistoryTab />}
+        {activeTab === 'biometrics' && (
+          <div className="space-y-6">
+            <div className="border-b border-[#F1F5F9] pb-2.5">
+              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                SINH TRẮC HỌC &amp; ĐỊNH DANH TRUY CẬP
+              </h4>
+            </div>
+            {!hasFaceEnrolled && !isFaceLoading ? (
+              <div className="flex flex-col items-center">
+                <TicketEmptyState
+                  title="Chưa có dữ liệu sinh trắc học"
+                  subtitle="Nhân viên chưa đăng ký khuôn mặt để chấm công tự động."
+                />
+              </div>
+            ) : (
+              <DataTable
+                columns={[
+                  {
+                    key: 'stt',
+                    header: 'STT',
+                    width: 'w-[5%]',
+                    render: () => 1,
+                  },
+                  {
+                    key: 'type',
+                    header: 'Loại sinh trắc học',
+                    width: 'w-[18%]',
+                    render: () => <span>Khuôn mặt FaceID</span>,
+                  },
+                  {
+                    key: 'externalFaceId',
+                    header: 'Mã định danh',
+                    width: 'w-[15%]',
+                    render: () =>
+                      faceDetail?.externalFaceId ? (
+                        <span
+                          className="text-[14px] font-normal text-[#202939] truncate block max-w-[140px]"
+                          title={faceDetail.externalFaceId}
+                        >
+                          {faceDetail.externalFaceId}
+                        </span>
+                      ) : (
+                        <span className="text-[#9EA5C0]">—</span>
+                      ),
+                  },
+                  {
+                    key: 'provider',
+                    header: 'Hệ thống',
+                    width: 'w-[12%]',
+                    render: () =>
+                      faceDetail?.provider === 'FACE_PLUS_PLUS'
+                        ? 'Face++ AI'
+                        : faceDetail?.provider || 'Face++ AI',
+                  },
+                  {
+                    key: 'enrolledByName',
+                    header: 'Người đăng ký',
+                    width: 'w-[14%]',
+                    render: () => faceDetail?.enrolledByName || 'Hệ thống',
+                  },
+                  {
+                    key: 'enrolledAt',
+                    header: 'Ngày đăng ký',
+                    width: 'w-[13%]',
+                    className: 'whitespace-nowrap',
+                    render: () =>
+                      faceDetail?.enrolledAt ? formatDateTime(faceDetail.enrolledAt) : '—',
+                  },
+                  {
+                    key: 'updatedAt',
+                    header: 'Cập nhật gần nhất',
+                    width: 'w-[13%]',
+                    className: 'whitespace-nowrap',
+                    render: () =>
+                      faceDetail?.updatedAt
+                        ? formatDateTime(faceDetail.updatedAt)
+                        : faceDetail?.enrolledAt
+                        ? formatDateTime(faceDetail.enrolledAt)
+                        : '—',
+                  },
+                  {
+                    key: 'status',
+                    header: 'Tình trạng',
+                    width: 'w-[12%]',
+                    render: () => {
+                      const isActiveFace = (faceDetail?.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
+                      return (
+                        <span
+                          className={`inline-flex items-center gap-2 text-[13.5px] font-medium whitespace-nowrap ${
+                            isActiveFace ? 'text-[#064343]' : 'text-[#F97316]'
+                          }`}
+                        >
+                          <span
+                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                              isActiveFace ? 'bg-[#064343]' : 'bg-[#F97316]'
+                            }`}
+                          />
+                          <span>{isActiveFace ? 'Đang hoạt động' : 'Ngưng hoạt động'}</span>
+                        </span>
+                      );
+                    },
+                  },
+                ] satisfies ColumnDef<{ id: string }>[]}
+                data={[{ id: employee.id }]}
+                keyExtractor={(item) => item.id}
+                isLoading={isFaceLoading}
+              />
+            )}
+          </div>
+        )}
 
-        {activeTab === 'notes' && <NotesTab />}
+        {activeTab === 'history' && <HistoryTab employeeId={employee.id} />}
       </div>
+
+      <EmployeeFaceScanSlidePanel
+        isOpen={isFacePanelOpen}
+        onClose={() => setIsFacePanelOpen(false)}
+        isUpdate={hasFaceEnrolled}
+        employee={
+          employee
+            ? {
+                id: employee.id,
+                employeeCode: employee.employeeCode,
+                fullName: employee.fullName,
+              }
+            : null
+        }
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['admin-employee', employeeId] });
+          queryClient.invalidateQueries({ queryKey: ['admin-employee-face', employeeId] });
+          queryClient.invalidateQueries({ queryKey: ['employees'] });
+          showToast(
+            'success',
+            hasFaceEnrolled
+              ? 'Cập nhật khuôn mặt (FaceID) thành công'
+              : 'Đăng ký khuôn mặt (FaceID) thành công'
+          );
+        }}
+      />
     </div>
   );
 }

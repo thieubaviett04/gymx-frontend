@@ -320,7 +320,7 @@ export function PackageRenewForm({
       >
         <div className="space-y-8">
           <section>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="sm:col-span-2 lg:col-span-1 space-y-1">
                 <ContractSearchCombobox
                   value={selectedContract}
@@ -368,7 +368,7 @@ export function PackageRenewForm({
           </section>
 
           <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2">
+            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
               <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN GIA HẠN &amp; VÒNG ĐỜI
               </h3>
@@ -381,7 +381,7 @@ export function PackageRenewForm({
               </label>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="space-y-1.5">
                 <label className="text-[13px] font-medium text-[#2F3D50] block">
                   Ngày gia hạn <span className="text-red-500">*</span>
@@ -480,7 +480,7 @@ export function PackageRenewForm({
           </section>
 
           <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2">
+            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
               <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 GIÁ &amp; THANH TOÁN
               </h3>
@@ -490,7 +490,7 @@ export function PackageRenewForm({
               </label>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="space-y-1.5">
                 <label className="text-[13px] font-medium text-[#2F3D50] block">
                   Giá gia hạn <span className="text-red-500">*</span>

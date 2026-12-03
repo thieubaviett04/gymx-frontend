@@ -5,6 +5,8 @@ import type {
   CreateEmployeePayload,
   EmployeeDetail,
   EmployeeFaceDetail,
+  EmployeeCheckinItem,
+  PagedEmployeeCheckinResult,
   EmployeeQueryParams,
   PagedEmployeeResult,
   UpdateEmployeePayload,
@@ -26,6 +28,12 @@ export const employeeService = {
   delete: (id: string) =>
     apiClient.delete<unknown, { success: boolean; message?: string }>(
       ENDPOINTS.employees.delete(id)
+    ),
+
+  changeStatus: (id: string, status: string) =>
+    apiClient.patch<unknown, ApiResponse<boolean>>(
+      `${ENDPOINTS.employees.byId(id)}/status`,
+      { status }
     ),
 
   me: () =>
@@ -60,6 +68,12 @@ export const employeeService = {
   removeFace: (employeeId: string) =>
     apiClient.delete<unknown, { success: boolean; message?: string }>(
       ENDPOINTS.employees.face(employeeId)
+    ),
+
+  getCheckins: (employeeId: string, params?: { pageIndex?: number; pageSize?: number }) =>
+    apiClient.get<unknown, ApiResponse<PagedEmployeeCheckinResult>>(
+      `${ENDPOINTS.employees.byId(employeeId)}/checkins`,
+      { params }
     ),
 };
 

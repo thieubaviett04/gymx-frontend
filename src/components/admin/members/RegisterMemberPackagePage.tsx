@@ -1059,7 +1059,7 @@ export function RegisterMemberPackagePage({
       )}
 
       <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 lg:px-8 pt-5 pb-12 sm:pb-16 lg:pb-20 shadow-xs space-y-6 relative overflow-hidden">
-        <div className="absolute left-0 top-[24px] sm:top-[28px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
+        <div className="absolute left-0 top-[22px] sm:top-[27px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#F1F5F9]">
           <div className="flex items-center">
@@ -1090,7 +1090,7 @@ export function RegisterMemberPackagePage({
 
         <div className="space-y-8">
           <section>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <div className="flex items-center justify-between">
                   <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
@@ -1251,7 +1251,7 @@ export function RegisterMemberPackagePage({
           </section>
 
           <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2">
+            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
               <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN GÓI TẬP &amp; THỜI HẠN
               </h3>
@@ -1277,7 +1277,7 @@ export function RegisterMemberPackagePage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
                   Gói tập <span className="text-[#EE0033]">*</span>
@@ -1498,13 +1498,13 @@ export function RegisterMemberPackagePage({
           </section>
 
           <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2">
+            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
               <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 NHÂN VIÊN PHỤ TRÁCH
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <label className="text-[13px] font-medium text-[#202939]">
                   Nhân viên tư vấn (Sales)
@@ -1833,7 +1833,7 @@ export function RegisterMemberPackagePage({
           </section>
 
           <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2">
+            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
               <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 GIÁ &amp; THANH TOÁN
               </h3>
@@ -1852,7 +1852,7 @@ export function RegisterMemberPackagePage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <FormReadOnlyField
                 label="Giá gói tập"
                 value={selectedPackage ? formatSalaryNumber(selectedPackage.price) : ''}

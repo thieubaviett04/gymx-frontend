@@ -317,7 +317,7 @@ export function PackageTransferForm({
         isSubmitting={isSubmitting}
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
             <ContractSearchCombobox
               label="Chọn hợp đồng chuyển"
               value={selectedContract}
@@ -388,7 +388,7 @@ export function PackageTransferForm({
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 mr-2 sm:mr-5">
             <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               Bên nhận &amp; Thời điểm áp dụng
             </h3>
@@ -402,7 +402,7 @@ export function PackageTransferForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
             <div className="space-y-1.5">
               <label className="text-[13px] font-medium text-[#2F3D50] block">
                 Hội viên nhận <span className="text-red-500">*</span>
@@ -537,7 +537,7 @@ export function PackageTransferForm({
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 mr-2 sm:mr-5">
             <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               Phí sang nhượng &amp; Thanh toán
             </h3>
@@ -551,7 +551,7 @@ export function PackageTransferForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
             <div className="space-y-1.5">
               <label className="text-[13px] font-medium text-[#2F3D50] block">
                 Phí sang nhượng

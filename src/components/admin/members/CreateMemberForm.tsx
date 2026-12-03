@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { useUiStore } from '@/lib/store/uiStore';
-import { adminMemberService } from '@/lib/api';
+import { adminMemberService, employeeService } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import {
   Alert,
@@ -17,7 +17,8 @@ import {
   SelectValue,
 } from '@/components/ui';
 import { FolderOpenIcon } from '@/components/ui/icons';
-import { MEMBER_GENDER_OPTIONS, type CreateMemberRequest } from '@/types/member';
+import { CUSTOMER_SOURCE_OPTIONS, MEMBER_GENDER_OPTIONS, type CreateMemberRequest } from '@/types/member';
+import { ProvinceCombobox, WardCombobox } from './VietnamAddressInputs';
 
 const INITIAL_FORM: CreateMemberRequest = {
   fullName: '',
@@ -25,9 +26,16 @@ const INITIAL_FORM: CreateMemberRequest = {
   phoneNumber: '',
   gender: '',
   dateOfBirth: '',
+  nationalId: '',
+  province: '',
+  ward: '',
+  customerSource: '',
+  assignedEmployeeId: '',
+  referredByMemberId: '',
   address: '',
   emergencyContactName: '',
   emergencyContactPhone: '',
+  emergencyContactRelation: '',
   healthNote: '',
 };
 
@@ -71,6 +79,18 @@ export function CreateMemberForm() {
   const [formData, setFormData] = useState<CreateMemberRequest>(INITIAL_FORM);
   const [errors, setErrors] = useState<MemberFormErrors>({});
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const { data: employeesRes } = useQuery({
+    queryKey: ['admin-employees-active-select'],
+    queryFn: () => employeeService.list({ status: 'ACTIVE', pageSize: 100 }),
+  });
+  const activeEmployees = employeesRes?.data?.items ?? [];
+
+  const { data: membersRes } = useQuery({
+    queryKey: ['admin-members-referrer-select'],
+    queryFn: () => adminMemberService.list({ pageSize: 100 }),
+  });
+  const referrerMembers = membersRes?.data?.items ?? [];
 
   const showToast = useCallback((type: 'success' | 'error', message: string) => {
     setToast({ type, message });
@@ -144,9 +164,16 @@ export function CreateMemberForm() {
         email: formData.email?.trim() || undefined,
         gender: formData.gender || undefined,
         dateOfBirth: formData.dateOfBirth || undefined,
+        nationalId: formData.nationalId?.trim() || undefined,
+        province: formData.province?.trim() || undefined,
+        ward: formData.ward?.trim() || undefined,
+        customerSource: formData.customerSource || undefined,
+        assignedEmployeeId: formData.assignedEmployeeId || undefined,
+        referredByMemberId: formData.referredByMemberId || undefined,
         address: formData.address?.trim() || undefined,
         emergencyContactName: formData.emergencyContactName?.trim() || undefined,
         emergencyContactPhone: formData.emergencyContactPhone?.trim() || undefined,
+        emergencyContactRelation: formData.emergencyContactRelation?.trim() || undefined,
         healthNote: formData.healthNote?.trim() || undefined,
       };
 
@@ -213,24 +240,24 @@ export function CreateMemberForm() {
         </div>
       )}
 
-      <div className="relative w-full flex-1 bg-white rounded-[12px] p-5 sm:p-6 2xl:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col min-h-[calc(100vh-140px)]">
-        <div className="absolute left-0 top-6 2xl:top-7 w-[4px] h-6 bg-[#064343] rounded-none" />
+      <div className="relative w-full min-h-[50vh] bg-white rounded-[12px] px-5 sm:px-6 lg:px-8 pt-5 pb-12 sm:pb-16 lg:pb-20 border border-[#E2E8F0] shadow-xs overflow-visible flex flex-col">
+        <div className="absolute left-0 top-6 w-[4px] h-6 bg-[#064343] rounded-none" />
 
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
           <h2 className="text-[18px] 2xl:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
             Thêm mới hội viên
           </h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col space-y-8">
+        <form onSubmit={handleSubmit} className="flex flex-col space-y-6">
           <div className="bg-white">
-            <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
+            <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-2 sm:mr-5">
               <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN CƠ BẢN
               </h4>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 2xl:gap-x-8 gap-y-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <label htmlFor="fullName" className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
                   Họ và tên hội viên <span className="text-[#EE0033]">*</span>
@@ -288,17 +315,34 @@ export function CreateMemberForm() {
                   placeholder="Chọn ngày sinh"
                 />
               </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <label htmlFor="nationalId" className="text-[13px] font-medium text-[#202939]">
+                  Số CCCD/CMND
+                </label>
+                <div className="h-[42px] px-3.5 py-2 border border-slate-200 bg-slate-50 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                  <input
+                    id="nationalId"
+                    name="nationalId"
+                    type="text"
+                    value={formData.nationalId || ''}
+                    onChange={(e) => changeField('nationalId', e.target.value)}
+                    placeholder="Nhập số CCCD/CMND"
+                    className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
           <div className="bg-white">
-            <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
+            <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-2 sm:mr-5">
               <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN LIÊN LẠC
               </h4>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 2xl:gap-x-8 gap-y-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <label htmlFor="phoneNumber" className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
                   Số điện thoại <span className="text-[#EE0033]">*</span>
@@ -356,6 +400,34 @@ export function CreateMemberForm() {
               </div>
 
               <div className="flex flex-col gap-1.5 min-w-0">
+                <label htmlFor="province" className="text-[13px] font-medium text-[#202939]">
+                  Tỉnh/Thành phố
+                </label>
+                <ProvinceCombobox
+                  id="province"
+                  value={formData.province || ''}
+                  onChange={(val) => {
+                    changeField('province', val);
+                    if (val !== formData.province) {
+                      changeField('ward', '');
+                    }
+                  }}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <label htmlFor="ward" className="text-[13px] font-medium text-[#202939]">
+                  Phường/Xã
+                </label>
+                <WardCombobox
+                  id="ward"
+                  province={formData.province || ''}
+                  value={formData.ward || ''}
+                  onChange={(val) => changeField('ward', val)}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0">
                 <label htmlFor="address" className="text-[13px] font-medium text-[#202939]">
                   Địa chỉ
                 </label>
@@ -371,17 +443,74 @@ export function CreateMemberForm() {
                   />
                 </div>
               </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <label className="text-[13px] font-medium text-[#202939]">Nguồn khách hàng</label>
+                <Select
+                  value={formData.customerSource || ''}
+                  onValueChange={(val) => changeField('customerSource', val)}
+                >
+                  <SelectTrigger className="h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                    <SelectValue placeholder="Chọn nguồn..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CUSTOMER_SOURCE_OPTIONS.map((src) => (
+                      <SelectItem key={src.value} value={src.value}>
+                        {src.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <label className="text-[13px] font-medium text-[#202939]">Nhân viên phụ trách</label>
+                <Select
+                  value={formData.assignedEmployeeId || ''}
+                  onValueChange={(val) => changeField('assignedEmployeeId', val)}
+                >
+                  <SelectTrigger className="h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                    <SelectValue placeholder="Chọn nhân viên phụ trách" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {activeEmployees.map((emp) => (
+                      <SelectItem key={emp.id} value={emp.id}>
+                        {emp.fullName} ({emp.employeeCode})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <label className="text-[13px] font-medium text-[#202939]">Người giới thiệu</label>
+                <Select
+                  value={formData.referredByMemberId || ''}
+                  onValueChange={(val) => changeField('referredByMemberId', val)}
+                >
+                  <SelectTrigger className="h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                    <SelectValue placeholder="Chọn hội viên giới thiệu..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {referrerMembers.map((m) => (
+                      <SelectItem key={m.id} value={m.id}>
+                        {m.fullName} ({m.memberCode})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
 
           <div className="bg-white">
-            <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
+            <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-2 sm:mr-5">
               <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN KHẨN CẤP &amp; SỨC KHỎE
               </h4>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 2xl:gap-x-8 gap-y-5">
+            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <label htmlFor="emergencyContactName" className="text-[13px] font-medium text-[#202939]">
                   Người liên hệ khẩn cấp
@@ -425,6 +554,23 @@ export function CreateMemberForm() {
                     {errors.emergencyContactPhone}
                   </p>
                 )}
+              </div>
+
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <label htmlFor="emergencyContactRelation" className="text-[13px] font-medium text-[#202939]">
+                  Quan hệ với hội viên
+                </label>
+                <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                  <input
+                    id="emergencyContactRelation"
+                    name="emergencyContactRelation"
+                    type="text"
+                    value={formData.emergencyContactRelation || ''}
+                    onChange={(e) => changeField('emergencyContactRelation', e.target.value)}
+                    placeholder="VD: Vợ/Chồng, Anh/Em..."
+                    className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  />
+                </div>
               </div>
 
               <div className="flex flex-col gap-1.5 min-w-0">
