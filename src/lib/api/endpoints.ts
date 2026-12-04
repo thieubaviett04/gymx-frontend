@@ -249,10 +249,14 @@ export const ENDPOINTS = {
   },
 
   pos: {
-    checkout:    `${V1}/admin/pos/checkout`,
-    catalog:     `${V1}/admin/pos/catalog`,
-    tickets:     `${V1}/admin/pos/tickets`,
-    useTicket:   (id: string) => `${V1}/admin/pos/tickets/${id}/use`,
+    checkout:     `${V1}/admin/pos/checkout`,
+    catalog:      `${V1}/admin/pos/catalog`,
+    tickets:      `${V1}/admin/pos/tickets`,
+    ticketById:   (id: string) => `${V1}/admin/pos/tickets/${id}`,
+    useTicket:    (id: string) => `${V1}/admin/pos/tickets/${id}/use`,
+    cancelTicket: (id: string) => `${V1}/admin/pos/tickets/${id}/cancel`,
+    payTicket:    (id: string) => `${V1}/admin/pos/tickets/${id}/pay`,
+    deleteTicket: (id: string) => `${V1}/admin/pos/tickets/${id}`,
   },
 
   payments: {

@@ -31,7 +31,7 @@ interface ReceptionistSidebarProps {
 const navItems = [
   { label: 'Tổng quan', href: '/receptionist', icon: LayoutDashboard },
   { label: 'Check-in hội viên', href: '/receptionist/check-in', icon: CheckSquare },
-  { label: 'Quầy POS', href: '/receptionist/pos', icon: ShoppingBag },
+  { label: 'Bán vé lẻ', href: '/receptionist/pos', icon: ShoppingBag },
   { label: 'Danh sách hội viên', href: '/receptionist/members', icon: Users },
   { label: 'Đăng ký gói tập', href: '/receptionist/register-package', icon: CreditCard },
   { label: 'Quản lý hợp đồng', href: '/receptionist/contracts', icon: FileCheck },
