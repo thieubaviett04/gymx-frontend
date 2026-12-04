@@ -51,7 +51,7 @@ export function ContractOperationShell({
             onClick={onSubmit}
             disabled={isSubmitting}
             className={cn(
-              'flex-1 sm:flex-none h-[38px] px-5 rounded-[8px] text-white text-[13px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs',
+              'flex-1 sm:flex-none h-[38px] px-5 rounded-[8px] text-white text-[13px] font-normal flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs',
               submitVariant === 'danger'
                 ? 'bg-[#DC2626] hover:bg-[#B91C1C]'
                 : 'bg-[#064343] hover:bg-[#053737]'

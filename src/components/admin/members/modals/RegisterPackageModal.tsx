@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Loader2,
   Banknote,
-  QrCode,
   CreditCard,
   ChevronRight,
   ChevronLeft,
@@ -16,14 +15,13 @@ import {
   Copy,
   Sparkles,
   AlertCircle,
-  AlertTriangle,
-  Receipt,
   Search,
 } from 'lucide-react';
-import { adminMemberService, packageService, paymentService } from '@/lib/api';
+import { Link } from '@/i18n/routing';
+import { adminMemberService, adminMemberPackageService, packageService, paymentService } from '@/lib/api';
 import { GatewayPaymentPanel } from '@/components/shared';
-import { DatePicker } from '@/components/ui';
-import { formatPaymentMethodLabel } from '@/lib/payments';
+import { DatePicker, VietQRIcon } from '@/components/ui';
+import { formatPaymentMethodLabel, showFlashToast } from '@/lib/payments';
 import { formatSalaryNumber, formatDate } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type { PackageSummary } from '@/types/package';
@@ -86,6 +84,7 @@ export function RegisterPackageModal({
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
+  const [createdPendingPackageId, setCreatedPendingPackageId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState('');
@@ -349,6 +348,7 @@ export function RegisterPackageModal({
     const finalInv = payload.invoiceNumber || pendingPayment?.invoiceNumber || invoiceNumber;
     setInvoiceNumber(finalInv);
     setPendingPayment(null);
+    setCreatedPendingPackageId(null);
 
     queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
     queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
@@ -370,6 +370,18 @@ export function RegisterPackageModal({
       } catch {}
     }
     setStep(3);
+    showFlashToast('success', 'Thanh toán VietQR thành công! Gói tập đã được kích hoạt.');
+  };
+
+  const handleCloseDeferredPayment = () => {
+    setPendingPayment(null);
+    queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
+    queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
+    queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+    showFlashToast('success', 'Hợp đồng đã được lưu ở trạng thái Chờ thanh toán.');
+    onSuccess?.();
+    onClose();
   };
 
   const handleGatewayCancelled = (payload?: Partial<PaymentNotificationPayload>) => {
@@ -385,7 +397,11 @@ export function RegisterPackageModal({
       } catch {}
     }
     const isExp = payload?.status === 'EXPIRED';
-    setErrorMessage(isExp ? 'Mã QR thanh toán đã hết hạn.' : 'Giao dịch thanh toán đã bị hủy.');
+    const msg = isExp
+      ? 'Mã QR thanh toán đã hết hạn. Vui lòng tạo mã mới hoặc đổi phương thức.'
+      : 'Giao dịch QR chưa hoàn tất. Bạn có thể tạo mã mới hoặc đổi phương thức.';
+    setErrorMessage(msg);
+    showFlashToast('error', msg);
   };
 
   const handleConfirmPayment = async () => {
@@ -409,15 +425,25 @@ export function RegisterPackageModal({
     };
 
     try {
-      const res = await adminMemberService.registerPackage(memberId, payload);
+      const res = createdPendingPackageId
+        ? await adminMemberPackageService.payPackage(memberId, createdPendingPackageId, {
+            amount: selectedPackage.price,
+            paymentMethod,
+          })
+        : await adminMemberService.registerPackage(memberId, payload);
       const created = res?.data;
 
       if (created?.paymentInfo) {
+        if (created.id) {
+          setCreatedPendingPackageId(created.id);
+        }
         setInvoiceNumber(created.paymentInfo.invoiceNumber || '');
         setPendingPayment(created.paymentInfo);
         broadcastPaymentPending('VIETQR', '', created.paymentInfo);
         return;
       }
+
+      setCreatedPendingPackageId(null);
 
       const generatedInv = `INV-${Date.now().toString().slice(-8)}`;
       setInvoiceNumber(generatedInv);
@@ -440,8 +466,11 @@ export function RegisterPackageModal({
         } catch {}
       }
       setStep(3);
+      showFlashToast('success', 'Đăng ký và thanh toán gói tập thành công!');
     } catch (err: unknown) {
-      setErrorMessage(getErrorMessage(err) || 'Có lỗi xảy ra khi đăng ký gói tập.');
+      const msg = getErrorMessage(err) || 'Có lỗi xảy ra khi đăng ký gói tập.';
+      setErrorMessage(msg);
+      showFlashToast('error', msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -691,13 +720,18 @@ export function RegisterPackageModal({
               </div>
 
               {duplicateActivePackage && (
-                <div className="p-3.5 rounded-[10px] bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-amber-800">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-                  <p className="text-[12.5px] leading-relaxed">
-                    Hội viên đang có gói <strong>{duplicateActivePackage.packageName}</strong> còn hiệu lực đến{' '}
-                    <strong>{formatDate(duplicateActivePackage.endDate)}</strong>. Nếu muốn cộng nối tiếp thời hạn, hãy dùng chức năng <strong>Gia hạn</strong> ở bảng gói tập.
-                  </p>
-                </div>
+                <p className="text-[12.5px] leading-relaxed text-[#064343]">
+                  Hội viên đang có gói <strong>{duplicateActivePackage.packageName}</strong> còn hiệu lực đến{' '}
+                  <strong>{formatDate(duplicateActivePackage.endDate)}</strong>. Nếu muốn cộng nối tiếp thời hạn, vui lòng{' '}
+                  <Link
+                    href={`/admin/renewals?memberId=${memberId}&packageId=${duplicateActivePackage.id}`}
+                    onClick={onClose}
+                    className="font-semibold text-[#064343] underline underline-offset-2 hover:text-[#053737]"
+                  >
+                    Gia hạn
+                  </Link>
+                  .
+                </p>
               )}
 
               <div className="space-y-3">
@@ -792,7 +826,11 @@ export function RegisterPackageModal({
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      <QrCode className="w-4 h-4 shrink-0" />
+                      <VietQRIcon
+                        className={`w-4 h-4 shrink-0 ${
+                          paymentMethod === 'VIETQR' ? 'text-white' : 'text-[#064343]'
+                        }`}
+                      />
                       <span>Chuyển khoản VietQR</span>
                     </button>
 
@@ -996,14 +1034,14 @@ export function RegisterPackageModal({
                   onClick={onClose}
                   className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  Hủy
+                  Đóng
                 </button>
 
                 <button
                   type="button"
                   onClick={handleGoToStep2}
                   disabled={!selectedPackage}
-                  className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   <span>Tiếp tục thanh toán</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1014,13 +1052,22 @@ export function RegisterPackageModal({
 
           {step === 2 && (
             pendingPayment ? (
-              <p className="text-[12.5px] text-[#64748B] mx-auto">
-                Đang chờ xác nhận thanh toán cho đơn{' '}
-                <span className="font-mono font-semibold text-[#064343]">
-                  #{pendingPayment.orderCode}
-                </span>
-                .
-              </p>
+              <div className="flex items-center justify-end gap-3 w-full">
+                <button
+                  type="button"
+                  onClick={handleCloseDeferredPayment}
+                  className="h-[40px] px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Đóng chờ thanh toán
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleGatewayCancelled()}
+                  className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[8px] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Đổi phương thức
+                </button>
+              </div>
             ) : (
               <>
                 <button
@@ -1037,7 +1084,7 @@ export function RegisterPackageModal({
                   type="button"
                   onClick={handleConfirmPayment}
                   disabled={isSubmitting}
-                  className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
+                  className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
@@ -1046,7 +1093,7 @@ export function RegisterPackageModal({
                     </>
                   ) : (
                     <>
-                      <Receipt className="w-4 h-4" />
+                      <VietQRIcon className="w-4 h-4 text-white" />
                       <span>
                         {paymentMethod === 'VIETQR'
                           ? 'Tạo giao dịch QR'
@@ -1073,7 +1120,7 @@ export function RegisterPackageModal({
               <button
                 type="button"
                 onClick={handleFinish}
-                className="h-[40px] px-7 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs cursor-pointer"
+                className="h-[40px] px-7 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs cursor-pointer"
               >
                 <Check className="w-4 h-4 stroke-[3]" />
                 <span>Hoàn tất</span>

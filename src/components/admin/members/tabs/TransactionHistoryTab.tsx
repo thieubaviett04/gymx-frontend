@@ -70,7 +70,7 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
 
   if (!isLoading && transactions.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex-1 flex flex-col gap-4">
         <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
           <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             LỊCH SỬ HÓA ĐƠN &amp; GIAO DỊCH
@@ -79,10 +79,12 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
             Tổng cộng <span className="font-semibold text-[#064343]">{total}</span> giao dịch
           </div>
         </div>
-        <TicketEmptyState
-          title="Chưa có hóa đơn giao dịch"
-          subtitle="Lịch sử hóa đơn thanh toán của hội viên sẽ hiển thị tại đây."
-        />
+        <div className="flex-1 flex flex-col items-center justify-center">
+          <TicketEmptyState
+            title="Chưa có hóa đơn giao dịch"
+            subtitle="Lịch sử hóa đơn thanh toán của hội viên sẽ hiển thị tại đây."
+          />
+        </div>
       </div>
     );
   }
@@ -158,7 +160,7 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex-1 flex flex-col gap-4">
       <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
         <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
           LỊCH SỬ HÓA ĐƠN &amp; GIAO DỊCH
@@ -168,27 +170,31 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
         </div>
       </div>
 
-      <DataTable
-        columns={columns}
-        data={transactions}
-        isLoading={isLoading}
-        keyExtractor={(tx) => tx.id}
-        skeletonRowCount={5}
-      />
+      <div className="flex-1 flex flex-col">
+        <DataTable
+          columns={columns}
+          data={transactions}
+          isLoading={isLoading}
+          keyExtractor={(tx) => tx.id}
+          skeletonRowCount={5}
+        />
+      </div>
 
-      <MemberPagination
-        pageIndex={page}
-        pageSize={pageSize}
-        totalCount={total}
-        totalPages={Math.max(1, totalPages)}
-        hasPreviousPage={page > 1}
-        hasNextPage={page < totalPages}
-        onPageChange={(nextPage) => setPage(nextPage)}
-        onPageSizeChange={(nextSize) => {
-          setPageSize(nextSize);
-          setPage(1);
-        }}
-      />
+      <div className="mt-auto pt-2">
+        <MemberPagination
+          pageIndex={page}
+          pageSize={pageSize}
+          totalCount={total}
+          totalPages={Math.max(1, totalPages)}
+          hasPreviousPage={page > 1}
+          hasNextPage={page < totalPages}
+          onPageChange={(nextPage) => setPage(nextPage)}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
+      </div>
     </div>
   );
 }

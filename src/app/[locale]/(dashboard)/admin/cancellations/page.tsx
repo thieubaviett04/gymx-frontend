@@ -53,6 +53,7 @@ export default function CancellationsPage() {
       setSelectedTicketId(null);
       await queryClient.invalidateQueries({ queryKey: ['cancellation-tickets'] });
       await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail'] });
       await queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
     } catch (error) {
       setToastMessage({
@@ -72,6 +73,7 @@ export default function CancellationsPage() {
       setSelectedTicketId(null);
       await queryClient.invalidateQueries({ queryKey: ['cancellation-tickets'] });
       await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail'] });
       await queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
     } catch (error) {
       setToastMessage({

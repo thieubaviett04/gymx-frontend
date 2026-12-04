@@ -7,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Plus } from 'lucide-react';
 import { adminMemberService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
-import { Alert, Badge, DataTable, type ColumnDef } from '@/components/ui';
+import { Alert, Badge, DataTable, Skeleton, type ColumnDef } from '@/components/ui';
 import { EditPencilIcon, FolderOpenIcon } from '@/components/ui/icons';
 import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
@@ -435,9 +435,30 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
 
   if (isLoading) {
     return (
-      <div className="w-full bg-white rounded-[12px] p-8 border border-[#E2E8F0] shadow-xs flex flex-col items-center justify-center min-h-[460px] gap-4">
-        <Loader2 className="w-8 h-8 animate-spin text-[#064343]" />
-        <p className="text-[14px] text-[#64748B]">Đang tải thông tin chi tiết hội viên...</p>
+      <div className="w-full bg-white rounded-[12px] p-6 sm:p-8 border border-[#E2E8F0] shadow-xs min-h-[58vh] space-y-6">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-7 w-44" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-9 w-24" />
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} className="h-9 w-28 rounded-[8px]" />
+          ))}
+        </div>
+        <div className="space-y-4 pt-2">
+          <Skeleton className="h-4 w-40" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-[44px] w-full rounded-[8px]" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -467,7 +488,11 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         </div>
       )}
 
-      <div className="relative w-full min-h-[50vh] bg-white rounded-[12px] px-5 sm:px-6 lg:px-8 pt-5 pb-12 sm:pb-16 lg:pb-20 border border-[#E2E8F0] shadow-xs overflow-visible flex flex-col">
+      <div
+        className={`relative w-full min-h-[58vh] bg-white rounded-[12px] px-5 sm:px-6 lg:px-8 pt-5 border border-[#E2E8F0] shadow-xs overflow-visible flex flex-col ${
+          activeTab === 'overview' ? 'pb-12 sm:pb-16 lg:pb-20' : 'pb-6'
+        }`}
+      >
         <div className="absolute left-0 top-6 w-[4px] h-6 bg-[#064343] rounded-none" />
 
         <div className="flex items-center">
@@ -579,7 +604,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         )}
 
         {activeTab === 'packages' && (
-          <div className="space-y-4">
+          <div className="flex-1 flex flex-col space-y-4">
             <div className="border-b border-[#F1F5F9] pb-2.5">
               <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 DANH SÁCH HỢP ĐỒNG GÓI TẬP
@@ -605,7 +630,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         )}
 
         {activeTab === 'checkins' && (
-          <div className="space-y-4">
+          <div className="flex-1 flex flex-col space-y-4">
             <div className="border-b border-[#F1F5F9] pb-2.5">
               <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 LỊCH SỬ ĐI TẬP &amp; CHECK-IN
@@ -618,14 +643,14 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         {activeTab === 'transactions' && <TransactionHistoryTab memberId={member.id} />}
 
         {activeTab === 'biometrics' && (
-          <div className="space-y-6">
+          <div className="flex-1 flex flex-col space-y-6">
             <div className="border-b border-[#F1F5F9] pb-2.5">
               <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 SINH TRẮC HỌC &amp; ĐỊNH DANH TRUY CẬP
               </h4>
             </div>
             {!hasFaceEnrolled && !isFaceLoading ? (
-              <div className="flex flex-col items-center">
+              <div className="flex-1 flex flex-col items-center justify-center">
                 <TicketEmptyState
                   title="Chưa có dữ liệu sinh trắc học"
                   subtitle="Hội viên chưa đăng ký khuôn mặt để check-in tự động."
@@ -729,16 +754,18 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         )}
 
         {activeTab === 'violations' && (
-          <div className="space-y-4">
+          <div className="flex-1 flex flex-col space-y-4">
             <div className="border-b border-[#F1F5F9] pb-2.5">
               <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 LỊCH SỬ VI PHẠM
               </h4>
             </div>
-            <TicketEmptyState
-              title="Chưa có ghi nhận vi phạm"
-              subtitle="Lịch sử vi phạm hoặc cảnh báo của hội viên sẽ hiển thị tại đây."
-            />
+            <div className="flex-1 flex flex-col items-center justify-center">
+              <TicketEmptyState
+                title="Chưa có ghi nhận vi phạm"
+                subtitle="Lịch sử vi phạm hoặc cảnh báo của hội viên sẽ hiển thị tại đây."
+              />
+            </div>
           </div>
         )}
       </div>

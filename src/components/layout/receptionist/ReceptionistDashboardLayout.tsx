@@ -4,6 +4,7 @@ import React from 'react';
 import { useUiStore } from '@/lib/store/uiStore';
 import ReceptionistSidebar from './ReceptionistSidebar';
 import ReceptionistHeader from './ReceptionistHeader';
+import { AdminPaymentNotificationListener } from '@/components/shared/AdminPaymentNotificationListener';
 
 interface ReceptionistDashboardLayoutProps {
   children: React.ReactNode;
@@ -20,6 +21,7 @@ export function ReceptionistDashboardLayout({
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] flex text-[#101828]">
+      <AdminPaymentNotificationListener />
       <ReceptionistSidebar
         isOpen={isMobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}

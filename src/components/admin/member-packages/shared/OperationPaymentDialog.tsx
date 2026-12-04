@@ -12,6 +12,7 @@ import {
   VietQRIcon,
 } from '@/components/ui';
 import { GatewayPaymentPanel } from '@/components/shared/GatewayPaymentPanel';
+import { showFlashToast } from '@/lib/payments';
 import { formatSalaryNumber } from '@/lib/utils/formatters';
 import { cn } from '@/lib/utils';
 
@@ -29,6 +30,8 @@ interface OperationPaymentDialogProps {
   summaryItems: OperationSummaryItem[];
   totalAmount: number;
   isSubmitting?: boolean;
+  initialStep?: 'summary' | 'payment';
+  initialMethod?: 'CASH' | 'VIETQR' | '';
   paymentData?:
     | React.ComponentProps<typeof GatewayPaymentPanel>['paymentInfo']
     | {
@@ -41,6 +44,8 @@ interface OperationPaymentDialogProps {
     | null;
   onConfirm: (paymentMethod: 'CASH' | 'VIETQR', paidAmount?: number) => Promise<void> | void;
   onPaymentSuccess?: () => void;
+  onDeferClose?: () => void;
+  onResetPaymentData?: () => void;
 }
 
 export function OperationPaymentDialog({
@@ -51,25 +56,40 @@ export function OperationPaymentDialog({
   summaryItems,
   totalAmount,
   isSubmitting = false,
+  initialStep = 'summary',
+  initialMethod = '',
   paymentData,
   onConfirm,
   onPaymentSuccess,
+  onDeferClose,
+  onResetPaymentData,
 }: OperationPaymentDialogProps) {
-  const [step, setStep] = useState<'summary' | 'payment'>('summary');
-  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'VIETQR' | ''>('');
+  const [step, setStep] = useState<'summary' | 'payment'>(initialStep);
+  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'VIETQR' | ''>(initialMethod);
   const [cashGiven, setCashGiven] = useState<number | ''>('');
   const [cashError, setCashError] = useState<string | null>(null);
   const [methodError, setMethodError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setStep('summary');
-      setPaymentMethod('');
+      setStep(initialStep);
+      setPaymentMethod(initialMethod);
       setCashGiven(totalAmount > 0 ? totalAmount : '');
       setCashError(null);
       setMethodError(null);
     }
-  }, [open, totalAmount]);
+  }, [open, totalAmount, initialStep, initialMethod]);
+
+  const isQrView = step === 'payment' && Boolean(paymentData) && paymentMethod === 'VIETQR';
+
+  const handleCloseDialog = () => {
+    if (isSubmitting) return;
+    if (isQrView && onDeferClose) {
+      onDeferClose();
+      return;
+    }
+    onOpenChange(false);
+  };
 
   useEffect(() => {
     if (paymentData && paymentMethod === 'VIETQR' && totalAmount > 0) {
@@ -121,11 +141,11 @@ export function OperationPaymentDialog({
   return (
     <Dialog
       isOpen={open}
-      onClose={() => !isSubmitting && onOpenChange(false)}
-      size="lg"
+      onClose={handleCloseDialog}
+      size="xl"
       showCloseButton={false}
       className={cn(
-        'max-w-[620px] w-full max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white',
+        'max-w-[680px] w-full max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[12px] bg-white',
         step === 'payment' && !paymentData && paymentMethod !== 'CASH' && 'min-h-[380px]'
       )}
     >
@@ -140,7 +160,7 @@ export function OperationPaymentDialog({
             </div>
             <button
               type="button"
-              onClick={() => onOpenChange(false)}
+              onClick={handleCloseDialog}
               disabled={isSubmitting}
               className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
               aria-label="Đóng"
@@ -167,31 +187,35 @@ export function OperationPaymentDialog({
             </div>
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
+          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+            <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
               <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
               <span className="text-[16px] font-semibold text-[#064343] leading-none">
                 {`${formatSalaryNumber(totalAmount)} ₫`}
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() => onOpenChange(false)}
+                onClick={handleCloseDialog}
                 disabled={isSubmitting}
-                className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
+                className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
               >
-                Hủy
+                Đóng
               </button>
 
               <button
                 type="button"
                 onClick={handlePrimaryAction}
                 disabled={isSubmitting}
-                className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98] disabled:opacity-50"
+                className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] disabled:opacity-50"
               >
-                {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                ) : totalAmount > 0 ? (
+                  <VietQRIcon className="w-4 h-4 text-white" />
+                ) : null}
                 <span>{totalAmount <= 0 ? 'Xác nhận hoàn tất' : 'Thanh toán'}</span>
               </button>
             </div>
@@ -210,7 +234,7 @@ export function OperationPaymentDialog({
             </div>
             <button
               type="button"
-              onClick={() => onOpenChange(false)}
+              onClick={handleCloseDialog}
               disabled={isSubmitting}
               className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
               aria-label="Đóng"
@@ -234,7 +258,17 @@ export function OperationPaymentDialog({
                   onPaymentSuccess?.();
                   onOpenChange(false);
                 }}
-                onCancelled={() => setStep('summary')}
+                onCancelled={(payload) => {
+                  const isExp = payload?.status === 'EXPIRED';
+                  showFlashToast(
+                    'error',
+                    isExp
+                      ? 'Mã QR đã hết hạn. Vui lòng tạo mã mới hoặc đổi phương thức.'
+                      : 'Giao dịch QR chưa hoàn tất. Bạn có thể tạo mã mới hoặc đổi phương thức.'
+                  );
+                  onResetPaymentData?.();
+                  setStep(initialStep === 'payment' ? 'payment' : 'payment');
+                }}
               />
             ) : (
               <>
@@ -371,35 +405,63 @@ export function OperationPaymentDialog({
             )}
           </div>
 
-          {!(paymentData && paymentMethod === 'VIETQR') && (
-            <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2">
+          {paymentData && paymentMethod === 'VIETQR' ? (
+            <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
+                <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
+                <span className="text-[16px] font-semibold text-[#064343] leading-none">
+                  {`${formatSalaryNumber(totalAmount)} ₫`}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCloseDialog}
+                  className="h-[40px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                >
+                  Đóng chờ thanh toán
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetPaymentData?.();
+                    setStep('payment');
+                  }}
+                  className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                >
+                  Đổi phương thức
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
                 <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
                 <span className="text-[16px] font-semibold text-[#064343] leading-none">
                   {`${formatSalaryNumber(totalAmount)} ₫`}
                 </span>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setStep('summary')}
+                  onClick={() => (initialStep === 'payment' ? handleCloseDialog() : setStep('summary'))}
                   disabled={isSubmitting}
-                  className="h-[40px] px-5 min-w-[90px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
+                  className="h-[40px] px-4 min-w-[90px] bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
                 >
-                  Quay lại
+                  {initialStep === 'payment' ? 'Đóng chờ thanh toán' : 'Quay lại'}
                 </button>
 
                 <button
                   type="button"
                   onClick={handlePrimaryAction}
                   disabled={isSubmitting || !paymentMethod}
-                  className="h-[40px] px-5 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+                  className="h-[40px] px-5 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] disabled:opacity-50"
                 >
                   {isSubmitting ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
                   ) : (
-                    <Banknote className="w-4 h-4" />
+                    <VietQRIcon className="w-4 h-4 text-white" />
                   )}
                   <span>Thanh toán</span>
                 </button>

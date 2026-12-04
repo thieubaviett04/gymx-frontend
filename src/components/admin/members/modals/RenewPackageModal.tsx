@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Loader2,
   Banknote,
-  QrCode,
   Calendar,
   ChevronRight,
   ChevronLeft,
@@ -16,12 +15,12 @@ import {
   Sparkles,
   AlertCircle,
   CreditCard,
-  Receipt,
   RefreshCw,
 } from 'lucide-react';
 import { paymentService } from '@/lib/api';
 import { GatewayPaymentPanel } from '@/components/shared';
-import { formatPaymentMethodLabel } from '@/lib/payments';
+import { VietQRIcon } from '@/components/ui';
+import { formatPaymentMethodLabel, showFlashToast } from '@/lib/payments';
 import { formatSalaryNumber, formatDate } from '@/lib/utils';
 import type { MemberPackageDetail, RenewPackageRequest } from '@/types/member';
 import type {
@@ -277,6 +276,14 @@ export function RenewPackageModal({
 
     onPaymentSuccess?.();
     setStep(3);
+    showFlashToast('success', 'Thanh toán VietQR gia hạn gói tập thành công!');
+  };
+
+  const handleCloseDeferredPayment = () => {
+    setPendingPayment(null);
+    showFlashToast('success', 'Phiếu gia hạn đã được lưu ở trạng thái Chờ thanh toán.');
+    onPaymentSuccess?.();
+    onClose();
   };
 
   const handleGatewayCancelled = (payload?: Partial<PaymentNotificationPayload>) => {
@@ -291,7 +298,11 @@ export function RenewPackageModal({
       } catch {}
     }
     const isExp = payload?.status === 'EXPIRED';
-    setErrorMessage(isExp ? 'Mã QR thanh toán đã hết hạn.' : 'Giao dịch thanh toán đã bị hủy.');
+    const msg = isExp
+      ? 'Mã QR thanh toán đã hết hạn. Vui lòng tạo mã mới hoặc đổi phương thức.'
+      : 'Giao dịch QR chưa hoàn tất. Bạn có thể tạo mã mới hoặc đổi phương thức.';
+    setErrorMessage(msg);
+    showFlashToast('error', msg);
   };
 
   const handleConfirmSubmit = async () => {
@@ -340,9 +351,11 @@ export function RenewPackageModal({
         } catch {}
       }
       setStep(3);
+      showFlashToast('success', 'Gia hạn và thanh toán gói tập thành công!');
     } catch (err: any) {
       const msg = err?.response?.data?.message || err?.message || 'Có lỗi xảy ra khi gia hạn gói tập.';
       setErrorMessage(msg);
+      showFlashToast('error', msg);
     }
   };
 
@@ -604,7 +617,11 @@ export function RenewPackageModal({
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      <QrCode className="w-4 h-4 shrink-0" />
+                      <VietQRIcon
+                        className={`w-4 h-4 shrink-0 ${
+                          paymentMethod === 'VIETQR' ? 'text-white' : 'text-[#064343]'
+                        }`}
+                      />
                       <span>Chuyển khoản VietQR</span>
                     </button>
 
@@ -790,13 +807,13 @@ export function RenewPackageModal({
                 onClick={onClose}
                 className="h-[40px] px-5 border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-white transition-colors"
               >
-                Hủy
+                Đóng
               </button>
 
               <button
                 type="button"
                 onClick={handleGoToStep2}
-                className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs"
+                className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs"
               >
                 <span>Tiếp tục thanh toán</span>
                 <ChevronRight className="w-4 h-4" />
@@ -806,13 +823,22 @@ export function RenewPackageModal({
 
           {step === 2 && (
             pendingPayment ? (
-              <p className="text-[12.5px] text-[#64748B] mx-auto">
-                Đang chờ xác nhận thanh toán cho đơn{' '}
-                <span className="font-mono font-semibold text-[#064343]">
-                  #{pendingPayment.orderCode}
-                </span>
-                .
-              </p>
+              <div className="flex items-center justify-end gap-3 w-full">
+                <button
+                  type="button"
+                  onClick={handleCloseDeferredPayment}
+                  className="h-[40px] px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Đóng chờ thanh toán
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleGatewayCancelled()}
+                  className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Đổi phương thức
+                </button>
+              </div>
             ) : (
               <>
                 <button
@@ -829,7 +855,7 @@ export function RenewPackageModal({
                   type="button"
                   onClick={handleConfirmSubmit}
                   disabled={isLoading}
-                  className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
+                  className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
                 >
                   {isLoading ? (
                     <>
@@ -838,7 +864,7 @@ export function RenewPackageModal({
                     </>
                   ) : (
                     <>
-                      <Receipt className="w-4 h-4" />
+                      <VietQRIcon className="w-4 h-4 text-white" />
                       <span>
                         {paymentMethod === 'VIETQR'
                           ? 'Tạo giao dịch QR'
@@ -865,7 +891,7 @@ export function RenewPackageModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[40px] px-7 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs"
+                className="h-[40px] px-7 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs"
               >
                 <Check className="w-4 h-4 stroke-[3]" />
                 <span>Hoàn tất</span>

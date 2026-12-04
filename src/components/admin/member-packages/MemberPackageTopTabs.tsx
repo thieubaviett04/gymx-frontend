@@ -54,10 +54,10 @@ export function MemberPackageTopTabs({
               type="button"
               onClick={() => onTabChange(tab.key)}
               className={cn(
-                'h-[44px] sm:h-[48px] px-4 sm:px-5 rounded-[8px] text-[13.5px] sm:text-[14px] font-medium leading-[20px] transition-all flex items-center justify-center gap-2 cursor-pointer select-none',
+                'h-[44px] sm:h-[48px] px-4 sm:px-5 rounded-[8px] text-[13.5px] sm:text-[14px] leading-[20px] transition-all flex items-center justify-center gap-2 cursor-pointer select-none',
                 isActive
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]'
-                  : 'bg-[#F8FAFC] text-[#202939] border border-[#E2E8F0] hover:bg-slate-100'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] font-normal'
+                  : 'bg-[#F8FAFC] text-[#202939] border border-[#E2E8F0] hover:bg-slate-100 font-medium'
               )}
             >
               {Icon && <Icon className="w-4 h-4 shrink-0" />}

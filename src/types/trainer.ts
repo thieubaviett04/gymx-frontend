@@ -27,6 +27,7 @@ export interface TrainerProfile {
   bio?: string;
   certifications: string[];
   yearsOfExperience: number;
+  pricePerSession?: number;
   rating: number;         // 0.0 – 5.0
   totalSessions: number;
   isAvailable: boolean;

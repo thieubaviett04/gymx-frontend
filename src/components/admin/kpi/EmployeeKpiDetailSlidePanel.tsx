@@ -337,7 +337,7 @@ export function EmployeeKpiDetailSlidePanel({
                 onClose();
                 router.push('/admin/payroll/rewards');
               }}
-              className="h-[40px] px-5 rounded-[10px] text-[13px] font-medium leading-[20px] text-white bg-[#064343] hover:bg-[#053737] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center gap-2"
+              className="h-[40px] px-5 rounded-[10px] text-[13px] font-normal leading-[20px] text-white bg-[#064343] hover:bg-[#053737] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center gap-2"
             >
               <RewardGiftIcon className="w-4 h-4 text-white" color="#FFFFFF" />
               <span>Thưởng KPI</span>

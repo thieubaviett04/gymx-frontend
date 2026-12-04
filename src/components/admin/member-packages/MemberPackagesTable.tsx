@@ -456,8 +456,8 @@ export function MemberPackagesTable({
     <div
       className={
         embedded
-          ? 'space-y-4'
-          : 'bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden'
+          ? 'flex-1 flex flex-col space-y-4'
+          : 'bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs min-h-[58vh] flex flex-col space-y-6 relative overflow-hidden'
       }
     >
       {!embedded && (
@@ -564,14 +564,16 @@ export function MemberPackagesTable({
 
       <div className="w-full flex-1 flex flex-col">
         {!isLoading && items.length === 0 ? (
-          <TicketEmptyState
-            title="Chưa có hợp đồng gói tập nào"
-            subtitle={
-              embedded
-                ? 'Hội viên chưa đăng ký hợp đồng gói tập nào.'
-                : 'Không tìm thấy hợp đồng gói tập nào phù hợp.'
-            }
-          />
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <TicketEmptyState
+              title="Chưa có hợp đồng gói tập nào"
+              subtitle={
+                embedded
+                  ? 'Hội viên chưa đăng ký hợp đồng gói tập nào.'
+                  : 'Không tìm thấy hợp đồng gói tập nào phù hợp.'
+              }
+            />
+          </div>
         ) : (
           <DataTable
             data={items}
@@ -586,19 +588,21 @@ export function MemberPackagesTable({
         )}
       </div>
 
-      <ViolationPagination
-        pageIndex={page}
-        pageSize={pageSize}
-        totalCount={totalCount}
-        totalPages={totalPages}
-        hasPreviousPage={page > 1}
-        hasNextPage={page < totalPages}
-        onPageChange={(p) => setPage(p)}
-        onPageSizeChange={(sz) => {
-          setPageSize(sz);
-          setPage(1);
-        }}
-      />
+      <div className="mt-auto pt-2">
+        <ViolationPagination
+          pageIndex={page}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          totalPages={totalPages}
+          hasPreviousPage={page > 1}
+          hasNextPage={page < totalPages}
+          onPageChange={(p) => setPage(p)}
+          onPageSizeChange={(sz) => {
+            setPageSize(sz);
+            setPage(1);
+          }}
+        />
+      </div>
     </div>
   );
 }

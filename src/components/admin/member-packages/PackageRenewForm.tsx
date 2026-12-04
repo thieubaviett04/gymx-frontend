@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import {
   Alert,
   Checkbox,
@@ -14,6 +15,7 @@ import {
   Switch,
 } from '@/components/ui';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { showFlashToast } from '@/lib/payments';
 import { formatDate, formatSalaryNumber, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { MEMBER_PACKAGE_STATUS_LABELS, type RenewPackageRequest } from '@/types/member';
@@ -25,6 +27,7 @@ import { OperationPaymentDialog, type OperationSummaryItem } from './shared/Oper
 
 interface PackageRenewFormProps {
   onSuccess?: () => void;
+  onPendingPaymentClose?: () => void;
   preselectedMemberId?: string;
   preselectedPackageId?: string;
 }
@@ -52,10 +55,11 @@ function addCalendarMonthsAndDays(baseDateStr: string, months: number, days: num
 
 export function PackageRenewForm({
   onSuccess,
+  onPendingPaymentClose,
   preselectedPackageId,
 }: PackageRenewFormProps) {
   const queryClient = useQueryClient();
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
 
   const [selectedContract, setSelectedContract] = useState<AdminMemberPackageSummaryDto | null>(null);
   const [activateImmediately, setActivateImmediately] = useState<boolean>(true);
@@ -77,6 +81,7 @@ export function PackageRenewForm({
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [createdTicketId, setCreatedTicketId] = useState<string | null>(null);
   const [paymentData, setPaymentData] = useState<{
     qrCodeUrl?: string;
     paymentId?: string;
@@ -196,9 +201,13 @@ export function PackageRenewForm({
     }
     if (!extensionDate) {
       errors.extensionDate = 'Vui lòng chọn ngày gia hạn.';
+    } else if (extensionDate < todayStr) {
+      errors.extensionDate = 'Ngày gia hạn không được nhỏ hơn ngày hiện tại.';
     }
     if (!newStartDate) {
       errors.newStartDate = 'Vui lòng chọn ngày bắt đầu mới.';
+    } else if (newStartDate < todayStr) {
+      errors.newStartDate = 'Ngày bắt đầu mới không được nhỏ hơn ngày hiện tại.';
     }
     if (isSessionPackage) {
       if (additionalSessions <= 0) {
@@ -213,6 +222,7 @@ export function PackageRenewForm({
     }
     setFieldErrors({});
     setPaymentData(null);
+    setCreatedTicketId(null);
     setPaymentDialogOpen(true);
   };
 
@@ -220,30 +230,39 @@ export function PackageRenewForm({
     if (!selectedContract) return;
     setIsSubmitting(true);
     try {
-      const payload: RenewPackageRequest = {
-        packageId: selectedContract.id,
-        renewalType,
-        extensionMonths: isSessionPackage ? undefined : (extensionMonths > 0 ? extensionMonths : undefined),
-        extensionDays: isSessionPackage
-          ? (extensionDays > 0 ? extensionDays : (additionalSessions > 0 ? additionalSessions : undefined))
-          : (extensionDays > 0 ? extensionDays : undefined),
-        additionalSessions: isSessionPackage ? (additionalSessions > 0 ? additionalSessions : undefined) : undefined,
-        extensionDate,
-        newEndDate,
-        ticketCode: ticketCode.trim() || undefined,
-        price: renewPrice,
-        discountAmount,
-        applyVat,
-        vatPercent: applyVat ? vatPercent : 0,
-        priceIncludesVat: applyVat ? priceIncludesVat : false,
-        activateImmediately,
-        paymentMethod,
-        paidAmount: paidAmount ?? totalAmount,
-        note: note.trim() || undefined,
-      };
+      let data: Record<string, unknown> | undefined;
+      if (createdTicketId) {
+        const payRes = await adminMemberPackageService.payRenewalTicket(createdTicketId, {
+          paymentMethod,
+          paidAmount: paidAmount ?? totalAmount,
+        });
+        data = ((payRes as unknown as Record<string, unknown>)?.data ?? payRes) as Record<string, unknown> | undefined;
+      } else {
+        const payload: RenewPackageRequest = {
+          packageId: selectedContract.id,
+          renewalType,
+          extensionMonths: isSessionPackage ? undefined : (extensionMonths > 0 ? extensionMonths : undefined),
+          extensionDays: isSessionPackage
+            ? (extensionDays > 0 ? extensionDays : (additionalSessions > 0 ? additionalSessions : undefined))
+            : (extensionDays > 0 ? extensionDays : undefined),
+          additionalSessions: isSessionPackage ? (additionalSessions > 0 ? additionalSessions : undefined) : undefined,
+          extensionDate,
+          newEndDate,
+          ticketCode: ticketCode.trim() || undefined,
+          price: renewPrice,
+          discountAmount,
+          applyVat,
+          vatPercent: applyVat ? vatPercent : 0,
+          priceIncludesVat: applyVat ? priceIncludesVat : false,
+          activateImmediately,
+          paymentMethod,
+          paidAmount: paidAmount ?? totalAmount,
+          note: note.trim() || undefined,
+        };
 
-      const res = await adminMemberPackageService.renewPackage(selectedContract.memberId, payload);
-      const data = ((res as unknown as Record<string, unknown>)?.data ?? res) as Record<string, unknown> | undefined;
+        const res = await adminMemberPackageService.renewPackage(selectedContract.memberId, payload);
+        data = ((res as unknown as Record<string, unknown>)?.data ?? res) as Record<string, unknown> | undefined;
+      }
       const gatewayInfo = (data?.paymentInfo as Record<string, unknown> | undefined) ?? data;
 
       if (
@@ -256,15 +275,20 @@ export function PackageRenewForm({
           gatewayInfo.paymentId ||
           gatewayInfo.orderCode)
       ) {
+        if (typeof data?.ticketId === 'string' && data.ticketId) {
+          setCreatedTicketId(data.ticketId);
+        }
         setPaymentData(gatewayInfo as typeof paymentData);
+        queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
         return;
       }
 
       setPaymentDialogOpen(false);
-      setToastMessage({
-        type: 'success',
-        text: `Đã tạo phiếu gia hạn cho hội viên ${selectedContract.memberName} thành công!`,
-      });
+      setCreatedTicketId(null);
+      const successMsg = `Đã tạo phiếu gia hạn cho hội viên ${selectedContract.memberName} thành công!`;
+      setToastMessage({ type: 'success', text: successMsg });
+      if (!onSuccess) showFlashToast('success', successMsg);
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
@@ -273,10 +297,9 @@ export function PackageRenewForm({
       handleReset();
       onSuccess?.();
     } catch (err) {
-      setToastMessage({
-        type: 'error',
-        text: getErrorMessage(err) || 'Không thể tạo phiếu gia hạn. Vui lòng thử lại.',
-      });
+      const errMsg = getErrorMessage(err) || 'Không thể tạo phiếu gia hạn. Vui lòng thử lại.';
+      setToastMessage({ type: 'error', text: errMsg });
+      showFlashToast('error', errMsg);
       setPaymentDialogOpen(false);
     } finally {
       setIsSubmitting(false);
@@ -378,7 +401,12 @@ export function PackageRenewForm({
                 <span>Kích hoạt ngay</span>
                 <Switch
                   checked={activateImmediately}
-                  onCheckedChange={setActivateImmediately}
+                  onCheckedChange={(checked) => {
+                    setActivateImmediately(checked);
+                    if (checked) {
+                      setExtensionDate(todayStr);
+                    }
+                  }}
                 />
               </label>
             </div>
@@ -391,9 +419,12 @@ export function PackageRenewForm({
                 <DatePicker
                   value={extensionDate}
                   onChange={(val) => {
-                    setExtensionDate(val || '');
+                    const nextDate = val && val >= todayStr ? val : todayStr;
+                    setExtensionDate(nextDate);
+                    setActivateImmediately(nextDate === todayStr);
                     setFieldErrors((prev) => ({ ...prev, extensionDate: undefined }));
                   }}
+                  disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
                   className="h-[42px]"
                 />
                 {fieldErrors.extensionDate && (
@@ -464,9 +495,11 @@ export function PackageRenewForm({
                 <DatePicker
                   value={newStartDate}
                   onChange={(val) => {
-                    setNewStartDate(val || '');
+                    const nextDate = val && val >= todayStr ? val : todayStr;
+                    setNewStartDate(nextDate);
                     setFieldErrors((prev) => ({ ...prev, newStartDate: undefined }));
                   }}
+                  disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
                   className={`h-[42px] ${fieldErrors.newStartDate ? 'border-[#E53E3E]' : ''}`}
                 />
                 {fieldErrors.newStartDate && (
@@ -594,7 +627,13 @@ export function PackageRenewForm({
 
       <OperationPaymentDialog
         open={paymentDialogOpen}
-        onOpenChange={setPaymentDialogOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setPaymentData(null);
+            setCreatedTicketId(null);
+          }
+          setPaymentDialogOpen(nextOpen);
+        }}
         title="Xác nhận & Thanh toán gia hạn"
         subtitle="Kiểm tra thông tin phiếu gia hạn trước khi hoàn tất"
         summaryItems={summaryItems}
@@ -602,18 +641,34 @@ export function PackageRenewForm({
         isSubmitting={isSubmitting}
         paymentData={paymentData}
         onConfirm={handleConfirmPayment}
+        onResetPaymentData={() => setPaymentData(null)}
         onPaymentSuccess={() => {
           setPaymentDialogOpen(false);
+          setPaymentData(null);
+          setCreatedTicketId(null);
           setToastMessage({
             type: 'success',
             text: `Đã thanh toán và kích hoạt phiếu gia hạn cho ${selectedContract?.memberName}!`,
           });
           queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+          queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
           queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
           handleReset();
           onSuccess?.();
+        }}
+        onDeferClose={() => {
+          setPaymentDialogOpen(false);
+          setPaymentData(null);
+          setCreatedTicketId(null);
+          queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+          queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+          handleReset();
+          onPendingPaymentClose?.();
         }}
       />
     </div>

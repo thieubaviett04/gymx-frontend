@@ -2,10 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import {
   Alert,
   Checkbox,
   DatePicker,
+  FigmaCalendarIcon,
   Select,
   SelectContent,
   SelectItem,
@@ -15,6 +17,7 @@ import {
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { showFlashToast } from '@/lib/payments';
 import { formatDate, formatSalaryNumber, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type { FreezePackageRequest } from '@/types/member';
@@ -26,6 +29,7 @@ import { OperationPaymentDialog, type OperationSummaryItem } from './shared/Oper
 
 interface PackageFreezeFormProps {
   onSuccess?: () => void;
+  onPendingPaymentClose?: () => void;
   preselectedMemberId?: string;
   preselectedPackageId?: string;
 }
@@ -59,6 +63,7 @@ function diffCalendarDays(startStr: string, months: number): number {
 
 export function PackageFreezeForm({
   onSuccess,
+  onPendingPaymentClose,
   preselectedPackageId,
 }: PackageFreezeFormProps) {
   const queryClient = useQueryClient();
@@ -84,6 +89,7 @@ export function PackageFreezeForm({
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [createdTicketId, setCreatedTicketId] = useState<string | null>(null);
   const [paymentData, setPaymentData] = useState<{
     qrCodeUrl?: string;
     paymentId?: string;
@@ -131,6 +137,12 @@ export function PackageFreezeForm({
       setSelectedContract(preselectedDetail.package);
     }
   }, [preselectedDetail]);
+
+  useEffect(() => {
+    if (freezeMonths > 0) {
+      setFreezeDays(diffCalendarDays(freezeStartDate, freezeMonths));
+    }
+  }, [freezeStartDate, freezeMonths]);
 
   useEffect(() => {
     setResumeDate(addDays(freezeStartDate, freezeDays));
@@ -198,6 +210,7 @@ export function PackageFreezeForm({
     }
     setFieldErrors({});
     setPaymentData(null);
+    setCreatedTicketId(null);
     setPaymentDialogOpen(true);
   };
 
@@ -205,29 +218,38 @@ export function PackageFreezeForm({
     if (!selectedContract) return;
     setIsSubmitting(true);
     try {
-      const payload: FreezePackageRequest = {
-        freezeStartDate,
-        freezeDays,
-        freezeMonths: freezeMonths > 0 ? freezeMonths : undefined,
-        resumeDate,
-        freezeFee,
-        applyVat: freezeFee > 0 ? applyVat : false,
-        vatPercent: freezeFee > 0 && applyVat ? vatPercent : 0,
-        priceIncludesVat: freezeFee > 0 && applyVat ? priceIncludesVat : false,
-        activateImmediately,
-        ticketCode: ticketCode.trim() || undefined,
-        paymentMethod: totalAmount > 0 ? paymentMethod : 'CASH',
-        paidAmount: totalAmount > 0 ? (paidAmount ?? totalAmount) : 0,
-        reason: reason.trim(),
-        note: note.trim() || undefined,
-      };
+      let data: Record<string, unknown> | undefined;
+      if (createdTicketId) {
+        const payRes = await adminMemberPackageService.payFreezeTicket(createdTicketId, {
+          paymentMethod,
+          paidAmount: paidAmount ?? totalAmount,
+        });
+        data = ((payRes as unknown as Record<string, unknown>)?.data ?? payRes) as Record<string, unknown> | undefined;
+      } else {
+        const payload: FreezePackageRequest = {
+          freezeStartDate,
+          freezeDays,
+          freezeMonths: freezeMonths > 0 ? freezeMonths : undefined,
+          resumeDate,
+          freezeFee,
+          applyVat: freezeFee > 0 ? applyVat : false,
+          vatPercent: freezeFee > 0 && applyVat ? vatPercent : 0,
+          priceIncludesVat: freezeFee > 0 && applyVat ? priceIncludesVat : false,
+          activateImmediately,
+          ticketCode: ticketCode.trim() || undefined,
+          paymentMethod: totalAmount > 0 ? paymentMethod : 'CASH',
+          paidAmount: totalAmount > 0 ? (paidAmount ?? totalAmount) : 0,
+          reason: reason.trim(),
+          note: note.trim() || undefined,
+        };
 
-      const res = await adminMemberPackageService.freezePackage(
-        selectedContract.memberId,
-        selectedContract.id,
-        payload
-      );
-      const data = ((res as unknown as Record<string, unknown>)?.data ?? res) as Record<string, unknown> | undefined;
+        const res = await adminMemberPackageService.freezePackage(
+          selectedContract.memberId,
+          selectedContract.id,
+          payload
+        );
+        data = ((res as unknown as Record<string, unknown>)?.data ?? res) as Record<string, unknown> | undefined;
+      }
       const gatewayInfo = (data?.paymentInfo as Record<string, unknown> | undefined) ?? data;
 
       if (
@@ -240,15 +262,20 @@ export function PackageFreezeForm({
           gatewayInfo.paymentId ||
           gatewayInfo.orderCode)
       ) {
+        if (typeof data?.ticketId === 'string' && data.ticketId) {
+          setCreatedTicketId(data.ticketId);
+        }
         setPaymentData(gatewayInfo as typeof paymentData);
+        queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
         return;
       }
 
       setPaymentDialogOpen(false);
-      setToastMessage({
-        type: 'success',
-        text: `Đã tạo phiếu bảo lưu cho hội viên ${selectedContract.memberName} thành công!`,
-      });
+      setCreatedTicketId(null);
+      const successMsg = `Đã tạo phiếu bảo lưu cho hội viên ${selectedContract.memberName} thành công!`;
+      setToastMessage({ type: 'success', text: successMsg });
+      if (!onSuccess) showFlashToast('success', successMsg);
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
@@ -258,10 +285,9 @@ export function PackageFreezeForm({
       handleReset();
       onSuccess?.();
     } catch (err) {
-      setToastMessage({
-        type: 'error',
-        text: getErrorMessage(err) || 'Không thể tạo phiếu bảo lưu. Vui lòng thử lại.',
-      });
+      const errMsg = getErrorMessage(err) || 'Không thể tạo phiếu bảo lưu. Vui lòng thử lại.';
+      setToastMessage({ type: 'error', text: errMsg });
+      showFlashToast('error', errMsg);
       setPaymentDialogOpen(false);
     } finally {
       setIsSubmitting(false);
@@ -272,7 +298,7 @@ export function PackageFreezeForm({
     { label: 'Hội viên', value: selectedContract ? `${selectedContract.memberName} (${selectedContract.memberCode})` : '—' },
     { label: 'Hợp đồng', value: selectedContract?.contractNumber || selectedContract?.packageName || '—' },
     { label: 'Thời gian bảo lưu', value: `${freezeDays} ngày (${formatDate(freezeStartDate)} → ${formatDate(resumeDate)})` },
-    { label: 'Hạn gói mới (dự kiến)', value: newPackageEndDate ? formatDate(newPackageEndDate) : '—' },
+    { label: 'Hạn gói tập sau bảo lưu', value: newPackageEndDate ? formatDate(newPackageEndDate) : '—' },
     { label: 'Tổng thanh toán', value: formatVND(totalAmount), highlight: true },
   ];
 
@@ -345,7 +371,12 @@ export function PackageFreezeForm({
                 <span>Kích hoạt ngay</span>
                 <Switch
                   checked={activateImmediately}
-                  onCheckedChange={setActivateImmediately}
+                  onCheckedChange={(checked) => {
+                    setActivateImmediately(checked);
+                    if (checked) {
+                      setFreezeStartDate(todayStr);
+                    }
+                  }}
                 />
               </label>
             </div>
@@ -357,7 +388,12 @@ export function PackageFreezeForm({
                 </label>
                 <DatePicker
                   value={freezeStartDate}
-                  onChange={(val) => setFreezeStartDate(val || todayStr)}
+                  onChange={(val) => {
+                    const nextDate = val && val >= todayStr ? val : todayStr;
+                    setFreezeStartDate(nextDate);
+                    setActivateImmediately(nextDate === todayStr);
+                  }}
+                  disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
                   className="h-[42px]"
                 />
               </div>
@@ -424,15 +460,19 @@ export function PackageFreezeForm({
                 <label className="text-[13px] font-medium text-[#2F3D50] block">
                   Ngày tập lại dự kiến
                 </label>
-                <DatePicker
-                  value={resumeDate}
-                  onChange={(val) => val && setResumeDate(val)}
-                  className="h-[42px]"
-                />
+                <div
+                  className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between text-[13.5px] text-[#202939] select-none cursor-default"
+                  aria-readonly="true"
+                >
+                  <span className="truncate font-medium">
+                    {resumeDate ? formatDate(resumeDate) : '—'}
+                  </span>
+                  <FigmaCalendarIcon className="w-5 h-5 text-[#064343] shrink-0" />
+                </div>
               </div>
 
               <FormReadOnlyField
-                label="Hạn gói mới dự kiến"
+                label="Hạn gói tập sau bảo lưu"
                 value={newPackageEndDate ? formatDate(newPackageEndDate) : undefined}
                 highlight={Boolean(newPackageEndDate)}
               />
@@ -559,7 +599,13 @@ export function PackageFreezeForm({
 
       <OperationPaymentDialog
         open={paymentDialogOpen}
-        onOpenChange={setPaymentDialogOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setPaymentData(null);
+            setCreatedTicketId(null);
+          }
+          setPaymentDialogOpen(nextOpen);
+        }}
         title="Xác nhận phiếu bảo lưu"
         subtitle="Kiểm tra thông tin bảo lưu trước khi hoàn tất"
         summaryItems={summaryItems}
@@ -567,8 +613,11 @@ export function PackageFreezeForm({
         isSubmitting={isSubmitting}
         paymentData={paymentData}
         onConfirm={handleConfirmPayment}
+        onResetPaymentData={() => setPaymentData(null)}
         onPaymentSuccess={() => {
           setPaymentDialogOpen(false);
+          setPaymentData(null);
+          setCreatedTicketId(null);
           setToastMessage({
             type: 'success',
             text: `Đã thanh toán và kích hoạt phiếu bảo lưu cho ${selectedContract?.memberName}!`,
@@ -576,8 +625,24 @@ export function PackageFreezeForm({
           queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
           queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
           queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
+          queryClient.invalidateQueries({ queryKey: ['member-package-detail-freeze-count'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
           handleReset();
           onSuccess?.();
+        }}
+        onDeferClose={() => {
+          setPaymentDialogOpen(false);
+          setPaymentData(null);
+          setCreatedTicketId(null);
+          queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+          queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
+          queryClient.invalidateQueries({ queryKey: ['member-package-detail-freeze-count'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+          handleReset();
+          onPendingPaymentClose?.();
         }}
       />
     </div>

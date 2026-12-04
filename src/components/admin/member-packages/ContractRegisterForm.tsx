@@ -90,6 +90,7 @@ export function ContractRegisterForm({
   const [note, setNote] = useState<string>('');
 
   const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
+  const [createdPendingPackageId, setCreatedPendingPackageId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -213,6 +214,7 @@ export function ContractRegisterForm({
   const handleGatewayPaid = useCallback(
     (payload: PaymentNotificationPayload) => {
       setPendingPayment(null);
+      setCreatedPendingPackageId(null);
       setToastMessage({ type: 'success', text: 'Thanh toán thành công. Gói tập đã được kích hoạt!' });
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       queryClient.invalidateQueries({ queryKey: ['admin-members'] });
@@ -236,10 +238,15 @@ export function ContractRegisterForm({
       }
       setPendingPayment(null);
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      const msg =
+        payload?.status === 'EXPIRED'
+          ? 'Mã QR thanh toán đã hết hạn. Vui lòng tạo mã mới hoặc đổi phương thức.'
+          : 'Giao dịch QR chưa hoàn tất. Bạn có thể tạo mã mới hoặc đổi phương thức.';
       setToastMessage({
         type: 'error',
-        text: payload?.status === 'EXPIRED' ? 'Mã QR thanh toán đã hết hạn.' : 'Giao dịch thanh toán đã bị hủy.',
+        text: msg,
       });
+      window.dispatchEvent(new CustomEvent('gymx:flash-toast', { detail: { type: 'error', message: msg } }));
     },
     [pendingPayment, queryClient]
   );
@@ -289,11 +296,19 @@ export function ContractRegisterForm({
     };
 
     try {
-      const res = await adminMemberPackageService.registerPackage(selectedMemberId, payload);
+      const res = createdPendingPackageId
+        ? await adminMemberPackageService.payPackage(selectedMemberId, createdPendingPackageId, {
+            amount: selectedPackage.price,
+            paymentMethod,
+          })
+        : await adminMemberPackageService.registerPackage(selectedMemberId, payload);
       const created = res.data;
 
       // Nếu Backend trả về paymentInfo (PayOS VietQR)
       if (created?.paymentInfo) {
+        if (created.id) {
+          setCreatedPendingPackageId(created.id);
+        }
         setPendingPayment(created.paymentInfo);
         setToastMessage({
           type: 'success',
@@ -303,6 +318,7 @@ export function ContractRegisterForm({
       }
 
       // Nếu thanh toán CASH hoặc kích hoạt tức thì
+      setCreatedPendingPackageId(null);
       setToastMessage({ type: 'success', text: 'Đăng ký hợp đồng gói tập thành công!' });
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       queryClient.invalidateQueries({ queryKey: ['admin-members'] });
@@ -624,13 +640,31 @@ export function ContractRegisterForm({
                 onPaid={handleGatewayPaid}
                 onCancelled={handleGatewayCancelled}
               />
-              <button
-                type="button"
-                onClick={() => handleGatewayCancelled()}
-                className="w-full h-[40px] rounded-[8px] bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[13.5px] font-medium text-[#525252] transition-colors cursor-pointer"
-              >
-                Hủy giao dịch QR
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingPayment(null);
+                    setCreatedPendingPackageId(null);
+                    queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+                    queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+                    const msg = 'Hợp đồng đã được lưu ở trạng thái Chờ thanh toán.';
+                    setToastMessage({ type: 'success', text: msg });
+                    window.dispatchEvent(new CustomEvent('gymx:flash-toast', { detail: { type: 'success', message: msg } }));
+                    onSuccess?.();
+                  }}
+                  className="w-full h-[40px] rounded-[8px] bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[13.5px] font-medium text-[#525252] transition-colors cursor-pointer"
+                >
+                  Đóng chờ thanh toán
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleGatewayCancelled()}
+                  className="w-full h-[40px] rounded-[8px] bg-[#064343] hover:bg-[#053737] text-[13.5px] font-normal text-white transition-colors cursor-pointer"
+                >
+                  Đổi phương thức
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-3.5">
@@ -785,7 +819,7 @@ export function ContractRegisterForm({
                   type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting || !selectedPackage || !selectedMemberId}
-                  className="h-[44px] bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-[44px] bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal rounded-[8px] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>

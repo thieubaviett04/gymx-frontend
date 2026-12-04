@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { EmptySearchState } from '@/components/shared';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 export interface ColumnDef<T> {
@@ -25,6 +26,7 @@ export interface DataTableProps<T> {
   onClearFilter?: () => void;
   className?: string;
   tableClassName?: string;
+  maxHeightClassName?: string;
   skeletonRowCount?: number;
   rowHeightClass?: string;
   onRowClick?: (item: T, index: number) => void;
@@ -39,18 +41,42 @@ export function DataTable<T>({
   onClearFilter,
   className,
   tableClassName,
+  maxHeightClassName = 'max-h-[54vh]',
   skeletonRowCount = 6,
   rowHeightClass = 'h-[43px]',
   onRowClick,
 }: DataTableProps<T>) {
   if (isLoading) {
     return (
-      <div className="w-full bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-        <div className="p-8 space-y-4">
-          <div className="h-6 bg-slate-100 rounded-md w-1/4 animate-pulse" />
-          <div className="space-y-3">
-            {[...Array(skeletonRowCount)].map((_, i) => (
-              <div key={i} className="h-12 bg-slate-50 rounded-lg animate-pulse" />
+      <div className={cn('w-full overflow-x-auto', className)}>
+        <div className="w-full space-y-2 py-1">
+          <div className="flex items-center gap-3 px-3 py-2.5">
+            {columns.map((col, idx) => (
+              <Skeleton
+                key={col.key || idx}
+                className={cn('h-4 rounded', idx === 0 ? 'w-10' : 'flex-1 max-w-[140px]')}
+              />
+            ))}
+          </div>
+          <div className="space-y-1.5">
+            {[...Array(skeletonRowCount)].map((_, rowIdx) => (
+              <div
+                key={rowIdx}
+                className={cn(
+                  'flex items-center gap-3 px-3 rounded-[6px] bg-[#F8FAFC]',
+                  rowHeightClass
+                )}
+              >
+                {columns.map((col, colIdx) => (
+                  <Skeleton
+                    key={col.key || colIdx}
+                    className={cn(
+                      'h-3.5 rounded',
+                      colIdx === 0 ? 'w-8' : colIdx === columns.length - 1 ? 'w-16' : 'flex-1'
+                    )}
+                  />
+                ))}
+              </div>
             ))}
           </div>
         </div>
@@ -69,9 +95,15 @@ export function DataTable<T>({
   };
 
   return (
-    <div className={cn('w-full overflow-x-auto', className)}>
+    <div
+      className={cn(
+        'w-full overflow-auto [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400',
+        maxHeightClassName,
+        className
+      )}
+    >
       <table className={cn('w-full text-left border-separate border-spacing-y-[4px] table-fixed', tableClassName || 'min-w-[920px]')}>
-        <thead>
+        <thead className="sticky top-0 z-10 bg-white">
           <tr className="bg-white">
             {columns.map((col, idx) => {
               const isLast = idx === columns.length - 1;
@@ -79,7 +111,7 @@ export function DataTable<T>({
                 <th
                   key={col.key || idx}
                   className={cn(
-                    'py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] select-none whitespace-nowrap',
+                    'sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] select-none whitespace-nowrap',
                     !isLast && "relative after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF]",
                     col.width,
                     getAlignClass(col.align),

@@ -96,8 +96,18 @@ export interface MemberPackageDetail {
   trainerId?: string | null;
   trainerName?: string | null;
   contractNumber?: string | null;
-  lastTicketCode?: string | null;
+  contractDate?: string | null;
+  discountPercent?: number;
+  discountAmount?: number;
+  bonusMonths?: number;
+  bonusDays?: number;
+  bonusSessions?: number;
+  salesEmployeeId?: string | null;
   salesEmployeeName?: string | null;
+  customerSignedDate?: string | null;
+  terms?: string | null;
+  ticketId?: string | null;
+  lastTicketCode?: string | null;
   freezeFee?: number | null;
   transferFee?: number | null;
   feePayer?: string | null;
@@ -261,11 +271,10 @@ export interface TransferPackageRequest {
   sequentialPackageId?: string;
   transferFee?: number;
   paymentMethod?: string;
-  reason?: string;
-  note?: string;
   ticketCode?: string;
   newContractNumber?: string;
   transferDate?: string;
+  newStartDate?: string;
   feePayer?: 'RECIPIENT' | 'SENDER' | string;
   applyVat?: boolean;
   vatPercent?: number;
@@ -273,6 +282,7 @@ export interface TransferPackageRequest {
   paidAmount?: number;
   activateImmediately?: boolean;
   salesEmployeeId?: string;
+  trainerId?: string;
 }
 
 export interface CreateCancellationTicketRequest {

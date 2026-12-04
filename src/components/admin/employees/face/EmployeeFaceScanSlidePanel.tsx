@@ -423,7 +423,7 @@ export function EmployeeFaceScanSlidePanel({
             type="button"
             disabled={step !== 'PREVIEW' || !capturedBlob || isSubmitting}
             onClick={handleSubmit}
-            className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-semibold rounded-[10px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+            className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[10px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>

@@ -64,6 +64,7 @@ import {
 } from '@/components/ui';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { employeeService, trainerService } from '@/lib/api';
+import { showFlashToast } from '@/lib/payments';
 import type { PaymentGatewayInfo, PaymentMethod } from '@/types/payment';
 import { GatewayPaymentPanel } from '@/components/shared/GatewayPaymentPanel';
 
@@ -479,17 +480,21 @@ export function MemberPackageDetailSlidePanel({
     await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
     await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
     await queryClient.invalidateQueries({ queryKey: ['admin-member-transactions'] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
     setGatewayPaymentInfo(null);
     setShowPaymentModal(false);
-    window.dispatchEvent(
-      new CustomEvent('gymx:flash-toast', {
-        detail: {
-          type: 'success',
-          message: `Thanh toán hợp đồng "${pkg.contractNumber || pkg.packageName}" thành công!`,
-        },
-      })
-    );
+    showFlashToast('success', `Thanh toán hợp đồng "${pkg.contractNumber || pkg.packageName}" thành công!`);
     onClose();
+  };
+
+  const handleDeferPaymentClose = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+    setGatewayPaymentInfo(null);
+    setPaymentError(null);
+    setShowPaymentModal(false);
+    showFlashToast('success', 'Hợp đồng đang ở trạng thái Chờ thanh toán.');
   };
 
   const handleSubmitPayment = async () => {
@@ -497,7 +502,9 @@ export function MemberPackageDetailSlidePanel({
     setPaymentError(null);
     if (paymentMethod === 'CASH') {
       if (cashGiven === '' || Number(cashGiven) < remainingDebtAmount) {
-        setCashError('Số tiền khách đưa phải lớn hơn hoặc bằng số tiền cần thanh toán');
+        const msg = 'Số tiền khách đưa phải lớn hơn hoặc bằng số tiền cần thanh toán';
+        setCashError(msg);
+        showFlashToast('error', msg);
         return;
       }
     }
@@ -512,11 +519,14 @@ export function MemberPackageDetailSlidePanel({
       const info = resObj?.data?.paymentInfo ?? (resObj as unknown as { paymentInfo?: PaymentGatewayInfo })?.paymentInfo;
       if (paymentMethod === 'VIETQR' && info) {
         setGatewayPaymentInfo(info);
+        await queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
         return;
       }
       await handlePaymentSuccessCleanup();
     } catch {
-      setPaymentError('Không thể khởi tạo thanh toán. Vui lòng thử lại.');
+      const msg = 'Không thể khởi tạo thanh toán. Vui lòng thử lại.';
+      setPaymentError(msg);
+      showFlashToast('error', msg);
     } finally {
       setIsSubmittingPayment(false);
     }
@@ -626,28 +636,59 @@ export function MemberPackageDetailSlidePanel({
     }
   };
 
+  const todayVnStr = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+
+  const parseUtcYmd = (value?: string | null): number | null => {
+    if (!value) return null;
+    const parts = value.slice(0, 10).split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+    return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  };
+
   let progressPercent = 0;
   let progressRatioText = '—';
+
+  const startUtcMs = parseUtcYmd(pkg?.startDate);
+  const endUtcMs = parseUtcYmd(pkg?.endDate);
+  const todayUtcMs = parseUtcYmd(todayVnStr);
+  const effectiveDaysRemaining = (() => {
+    if (!pkg) return null;
+    if (pkg.status === 'CANCELLED' || pkg.status === 'TRANSFERRED_OUT') return 0;
+    if (pkg.status === 'SUSPENDED') return pkg.daysRemaining ?? 0;
+    if (startUtcMs !== null && endUtcMs !== null && todayUtcMs !== null) {
+      const dayMs = 1000 * 60 * 60 * 24;
+      if (startUtcMs > todayUtcMs) {
+        return Math.max(0, Math.round((endUtcMs - startUtcMs) / dayMs));
+      }
+      return Math.max(0, Math.round((endUtcMs - todayUtcMs) / dayMs));
+    }
+    return pkg.daysRemaining ?? null;
+  })();
 
   if (hasTotalSessions) {
     progressPercent = Math.min(100, Math.max(0, Math.round((usedSessions / totalSessions) * 100)));
     progressRatioText = `${usedSessions}/${totalSessions} Buổi`;
-  } else if (pkg?.startDate && pkg?.endDate) {
+  } else if (startUtcMs !== null && endUtcMs !== null) {
     const dayMs = 1000 * 60 * 60 * 24;
-    const startMs = new Date(pkg.startDate).getTime();
-    const endMs = new Date(pkg.endDate).getTime();
-    const spanDays = Math.max(1, Math.round((endMs - startMs) / dayMs));
-    const isSuspended = pkg.status === 'SUSPENDED';
+    const spanDays = Math.max(1, Math.round((endUtcMs - startUtcMs) / dayMs));
+    const isSuspended = pkg?.status === 'SUSPENDED';
+    const freezeStartUtcMs = parseUtcYmd(pkg?.freezeStartDate);
+    const frozenUntilUtcMs = parseUtcYmd(pkg?.frozenUntil);
     const frozenDays =
-      isSuspended && pkg.freezeStartDate && pkg.frozenUntil
-        ? Math.max(0, Math.round((new Date(pkg.frozenUntil).getTime() - new Date(pkg.freezeStartDate).getTime()) / dayMs))
+      isSuspended && freezeStartUtcMs !== null && frozenUntilUtcMs !== null
+        ? Math.max(0, Math.round((frozenUntilUtcMs - freezeStartUtcMs) / dayMs))
         : 0;
     const activeTotalDays = Math.max(1, spanDays - frozenDays);
     const referenceMs =
-      isSuspended && pkg.freezeStartDate
-        ? new Date(pkg.freezeStartDate).getTime()
-        : Date.now();
-    const elapsedDays = Math.min(activeTotalDays, Math.max(0, Math.round((referenceMs - startMs) / dayMs)));
+      isSuspended && freezeStartUtcMs !== null
+        ? freezeStartUtcMs
+        : (todayUtcMs ?? Date.now());
+    const elapsedDays = Math.min(activeTotalDays, Math.max(0, Math.round((referenceMs - startUtcMs) / dayMs)));
     progressPercent = Math.min(100, Math.max(0, Math.round((elapsedDays / activeTotalDays) * 100)));
     progressRatioText = `${elapsedDays}/${activeTotalDays} Ngày`;
   }
@@ -1403,12 +1444,18 @@ export function MemberPackageDetailSlidePanel({
                   <InfoItem
                     label="Thời hạn còn lại"
                     value={
-                      pkg.daysRemaining !== null ? (
-                        pkg.status === 'SUSPENDED'
-                          ? `Còn ${Math.max(0, pkg.daysRemaining)} ngày (Tạm dừng${pkg.frozenUntil ? ` đến ${formatDate(pkg.frozenUntil)}` : ''})`
-                          : pkg.daysRemaining > 0
-                            ? `Còn ${pkg.daysRemaining} ngày`
-                            : 'Đã hết hạn'
+                      effectiveDaysRemaining !== null ? (
+                        pkg.status === 'CANCELLED'
+                          ? 'Đã hủy'
+                          : pkg.status === 'TRANSFERRED_OUT'
+                            ? 'Đã chuyển nhượng'
+                            : pkg.status === 'SUSPENDED'
+                              ? `Còn ${Math.max(0, effectiveDaysRemaining)} ngày (Tạm dừng${pkg.frozenUntil ? ` đến ${formatDate(pkg.frozenUntil)}` : ''})`
+                              : startUtcMs !== null && todayUtcMs !== null && startUtcMs > todayUtcMs
+                                ? `Chưa bắt đầu (Còn ${Math.max(0, effectiveDaysRemaining)} ngày)`
+                                : effectiveDaysRemaining > 0
+                                  ? `Còn ${effectiveDaysRemaining} ngày`
+                                  : 'Đã hết hạn'
                       ) : (
                         '—'
                       )
@@ -1707,7 +1754,7 @@ export function MemberPackageDetailSlidePanel({
                 type="button"
                 onClick={handleSaveEdit}
                 disabled={isSavingEdit}
-                className="h-[40px] px-5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="h-[40px] px-5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isSavingEdit ? (
                   <>
@@ -1724,7 +1771,7 @@ export function MemberPackageDetailSlidePanel({
             </>
           ) : (
             <>
-              {pkg && pkg.status !== 'CANCELLED' && (
+              {pkg && pkg.status !== 'CANCELLED' && pkg.status !== 'TRANSFERRED_OUT' && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1819,7 +1866,7 @@ export function MemberPackageDetailSlidePanel({
                     setCashError(null);
                     setShowPaymentModal(true);
                   }}
-                  className="h-[40px] px-4.5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  className="h-[40px] px-4.5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
                 >
                   <VietQRIcon className="w-4 h-4 text-white" />
                   <span>Thanh toán</span>
@@ -1831,7 +1878,7 @@ export function MemberPackageDetailSlidePanel({
                   type="button"
                   disabled={isActivating}
                   onClick={handleOpenActivateModal}
-                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
+                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
                 >
                   {isActivating ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <Power className="w-4 h-4 text-white stroke-[2.2]" />}
                   <span>Kích hoạt</span>
@@ -1842,7 +1889,7 @@ export function MemberPackageDetailSlidePanel({
                 <button
                   type="button"
                   onClick={handleOpenReinstateModal}
-                  className="h-[40px] px-4.5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  className="h-[40px] px-4.5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
                 >
                   <ContractReloadIcon className="w-4 h-4 text-white" />
                   <span>Mở bảo lưu</span>
@@ -1856,7 +1903,7 @@ export function MemberPackageDetailSlidePanel({
                     onClose();
                     onNavigateAction?.('renew', pkg);
                   }}
-                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
                 >
                   <ContractReloadIcon className="w-4 h-4 text-white" />
                   <span>Gia hạn</span>
@@ -1867,7 +1914,7 @@ export function MemberPackageDetailSlidePanel({
                 <button
                   type="button"
                   onClick={handleStartEdit}
-                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap active:scale-[0.98]"
                 >
                   <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
                   <span>Chỉnh sửa</span>
@@ -1882,13 +1929,17 @@ export function MemberPackageDetailSlidePanel({
         <Dialog
           isOpen={showPaymentModal}
           onClose={() => {
+            if (gatewayPaymentInfo) {
+              void handleDeferPaymentClose();
+              return;
+            }
             setGatewayPaymentInfo(null);
             setPaymentError(null);
             setShowPaymentModal(false);
           }}
-          size="lg"
+          size="xl"
           showCloseButton={false}
-          className="p-0 overflow-visible"
+          className="max-w-[680px] w-full rounded-[12px] p-0 overflow-visible"
         >
           <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9] bg-white rounded-t-[12px]">
             <div>
@@ -1902,6 +1953,10 @@ export function MemberPackageDetailSlidePanel({
             <button
               type="button"
               onClick={() => {
+                if (gatewayPaymentInfo) {
+                  void handleDeferPaymentClose();
+                  return;
+                }
                 setGatewayPaymentInfo(null);
                 setPaymentError(null);
                 setShowPaymentModal(false);
@@ -1957,7 +2012,13 @@ export function MemberPackageDetailSlidePanel({
                 <GatewayPaymentPanel
                   paymentInfo={gatewayPaymentInfo}
                   onPaid={handlePaymentSuccessCleanup}
-                  onCancelled={() => {
+                  onCancelled={(payload) => {
+                    const isExp = payload?.status === 'EXPIRED';
+                    const msg = isExp
+                      ? 'Mã QR thanh toán đã hết hạn. Vui lòng tạo mã mới hoặc đổi phương thức.'
+                      : 'Giao dịch QR chưa hoàn tất. Bạn có thể tạo mã mới hoặc đổi phương thức.';
+                    setPaymentError(msg);
+                    showFlashToast('error', msg);
                     setGatewayPaymentInfo(null);
                   }}
                 />
@@ -2065,32 +2126,53 @@ export function MemberPackageDetailSlidePanel({
 
           </div>
 
-          {!gatewayPaymentInfo && (
-            <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between rounded-b-[12px]">
-              <div className="flex items-center gap-2">
-                <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
-                <span className="text-[16px] font-semibold text-[#064343] leading-none">
-                  {formatVND(remainingDebtAmount)}
-                </span>
-              </div>
+          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 rounded-b-[12px]">
+            <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
+              <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
+              <span className="text-[16px] font-semibold text-[#064343] leading-none">
+                {formatVND(remainingDebtAmount)}
+              </span>
+            </div>
 
-              <div className="flex items-center gap-3">
+            {gatewayPaymentInfo ? (
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => void handleDeferPaymentClose()}
+                  className="h-[40px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Đóng chờ thanh toán
+                </button>
                 <button
                   type="button"
                   onClick={() => {
                     setGatewayPaymentInfo(null);
+                    setPaymentError(null);
+                  }}
+                  className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Đổi phương thức
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGatewayPaymentInfo(null);
+                    setPaymentError(null);
                     setShowPaymentModal(false);
                   }}
                   disabled={isSubmittingPayment}
-                  className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
+                  className="h-[40px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                 >
-                  Quay lại
+                  Đóng chờ thanh toán
                 </button>
                 <button
                   type="button"
                   onClick={handleSubmitPayment}
                   disabled={isSubmittingPayment}
-                  className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60"
                 >
                   {isSubmittingPayment ? (
                     <>
@@ -2099,18 +2181,14 @@ export function MemberPackageDetailSlidePanel({
                     </>
                   ) : (
                     <>
-                      {paymentMethod === 'VIETQR' ? (
-                        <VietQRIcon className="w-4 h-4 text-white" />
-                      ) : (
-                        <Banknote className="w-4 h-4 text-white" />
-                      )}
+                      <VietQRIcon className="w-4 h-4 text-white" />
                       <span>Thanh toán</span>
                     </>
                   )}
                 </button>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </Dialog>
       )}
 
@@ -2183,7 +2261,7 @@ export function MemberPackageDetailSlidePanel({
               type="button"
               disabled={isActivating}
               onClick={handleConfirmActivate}
-              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white transition-colors cursor-pointer disabled:opacity-50"
+              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal text-white transition-colors cursor-pointer disabled:opacity-50"
             >
               {isActivating ? 'Đang xử lý...' : 'Xác nhận kích hoạt'}
             </button>
@@ -2260,7 +2338,7 @@ export function MemberPackageDetailSlidePanel({
               type="button"
               disabled={isReinstating}
               onClick={handleConfirmReinstate}
-              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white transition-colors cursor-pointer disabled:opacity-50"
+              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal text-white transition-colors cursor-pointer disabled:opacity-50"
             >
               {isReinstating ? 'Đang xử lý...' : 'Xác nhận mở bảo lưu'}
             </button>

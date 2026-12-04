@@ -38,7 +38,7 @@ export function Tabs<T extends string = string>({
             className={cn(
               'px-4 py-2 rounded-[8px] text-[13px] leading-5 transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5',
               isActive
-                ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
+                ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-normal'
                 : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium',
               tab.disabled && 'opacity-50 cursor-not-allowed',
               tabClassName

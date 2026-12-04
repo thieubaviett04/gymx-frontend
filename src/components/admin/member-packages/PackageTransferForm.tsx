@@ -2,9 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDays, format, parseISO } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { Search, Check, ChevronDown, Loader2 } from 'lucide-react';
 import {
+  Alert,
   Checkbox,
   DatePicker,
   Popover,
@@ -17,14 +18,16 @@ import {
   SelectValue,
   Switch,
 } from '@/components/ui';
-import { adminMemberService } from '@/lib/api';
+import { adminMemberService, trainerService } from '@/lib/api';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { showFlashToast } from '@/lib/payments';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import { formatSalaryNumber } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { cn } from '@/lib/utils';
 import type { AdminMemberPackageSummaryDto, TransferPreviewDto } from '@/types/memberPackage';
 import type { MemberSummary, TransferPackageRequest } from '@/types/member';
+import type { TrainerProfile } from '@/types/trainer';
 import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
@@ -32,6 +35,7 @@ import { OperationPaymentDialog, type OperationSummaryItem } from './shared/Oper
 
 interface PackageTransferFormProps {
   onSuccess?: () => void;
+  onPendingPaymentClose?: () => void;
   preselectedMemberId?: string;
   preselectedPackageId?: string;
 }
@@ -40,6 +44,7 @@ const VAT_RATES = [0, 5, 8, 10];
 
 export function PackageTransferForm({
   onSuccess,
+  onPendingPaymentClose,
   preselectedPackageId,
 }: PackageTransferFormProps) {
   const queryClient = useQueryClient();
@@ -51,8 +56,12 @@ export function PackageTransferForm({
   const [debouncedTargetSearch, setDebouncedTargetSearch] = useState('');
 
   const [sequentialPackageId, setSequentialPackageId] = useState<string>('NONE');
+  const [selectedTrainerId, setSelectedTrainerId] = useState<string>('');
+  const [trainerTouched, setTrainerTouched] = useState<boolean>(false);
   const [activateImmediately, setActivateImmediately] = useState(true);
-  const [transferDate, setTransferDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const [transferDate, setTransferDate] = useState<string>(todayStr);
+  const [customStartDate, setCustomStartDate] = useState<string>(todayStr);
   const [ticketCode, setTicketCode] = useState('');
   const [newContractNumber, setNewContractNumber] = useState('');
 
@@ -61,19 +70,12 @@ export function PackageTransferForm({
   const [applyVat, setApplyVat] = useState(false);
   const [vatPercent, setVatPercent] = useState<number>(8);
   const [priceIncludesVat, setPriceIncludesVat] = useState(false);
-  const [reason, setReason] = useState('');
-  const [note, setNote] = useState('');
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [createdTicketId, setCreatedTicketId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [paymentData, setPaymentData] = useState<{
-    qrCodeUrl?: string;
-    paymentId?: string;
-    invoiceId?: string;
-    amount?: number;
-    expiresAt?: string;
-  } | null>(null);
+  const [paymentData, setPaymentData] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -90,7 +92,11 @@ export function PackageTransferForm({
       .then((res) => {
         if (!active) return;
         const pkg = res.data?.package;
-        if (pkg) setSelectedContract(pkg);
+        if (pkg) {
+          setSelectedContract(pkg);
+          setSelectedTrainerId(pkg.trainerId || '');
+          setTrainerTouched(false);
+        }
       })
       .catch(() => {});
     return () => {
@@ -98,19 +104,79 @@ export function PackageTransferForm({
     };
   }, [preselectedPackageId]);
 
+  const isPtPackage = useMemo(() => {
+    if (!selectedContract) return false;
+    if ((selectedContract.totalSessions ?? 0) > 0 || Boolean(selectedContract.trainerId)) return true;
+    const name = (selectedContract.packageName || '').toLowerCase();
+    const code = (selectedContract.packageCode || '').toLowerCase();
+    return (
+      name.includes('pt ') ||
+      name.startsWith('pt') ||
+      name.includes('huấn luyện') ||
+      name.includes('1-1') ||
+      name.includes('1 kèm 1') ||
+      code.includes('pt')
+    );
+  }, [selectedContract]);
+
+  const { data: trainersData, isLoading: isLoadingTrainers } = useQuery({
+    queryKey: ['trainers-active-lookup'],
+    queryFn: async () => {
+      try {
+        const res = await trainerService.list({ pageSize: 100 });
+        const raw = res?.data;
+        if (Array.isArray(raw)) return raw;
+        return (raw as { items?: TrainerProfile[] })?.items || [];
+      } catch {
+        return [];
+      }
+    },
+    enabled: isPtPackage,
+  });
+
+  const trainerList = useMemo(() => {
+    if (!trainersData) return [];
+    return trainersData.map((tr) => ({
+      id: tr.id,
+      fullName: tr.user?.fullName || 'Huấn luyện viên',
+      specialties: tr.specialties || [],
+      pricePerSession: tr.pricePerSession || 0,
+    }));
+  }, [trainersData]);
+
+  const selectedTrainerName = useMemo(() => {
+    if (!selectedTrainerId) return null;
+    return trainerList.find((t) => t.id === selectedTrainerId)?.fullName || null;
+  }, [selectedTrainerId, trainerList]);
+
   const { data: transferPreview } = useQuery<TransferPreviewDto | null>({
-    queryKey: ['transfer-preview', selectedContract?.memberId, selectedContract?.id, targetMember?.id],
+    queryKey: [
+      'transfer-preview',
+      selectedContract?.memberId,
+      selectedContract?.id,
+      targetMember?.id,
+      isPtPackage ? selectedTrainerId || 'NONE' : 'NON_PT',
+    ],
     queryFn: async () => {
       if (!selectedContract) return null;
       const res = await adminMemberPackageService.getTransferPreview(
         selectedContract.memberId,
         selectedContract.id,
-        targetMember?.id
+        targetMember?.id,
+        isPtPackage ? selectedTrainerId || '00000000-0000-0000-0000-000000000000' : undefined
       );
       return ((res as unknown as { data?: TransferPreviewDto })?.data ?? (res as unknown as TransferPreviewDto)) ?? null;
     },
     enabled: Boolean(selectedContract),
   });
+
+  useEffect(() => {
+    if (!trainerTouched && transferPreview?.sourceTrainerId && !selectedTrainerId) {
+      setSelectedTrainerId(transferPreview.sourceTrainerId);
+    }
+  }, [trainerTouched, transferPreview?.sourceTrainerId, selectedTrainerId]);
+
+  const effectiveIsPtPackage = Boolean(transferPreview?.isPtPackage ?? isPtPackage);
 
   const { data: targetMembersData, isLoading: isLoadingMembers } = useQuery({
     queryKey: ['transfer-target-members', debouncedTargetSearch],
@@ -136,21 +202,49 @@ export function PackageTransferForm({
     return transferPreview.sequentialPackages.find((p) => p.memberPackageId === sequentialPackageId) ?? null;
   }, [sequentialPackageId, transferPreview]);
 
+  const matchingSequentialPackages = useMemo(() => {
+    if (!targetMember || !transferPreview?.sequentialPackages?.length) return [];
+    return transferPreview.sequentialPackages.filter((seq) => {
+      if (!effectiveIsPtPackage) return true;
+      if (!selectedTrainerId && !seq.trainerId) return true;
+      return Boolean(selectedTrainerId && seq.trainerId && selectedTrainerId === seq.trainerId);
+    });
+  }, [targetMember, transferPreview?.sequentialPackages, effectiveIsPtPackage, selectedTrainerId]);
+
+  const requireSequential = matchingSequentialPackages.length > 0;
+  const hasDifferentTrainerPackage = Boolean(
+    targetMember &&
+      effectiveIsPtPackage &&
+      (transferPreview?.sequentialPackages?.length ?? 0) > matchingSequentialPackages.length
+  );
+
   useEffect(() => {
-    setSequentialPackageId('NONE');
-  }, [selectedContract?.id, targetMember?.id]);
+    if (requireSequential && matchingSequentialPackages[0]) {
+      setSequentialPackageId(matchingSequentialPackages[0].memberPackageId);
+    } else {
+      setSequentialPackageId('NONE');
+    }
+  }, [selectedContract?.id, targetMember?.id, selectedTrainerId, requireSequential, matchingSequentialPackages]);
 
   useEffect(() => {
     if (selectedSequential) {
       setActivateImmediately(false);
-    } else {
-      setActivateImmediately(true);
     }
   }, [selectedSequential]);
 
+  const effectiveRemainingDays = useMemo(() => {
+    if (selectedContract?.endDate && transferDate) {
+      try {
+        return Math.max(0, differenceInCalendarDays(parseISO(selectedContract.endDate), parseISO(transferDate)));
+      } catch {
+        // fallback below
+      }
+    }
+    return transferPreview?.remainingDays ?? selectedContract?.daysRemaining ?? 0;
+  }, [selectedContract?.endDate, selectedContract?.daysRemaining, transferDate, transferPreview?.remainingDays]);
+
   const computedDates = useMemo(() => {
-    const remainingDays = transferPreview?.remainingDays ?? selectedContract?.daysRemaining ?? 0;
-    let startStr = transferDate;
+    let startStr = customStartDate && customStartDate >= transferDate ? customStartDate : transferDate;
     if (selectedSequential?.endDate) {
       try {
         startStr = format(addDays(parseISO(selectedSequential.endDate), 1), 'yyyy-MM-dd');
@@ -160,41 +254,46 @@ export function PackageTransferForm({
     }
     let endStr = startStr;
     try {
-      endStr = format(addDays(parseISO(startStr), Math.max(0, remainingDays)), 'yyyy-MM-dd');
+      endStr = format(addDays(parseISO(startStr), Math.max(0, effectiveRemainingDays)), 'yyyy-MM-dd');
     } catch {
       endStr = startStr;
     }
     return { startStr, endStr };
-  }, [transferDate, selectedSequential, transferPreview, selectedContract]);
+  }, [transferDate, customStartDate, selectedSequential, effectiveRemainingDays]);
 
   const transferFee = Number(transferFeeText.replace(/[^\d]/g, '')) || 0;
+  const trainerUpgradeFee = effectiveIsPtPackage ? (transferPreview?.trainerUpgradeFee ?? 0) : 0;
+  const totalFeeBase = transferFee + trainerUpgradeFee;
 
   const vatCalculation = useMemo(() => {
-    if (transferFee <= 0 || !applyVat || vatPercent <= 0) {
-      return { preVat: transferFee, vatAmount: 0, totalAmount: transferFee };
+    if (totalFeeBase <= 0 || !applyVat || vatPercent <= 0) {
+      return { preVat: totalFeeBase, vatAmount: 0, totalAmount: totalFeeBase };
     }
     if (priceIncludesVat) {
-      const preVat = Math.round(transferFee / (1 + vatPercent / 100));
+      const preVat = Math.round(totalFeeBase / (1 + vatPercent / 100));
       return {
         preVat,
-        vatAmount: transferFee - preVat,
-        totalAmount: transferFee,
+        vatAmount: totalFeeBase - preVat,
+        totalAmount: totalFeeBase,
       };
     }
-    const vatAmount = Math.round((transferFee * vatPercent) / 100);
+    const vatAmount = Math.round((totalFeeBase * vatPercent) / 100);
     return {
-      preVat: transferFee,
+      preVat: totalFeeBase,
       vatAmount,
-      totalAmount: transferFee + vatAmount,
+      totalAmount: totalFeeBase + vatAmount,
     };
-  }, [transferFee, applyVat, vatPercent, priceIncludesVat]);
+  }, [totalFeeBase, applyVat, vatPercent, priceIncludesVat]);
 
   const handleReset = () => {
     setSelectedContract(null);
     setTargetMember(null);
     setSequentialPackageId('NONE');
+    setSelectedTrainerId('');
+    setTrainerTouched(false);
     setActivateImmediately(true);
-    setTransferDate(format(new Date(), 'yyyy-MM-dd'));
+    setTransferDate(todayStr);
+    setCustomStartDate(todayStr);
     setTicketCode('');
     setNewContractNumber('');
     setTransferFeeText('0');
@@ -202,8 +301,6 @@ export function PackageTransferForm({
     setApplyVat(false);
     setVatPercent(8);
     setPriceIncludesVat(false);
-    setReason('');
-    setNote('');
     setPaymentData(null);
   };
 
@@ -217,7 +314,12 @@ export function PackageTransferForm({
       setErrorMessage('Vui lòng chọn hội viên nhận sang nhượng');
       return;
     }
+    if (selectedContract.endDate && (transferDate >= selectedContract.endDate.slice(0, 10) || effectiveRemainingDays <= 0)) {
+      setErrorMessage('Ngày tạo phiếu phải trước hạn kết thúc hợp đồng cũ (còn ít nhất 1 ngày hiệu lực).');
+      return;
+    }
     setPaymentData(null);
+    setCreatedTicketId(null);
     setPaymentDialogOpen(true);
   };
 
@@ -225,46 +327,71 @@ export function PackageTransferForm({
     if (!selectedContract || !targetMember) return;
     setIsSubmitting(true);
     try {
-      const payload: TransferPackageRequest = {
-        targetMemberId: targetMember.id,
-        sequentialPackageId: sequentialPackageId !== 'NONE' ? sequentialPackageId : undefined,
-        transferFee: transferFee > 0 ? transferFee : 0,
-        feePayer,
-        paymentMethod: vatCalculation.totalAmount > 0 ? paymentMethod : 'CASH',
-        applyVat: transferFee > 0 ? applyVat : false,
-        vatPercent: transferFee > 0 && applyVat ? vatPercent : 0,
-        priceIncludesVat: transferFee > 0 && applyVat ? priceIncludesVat : false,
-        paidAmount: paidAmount ?? vatCalculation.totalAmount,
-        activateImmediately,
-        transferDate,
-        ticketCode: ticketCode.trim() || undefined,
-        newContractNumber: newContractNumber.trim() || undefined,
-        reason: reason.trim() || undefined,
-        note: note.trim() || undefined,
-      };
+      let data: Record<string, unknown> | undefined;
+      if (createdTicketId) {
+        const payRes = await adminMemberPackageService.payTransferTicket(createdTicketId, {
+          paymentMethod,
+          paidAmount: paidAmount ?? vatCalculation.totalAmount,
+        });
+        data = ((payRes as unknown as Record<string, unknown>)?.data ?? payRes) as
+          | Record<string, unknown>
+          | undefined;
+      } else {
+        const payload: TransferPackageRequest = {
+          targetMemberId: targetMember.id,
+          sequentialPackageId: sequentialPackageId !== 'NONE' ? sequentialPackageId : undefined,
+          transferFee: transferFee > 0 ? transferFee : 0,
+          feePayer,
+          paymentMethod: vatCalculation.totalAmount > 0 ? paymentMethod : 'CASH',
+          applyVat: totalFeeBase > 0 ? applyVat : false,
+          vatPercent: totalFeeBase > 0 && applyVat ? vatPercent : 0,
+          priceIncludesVat: totalFeeBase > 0 && applyVat ? priceIncludesVat : false,
+          paidAmount: paidAmount ?? vatCalculation.totalAmount,
+          activateImmediately,
+          transferDate,
+          newStartDate: !selectedSequential && !activateImmediately ? computedDates.startStr : undefined,
+          trainerId: effectiveIsPtPackage
+            ? (selectedTrainerId || '00000000-0000-0000-0000-000000000000')
+            : undefined,
+          ticketCode: ticketCode.trim() || undefined,
+          newContractNumber: newContractNumber.trim() || undefined,
+        };
 
-      const res = await adminMemberPackageService.transferPackage(
-        selectedContract.memberId,
-        selectedContract.id,
-        payload
-      );
+        const res = await adminMemberPackageService.transferPackage(
+          selectedContract.memberId,
+          selectedContract.id,
+          payload
+        );
 
-      if (paymentMethod === 'VIETQR' && vatCalculation.totalAmount > 0) {
-        const data = res.data as unknown as Record<string, unknown> | undefined;
-        if (data && (data.qrCodeUrl || data.paymentId)) {
-          setPaymentData({
-            qrCodeUrl: data.qrCodeUrl as string | undefined,
-            paymentId: data.paymentId as string | undefined,
-            invoiceId: data.invoiceId as string | undefined,
-            amount: (data.amount as number | undefined) ?? vatCalculation.totalAmount,
-            expiresAt: data.expiresAt as string | undefined,
-          });
-          setIsSubmitting(false);
-          return;
+        data = ((res as unknown as Record<string, unknown>)?.data ?? res) as
+          | Record<string, unknown>
+          | undefined;
+      }
+      const gatewayInfo = (data?.paymentInfo as Record<string, unknown> | undefined) ?? data;
+
+      if (
+        paymentMethod === 'VIETQR' &&
+        vatCalculation.totalAmount > 0 &&
+        gatewayInfo &&
+        (gatewayInfo.qrCode ||
+          gatewayInfo.qrCodeUrl ||
+          gatewayInfo.paymentLinkId ||
+          gatewayInfo.paymentId ||
+          gatewayInfo.orderCode)
+      ) {
+        if (typeof data?.ticketId === 'string' && data.ticketId) {
+          setCreatedTicketId(data.ticketId);
         }
+        setPaymentData(gatewayInfo);
+        queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+        setIsSubmitting(false);
+        return;
       }
 
       setPaymentDialogOpen(false);
+      setCreatedTicketId(null);
+      if (!onSuccess) showFlashToast('success', 'Tạo phiếu sang nhượng thành công!');
       await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       await queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       await queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
@@ -273,7 +400,10 @@ export function PackageTransferForm({
       handleReset();
       onSuccess?.();
     } catch (error) {
-      setErrorMessage(getErrorMessage(error));
+      const errMsg = getErrorMessage(error) || 'Không thể tạo phiếu sang nhượng. Vui lòng thử lại.';
+      setPaymentDialogOpen(false);
+      setErrorMessage(errMsg);
+      showFlashToast('error', errMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -294,6 +424,14 @@ export function PackageTransferForm({
       label: 'Bên nhận',
       value: targetMember ? `${targetMember.fullName} (${targetMember.memberCode})` : '—',
     },
+    ...(effectiveIsPtPackage
+      ? [
+          {
+            label: 'HLV phụ trách',
+            value: selectedTrainerName || transferPreview?.sourceTrainerName || 'Chưa gán HLV',
+          },
+        ]
+      : []),
     {
       label: 'Thời hạn HĐ mới',
       value: `${formatDate(computedDates.startStr)} → ${formatDate(computedDates.endStr)}`,
@@ -302,7 +440,15 @@ export function PackageTransferForm({
       label: 'Người chịu phí',
       value: feePayer === 'RECIPIENT' ? 'Người nhận' : 'Người chuyển',
     },
-    ...(transferFee > 0 && applyVat
+    ...(trainerUpgradeFee > 0
+      ? [
+          {
+            label: 'Chênh lệch nâng PT',
+            value: formatVND(trainerUpgradeFee),
+          },
+        ]
+      : []),
+    ...(totalFeeBase > 0 && applyVat
       ? [
           {
             label: `Thuế VAT (${vatPercent}%)`,
@@ -314,6 +460,13 @@ export function PackageTransferForm({
 
   return (
     <>
+      {errorMessage && (
+        <div className="mb-4">
+          <Alert variant="danger" size="sm" onClose={() => setErrorMessage(null)}>
+            <p className="text-[13px] text-[#202939]">{errorMessage}</p>
+          </Alert>
+        </div>
+      )}
       <ContractOperationShell
         title="Tạo phiếu sang nhượng"
         submitLabel="Chuyển nhượng"
@@ -329,6 +482,10 @@ export function PackageTransferForm({
               onChange={(pkg) => {
                 setSelectedContract(pkg);
                 setSequentialPackageId('NONE');
+                setSelectedTrainerId(pkg?.trainerId || '');
+                setTrainerTouched(false);
+                setCustomStartDate(todayStr);
+                setActivateImmediately(true);
                 if (pkg && targetMember?.id === pkg.memberId) {
                   setTargetMember(null);
                 }
@@ -366,8 +523,8 @@ export function PackageTransferForm({
               value={
                 selectedContract
                   ? (transferPreview?.remainingSessions ?? 0) > 0
-                    ? `${transferPreview?.remainingSessions} buổi`
-                    : `${transferPreview?.remainingDays ?? selectedContract.daysRemaining ?? 0} ngày`
+                    ? `${effectiveRemainingDays} ngày · ${transferPreview?.remainingSessions} buổi`
+                    : `${effectiveRemainingDays} ngày`
                   : undefined
               }
             />
@@ -401,7 +558,12 @@ export function PackageTransferForm({
               <span className="text-[13px] font-medium text-[#2F3D50]">Kích hoạt ngay</span>
               <Switch
                 checked={activateImmediately}
-                onCheckedChange={setActivateImmediately}
+                onCheckedChange={(checked) => {
+                  setActivateImmediately(checked);
+                  if (checked) {
+                    setCustomStartDate(todayStr);
+                  }
+                }}
                 disabled={Boolean(selectedSequential)}
               />
             </div>
@@ -489,6 +651,41 @@ export function PackageTransferForm({
               </Popover>
             </div>
 
+            {effectiveIsPtPackage && (
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-medium text-[#2F3D50] block">
+                  HLV phụ trách (PT)
+                </label>
+                {isLoadingTrainers ? (
+                  <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 text-[13px] text-[#64748B]">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
+                    <span>Đang tải HLV...</span>
+                  </div>
+                ) : (
+                  <Select
+                    value={selectedTrainerId || 'NONE'}
+                    onValueChange={(val) => {
+                      setSelectedTrainerId(val === 'NONE' ? '' : val);
+                      setTrainerTouched(true);
+                    }}
+                  >
+                    <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px]">
+                      <SelectValue placeholder="Chưa gán HLV" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="NONE">Chưa gán HLV</SelectItem>
+                      {trainerList.map((tr) => (
+                        <SelectItem key={tr.id} value={tr.id}>
+                          {tr.fullName}
+                          {tr.pricePerSession > 0 ? ` (${formatVND(tr.pricePerSession)}/buổi)` : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+            )}
+
             <div className="space-y-1.5">
               <label className="text-[13px] font-medium text-[#2F3D50] block">
                 Hợp đồng nối tiếp
@@ -497,52 +694,63 @@ export function PackageTransferForm({
                 value={sequentialPackageId}
                 onValueChange={setSequentialPackageId}
               >
-                <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px]">
+                <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px] text-left [&>span]:text-left [&>span]:flex-1 [&>span]:min-w-0 [&>span]:truncate">
                   <SelectValue placeholder="Không nối tiếp" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="NONE">Không nối tiếp</SelectItem>
-                  {(!targetMember || !(transferPreview?.sequentialPackages?.length)) ? (
+                  <SelectItem value="NONE" disabled={requireSequential}>
+                    {requireSequential
+                      ? effectiveIsPtPackage
+                        ? 'Không nối tiếp (đang trùng gói & HLV)'
+                        : 'Không nối tiếp (đang có gói cùng loại)'
+                      : 'Không nối tiếp'}
+                  </SelectItem>
+                  {(!targetMember || matchingSequentialPackages.length === 0) ? (
                     <SelectItem value="__EMPTY__" disabled className="text-[#94A3B8]">
-                      Không có gói giống nhau
+                      {hasDifferentTrainerPackage
+                        ? 'Không có hợp đồng trùng HLV'
+                        : 'Không có gói giống nhau'}
                     </SelectItem>
                   ) : (
-                    (transferPreview?.sequentialPackages ?? []).map((seq) => (
+                    matchingSequentialPackages.map((seq) => (
                       <SelectItem key={seq.memberPackageId} value={seq.memberPackageId}>
-                        {seq.contractNumber || seq.memberPackageId.slice(0, 8)} — {seq.packageName} (Hết{' '}
-                        {formatDate(seq.endDate)})
+                        {`${seq.contractNumber || seq.memberPackageId.slice(0, 8)} (Hết ${formatDate(seq.endDate)})`}
                       </SelectItem>
                     ))
                   )}
                 </SelectContent>
               </Select>
+              {requireSequential && (
+                <p className="text-[12px] text-[#064343] font-medium leading-snug">
+                  {effectiveIsPtPackage
+                    ? 'Trùng gói PT & HLV — tự động nối tiếp sau khi hết hạn.'
+                    : 'Trùng gói đang có — tự động nối tiếp sau khi hết hạn.'}
+                </p>
+              )}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
-                Ngày chuyển nhượng <span className="text-red-500">*</span>
-              </label>
-              <DatePicker
-                value={transferDate || undefined}
-                onChange={(d) => setTransferDate(d)}
-                placeholder="Chọn ngày chuyển"
+            {!selectedSequential ? (
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-medium text-[#2F3D50] block">
+                  HĐ mới bắt đầu <span className="text-red-500">*</span>
+                </label>
+                <DatePicker
+                  value={computedDates.startStr}
+                  onChange={(d) => {
+                    const nextStart = d && d >= todayStr ? d : todayStr;
+                    setCustomStartDate(nextStart);
+                    setActivateImmediately(nextStart === todayStr);
+                  }}
+                  disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
+                  placeholder="Chọn ngày bắt đầu"
+                />
+              </div>
+            ) : (
+              <FormReadOnlyField
+                label="HĐ mới bắt đầu"
+                value={formatDate(computedDates.startStr)}
               />
-            </div>
-
-            <FormReadOnlyField
-              label="HĐ mới bắt đầu"
-              labelRight={
-                selectedSequential ? (
-                  <span
-                    className="text-[11.5px] font-medium text-[#059669] truncate"
-                    title="HĐ mới sẽ bắt đầu nối tiếp sau khi HĐ này hết hạn"
-                  >
-                    Nối tiếp sau HĐ cũ hết hạn
-                  </span>
-                ) : undefined
-              }
-              value={formatDate(computedDates.startStr)}
-            />
+            )}
 
             <FormReadOnlyField
               label="HĐ mới kết thúc dự kiến"
@@ -561,7 +769,7 @@ export function PackageTransferForm({
               <Switch
                 checked={applyVat}
                 onCheckedChange={setApplyVat}
-                disabled={transferFee <= 0}
+                disabled={totalFeeBase <= 0}
               />
             </div>
           </div>
@@ -602,18 +810,12 @@ export function PackageTransferForm({
               </Select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
-                Lý do sang nhượng
-              </label>
-              <input
-                type="text"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Nhập lý do sang nhượng..."
-                className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
-              />
-            </div>
+            <FormReadOnlyField
+              label="Phí chênh lệch"
+              value={formatSalaryNumber(String(trainerUpgradeFee))}
+              suffix="VND"
+              highlight={trainerUpgradeFee > 0}
+            />
 
             <FormReadOnlyField
               label="Tổng thanh toán"
@@ -622,7 +824,7 @@ export function PackageTransferForm({
               highlight
             />
 
-            {applyVat && transferFee > 0 && (
+            {applyVat && totalFeeBase > 0 && (
               <>
                 <div className="space-y-1.5">
                   <label className="text-[13px] font-medium text-[#2F3D50] block">
@@ -664,7 +866,13 @@ export function PackageTransferForm({
 
       <OperationPaymentDialog
         open={paymentDialogOpen}
-        onOpenChange={setPaymentDialogOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setPaymentData(null);
+            setCreatedTicketId(null);
+          }
+          setPaymentDialogOpen(nextOpen);
+        }}
         title="Xác nhận sang nhượng hợp đồng"
         subtitle="Kiểm tra thông tin phiếu sang nhượng và chọn phương thức thanh toán"
         summaryItems={summaryItems}
@@ -672,12 +880,30 @@ export function PackageTransferForm({
         isSubmitting={isSubmitting}
         paymentData={paymentData}
         onConfirm={handleConfirmTransfer}
+        onResetPaymentData={() => setPaymentData(null)}
         onPaymentSuccess={() => {
           setPaymentDialogOpen(false);
+          setPaymentData(null);
+          setCreatedTicketId(null);
           queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+          queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
           queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
           handleReset();
           onSuccess?.();
+        }}
+        onDeferClose={() => {
+          setPaymentDialogOpen(false);
+          setPaymentData(null);
+          setCreatedTicketId(null);
+          queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+          queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
+          queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+          handleReset();
+          onPendingPaymentClose?.();
         }}
       />
     </>

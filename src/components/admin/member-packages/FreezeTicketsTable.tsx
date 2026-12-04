@@ -32,7 +32,7 @@ const STATUS_BADGE: Record<
   string,
   { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'teal' | 'processing' | 'planning' }
 > = {
-  ACTIVE: { label: 'Đang bảo lưu', variant: 'warning' },
+  ACTIVE: { label: 'Đang bảo lưu', variant: 'teal' },
   SCHEDULED: { label: 'Lên lịch', variant: 'processing' },
   EARLY_RESUMED: { label: 'Mở lại sớm', variant: 'planning' },
   RESUMED: { label: 'Đã mở lại', variant: 'success' },
@@ -238,7 +238,7 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-5 sm:p-6 shadow-xs space-y-5 relative overflow-hidden">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-5 sm:p-6 shadow-xs min-h-[58vh] flex flex-col space-y-5 relative overflow-hidden">
       <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
 
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -298,7 +298,7 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
         </div>
       </div>
 
-      <div className="w-full flex-1 flex flex-col overflow-x-auto">
+      <div className="w-full flex-1 flex flex-col">
         <DataTable
           columns={columns}
           data={items}
@@ -319,16 +319,18 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
         />
       </div>
 
-      <ViolationPagination
-        pageIndex={page}
-        pageSize={pageSize}
-        totalCount={totalCount}
-        totalPages={totalPages}
-        hasPreviousPage={page > 1}
-        hasNextPage={page < totalPages}
-        onPageChange={setPage}
-        onPageSizeChange={() => {}}
-      />
+      <div className="mt-auto pt-2">
+        <ViolationPagination
+          pageIndex={page}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          totalPages={totalPages}
+          hasPreviousPage={page > 1}
+          hasNextPage={page < totalPages}
+          onPageChange={setPage}
+          onPageSizeChange={() => {}}
+        />
+      </div>
     </div>
   );
 }

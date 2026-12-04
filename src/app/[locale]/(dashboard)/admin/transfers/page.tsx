@@ -11,6 +11,7 @@ import {
 } from '@/components/admin/member-packages';
 import { TransferTicketsTable } from '@/components/admin/member-packages/TransferTicketsTable';
 import { TicketDetailSlidePanel, type TicketInfoItem } from '@/components/admin/member-packages/shared/TicketDetailSlidePanel';
+import { PendingTicketPaymentDialog } from '@/components/admin/member-packages/shared/PendingTicketPaymentDialog';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
@@ -38,6 +39,7 @@ export default function TransfersPage() {
   const [cancelReason, setCancelReason] = useState('');
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [payDialogOpen, setPayDialogOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
@@ -94,12 +96,15 @@ export default function TransfersPage() {
           label: 'HĐ mới',
           value: `${formatDate(ticketDetail.newStartDate)} → ${formatDate(ticketDetail.newEndDate)}`,
         },
-        { label: 'Phí sang nhượng', value: formatVND(ticketDetail.totalAmount) },
+        { label: 'Phí sang nhượng', value: formatVND(ticketDetail.transferFee ?? 0) },
+        ...(Number(ticketDetail.trainerUpgradeFee ?? 0) > 0
+          ? [{ label: 'Chênh lệch nâng PT', value: formatVND(ticketDetail.trainerUpgradeFee ?? 0) }]
+          : []),
+        { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount) },
         {
           label: 'Người chịu phí',
           value: ticketDetail.feePayer === 'SENDER' ? 'Người chuyển' : 'Người nhận',
         },
-        { label: 'Lý do', value: ticketDetail.reason || '—' },
       ]
     : [];
 
@@ -135,7 +140,14 @@ export default function TransfersPage() {
             preselectedMemberId={initialMemberId}
             preselectedPackageId={initialPackageId}
             onSuccess={() => {
-              setToastMessage({ type: 'success', text: 'Tạo phiếu sang nhượng thành công!' });
+              setToastMessage({ type: 'success', text: 'Tạo và thanh toán phiếu sang nhượng thành công!' });
+              setActiveTab('list');
+            }}
+            onPendingPaymentClose={() => {
+              setToastMessage({
+                type: 'success',
+                text: 'Phiếu sang nhượng đã được lưu ở trạng thái Chờ thanh toán.',
+              });
               setActiveTab('list');
             }}
           />
@@ -168,6 +180,13 @@ export default function TransfersPage() {
         infoItems={infoItems}
         impact={ticketDetail?.contractImpact ?? ticketDetail?.impact}
         invoices={ticketDetail?.invoices ?? []}
+        canPayRemaining={Boolean(
+          ticketDetail &&
+            ticketDetail.status === 'PENDING_PAYMENT' &&
+            Number(ticketDetail.totalAmount ?? 0) > 0
+        )}
+        payButtonLabel="Thanh toán"
+        onPayRemaining={() => setPayDialogOpen(true)}
         canCancel={Boolean(ticketDetail && ticketDetail.status !== 'CANCELLED')}
         onCancel={() => {
           setCancelReason('');
@@ -246,6 +265,27 @@ export default function TransfersPage() {
             </button>
           </div>
         </Dialog>
+      )}
+
+      {ticketDetail && (
+        <PendingTicketPaymentDialog
+          open={payDialogOpen}
+          onOpenChange={setPayDialogOpen}
+          ticketType="TRANSFER"
+          ticketId={ticketDetail.id}
+          ticketCode={ticketDetail.ticketCode}
+          title="Thanh toán phiếu sang nhượng"
+          subtitle={`Phiếu ${ticketDetail.ticketCode} — ${ticketDetail.sourceMemberName} → ${ticketDetail.targetMemberName}`}
+          totalAmount={Number(ticketDetail.totalAmount ?? 0)}
+          onSuccess={(msg) => {
+            setToastMessage({ type: 'success', text: msg });
+            setSelectedTicketId(null);
+          }}
+          onDeferClose={(msg) => {
+            setToastMessage({ type: 'success', text: msg });
+          }}
+          onError={(msg) => setToastMessage({ type: 'error', text: msg })}
+        />
       )}
     </div>
   );
