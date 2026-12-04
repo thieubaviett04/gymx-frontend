@@ -22,8 +22,8 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
 
   if (cleanPath.includes('/admin/pos')) {
     return {
-      title: 'Quầy POS Bán lẻ & Vé ngày',
-      breadcrumbs: [{ label: 'Quầy POS' }],
+      title: 'Bán vé lẻ',
+      breadcrumbs: [{ label: 'Bán vé lẻ' }],
     };
   }
 

@@ -44,7 +44,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
-    label: 'Quầy POS',
+    label: 'Bán vé lẻ',
     href: '/admin/pos',
     icon: ShoppingBag,
   },
