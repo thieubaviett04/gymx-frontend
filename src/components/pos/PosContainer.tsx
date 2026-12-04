@@ -31,6 +31,7 @@ export function PosContainer() {
         <DayTicketSaleForm
           onSaleCompleted={() => {
             queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] });
+            setActiveTab('list');
           }}
         />
       ) : (

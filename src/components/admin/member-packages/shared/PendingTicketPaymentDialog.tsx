@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { adminPosService } from '@/lib/api';
 import { showFlashToast } from '@/lib/payments';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type { PaymentGatewayInfo } from '@/types/payment';
@@ -11,7 +12,7 @@ import { OperationPaymentDialog, type OperationSummaryItem } from './OperationPa
 interface PendingTicketPaymentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  ticketType: 'RENEWAL' | 'FREEZE' | 'TRANSFER';
+  ticketType: 'RENEWAL' | 'FREEZE' | 'TRANSFER' | 'DAY_TICKET';
   ticketId: string;
   ticketCode: string;
   title: string;
@@ -53,17 +54,23 @@ export function PendingTicketPaymentDialog({
       queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail'] }),
       queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] }),
       queryClient.invalidateQueries({ queryKey: ['member-package-detail-freeze-count'] }),
+      queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] }),
+      queryClient.invalidateQueries({ queryKey: ['admin-pos-ticket-detail', ticketId] }),
       queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] }),
       queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] }),
     ]);
   };
+
+  const targetLabel = ticketType === 'DAY_TICKET' ? `vé ${ticketCode}` : `phiếu ${ticketCode}`;
 
   const handleConfirm = async (paymentMethod: 'CASH' | 'VIETQR', paidAmount?: number) => {
     setIsSubmitting(true);
     try {
       const payload = { paymentMethod, paidAmount: paidAmount ?? totalAmount };
       const res =
-        ticketType === 'RENEWAL'
+        ticketType === 'DAY_TICKET'
+          ? await adminPosService.payTicket(ticketId, paymentMethod)
+          : ticketType === 'RENEWAL'
           ? await adminMemberPackageService.payRenewalTicket(ticketId, payload)
           : ticketType === 'FREEZE'
           ? await adminMemberPackageService.payFreezeTicket(ticketId, payload)
@@ -83,11 +90,17 @@ export function PendingTicketPaymentDialog({
       await invalidateAll();
       setPaymentData(null);
       onOpenChange(false);
-      const msg = `Đã thanh toán và kích hoạt phiếu ${ticketCode} thành công!`;
+      const msg = `Đã thanh toán và kích hoạt ${targetLabel}!`;
       if (onSuccess) onSuccess(msg);
       else showFlashToast('success', msg);
     } catch (err) {
-      const errMsg = getErrorMessage(err) || 'Không thể khởi tạo thanh toán cho phiếu này.';
+      await invalidateAll();
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 409) {
+        setPaymentData(null);
+        onOpenChange(false);
+      }
+      const errMsg = getErrorMessage(err) || `Không thể khởi tạo thanh toán cho ${targetLabel}.`;
       if (onError) onError(errMsg);
       else showFlashToast('error', errMsg);
     } finally {
@@ -115,7 +128,7 @@ export function PendingTicketPaymentDialog({
         await invalidateAll();
         setPaymentData(null);
         onOpenChange(false);
-        const msg = `Đã thanh toán và kích hoạt phiếu ${ticketCode} thành công!`;
+        const msg = `Đã thanh toán và kích hoạt ${targetLabel}!`;
         if (onSuccess) onSuccess(msg);
         else showFlashToast('success', msg);
       }}
@@ -123,7 +136,10 @@ export function PendingTicketPaymentDialog({
         await invalidateAll();
         setPaymentData(null);
         onOpenChange(false);
-        const msg = `Phiếu ${ticketCode} vẫn đang ở trạng thái Chờ thanh toán.`;
+        const msg =
+          ticketType === 'DAY_TICKET'
+            ? `Vé ${ticketCode} đang chờ thanh toán.`
+            : `Phiếu ${ticketCode} đang chờ thanh toán.`;
         if (onDeferClose) onDeferClose(msg);
         else showFlashToast('success', msg);
       }}
