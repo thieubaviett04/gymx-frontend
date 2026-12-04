@@ -9,6 +9,7 @@ import { formatPaymentMethodLabel, showFlashToast } from '@/lib/payments';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import {
   Badge,
+  ConfirmDialog,
   ContractDocumentIcon,
   DataTable,
   type ColumnDef,
@@ -558,42 +559,17 @@ export function DayTicketDetailSlidePanel({
         </div>
       </div>
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog
+      <ConfirmDialog
         isOpen={deleteDialogOpen}
         onClose={() => {
           if (!isDeleting) setDeleteDialogOpen(false);
         }}
-        size="md"
-      >
-        <div className="space-y-4">
-          <div className="pr-6">
-            <h3 className="text-[17px] font-bold text-[#011010]">Xóa vé đã hủy</h3>
-            <p className="text-[13px] text-[#64748B] mt-1">
-              Bạn có chắc chắn muốn xóa vé{' '}
-              <span className="font-semibold text-[#064343]">{activeTicket.ticketCode}</span> khỏi danh sách?
-            </p>
-          </div>
-          <div className="flex justify-end gap-2.5">
-            <button
-              type="button"
-              disabled={isDeleting}
-              onClick={() => setDeleteDialogOpen(false)}
-              className="h-[38px] px-4 rounded-[8px] border border-[#CDD5DF] bg-white text-[13px] text-[#525252] font-medium cursor-pointer"
-            >
-              Đóng
-            </button>
-            <button
-              type="button"
-              disabled={isDeleting}
-              onClick={handleConfirmDelete}
-              className="h-[38px] px-4 rounded-[8px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[13px] font-normal cursor-pointer disabled:opacity-50"
-            >
-              {isDeleting ? 'Đang xóa...' : 'Xác nhận xóa'}
-            </button>
-          </div>
-        </div>
-      </Dialog>
+        onConfirm={handleConfirmDelete}
+        state="delete"
+        title="Xác nhận xóa vé"
+        highlightText={activeTicket.ticketCode}
+        isLoading={isDeleting}
+      />
 
       {/* Cancel Reason Dialog */}
       <Dialog
