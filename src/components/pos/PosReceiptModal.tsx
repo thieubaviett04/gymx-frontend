@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { X, Printer, CheckCircle2, Receipt, Ticket } from 'lucide-react';
+import { X, Printer, Receipt, Ticket } from 'lucide-react';
+import { Badge } from '@/components/ui';
 import { formatPaymentMethodLabel, generateQrDataUrl } from '@/lib/payments';
-import { formatDate, formatDateTime, formatVNDShort } from '@/lib/utils/formatters';
+import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import type { DayTicket, PosCheckoutResponse } from '@/types/pos';
 
 interface PosReceiptModalProps {
@@ -16,6 +17,29 @@ interface PosReceiptModalProps {
   cashierName?: string;
 }
 
+function ReceiptMetaItem({
+  label,
+  value,
+  highlight = false,
+}: {
+  label: string;
+  value?: React.ReactNode;
+  highlight?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1 min-w-0">
+      <span className="text-[12px] font-medium text-[#64748B] leading-none">{label}</span>
+      <span
+        className={`text-[13.5px] leading-snug break-words ${
+          highlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
+        }`}
+      >
+        {value || '—'}
+      </span>
+    </div>
+  );
+}
+
 export function PosReceiptModal({
   open,
   onClose,
@@ -23,7 +47,7 @@ export function PosReceiptModal({
   data,
   cashGiven,
   changeAmount,
-  cashierName = 'Lễ tân GymX',
+  cashierName,
 }: PosReceiptModalProps) {
   const [qrMap, setQrMap] = useState<Record<string, string>>({});
 
@@ -57,177 +81,216 @@ export function PosReceiptModal({
   const firstTicket = dayTickets[0];
   const totalQuantity = dayTickets.reduce((acc, t) => acc + (t.quantity || 1), 0);
   const ticketTypeName = firstTicket?.ticketTypeName || 'Vé ngày';
-  const unitPrice = firstTicket?.unitPrice ?? (totalQuantity > 0 ? Math.round(data.totalAmount / totalQuantity) : data.totalAmount);
+  const unitPrice =
+    firstTicket?.unitPrice ??
+    (totalQuantity > 0 ? Math.round(data.subtotal / totalQuantity) : data.subtotal);
   const ticketDate = firstTicket?.ticketDate;
+  const sellerName = firstTicket?.soldByName || cashierName || 'Nhân viên quầy';
+  const invoiceStatus = (data.invoiceStatus || 'PAID').toUpperCase();
+
+  const statusMeta =
+    invoiceStatus === 'PENDING'
+      ? { label: 'Chờ thanh toán', variant: 'upcoming' as const }
+      : invoiceStatus === 'CANCELLED'
+        ? { label: 'Đã hủy', variant: 'discontinued' as const }
+        : { label: 'Đã thanh toán', variant: 'active' as const };
 
   const handlePrint = () => {
     window.print();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 print:p-0 print:bg-white">
-      <div className="bg-white rounded-[16px] shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden print:shadow-none print:border-none print:max-h-none">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[1px] p-4 print:p-0 print:bg-white"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-[14px] shadow-[0px_20px_50px_rgba(15,23,42,0.18)] border border-[#E2E8F0] w-full max-w-[680px] max-h-[90vh] flex flex-col overflow-hidden print:shadow-none print:border-none print:max-h-none"
+      >
         {/* Header */}
-        <div className="px-6 py-4 bg-[#064343] text-white flex items-center justify-between shrink-0 print:bg-white print:text-slate-900 print:border-b print:border-slate-300">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center print:hidden">
-              <CheckCircle2 className="w-6 h-6 text-emerald-300" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold tracking-tight flex items-center gap-2">
-                {data.invoiceStatus === 'PENDING' ? 'Phiếu vé chờ thanh toán' : 'Xuất vé ngày thành công'}
+        <div className="pt-5 pb-4 pr-6 pl-0 flex items-center justify-between gap-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center border-l-[4px] border-[#064343] pl-5 min-w-0">
+            <div className="min-w-0">
+              <h3 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-tight tracking-[-0.02em]">
+                Hóa đơn bán lẻ vé ngày
               </h3>
-              <p className="text-xs text-white/80 font-mono print:text-slate-600">
-                Hóa đơn #{data.invoiceNumber} • {formatDateTime(data.issuedAt)}
+              <p className="text-[12.5px] text-[#64748B] mt-1">
+                #{data.invoiceNumber} · Xuất lúc {formatDateTime(data.issuedAt)}
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer print:hidden"
-            aria-label="Đóng"
-          >
-            <X className="w-5 h-5" />
-          </button>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <Badge
+              variant={statusMeta.variant}
+              className="text-[12.5px] font-normal leading-[16px] px-2.5 py-[4px] rounded-[6px]"
+            >
+              {statusMeta.label}
+            </Badge>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#525252] flex items-center justify-center transition-colors cursor-pointer print:hidden"
+              aria-label="Đóng"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5 print:p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-[12px] border border-slate-200">
-            <div className="space-y-1">
-              <p className="text-slate-500 font-medium">Khách hàng</p>
-              <p className="text-sm font-bold text-slate-900">
-                {data.customerName || 'Khách vãng lai'}
-              </p>
-              {data.customerPhone && <p className="text-slate-600">{data.customerPhone}</p>}
-              {firstTicket?.memberCode && (
-                <p className="text-[#064343] font-medium font-mono">Mã HV: {firstTicket.memberCode}</p>
-              )}
-            </div>
-            <div className="space-y-1 sm:text-right">
-              <p className="text-slate-500 font-medium">Thông tin giao dịch</p>
-              <p className="text-sm font-semibold text-slate-800">{cashierName}</p>
-              <p className="text-slate-600">
-                Hình thức: <span className="font-semibold text-slate-900">{formatPaymentMethodLabel(data.paymentMethod)}</span>
-              </p>
-              {ticketDate && (
-                <p className="text-slate-600">
-                  Ngày hiệu lực: <span className="font-semibold text-[#064343]">{formatDate(ticketDate)}</span>
-                </p>
-              )}
-            </div>
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 print:p-4">
+          {/* Meta Info */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] p-4">
+            <ReceiptMetaItem
+              label="Khách hàng"
+              value={data.customerName || 'Khách vãng lai'}
+            />
+            <ReceiptMetaItem label="Số điện thoại" value={data.customerPhone || '—'} />
+            <ReceiptMetaItem
+              label="Đối tượng"
+              value={
+                firstTicket?.memberCode
+                  ? `Hội viên (${firstTicket.memberCode})`
+                  : 'Khách vãng lai'
+              }
+            />
+            <ReceiptMetaItem
+              label="Phương thức thanh toán"
+              value={formatPaymentMethodLabel(data.paymentMethod)}
+            />
+            <ReceiptMetaItem
+              label="Ngày hiệu lực"
+              value={ticketDate ? formatDate(ticketDate) : '—'}
+              highlight
+            />
+            <ReceiptMetaItem label="Nhân viên lập" value={sellerName} />
           </div>
 
-          {/* Summary Table */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <Receipt className="w-3.5 h-3.5" />
-              Chi tiết vé ngày
+          {/* Line Item & Totals */}
+          <div className="space-y-3">
+            <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
+              <Receipt className="w-3.5 h-3.5 text-[#064343]" />
+              Chi tiết thanh toán
             </h4>
-            <div className="border border-slate-200 rounded-[10px] overflow-hidden">
-              <table className="w-full text-xs">
-                <thead className="bg-slate-100 text-slate-600 font-semibold border-b border-slate-200">
+
+            <div className="border border-[#E2E8F0] rounded-[12px] overflow-hidden">
+              <table className="w-full text-[13px]">
+                <thead className="bg-[#F8FAFC] text-[#475569] font-medium border-b border-[#E2E8F0]">
                   <tr>
-                    <th className="py-2.5 px-3 text-left">Loại vé</th>
-                    <th className="py-2.5 px-2 text-center">SL</th>
+                    <th className="py-2.5 px-4 text-left">Loại vé</th>
+                    <th className="py-2.5 px-3 text-left">Quy cách</th>
+                    <th className="py-2.5 px-3 text-center">SL</th>
                     <th className="py-2.5 px-3 text-right">Đơn giá</th>
-                    <th className="py-2.5 px-3 text-right">Thành tiền</th>
+                    <th className="py-2.5 px-4 text-right">Thành tiền</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#F1F5F9] bg-white">
                   <tr>
-                    <td className="py-2.5 px-3 font-medium text-slate-800">
-                      <span>{ticketTypeName}</span>
-                      {firstTicket?.isGrouped && (
-                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold">
-                          Gộp 1 phiếu
-                        </span>
-                      )}
+                    <td className="py-3 px-4 font-medium text-[#011010]">
+                      {ticketTypeName}
                     </td>
-                    <td className="py-2.5 px-2 text-center text-slate-700 font-mono">{totalQuantity}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-600 font-mono">{formatVNDShort(unitPrice)}</td>
-                    <td className="py-2.5 px-3 text-right font-bold text-slate-900 font-mono">
-                      {formatVNDShort(data.totalAmount)}
+                    <td className="py-3 px-3 text-[#475569]">
+                      {firstTicket?.isGrouped ? 'Gộp 1 phiếu' : 'Xuất vé lẻ'}
+                    </td>
+                    <td className="py-3 px-3 text-center text-[#011010] tabular-nums">
+                      {totalQuantity}
+                    </td>
+                    <td className="py-3 px-3 text-right text-[#475569] tabular-nums">
+                      {unitPrice > 0 ? formatVND(unitPrice) : 'Miễn phí'}
+                    </td>
+                    <td className="py-3 px-4 text-right font-medium text-[#011010] tabular-nums">
+                      {data.subtotal > 0 ? formatVND(data.subtotal) : 'Miễn phí'}
                     </td>
                   </tr>
                 </tbody>
               </table>
-            </div>
-          </div>
 
-          {/* Totals */}
-          <div className="bg-slate-50 p-4 rounded-[12px] border border-slate-200 space-y-2 text-xs">
-            <div className="flex justify-between text-slate-600">
-              <span>Giá trước VAT:</span>
-              <span className="font-mono font-medium">{formatVNDShort(data.subtotal)}</span>
-            </div>
-            {data.vatAmount > 0 && (
-              <div className="flex justify-between text-slate-600">
-                <span>Tiền VAT ({firstTicket?.vatPercent ?? 0}%):</span>
-                <span className="font-mono font-medium">{formatVNDShort(data.vatAmount)}</span>
+              <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] px-4 py-3 space-y-1.5 text-[13px]">
+                {data.vatAmount > 0 && (
+                  <>
+                    <div className="flex justify-between text-[#475569]">
+                      <span>Tạm tính (trước VAT)</span>
+                      <span className="tabular-nums font-medium text-[#011010]">
+                        {formatVND(data.subtotal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#475569]">
+                      <span>Thuế VAT ({firstTicket?.vatPercent ?? 0}%)</span>
+                      <span className="tabular-nums font-medium text-[#011010]">
+                        {formatVND(data.vatAmount)}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                {data.paymentMethod === 'CASH' && cashGiven !== undefined && cashGiven > 0 && (
+                  <>
+                    <div className="flex justify-between text-[#475569]">
+                      <span>Tiền khách đưa</span>
+                      <span className="tabular-nums font-medium text-[#011010]">
+                        {formatVND(cashGiven)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#475569]">
+                      <span>Tiền thừa trả khách</span>
+                      <span className="tabular-nums font-medium text-[#064343]">
+                        {formatVND(changeAmount || 0)}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                <div className="pt-1.5 flex justify-between items-baseline border-t border-[#E2E8F0]/80 first:border-t-0 first:pt-0">
+                  <span className="font-semibold text-[#011010]">Tổng thanh toán</span>
+                  <span className="text-[17px] font-bold text-[#064343] tabular-nums">
+                    {data.totalAmount > 0 ? formatVND(data.totalAmount) : 'Miễn phí'}
+                  </span>
+                </div>
               </div>
-            )}
-            {data.paymentMethod === 'CASH' && cashGiven !== undefined && cashGiven > 0 && (
-              <>
-                <div className="flex justify-between text-slate-600">
-                  <span>Tiền khách đưa:</span>
-                  <span className="font-mono font-medium">{formatVNDShort(cashGiven)}</span>
-                </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Tiền thối lại:</span>
-                  <span className="font-mono font-bold text-emerald-700">{formatVNDShort(changeAmount || 0)}</span>
-                </div>
-              </>
-            )}
-            <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline text-sm">
-              <span className="font-bold text-slate-900">Tổng thanh toán:</span>
-              <span className="text-lg font-black text-[#064343] font-mono">
-                {formatVNDShort(data.totalAmount)}
-              </span>
             </div>
           </div>
 
           {/* Ticket QR Badges */}
           {dayTickets.length > 0 && (
-            <div className="p-4 bg-emerald-50/75 border border-emerald-200 rounded-[12px] space-y-3">
-              <div className="flex items-center justify-between gap-2 text-emerald-900">
-                <div className="flex items-center gap-2">
-                  <Ticket className="w-4 h-4 text-emerald-700" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider">
-                    Mã vé ngày GymX ({dayTickets.length} phiếu)
-                  </h4>
-                </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
+                  <Ticket className="w-3.5 h-3.5 text-[#064343]" />
+                  Phiếu vé check-in ({dayTickets.length} phiếu)
+                </h4>
                 {ticketDate && (
-                  <span className="text-[11px] font-semibold text-emerald-800">
+                  <span className="text-[12px] font-medium text-[#064343]">
                     Hiệu lực: {formatDate(ticketDate)}
                   </span>
                 )}
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {dayTickets.map((t, idx) => {
                   const qrSrc = qrMap[t.id || t.ticketCode];
                   return (
                     <div
                       key={t.id || idx}
-                      className="p-3 bg-white rounded-lg border border-emerald-300/80 flex items-center justify-between gap-3 shadow-xs"
+                      className="p-3.5 bg-white rounded-[12px] border border-[#E2E8F0] flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          <span className="text-[11px] font-semibold text-[#64748B]">
                             Phiếu #{idx + 1}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                            {t.isGrouped ? `NHÓM ${t.quantity} VÉ` : '1 NGƯỜI'}
+                          <span className="px-1.5 py-0.5 rounded-[5px] bg-[#064343]/10 text-[#064343] text-[11px] font-medium">
+                            {t.isGrouped ? `Nhóm ${t.quantity} vé` : 'Vé lẻ'}
                           </span>
                         </div>
-                        <p className="font-mono text-xs font-black text-[#064343] tracking-wider truncate">
+                        <p className="text-[14px] font-bold text-[#011010] tracking-tight truncate">
                           {t.ticketCode}
                         </p>
-                        <p className="text-[11px] text-slate-700 truncate">
+                        <p className="text-[12.5px] text-[#202939] truncate">
                           {t.customerName || t.guestName || data.customerName || 'Khách vãng lai'}
                         </p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[12px] text-[#64748B] truncate">
                           {t.ticketTypeName}
                         </p>
                       </div>
@@ -235,7 +298,7 @@ export function PosReceiptModal({
                         <img
                           src={qrSrc}
                           alt={`QR ${t.ticketCode}`}
-                          className="w-16 h-16 shrink-0 rounded border border-slate-200 bg-white p-0.5"
+                          className="w-[72px] h-[72px] shrink-0 rounded-[8px] border border-[#E2E8F0] bg-white p-1"
                         />
                       )}
                     </div>
@@ -247,25 +310,25 @@ export function PosReceiptModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0 print:hidden">
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="h-[42px] px-4 rounded-[8px] border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer"
-          >
-            <Printer className="w-4 h-4" />
-            In vé / Biên lai
-          </button>
-
+        <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0 print:hidden">
           <button
             type="button"
             onClick={() => {
               onClose();
               onNewOrder?.();
             }}
-            className="h-[42px] px-6 rounded-[8px] bg-[#064343] hover:bg-[#053636] text-white text-sm font-medium transition-colors cursor-pointer shadow-sm"
+            className="h-[40px] px-5 rounded-[10px] border border-[#E2E8F0] bg-white text-[#202939] hover:bg-slate-50 text-[13px] font-medium transition-colors cursor-pointer"
           >
-            Đóng &amp; Tiếp tục
+            {onNewOrder ? 'Đóng & Tiếp tục' : 'Đóng'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="h-[40px] px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
+          >
+            <Printer className="w-4 h-4" />
+            <span>In hóa đơn / vé</span>
           </button>
         </div>
       </div>

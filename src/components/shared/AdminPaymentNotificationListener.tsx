@@ -130,6 +130,8 @@ export function AdminPaymentNotificationListener() {
       void queryClient.invalidateQueries({ queryKey: ['admin-member-transactions'] });
       void queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       void queryClient.invalidateQueries({ queryKey: ['member-package-detail-freeze-count'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-pos-ticket-detail'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
     };
@@ -218,14 +220,14 @@ export function AdminPaymentNotificationListener() {
   if (!toast) return null;
 
   return (
-    <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[220] max-w-[560px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+    <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[220] w-max max-w-[calc(100vw-32px)] sm:max-w-[760px] pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
       <Alert
         size="sm"
         variant={toast.type === 'success' ? 'success' : 'danger'}
         onClose={() => setToast(null)}
-        className="w-auto min-w-[300px] max-w-[560px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+        className="w-auto min-w-[280px] max-w-[calc(100vw-32px)] sm:max-w-[760px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
       >
-        <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
+        <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug sm:whitespace-nowrap">
           {toast.message}
         </p>
       </Alert>

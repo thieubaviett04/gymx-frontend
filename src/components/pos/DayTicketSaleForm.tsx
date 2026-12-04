@@ -270,7 +270,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
         setPaymentDialogOpen(false);
         setPaymentData(null);
         setPendingCheckout(null);
-        const msg = `Bán vé thành công! Đã xuất ${ticketCount} phiếu vé (Hóa đơn #${invoiceNumber}).`;
+        const msg = `Xuất ${ticketCount} phiếu vé thành công (#${invoiceNumber})!`;
         if (onNotify) onNotify('success', msg);
         else showFlashToast('success', msg);
         handleReset();
@@ -308,12 +308,21 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
       setPaymentDialogOpen(false);
       setPaymentData(null);
       setPendingCheckout(null);
-      const msg = `Bán vé thành công! Đã xuất ${data.dayTicketsCreated.length} phiếu vé (Hóa đơn #${data.invoiceNumber}).`;
+      const msg = `Xuất ${data.dayTicketsCreated.length} phiếu vé thành công (#${data.invoiceNumber})!`;
       if (onNotify) onNotify('success', msg);
       else showFlashToast('success', msg);
       handleReset();
       onSaleCompleted?.();
     } catch (err) {
+      await invalidateRelatedCaches();
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (pendingCheckout && status === 409) {
+        setPaymentDialogOpen(false);
+        setPaymentData(null);
+        setPendingCheckout(null);
+        handleReset();
+        onSaleCompleted?.();
+      }
       const errMsg = getErrorMessage(err) || 'Không thể hoàn tất bán vé ngày. Vui lòng thử lại.';
       if (onNotify) onNotify('error', errMsg);
       else showFlashToast('error', errMsg);
@@ -770,7 +779,10 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
         onConfirm={handleConfirmPayment}
         onResetPaymentData={() => setPaymentData(null)}
         onDeferClose={() => {
-          const msg = `Đơn vé #${pendingCheckout?.invoiceNumber || ''} đang chờ thanh toán VietQR. Bạn có thể theo dõi ở Danh sách vé đã bán.`;
+          const invCode = pendingCheckout?.invoiceNumber;
+          const msg = invCode
+            ? `Đơn #${invCode} đang chờ thanh toán VietQR.`
+            : 'Đơn vé đang chờ thanh toán VietQR.';
           setPaymentDialogOpen(false);
           setPaymentData(null);
           setPendingCheckout(null);
@@ -787,8 +799,8 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
           setPendingCheckout(null);
           invalidateRelatedCaches();
           const msg = confirmedInvoice
-            ? `Bán vé thành công! Thanh toán VietQR hoàn tất cho hóa đơn #${confirmedInvoice}.`
-            : 'Bán vé thành công! Thanh toán VietQR hoàn tất.';
+            ? `Thanh toán VietQR thành công (#${confirmedInvoice})!`
+            : 'Thanh toán VietQR thành công!';
           if (onNotify) onNotify('success', msg);
           else showFlashToast('success', msg);
           handleReset();

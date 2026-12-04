@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, X } from 'lucide-react';
+import { Link } from '@/i18n/routing';
 import { adminPosService } from '@/lib/api';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import { formatPaymentMethodLabel, showFlashToast } from '@/lib/payments';
@@ -21,12 +22,8 @@ import {
   TrashBinIcon,
   VietQRIcon,
 } from '@/components/ui';
-import type { PaymentGatewayInfo } from '@/types/payment';
 import type { DayTicket, PosCheckoutResponse } from '@/types/pos';
-import {
-  OperationPaymentDialog,
-  type OperationSummaryItem,
-} from '@/components/admin/member-packages/shared/OperationPaymentDialog';
+import { PendingTicketPaymentDialog } from '@/components/admin/member-packages/shared/PendingTicketPaymentDialog';
 import { DAY_TICKET_STATUS_BADGE } from './DayTicketsTable';
 import { PosReceiptModal } from './PosReceiptModal';
 
@@ -99,8 +96,6 @@ export function DayTicketDetailSlidePanel({
   const [isDeleting, setIsDeleting] = useState(false);
 
   const [payDialogOpen, setPayDialogOpen] = useState(false);
-  const [isPaying, setIsPaying] = useState(false);
-  const [paymentData, setPaymentData] = useState<PaymentGatewayInfo | null>(null);
 
   const [receiptOpen, setReceiptOpen] = useState(false);
 
@@ -175,6 +170,7 @@ export function DayTicketDetailSlidePanel({
       await adminPosService.markTicketUsed(activeTicket.id);
       await invalidateAll();
       notify('success', `Đã xác nhận vào tập cho vé ${activeTicket.ticketCode}!`);
+      onClose();
     } catch (err) {
       notify('error', getErrorMessage(err) || 'Không thể check-in vé này.');
     } finally {
@@ -195,6 +191,7 @@ export function DayTicketDetailSlidePanel({
       setCancelReason('');
       await invalidateAll();
       notify('success', `Đã hủy vé ${activeTicket.ticketCode}.`);
+      onClose();
     } catch (err) {
       notify('error', getErrorMessage(err) || 'Không thể hủy vé này.');
     } finally {
@@ -216,48 +213,6 @@ export function DayTicketDetailSlidePanel({
       setIsDeleting(false);
     }
   };
-
-  const handleConfirmPay = async (paymentMethod: 'CASH' | 'VIETQR') => {
-    setIsPaying(true);
-    try {
-      const res = await adminPosService.payTicket(activeTicket.id, paymentMethod);
-      const data = (res as unknown as { data?: typeof res })?.data ?? res;
-      const gatewayInfo = (data as { paymentInfo?: PaymentGatewayInfo | null })?.paymentInfo;
-
-      if (paymentMethod === 'VIETQR' && gatewayInfo && (gatewayInfo.qrCode || gatewayInfo.orderCode)) {
-        setPaymentData(gatewayInfo);
-        await invalidateAll();
-        return;
-      }
-
-      setPaymentData(null);
-      setPayDialogOpen(false);
-      await invalidateAll();
-      notify('success', `Đã thanh toán và kích hoạt vé ${activeTicket.ticketCode}!`);
-    } catch (err) {
-      await invalidateAll();
-      setPaymentData(null);
-      setPayDialogOpen(false);
-      notify('error', getErrorMessage(err) || 'Không thể thanh toán vé này.');
-    } finally {
-      setIsPaying(false);
-    }
-  };
-
-  const paySummaryItems: OperationSummaryItem[] = [
-    { label: 'Mã vé', value: activeTicket.ticketCode },
-    {
-      label: 'Khách hàng',
-      value: activeTicket.customerName || activeTicket.guestName || 'Khách vãng lai',
-    },
-    { label: 'Loại vé', value: activeTicket.ticketTypeName || 'Vé ngày' },
-    { label: 'Ngày hiệu lực', value: formatDate(activeTicket.ticketDate) },
-    {
-      label: 'Tổng thanh toán',
-      value: formatVND(activeTicket.priceAtPurchase),
-      highlight: true,
-    },
-  ];
 
   const receiptPayload: PosCheckoutResponse = {
     invoiceId: activeTicket.invoiceId || activeTicket.id,
@@ -303,9 +258,18 @@ export function DayTicketDetailSlidePanel({
       header: 'Số hóa đơn',
       width: 'w-[24%]',
       className: 'whitespace-nowrap',
-      render: (row) => (
-        <span className="text-[13px] font-normal text-[#064343]">{row.invoiceNumber}</span>
-      ),
+      render: (row) =>
+        row.invoiceNumber && row.invoiceNumber !== '—' ? (
+          <Link
+            href={`/admin/finance?tab=receipts&search=${encodeURIComponent(row.invoiceNumber)}&status=ALL&open=1`}
+            onClick={onClose}
+            className="text-[13px] font-medium text-[#064343] hover:underline whitespace-nowrap"
+          >
+            {row.invoiceNumber}
+          </Link>
+        ) : (
+          <span className="text-[13px] font-normal text-[#64748B]">—</span>
+        ),
     },
     {
       key: 'paymentMethod',
@@ -333,7 +297,7 @@ export function DayTicketDetailSlidePanel({
       width: 'w-[19%]',
       className: 'whitespace-nowrap',
       render: (row) => (
-        <span className="text-[13px] font-medium text-[#064343]">
+        <span className="text-[13px] font-normal text-[#202939]">
           {row.totalAmount > 0 ? formatVND(row.totalAmount) : 'Miễn phí'}
         </span>
       ),
@@ -530,10 +494,7 @@ export function DayTicketDetailSlidePanel({
             {canPay && (
               <button
                 type="button"
-                onClick={() => {
-                  setPaymentData(null);
-                  setPayDialogOpen(true);
-                }}
+                onClick={() => setPayDialogOpen(true)}
                 className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
               >
                 <VietQRIcon className="w-4 h-4 text-white" />
@@ -666,29 +627,30 @@ export function DayTicketDetailSlidePanel({
       </Dialog>
 
       {/* Pending Payment Dialog */}
-      <OperationPaymentDialog
+      <PendingTicketPaymentDialog
         open={payDialogOpen}
-        onOpenChange={(nextOpen) => {
-          setPayDialogOpen(nextOpen);
-          if (!nextOpen) setPaymentData(null);
-        }}
+        onOpenChange={setPayDialogOpen}
+        ticketType="DAY_TICKET"
+        ticketId={activeTicket.id}
+        ticketCode={activeTicket.ticketCode}
         title={`Thanh toán vé ${activeTicket.ticketCode}`}
-        summaryItems={paySummaryItems}
+        subtitle={`${activeTicket.ticketTypeName || 'Vé ngày'} — ${
+          activeTicket.customerName || activeTicket.guestName || 'Khách vãng lai'
+        }`}
         totalAmount={activeTicket.priceAtPurchase}
-        isSubmitting={isPaying}
-        paymentData={paymentData}
-        onConfirm={handleConfirmPay}
-        onResetPaymentData={() => setPaymentData(null)}
-        onDeferClose={() => {
-          setPayDialogOpen(false);
-          setPaymentData(null);
-          invalidateAll();
+        onSuccess={(msg) => {
+          onUpdated?.();
+          notify('success', msg);
+          onClose();
         }}
-        onPaymentSuccess={() => {
-          setPayDialogOpen(false);
-          setPaymentData(null);
-          invalidateAll();
-          notify('success', `Đã thanh toán và kích hoạt vé ${activeTicket.ticketCode}!`);
+        onDeferClose={(msg) => {
+          onUpdated?.();
+          notify('success', msg);
+          onClose();
+        }}
+        onError={(msg) => {
+          onUpdated?.();
+          notify('error', msg);
         }}
       />
 

@@ -112,6 +112,8 @@ export function OperationPaymentDialog({
   }, [totalAmount]);
 
   const handlePrimaryAction = async () => {
+    if (isSubmitting) return;
+
     if (totalAmount <= 0) {
       await onConfirm('CASH', 0);
       return;
