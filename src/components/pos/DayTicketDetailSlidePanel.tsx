@@ -110,6 +110,7 @@ export function DayTicketDetailSlidePanel({
   const { data: detailData, isLoading } = useQuery({
     queryKey: ['admin-pos-ticket-detail', ticket?.id],
     enabled: Boolean(open && ticket?.id),
+    refetchOnMount: 'always',
     queryFn: async () => {
       if (!ticket?.id) return null;
       const res = await adminPosService.getTicketDetail(ticket.id);
@@ -226,6 +227,9 @@ export function DayTicketDetailSlidePanel({
       await invalidateAll();
       notify('success', `Đã thanh toán và kích hoạt vé ${activeTicket.ticketCode}!`);
     } catch (err) {
+      await invalidateAll();
+      setPaymentData(null);
+      setPayDialogOpen(false);
       notify('error', getErrorMessage(err) || 'Không thể thanh toán vé này.');
     } finally {
       setIsPaying(false);
