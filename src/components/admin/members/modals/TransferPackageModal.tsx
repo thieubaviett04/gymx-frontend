@@ -21,7 +21,6 @@ export function TransferPackageModal({ open, pkg, currentMemberId, onClose, onSu
   const [selected, setSelected] = useState<MemberSummary | null>(null);
   const [transferFee, setTransferFee] = useState<number>(0);
   const [paymentMethod, setPaymentMethod] = useState('');
-  const [note, setNote] = useState('');
   const [errors, setErrors] = useState<{ target?: string }>({});
 
   const { data: res } = useQuery({
@@ -36,7 +35,7 @@ export function TransferPackageModal({ open, pkg, currentMemberId, onClose, onSu
 
   const handleSubmit = async () => {
     if (!selected) { setErrors({ target: 'Vui lòng chọn hội viên nhận gói' }); return; }
-    await onSubmit({ targetMemberId: selected.id, transferFee, paymentMethod: paymentMethod || undefined, note: note || undefined });
+    await onSubmit({ targetMemberId: selected.id, transferFee, paymentMethod: paymentMethod || undefined });
   };
 
   return (
@@ -98,13 +97,6 @@ export function TransferPackageModal({ open, pkg, currentMemberId, onClose, onSu
             <div className="h-[40px] px-3 border border-[#E2E8F0] rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
               <input type="number" min={0} placeholder="0" className="w-full bg-transparent outline-none text-[13px] text-[#202939]" value={transferFee || ''} onChange={(e) => setTransferFee(parseFloat(e.target.value) || 0)} />
               <span className="text-[12px] text-[#64748B] ml-2">₫</span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[13px] font-medium text-[#202939]">Ghi chú</label>
-            <div className="border border-[#E2E8F0] rounded-[8px] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] p-3">
-              <textarea rows={2} className="w-full bg-transparent outline-none text-[13px] text-[#202939] resize-none" value={note} onChange={(e) => setNote(e.target.value)} />
             </div>
           </div>
         </div>

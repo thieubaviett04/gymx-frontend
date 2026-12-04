@@ -13,11 +13,9 @@ import {
   Sparkles,
   Package,
   Dumbbell,
-  Receipt,
   Tv,
   CheckCircle2,
   RefreshCw,
-  QrCode,
   Banknote,
   Copy,
   Check,
@@ -32,6 +30,7 @@ import {
 } from 'lucide-react';
 import { adminPosService, adminMemberService, paymentService } from '@/lib/api';
 import { GatewayPaymentPanel } from '@/components/shared';
+import { VietQRIcon } from '@/components/ui';
 import { formatVNDShort } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type {
@@ -1225,7 +1224,11 @@ export function PosContainer() {
                       : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <QrCode className="w-3.5 h-3.5 shrink-0" />
+                  <VietQRIcon
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      paymentMethod === 'VIETQR' ? 'text-white' : 'text-[#064343]'
+                    }`}
+                  />
                   <span className="truncate">Chuyển khoản VietQR</span>
                 </button>
                 <button
@@ -1338,7 +1341,7 @@ export function PosContainer() {
                   </>
                 ) : (
                   <>
-                    <Receipt className="w-4 h-4 text-emerald-300" />
+                    <VietQRIcon className="w-4 h-4 text-white" />
                     <span>
                       {paymentMethod === 'VIETQR'
                         ? `Tạo đơn thanh toán QR (${formatVNDShort(totalAmount)})`

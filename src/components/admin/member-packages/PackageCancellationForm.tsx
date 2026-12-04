@@ -25,10 +25,11 @@ export function PackageCancellationForm({
   preselectedPackageId,
 }: PackageCancellationFormProps) {
   const queryClient = useQueryClient();
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
 
   const [selectedContract, setSelectedContract] = useState<AdminMemberPackageSummaryDto | null>(null);
-  const [cancelDate, setCancelDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
-  const [refundDate, setRefundDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
+  const [cancelDate, setCancelDate] = useState<string>(todayStr);
+  const [refundDate, setRefundDate] = useState<string>(todayStr);
   const [cancelFeeText, setCancelFeeText] = useState('0');
   const [refundAmountText, setRefundAmountText] = useState('0');
   const [reason, setReason] = useState('');
@@ -128,6 +129,7 @@ export function PackageCancellationForm({
 
       setConfirmOpen(false);
       await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail'] });
       await queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       await queryClient.invalidateQueries({ queryKey: ['cancellation-tickets'] });
       await queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
@@ -241,7 +243,11 @@ export function PackageCancellationForm({
               </label>
               <DatePicker
                 value={cancelDate || undefined}
-                onChange={(d) => setCancelDate(d)}
+                onChange={(d) => {
+                  const nextDate = d && d >= todayStr ? d : todayStr;
+                  setCancelDate(nextDate);
+                }}
+                disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
                 placeholder="Chọn ngày hủy"
               />
             </div>

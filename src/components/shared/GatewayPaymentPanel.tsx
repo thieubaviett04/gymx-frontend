@@ -14,6 +14,7 @@ import { Progress } from '@/components/ui';
 import { paymentService } from '@/lib/api';
 import {
   generateQrDataUrl,
+  markOrderHandledInPopup,
   useOrderPaymentSync,
 } from '@/lib/payments';
 import { cn, formatSalaryNumber } from '@/lib/utils';
@@ -117,7 +118,10 @@ export function GatewayPaymentPanel({
   useOrderPaymentSync({
     orderCode: paymentInfo.orderCode,
     enabled: isSyncActive,
-    onPaid,
+    onPaid: (payload) => {
+      markOrderHandledInPopup(payload?.orderCode || paymentInfo.orderCode);
+      onPaid(payload);
+    },
     onCancelled,
   });
 
@@ -158,7 +162,7 @@ export function GatewayPaymentPanel({
   return (
     <div className="space-y-4 pt-1">
       <div className="w-full flex flex-col items-center justify-center pt-1 pb-1">
-        <div className="mx-auto relative overflow-hidden flex flex-col items-center bg-white rounded-[14px] px-6 py-4 shadow-[0px_4px_20px_rgba(15,23,42,0.06)]">
+        <div className="mx-auto relative overflow-hidden flex flex-col items-center bg-white rounded-[12px] px-6 py-4 shadow-[0px_4px_20px_rgba(15,23,42,0.06)]">
           <div className="relative flex items-center justify-center">
             {qrDataUrl ? (
               <>

@@ -94,12 +94,14 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
 
   if (!isLoading && checkins.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex-1 flex flex-col gap-4">
         {headerBar}
-        <TicketEmptyState
-          title="Chưa có lịch sử check-in"
-          subtitle="Các lượt chấm công check-in của nhân viên sẽ hiển thị tại đây."
-        />
+        <div className="flex-1 flex flex-col items-center justify-center">
+          <TicketEmptyState
+            title="Chưa có lịch sử check-in"
+            subtitle="Các lượt chấm công check-in của nhân viên sẽ hiển thị tại đây."
+          />
+        </div>
       </div>
     );
   }
@@ -187,30 +189,34 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex-1 flex flex-col gap-4">
       {headerBar}
 
-      <DataTable
-        columns={columns}
-        data={checkins}
-        isLoading={isLoading}
-        keyExtractor={(item) => item.id}
-        skeletonRowCount={5}
-      />
+      <div className="flex-1 flex flex-col">
+        <DataTable
+          columns={columns}
+          data={checkins}
+          isLoading={isLoading}
+          keyExtractor={(item) => item.id}
+          skeletonRowCount={5}
+        />
+      </div>
 
-      <EmployeePagination
-        pageIndex={pageIndex}
-        pageSize={pageSize}
-        totalCount={totalCount}
-        totalPages={totalPages}
-        hasPreviousPage={pageIndex > 1}
-        hasNextPage={pageIndex < totalPages}
-        onPageChange={(nextPage) => setPageIndex(nextPage)}
-        onPageSizeChange={(nextSize) => {
-          setPageSize(nextSize);
-          setPageIndex(1);
-        }}
-      />
+      <div className="mt-auto pt-2">
+        <EmployeePagination
+          pageIndex={pageIndex}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          totalPages={totalPages}
+          hasPreviousPage={pageIndex > 1}
+          hasNextPage={pageIndex < totalPages}
+          onPageChange={(nextPage) => setPageIndex(nextPage)}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPageIndex(1);
+          }}
+        />
+      </div>
     </div>
   );
 }

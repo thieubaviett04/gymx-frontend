@@ -12,9 +12,8 @@ import {
   RotateCcw,
   Ban,
   PlayCircle,
-  CreditCard,
 } from 'lucide-react';
-import { Badge, DataTable, Tabs, TrashBinIcon, type ColumnDef } from '@/components/ui';
+import { Badge, DataTable, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type {
   AdminMemberPackageInvoiceDto,
@@ -26,6 +25,25 @@ import { cn } from '@/lib/utils';
 export interface TicketInfoItem {
   label: string;
   value: React.ReactNode;
+}
+
+function calculateDurationDays(startStr?: string, endStr?: string): number | null {
+  if (!startStr || !endStr) return null;
+  const parseYmd = (value: string) => {
+    const clean = value.slice(0, 10);
+    const parts = clean.split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+    return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  };
+  const startUtc = parseYmd(startStr);
+  const endUtc = parseYmd(endStr);
+  if (startUtc === null || endUtc === null) {
+    const startMs = new Date(startStr).getTime();
+    const endMs = new Date(endStr).getTime();
+    if (Number.isNaN(startMs) || Number.isNaN(endMs)) return null;
+    return Math.max(0, Math.round((endMs - startMs) / (1000 * 60 * 60 * 24)));
+  }
+  return Math.max(0, Math.round((endUtc - startUtc) / (1000 * 60 * 60 * 24)));
 }
 
 interface TicketDetailSlidePanelProps {
@@ -51,6 +69,7 @@ interface TicketDetailSlidePanelProps {
   canReinstate?: boolean;
   canRevoke?: boolean;
   canPayRemaining?: boolean;
+  payButtonLabel?: string;
 }
 
 export function TicketDetailSlidePanel({
@@ -76,10 +95,15 @@ export function TicketDetailSlidePanel({
   canReinstate = false,
   canRevoke = false,
   canPayRemaining = false,
+  payButtonLabel = 'Thanh toán nốt',
 }: TicketDetailSlidePanelProps) {
   const [activeTab, setActiveTab] = useState<'info' | 'impact' | 'invoices'>('info');
 
   if (!open) return null;
+
+  const hasPrimaryAction = Boolean(
+    (canPayRemaining && onPayRemaining) || (canReinstate && onReinstate)
+  );
 
   const statusColors: Record<string, string> = {
     default: 'bg-slate-100 text-slate-700 border-slate-200',
@@ -105,12 +129,20 @@ export function TicketDetailSlidePanel({
     {
       key: 'amount',
       header: 'Số tiền',
-      render: (row) => <span className="font-normal text-[#202939]">{formatVND(row.amount)}</span>,
+      render: (row) => (
+        <span className="font-normal text-[#202939]">
+          {formatVND(row.totalAmount ?? row.amount ?? 0)}
+        </span>
+      ),
     },
     {
       key: 'paymentMethod',
       header: 'Phương thức',
-      render: (row) => <span className="font-normal text-[#202939]">{row.paymentMethod === 'VIETQR' ? 'VietQR' : 'Tiền mặt'}</span>,
+      render: (row) => {
+        const method = row.paymentMethod?.toUpperCase();
+        const label = method === 'VIETQR' ? 'VietQR' : method === 'CASH' ? 'Tiền mặt' : (row.paymentMethod || '—');
+        return <span className="font-normal text-[#202939]">{label}</span>;
+      },
     },
     {
       key: 'issuedAt',
@@ -168,7 +200,7 @@ export function TicketDetailSlidePanel({
             ]}
             activeTab={activeTab}
             onChange={(tab) => setActiveTab(tab as 'info' | 'impact' | 'invoices')}
-            tabClassName="px-3.5 py-2 text-[13px] font-medium whitespace-nowrap"
+            tabClassName="px-3.5 py-2 text-[13px] whitespace-nowrap"
             className="gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           />
         </div>
@@ -228,8 +260,19 @@ export function TicketDetailSlidePanel({
                     const afterStartDate = (impact.afterStartDate ?? rawImpact.newStartDate) as string | undefined;
                     const beforeEndDate = (impact.beforeEndDate ?? rawImpact.previousEndDate) as string | undefined;
                     const afterEndDate = (impact.afterEndDate ?? rawImpact.newEndDate) as string | undefined;
+                    const beforeTotalSessions = (impact.beforeTotalSessions ?? rawImpact.previousTotalSessions) as number | null | undefined;
+                    const afterTotalSessions = (impact.afterTotalSessions ?? rawImpact.newTotalSessions) as number | null | undefined;
+                    const beforeTotalAmount = (impact.beforeTotalAmount ?? rawImpact.previousTotalAmount) as number | null | undefined;
+                    const afterTotalAmount = (impact.afterTotalAmount ?? rawImpact.newTotalAmount) as number | null | undefined;
+                    const beforeRemainingDebt = (impact.beforeRemainingDebt ?? rawImpact.previousRemainingDebt) as number | null | undefined;
+                    const afterRemainingDebt = (impact.afterRemainingDebt ?? rawImpact.newRemainingDebt) as number | null | undefined;
                     const beforeStatus = (impact.beforeStatus ?? rawImpact.previousStatus) as string | undefined;
                     const afterStatus = (impact.afterStatus ?? rawImpact.newStatus) as string | undefined;
+                    const hasSessionCount =
+                      (beforeTotalSessions !== undefined && beforeTotalSessions !== null) ||
+                      (afterTotalSessions !== undefined && afterTotalSessions !== null);
+                    const beforeDurationDays = calculateDurationDays(beforeStartDate, beforeEndDate);
+                    const afterDurationDays = calculateDurationDays(afterStartDate, afterEndDate);
                     return [
                       {
                         label: 'Ngày bắt đầu',
@@ -241,31 +284,43 @@ export function TicketDetailSlidePanel({
                         before: beforeEndDate ? formatDate(beforeEndDate) : '—',
                         after: afterEndDate ? formatDate(afterEndDate) : '—',
                       },
-                      {
-                        label: 'Tổng số buổi',
-                        before: impact.beforeTotalSessions ?? '—',
-                        after: impact.afterTotalSessions ?? '—',
-                      },
+                      hasSessionCount
+                        ? {
+                            label: 'Tổng số buổi',
+                            before:
+                              beforeTotalSessions !== undefined && beforeTotalSessions !== null && beforeTotalSessions >= 0
+                                ? `${beforeTotalSessions} buổi`
+                                : '—',
+                            after:
+                              afterTotalSessions !== undefined && afterTotalSessions !== null && afterTotalSessions >= 0
+                                ? `${afterTotalSessions} buổi`
+                                : '—',
+                          }
+                        : {
+                            label: 'Tổng số ngày',
+                            before: beforeDurationDays !== null ? `${beforeDurationDays} ngày` : '—',
+                            after: afterDurationDays !== null ? `${afterDurationDays} ngày` : '—',
+                          },
                       {
                         label: 'Tổng giá trị',
                         before:
-                          impact.beforeTotalAmount !== undefined && impact.beforeTotalAmount !== null
-                            ? formatVND(impact.beforeTotalAmount)
+                          beforeTotalAmount !== undefined && beforeTotalAmount !== null
+                            ? formatVND(beforeTotalAmount)
                             : '—',
                         after:
-                          impact.afterTotalAmount !== undefined && impact.afterTotalAmount !== null
-                            ? formatVND(impact.afterTotalAmount)
+                          afterTotalAmount !== undefined && afterTotalAmount !== null
+                            ? formatVND(afterTotalAmount)
                             : '—',
                       },
                       {
                         label: 'Công nợ còn lại',
                         before:
-                          impact.beforeRemainingDebt !== undefined && impact.beforeRemainingDebt !== null
-                            ? formatVND(impact.beforeRemainingDebt)
+                          beforeRemainingDebt !== undefined && beforeRemainingDebt !== null
+                            ? formatVND(beforeRemainingDebt)
                             : '—',
                         after:
-                          impact.afterRemainingDebt !== undefined && impact.afterRemainingDebt !== null
-                            ? formatVND(impact.afterRemainingDebt)
+                          afterRemainingDebt !== undefined && afterRemainingDebt !== null
+                            ? formatVND(afterRemainingDebt)
                             : '—',
                       },
                       {
@@ -281,6 +336,7 @@ export function TicketDetailSlidePanel({
                   })()}
                   rowHeightClass="h-[43px]"
                   tableClassName="w-full"
+                  maxHeightClassName="max-h-none"
                 />
               )}
             </div>
@@ -313,6 +369,7 @@ export function TicketDetailSlidePanel({
                   data={invoices}
                   rowHeightClass="h-[43px]"
                   tableClassName="w-full"
+                  maxHeightClassName="max-h-none"
                 />
               )}
             </div>
@@ -373,7 +430,12 @@ export function TicketDetailSlidePanel({
           <button
             type="button"
             onClick={onClose}
-            className="h-[40px] px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium cursor-pointer"
+            className={cn(
+              'h-[40px] rounded-[10px] text-[13px] leading-[20px] transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap',
+              hasPrimaryAction
+                ? 'px-4 min-w-[72px] bg-white border border-[#E2E8F0] font-medium text-[#202939] hover:bg-slate-50'
+                : 'px-5 min-w-[80px] bg-[#064343] hover:bg-[#053737] font-normal text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+            )}
           >
             Đóng
           </button>
@@ -381,17 +443,17 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onPayRemaining}
-              className="h-[40px] px-4 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-[40px] px-4 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal flex items-center gap-1.5 cursor-pointer"
             >
-              <CreditCard className="w-4 h-4" />
-              <span>Thanh toán nốt</span>
+              <VietQRIcon className="w-4 h-4 text-white" />
+              <span>{payButtonLabel}</span>
             </button>
           )}
-          {canReinstate && onReinstate && (
+          {canReinstate && onReinstate && !canPayRemaining && (
             <button
               type="button"
               onClick={onReinstate}
-              className="h-[40px] px-4 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-[40px] px-4 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal flex items-center gap-1.5 cursor-pointer"
             >
               <PlayCircle className="w-4 h-4" />
               <span>Mở bảo lưu</span>

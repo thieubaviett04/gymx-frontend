@@ -12,6 +12,7 @@ import {
   PackageFreezeForm,
 } from '@/components/admin/member-packages';
 import { TicketDetailSlidePanel } from '@/components/admin/member-packages/shared/TicketDetailSlidePanel';
+import { PendingTicketPaymentDialog } from '@/components/admin/member-packages/shared/PendingTicketPaymentDialog';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
@@ -49,6 +50,7 @@ export default function FreezesPage() {
   const [isCancelling, setIsCancelling] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [payDialogOpen, setPayDialogOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
@@ -190,7 +192,14 @@ export default function FreezesPage() {
             preselectedMemberId={initialMemberId}
             preselectedPackageId={initialPackageId}
             onSuccess={() => {
-              setToastMessage({ type: 'success', text: 'Tạo phiếu bảo lưu thành công!' });
+              setToastMessage({ type: 'success', text: 'Tạo và thanh toán phiếu bảo lưu thành công!' });
+              setActiveTab('list');
+            }}
+            onPendingPaymentClose={() => {
+              setToastMessage({
+                type: 'success',
+                text: 'Phiếu bảo lưu đã được lưu ở trạng thái Chờ thanh toán.',
+              });
               setActiveTab('list');
             }}
           />
@@ -230,6 +239,8 @@ export default function FreezesPage() {
           statusVariant={
             ticketDetail.status === 'RESUMED' || ticketDetail.status === 'COMPLETED'
               ? 'success'
+              : ticketDetail.status === 'ACTIVE'
+              ? 'teal'
               : ticketDetail.status === 'EARLY_RESUMED'
               ? 'planning'
               : ticketDetail.status === 'SCHEDULED'
@@ -263,6 +274,11 @@ export default function FreezesPage() {
             }
           }
           invoices={ticketDetail.invoices}
+          canPayRemaining={
+            ticketDetail.status === 'PENDING_PAYMENT' && Number(ticketDetail.totalAmount ?? 0) > 0
+          }
+          payButtonLabel="Thanh toán"
+          onPayRemaining={() => setPayDialogOpen(true)}
           canReinstate={ticketDetail.status === 'ACTIVE'}
           onReinstate={() => {
             setReinstateDate(getTodayLocalStr());
@@ -283,6 +299,27 @@ export default function FreezesPage() {
           }}
           canDelete={ticketDetail.status === 'CANCELLED'}
           onDelete={() => setDeleteConfirmOpen(true)}
+        />
+      )}
+
+      {ticketDetail && (
+        <PendingTicketPaymentDialog
+          open={payDialogOpen}
+          onOpenChange={setPayDialogOpen}
+          ticketType="FREEZE"
+          ticketId={ticketDetail.id}
+          ticketCode={ticketDetail.ticketCode}
+          title="Thanh toán phiếu bảo lưu"
+          subtitle={`Phiếu ${ticketDetail.ticketCode} — ${ticketDetail.memberName}`}
+          totalAmount={Number(ticketDetail.totalAmount ?? 0)}
+          onSuccess={(msg) => {
+            setToastMessage({ type: 'success', text: msg });
+            setSelectedTicketId(null);
+          }}
+          onDeferClose={(msg) => {
+            setToastMessage({ type: 'success', text: msg });
+          }}
+          onError={(msg) => setToastMessage({ type: 'error', text: msg })}
         />
       )}
 

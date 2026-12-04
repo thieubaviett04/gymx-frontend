@@ -12,9 +12,11 @@ import type {
   FreezeTicketDetailDto,
   FreezeTicketSummaryDto,
   PagedTicketResponse,
+  PayContractTicketPayload,
   PayMemberPackagePayload,
   RenewalTicketDetailDto,
   RenewalTicketSummaryDto,
+  TicketPaymentResultDto,
   TicketQueryParams,
   TransferPreviewDto,
   TransferTicketDetailDto,
@@ -134,9 +136,9 @@ export const adminMemberPackageService = {
       payload
     ),
 
-  getTransferPreview: (memberId: string, packageId: string, targetMemberId?: string) =>
+  getTransferPreview: (memberId: string, packageId: string, targetMemberId?: string, trainerId?: string) =>
     apiClient.get<unknown, ApiResponse<TransferPreviewDto>>(
-      ENDPOINTS.adminMembers.transferPreview(memberId, packageId, targetMemberId)
+      ENDPOINTS.adminMembers.transferPreview(memberId, packageId, targetMemberId, trainerId)
     ),
 
   getCancelPreview: (memberId: string, packageId: string) =>
@@ -175,7 +177,10 @@ export const adminMemberPackageService = {
     apiClient.put<unknown, ApiResponse<RenewalTicketDetailDto>>(ENDPOINTS.packageRenewals.byId(ticketId), payload),
 
   cancelRenewalTicket: (ticketId: string, reason?: string) =>
-    apiClient.patch<unknown, ApiResponse<boolean>>(ENDPOINTS.packageRenewals.cancel(ticketId), { reason }),
+    apiClient.patch<unknown, ApiResponse<RenewalTicketDetailDto>>(ENDPOINTS.packageRenewals.cancel(ticketId), { reason }),
+
+  payRenewalTicket: (ticketId: string, payload: PayContractTicketPayload) =>
+    apiClient.post<unknown, ApiResponse<TicketPaymentResultDto>>(ENDPOINTS.packageRenewals.pay(ticketId), payload),
 
   getFreezeTickets: (params: TicketQueryParams = {}) => {
     const query = buildTicketQueryString(params);
@@ -190,7 +195,10 @@ export const adminMemberPackageService = {
     apiClient.put<unknown, ApiResponse<FreezeTicketDetailDto>>(ENDPOINTS.packageFreezes.byId(ticketId), payload),
 
   cancelFreezeTicket: (ticketId: string, reason?: string) =>
-    apiClient.patch<unknown, ApiResponse<boolean>>(ENDPOINTS.packageFreezes.cancel(ticketId), { reason }),
+    apiClient.patch<unknown, ApiResponse<FreezeTicketDetailDto>>(ENDPOINTS.packageFreezes.cancel(ticketId), { reason }),
+
+  payFreezeTicket: (ticketId: string, payload: PayContractTicketPayload) =>
+    apiClient.post<unknown, ApiResponse<TicketPaymentResultDto>>(ENDPOINTS.packageFreezes.pay(ticketId), payload),
 
   deleteFreezeTicket: (ticketId: string) =>
     apiClient.delete<unknown, ApiResponse<boolean>>(ENDPOINTS.packageFreezes.byId(ticketId)),
@@ -208,7 +216,10 @@ export const adminMemberPackageService = {
     apiClient.put<unknown, ApiResponse<TransferTicketDetailDto>>(ENDPOINTS.packageTransfers.byId(ticketId), payload),
 
   cancelTransferTicket: (ticketId: string, reason?: string) =>
-    apiClient.patch<unknown, ApiResponse<boolean>>(ENDPOINTS.packageTransfers.cancel(ticketId), { reason }),
+    apiClient.patch<unknown, ApiResponse<TransferTicketDetailDto>>(ENDPOINTS.packageTransfers.cancel(ticketId), { reason }),
+
+  payTransferTicket: (ticketId: string, payload: PayContractTicketPayload) =>
+    apiClient.post<unknown, ApiResponse<TicketPaymentResultDto>>(ENDPOINTS.packageTransfers.pay(ticketId), payload),
 
   getCancellationTickets: (params: TicketQueryParams = {}) => {
     const query = buildTicketQueryString(params);
@@ -223,7 +234,7 @@ export const adminMemberPackageService = {
     apiClient.put<unknown, ApiResponse<CancellationTicketDetailDto>>(ENDPOINTS.packageCancellations.byId(ticketId), payload),
 
   revokeCancellationTicket: (ticketId: string, reason?: string) =>
-    apiClient.patch<unknown, ApiResponse<boolean>>(ENDPOINTS.packageCancellations.revoke(ticketId), { reason }),
+    apiClient.patch<unknown, ApiResponse<CancellationTicketDetailDto>>(ENDPOINTS.packageCancellations.revoke(ticketId), { reason }),
 
   deleteCancellationTicket: (ticketId: string) =>
     apiClient.delete<unknown, ApiResponse<boolean>>(ENDPOINTS.packageCancellations.byId(ticketId)),

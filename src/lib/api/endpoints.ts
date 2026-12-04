@@ -190,10 +190,15 @@ export const ENDPOINTS = {
     activate:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/activate`,
     cancelPackage:(id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancel`,
     transfer:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/transfer`,
-    transferPreview: (id: string, pkgId: string, targetMemberId?: string) =>
-      targetMemberId
-        ? `${V1}/admin/members/${id}/packages/${pkgId}/transfer-preview?targetMemberId=${encodeURIComponent(targetMemberId)}`
-        : `${V1}/admin/members/${id}/packages/${pkgId}/transfer-preview`,
+    transferPreview: (id: string, pkgId: string, targetMemberId?: string, trainerId?: string) => {
+      const qs = new URLSearchParams();
+      if (targetMemberId) qs.set('targetMemberId', targetMemberId);
+      if (trainerId) qs.set('trainerId', trainerId);
+      const query = qs.toString();
+      return query
+        ? `${V1}/admin/members/${id}/packages/${pkgId}/transfer-preview?${query}`
+        : `${V1}/admin/members/${id}/packages/${pkgId}/transfer-preview`;
+    },
     cancelPreview: (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancel-preview`,
     cancellations: (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancellations`,
     pay:          (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/pay`,
@@ -210,18 +215,21 @@ export const ENDPOINTS = {
     list:         `${V1}/admin/package-renewals`,
     byId:         (ticketId: string) => `${V1}/admin/package-renewals/${ticketId}`,
     cancel:       (ticketId: string) => `${V1}/admin/package-renewals/${ticketId}/cancel`,
+    pay:          (ticketId: string) => `${V1}/admin/package-renewals/${ticketId}/pay`,
   },
 
   packageFreezes: {
     list:         `${V1}/admin/package-freezes`,
     byId:         (ticketId: string) => `${V1}/admin/package-freezes/${ticketId}`,
     cancel:       (ticketId: string) => `${V1}/admin/package-freezes/${ticketId}/cancel`,
+    pay:          (ticketId: string) => `${V1}/admin/package-freezes/${ticketId}/pay`,
   },
 
   packageTransfers: {
     list:         `${V1}/admin/package-transfers`,
     byId:         (ticketId: string) => `${V1}/admin/package-transfers/${ticketId}`,
     cancel:       (ticketId: string) => `${V1}/admin/package-transfers/${ticketId}/cancel`,
+    pay:          (ticketId: string) => `${V1}/admin/package-transfers/${ticketId}/pay`,
   },
 
   packageCancellations: {

@@ -16,9 +16,9 @@ import {
   Plus,
   AlertCircle,
 } from 'lucide-react';
-import { useRouter, usePathname } from '@/i18n/routing';
+import { Link, useRouter, usePathname } from '@/i18n/routing';
 import { useUiStore } from '@/lib/store/uiStore';
-import { adminMemberService, packageService, paymentService, trainerService, employeeService } from '@/lib/api';
+import { adminMemberService, adminMemberPackageService, packageService, paymentService, trainerService, employeeService } from '@/lib/api';
 import {
   Alert,
   Badge,
@@ -238,6 +238,7 @@ export function RegisterMemberPackagePage({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
+  const [createdPendingPackageId, setCreatedPendingPackageId] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -748,8 +749,6 @@ export function RegisterMemberPackagePage({
 
     if (!selectedPackage) {
       errors.package = 'Vui lòng chọn gói tập';
-    } else if (duplicateActivePackage) {
-      errors.package = `Gói tập đang còn hiệu lực đến ${formatDate(duplicateActivePackage.endDate)}. Vui lòng gia hạn.`;
     }
 
     if (isPt && !selectedTrainerId) {
@@ -762,6 +761,11 @@ export function RegisterMemberPackagePage({
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      return;
+    }
+
+    if (duplicateActivePackage) {
+      setFieldErrors({});
       return;
     }
 
@@ -781,12 +785,43 @@ export function RegisterMemberPackagePage({
     }
   }, [onSuccess, router]);
 
+  const handleCloseDeferredPayment = useCallback(() => {
+    setPendingPayment(null);
+    setCreatedPendingPackageId(null);
+    setShowPaymentModal(false);
+    try {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch { }
+    if (channelRef.current) {
+      try {
+        channelRef.current.postMessage({ type: 'RESET_STANDBY' });
+      } catch { }
+    }
+    queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+
+    const deferredMsg = 'Hợp đồng đã được lưu ở trạng thái Chờ thanh toán.';
+    setToast({ type: 'success', message: deferredMsg });
+    try {
+      sessionStorage.setItem('gymx_flash_toast', JSON.stringify({
+        type: 'success',
+        message: deferredMsg,
+      }));
+      window.dispatchEvent(new CustomEvent('gymx:flash-toast', {
+        detail: { type: 'success', message: deferredMsg },
+      }));
+    } catch { }
+
+    handleCompleteAndNavigate();
+  }, [queryClient, handleCompleteAndNavigate]);
+
   const handleGatewayPaid = useCallback(
     (payload: PaymentNotificationPayload) => {
       if (!selectedPackage || !member) return;
       const finalInv = payload.invoiceNumber || pendingPayment?.invoiceNumber || invoiceNumber;
       setInvoiceNumber(finalInv);
       setPendingPayment(null);
+      setCreatedPendingPackageId(null);
       try {
         sessionStorage.removeItem(SESSION_STORAGE_KEY);
       } catch { }
@@ -939,10 +974,18 @@ export function RegisterMemberPackagePage({
     };
 
     try {
-      const res = await adminMemberService.registerPackage(activeMemberId, payload);
+      const res = createdPendingPackageId
+        ? await adminMemberPackageService.payPackage(activeMemberId, createdPendingPackageId, {
+            amount: finalTotalAmount,
+            paymentMethod,
+          })
+        : await adminMemberService.registerPackage(activeMemberId, payload);
       const created = res?.data;
 
       if (created?.paymentInfo) {
+        if (created.id) {
+          setCreatedPendingPackageId(created.id);
+        }
         setInvoiceNumber(created.paymentInfo.invoiceNumber || '');
         setPendingPayment(created.paymentInfo);
         try {
@@ -1042,6 +1085,7 @@ export function RegisterMemberPackagePage({
     finalTotalAmount,
     queryClient,
     broadcastPaymentPending,
+    createdPendingPackageId,
     handleCompleteAndNavigate,
   ]);
 
@@ -1093,7 +1137,7 @@ export function RegisterMemberPackagePage({
             <button
               type="button"
               onClick={handleOpenPaymentPopup}
-              className="h-[38px] px-5 min-w-[100px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium rounded-[8px] shadow-2xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
+              className="h-[38px] px-5 min-w-[100px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] shadow-2xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
             >
               <FolderOpenIcon className="w-4 h-4 text-white" />
               <span>Đăng ký</span>
@@ -1303,7 +1347,7 @@ export function RegisterMemberPackagePage({
                       aria-expanded={packageComboboxOpen}
                       className={cn(
                         'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
-                        fieldErrors.package || duplicateActivePackage
+                        fieldErrors.package
                           ? 'border-[#EE464C] bg-[#FFF5F5]'
                           : packageComboboxOpen
                             ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
@@ -1399,14 +1443,22 @@ export function RegisterMemberPackagePage({
                   </PopoverContent>
                 </Popover>
 
-                {(fieldErrors.package || duplicateActivePackage) && (
+                {fieldErrors.package ? (
                   <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
-                    {fieldErrors.package ||
-                      (duplicateActivePackage
-                        ? `Gói tập đang còn hiệu lực đến ${formatDate(duplicateActivePackage.endDate)}. Vui lòng gia hạn.`
-                        : '')}
+                    {fieldErrors.package}
                   </p>
-                )}
+                ) : duplicateActivePackage ? (
+                  <p className="text-[12px] text-[#064343] font-normal leading-snug mt-1.5 animate-in fade-in duration-200">
+                    Gói tập đang còn hiệu lực đến {formatDate(duplicateActivePackage.endDate)}. Vui lòng{' '}
+                    <Link
+                      href={`/admin/renewals?memberId=${activeMemberId}&packageId=${duplicateActivePackage.id}`}
+                      className="font-semibold text-[#064343] underline underline-offset-2 hover:text-[#053737]"
+                    >
+                      Gia hạn
+                    </Link>
+                    .
+                  </p>
+                ) : null}
               </div>
 
               <FormReadOnlyField
@@ -2211,7 +2263,7 @@ export function RegisterMemberPackagePage({
                   }
                 }}
                 disabled={!newPromoInput.trim()}
-                className="h-[36px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium rounded-[8px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="h-[36px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 Thêm &amp; chọn
               </button>
@@ -2229,10 +2281,10 @@ export function RegisterMemberPackagePage({
             }
             setShowPaymentModal(false);
           }}
-          size="lg"
+          size="xl"
           showCloseButton={false}
           className={cn(
-            'max-w-[620px] w-full max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white',
+            'max-w-[680px] w-full max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[12px] bg-white',
             paymentStep === 'payment' && !pendingPayment && paymentMethod !== 'CASH' && 'min-h-[400px]'
           )}
         >
@@ -2371,28 +2423,29 @@ export function RegisterMemberPackagePage({
                 </div>
               </div>
 
-              <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-2">
+              <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+                <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
                   <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
                   <span className="text-[16px] font-semibold text-[#064343] leading-none">
                     {selectedPackage ? `${formatSalaryNumber(finalTotalAmount)} ₫` : '0 ₫'}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setShowPaymentModal(false)}
-                    className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
+                    className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
                   >
-                    Hủy
+                    Đóng
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setPaymentStep('payment')}
-                    className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                    className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]"
                   >
+                    <VietQRIcon className="w-4 h-4 text-white" />
                     <span>Thanh toán</span>
                   </button>
                 </div>
@@ -2413,7 +2466,8 @@ export function RegisterMemberPackagePage({
                   type="button"
                   onClick={() => {
                     if (pendingPayment) {
-                      handleGatewayCancelled();
+                      handleCloseDeferredPayment();
+                      return;
                     }
                     setShowPaymentModal(false);
                   }}
@@ -2574,32 +2628,29 @@ export function RegisterMemberPackagePage({
                 )}
               </div>
 
-              <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-2">
+              <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+                <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
                   <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
                   <span className="text-[16px] font-semibold text-[#064343] leading-none">
                     {selectedPackage ? `${formatSalaryNumber(finalTotalAmount)} ₫` : '0 ₫'}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 shrink-0">
                   {pendingPayment ? (
                     <>
                       <button
                         type="button"
-                        onClick={() => {
-                          handleGatewayCancelled();
-                          setShowPaymentModal(false);
-                        }}
-                        className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
+                        onClick={handleCloseDeferredPayment}
+                        className="h-[40px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
                       >
-                        Hủy
+                        Đóng chờ thanh toán
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleGatewayCancelled()}
-                        className="h-[40px] px-5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
+                        className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
                       >
                         Đổi phương thức
                       </button>
@@ -2610,7 +2661,7 @@ export function RegisterMemberPackagePage({
                         type="button"
                         onClick={() => setPaymentStep('invoice')}
                         disabled={isSubmitting}
-                        className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50 active:scale-[0.98]"
+                        className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
                       >
                         Quay lại
                       </button>
@@ -2619,7 +2670,7 @@ export function RegisterMemberPackagePage({
                         type="button"
                         onClick={handleSubmitPayment}
                         disabled={isSubmitting || !selectedPackage || !member || !paymentMethod}
-                        className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]"
+                        className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]"
                       >
                         {isSubmitting ? (
                           <>
@@ -2628,11 +2679,7 @@ export function RegisterMemberPackagePage({
                           </>
                         ) : (
                           <>
-                            {paymentMethod === 'VIETQR' ? (
-                              <VietQRIcon className="w-4 h-4 text-white" />
-                            ) : (
-                              <Banknote className="w-4 h-4 text-white" />
-                            )}
+                            <VietQRIcon className="w-4 h-4 text-white" />
                             <span>Thanh toán</span>
                           </>
                         )}

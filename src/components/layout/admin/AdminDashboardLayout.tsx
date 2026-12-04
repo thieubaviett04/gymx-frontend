@@ -6,6 +6,7 @@ import { useUiStore } from '@/lib/store/uiStore';
 import AdminSidebar from './AdminSidebar';
 import AdminHeader from './AdminHeader';
 import { BreadcrumbItemData } from '@/components/ui';
+import { AdminPaymentNotificationListener } from '@/components/shared/AdminPaymentNotificationListener';
 
 interface AdminDashboardLayoutProps {
   children: React.ReactNode;
@@ -304,6 +305,7 @@ export function AdminDashboardLayout({
 
   return (
     <div className="min-h-screen bg-[#011010] relative flex text-foreground font-sans selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
+      <AdminPaymentNotificationListener />
       <div 
         className="fixed inset-0 bg-cover bg-center bg-no-repeat pointer-events-none z-0"
         style={{ backgroundImage: `url('/images/auth/auth-bg.png')` }}

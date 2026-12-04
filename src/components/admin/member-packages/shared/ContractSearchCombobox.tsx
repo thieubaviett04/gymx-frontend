@@ -125,7 +125,9 @@ export function ContractSearchCombobox({
     }
   }
 
-  const filteredItems = rawItems.filter((pkg) => pkg.status !== 'CANCELLED');
+  const filteredItems = rawItems.filter(
+    (pkg) => pkg.status !== 'CANCELLED' && pkg.status !== 'TRANSFERRED_OUT'
+  );
   const items = prioritizeExpiring
     ? [...filteredItems].sort((a, b) => {
         const getPriority = (pkg: AdminMemberPackageSummaryDto) => {
