@@ -7,6 +7,7 @@ import { adminPosService } from '@/lib/api';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import { formatPaymentMethodLabel, showFlashToast } from '@/lib/payments';
 import { getErrorMessage } from '@/lib/utils/error-helper';
+import { cn } from '@/lib/utils';
 import {
   Badge,
   ConfirmDialog,
@@ -16,6 +17,7 @@ import {
   Dialog,
   SquareCheckIcon,
   Tabs,
+  Textarea,
   TrashBinIcon,
   VietQRIcon,
 } from '@/components/ui';
@@ -90,6 +92,7 @@ export function DayTicketDetailSlidePanel({
 
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -180,9 +183,14 @@ export function DayTicketDetailSlidePanel({
   };
 
   const handleConfirmCancel = async () => {
+    if (!cancelReason.trim()) {
+      setCancelReasonError('Vui lòng nhập lý do hủy vé.');
+      return;
+    }
+    setCancelReasonError(null);
     setIsCancelling(true);
     try {
-      await adminPosService.cancelTicket(activeTicket.id, cancelReason.trim() || undefined);
+      await adminPosService.cancelTicket(activeTicket.id, cancelReason.trim());
       setCancelDialogOpen(false);
       setCancelReason('');
       await invalidateAll();
@@ -579,47 +587,81 @@ export function DayTicketDetailSlidePanel({
       <Dialog
         isOpen={cancelDialogOpen}
         onClose={() => {
-          if (!isCancelling) setCancelDialogOpen(false);
+          if (!isCancelling) {
+            setCancelDialogOpen(false);
+            setCancelReasonError(null);
+          }
         }}
         size="md"
+        showCloseButton={false}
+        className="max-w-[460px] w-full p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
       >
-        <div className="space-y-4">
-          <div className="pr-6">
-            <h3 className="text-[17px] font-bold text-[#011010]">Hủy vé ngày</h3>
+        <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9]">
+          <div>
+            <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
+              Xác nhận hủy vé ngày
+            </h3>
             <p className="text-[13px] text-[#64748B] mt-1">
-              Xác nhận hủy phiếu vé{' '}
-              <span className="font-semibold text-[#064343]">{activeTicket.ticketCode}</span>? Hành động này
-              không thể hoàn tác.
+              Vé {activeTicket.ticketCode} — {activeTicket.customerName || activeTicket.guestName || 'Khách vãng lai'}
             </p>
           </div>
-          <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-[#2F3D50] block">Lý do hủy vé</label>
-            <input
-              type="text"
-              value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
-              placeholder="Nhập lý do hủy vé"
-              className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
-            />
-          </div>
-          <div className="flex justify-end gap-2.5">
-            <button
-              type="button"
-              disabled={isCancelling}
-              onClick={() => setCancelDialogOpen(false)}
-              className="h-[38px] px-4 rounded-[8px] border border-[#CDD5DF] bg-white text-[13px] text-[#525252] font-medium cursor-pointer"
-            >
-              Đóng
-            </button>
-            <button
-              type="button"
-              disabled={isCancelling}
-              onClick={handleConfirmCancel}
-              className="h-[38px] px-4 rounded-[8px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[13px] font-normal cursor-pointer disabled:opacity-50"
-            >
-              {isCancelling ? 'Đang hủy...' : 'Xác nhận hủy vé'}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setCancelDialogOpen(false);
+              setCancelReasonError(null);
+            }}
+            disabled={isCancelling}
+            className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5 text-[#64748B]" />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-1.5">
+          <label className="text-[13px] font-medium text-[#2F3D50] block">
+            Lý do hủy vé <span className="text-[#EE0033]">*</span>
+          </label>
+          <Textarea
+            value={cancelReason}
+            onChange={(e) => {
+              setCancelReason(e.target.value);
+              if (cancelReasonError) setCancelReasonError(null);
+            }}
+            placeholder="Nhập lý do hủy vé..."
+            rows={3}
+            className={cn(
+              'transition-colors',
+              cancelReasonError
+                ? 'bg-[#FFF5F5] border-[#EE464C] focus:border-[#EE464C]'
+                : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]'
+            )}
+          />
+          {cancelReasonError && (
+            <p className="text-[12px] text-[#EE464C] leading-none pt-1">{cancelReasonError}</p>
+          )}
+        </div>
+
+        <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setCancelDialogOpen(false);
+              setCancelReasonError(null);
+            }}
+            disabled={isCancelling}
+            className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            Đóng
+          </button>
+          <button
+            type="button"
+            disabled={isCancelling}
+            onClick={handleConfirmCancel}
+            className="h-[40px] px-5 bg-[#EE464C] hover:bg-[#dc353b] rounded-[10px] text-[13px] font-medium text-white transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {isCancelling ? 'Đang xử lý...' : 'Xác nhận hủy vé'}
+          </button>
         </div>
       </Dialog>
 
