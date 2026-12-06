@@ -1,123 +1,117 @@
 'use client';
 
 import React from 'react';
-import { ChevronLeft, ChevronRight, Calendar, CheckCheck, Loader2 } from 'lucide-react';
+import { Search } from 'lucide-react';
+import {
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui';
+import { cn } from '@/lib/utils';
+
+export interface ScheduleStats {
+  pending: number;
+  approved: number;
+  rejected: number;
+}
 
 interface ScheduleToolbarProps {
-  weekStart: string;
-  onWeekChange: (date: string) => void;
-  pendingCount: number;
-  onBulkApprove: () => void;
-  isBulkApproving: boolean;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  statusFilter: string;
+  onStatusFilterChange: (value: string) => void;
+  positionFilter: string;
+  onPositionFilterChange: (value: string) => void;
+  stats: ScheduleStats;
 }
 
-function getMondayOfCurrentWeek(): string {
-  const date = new Date();
-  const day = date.getDay();
-  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-  const monday = new Date(date.setDate(diff));
-  const year = monday.getFullYear();
-  const month = String(monday.getMonth() + 1).padStart(2, '0');
-  const dayStr = String(monday.getDate()).padStart(2, '0');
-  return `${year}-${month}-${dayStr}`;
-}
-
-function offsetWeek(weekStartStr: string, weeks: number): string {
-  const [y, m, d] = weekStartStr.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  date.setDate(date.getDate() + weeks * 7);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const dayStr = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${dayStr}`;
-}
-
-function formatWeekRange(weekStartStr: string): string {
-  if (!weekStartStr) return '';
-  const [y, m, d] = weekStartStr.split('-').map(Number);
-  const mon = new Date(y, m - 1, d);
-  const sun = new Date(y, m - 1, d + 6);
-  const monDay = String(mon.getDate()).padStart(2, '0');
-  const monMonth = String(mon.getMonth() + 1).padStart(2, '0');
-  const sunDay = String(sun.getDate()).padStart(2, '0');
-  const sunMonth = String(sun.getMonth() + 1).padStart(2, '0');
-  const sunYear = sun.getFullYear();
-  return `Thứ 2, ${monDay}/${monMonth} – CN, ${sunDay}/${sunMonth}/${sunYear}`;
-}
+const ROLE_TABS = [
+  { key: 'ALL', label: 'Tất cả nhân sự' },
+  { key: 'TRAINER', label: 'PT (Huấn luyện viên)' },
+  { key: 'RECEPTIONIST', label: 'Lễ tân' },
+  { key: 'STAFF', label: 'Nhân viên' },
+];
 
 export function ScheduleToolbar({
-  weekStart,
-  onWeekChange,
-  pendingCount,
-  onBulkApprove,
-  isBulkApproving,
+  searchQuery,
+  onSearchChange,
+  statusFilter,
+  onStatusFilterChange,
+  positionFilter,
+  onPositionFilterChange,
+  stats,
 }: ScheduleToolbarProps) {
-  const currentWeekMonday = getMondayOfCurrentWeek();
-  const isCurrentWeek = weekStart === currentWeekMonday;
-
   return (
-    <div className="bg-white rounded-[12px] border border-[#E2E8F0] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-        <div className="flex items-center rounded-[8px] border border-[#E2E8F0] bg-white p-0.5 shadow-2xs">
-          <button
-            type="button"
-            onClick={() => onWeekChange(offsetWeek(weekStart, -1))}
-            className="w-8 h-8 rounded-[6px] flex items-center justify-center text-[#525252] hover:bg-slate-100 hover:text-[#0A0A0A] transition-colors cursor-pointer"
-            title="Tuần trước"
-          >
-            <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onWeekChange(currentWeekMonday)}
-            disabled={isCurrentWeek}
-            className={`px-3 h-8 text-[12px] font-semibold rounded-[6px] transition-colors ${
-              isCurrentWeek
-                ? 'bg-[#064343]/10 text-[#064343] font-bold cursor-default'
-                : 'text-[#525252] hover:bg-slate-100 hover:text-[#0A0A0A] cursor-pointer'
-            }`}
-          >
-            Tuần này
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onWeekChange(offsetWeek(weekStart, 1))}
-            className="w-8 h-8 rounded-[6px] flex items-center justify-center text-[#525252] hover:bg-slate-100 hover:text-[#0A0A0A] transition-colors cursor-pointer"
-            title="Tuần sau"
-          >
-            <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-          </button>
+    <div className="px-6 py-3.5 bg-white border-b border-[#E2E8F0] space-y-2.5">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        {/* Quick Role Filter Pills for PT vs Lễ tân */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {ROLE_TABS.map((role) => {
+            const active = positionFilter === role.key;
+            return (
+              <button
+                key={role.key}
+                type="button"
+                onClick={() => onPositionFilterChange(role.key)}
+                className={cn(
+                  'h-[36px] px-3 rounded-[8px] text-[12.5px] transition-colors cursor-pointer whitespace-nowrap',
+                  active
+                    ? 'bg-[#064343] text-white font-normal shadow-2xs'
+                    : 'bg-slate-50 text-[#475569] border border-slate-200 hover:bg-slate-100 font-medium'
+                )}
+              >
+                {role.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-slate-50 border border-slate-200/80">
-          <Calendar className="w-4 h-4 text-[#064343]" />
-          <span className="text-[13px] font-bold text-[#0A0A0A]">
-            {formatWeekRange(weekStart)}
-          </span>
-        </div>
-      </div>
+        {/* Search + Status + Legend */}
+        <div className="flex flex-wrap items-center gap-2.5 xl:justify-end">
+          <div className="relative w-full sm:w-[220px]">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Tìm tên, mã NV..."
+              className="h-[36px] pl-9 pr-3 text-[13px] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] rounded-[8px]"
+            />
+          </div>
 
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onBulkApprove}
-          disabled={isBulkApproving || pendingCount === 0}
-          className="h-[38px] px-4 rounded-[8px] bg-[#064343] hover:bg-[#053737] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
-        >
-          {isBulkApproving ? (
-            <Loader2 className="w-4 h-4 animate-spin text-white" />
-          ) : (
-            <CheckCheck className="w-4 h-4" />
-          )}
-          <span>Duyệt tất cả chờ duyệt</span>
-          {pendingCount > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-black bg-[#FEF9C3] text-[#854D0E] border border-[#FDE047]">
-              {pendingCount}
+          <div className="w-[165px]">
+            <Select value={statusFilter} onValueChange={onStatusFilterChange}>
+              <SelectTrigger className="h-[36px] bg-slate-50 border-slate-200 focus:border-[#064343] rounded-[8px] text-[13px]">
+                <SelectValue placeholder="Trạng thái" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
+                <SelectItem value="REGISTERED">Chờ duyệt</SelectItem>
+                <SelectItem value="APPROVED">Đã duyệt</SelectItem>
+                <SelectItem value="REJECTED">Từ chối</SelectItem>
+                <SelectItem value="COMPLETED">Hoàn thành</SelectItem>
+                <SelectItem value="ABSENT">Vắng mặt</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="hidden 2xl:flex items-center gap-3.5 pl-2 text-[12px] text-[#525252]">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" />
+              Chờ duyệt ({stats.pending})
             </span>
-          )}
-        </button>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#064343]" />
+              Đã duyệt ({stats.approved})
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626]" />
+              Từ chối ({stats.rejected})
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
