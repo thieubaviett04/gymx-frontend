@@ -342,7 +342,7 @@ export function ContractSearchCombobox({
             onClick={(e) => e.stopPropagation()}
             className="w-full sm:w-[950px] max-w-full bg-white h-full border-l border-[#E2E8F0] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200"
           >
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between relative">
+            <div className="px-6 py-4 border-b border-[#F1F5F9] flex items-center justify-between relative">
               <div className="flex items-center">
                 <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[4px] h-6 bg-[#064343]" />
                 <h3 className="text-[18px] font-bold text-[#011010] leading-none tracking-[-0.02em]">

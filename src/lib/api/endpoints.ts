@@ -239,12 +239,16 @@ export const ENDPOINTS = {
   },
 
   adminSchedules: {
-    weekly:      `${V1}/admin/schedules/weekly`,
-    pending:     `${V1}/admin/schedules/pending`,
-    approve:     (id: string) => `${V1}/admin/schedules/${id}/approve`,
-    reject:      (id: string) => `${V1}/admin/schedules/${id}/reject`,
+    weekly:             `${V1}/admin/schedules/weekly`,
+    registrations:      `${V1}/admin/schedules/registrations`,
+    weeklyRegistrations:`${V1}/admin/schedules/weekly-registrations`,
+    pending:            `${V1}/admin/schedules/pending`,
+    approve:       (id: string) => `${V1}/admin/schedules/${id}/approve`,
+    reject:        (id: string) => `${V1}/admin/schedules/${id}/reject`,
+    cancel:        (id: string) => `${V1}/admin/schedules/${id}/cancel`,
     bulkApprove: `${V1}/admin/schedules/bulk-approve`,
     assign:      `${V1}/admin/schedules/assign`,
+    replace:     (id: string) => `${V1}/admin/schedules/${id}/replace`,
     delete:      (id: string) => `${V1}/admin/schedules/${id}`,
   },
 

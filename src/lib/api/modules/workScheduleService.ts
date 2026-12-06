@@ -1,7 +1,14 @@
 import apiClient from '@/lib/api/core/client';
 import { ENDPOINTS } from '@/lib/api/endpoints';
 import type { ApiResponse } from '@/types/api';
-import type { AssignScheduleRequest, WeeklyScheduleGrid } from '@/types/schedule';
+import type {
+  AssignScheduleRequest,
+  PagedScheduleRegistrationsResponse,
+  PagedWeeklyScheduleRegistrationsResponse,
+  ReplaceScheduleEmployeeRequest,
+  ScheduleRegistrationsQueryParams,
+  WeeklyScheduleGrid,
+} from '@/types/schedule';
 
 interface BulkApproveResultItem {
   scheduleId: string;
@@ -17,10 +24,22 @@ export interface BulkApproveResult {
 }
 
 const workScheduleService = {
-  weeklyGrid: (weekStart: string) =>
+  weeklyGrid: (weekStart: string, includeCancelled = false) =>
     apiClient.get<unknown, ApiResponse<WeeklyScheduleGrid>>(
       ENDPOINTS.adminSchedules.weekly,
-      { params: { weekStart } }
+      { params: includeCancelled ? { weekStart, includeCancelled: true } : { weekStart } }
+    ),
+
+  registrations: (params?: ScheduleRegistrationsQueryParams) =>
+    apiClient.get<unknown, ApiResponse<PagedScheduleRegistrationsResponse>>(
+      ENDPOINTS.adminSchedules.registrations,
+      { params }
+    ),
+
+  weeklyRegistrations: (params?: ScheduleRegistrationsQueryParams) =>
+    apiClient.get<unknown, ApiResponse<PagedWeeklyScheduleRegistrationsResponse>>(
+      ENDPOINTS.adminSchedules.weeklyRegistrations,
+      { params }
     ),
 
   approve: (id: string) =>
@@ -35,6 +54,12 @@ const workScheduleService = {
       { reason }
     ),
 
+  cancel: (id: string) =>
+    apiClient.patch<unknown, ApiResponse<{ id: string; status: string }>>(
+      ENDPOINTS.adminSchedules.cancel(id),
+      {}
+    ),
+
   bulkApprove: (ids: string[]) =>
     apiClient.post<unknown, ApiResponse<BulkApproveResult>>(
       ENDPOINTS.adminSchedules.bulkApprove,
@@ -44,6 +69,12 @@ const workScheduleService = {
   assign: (payload: AssignScheduleRequest) =>
     apiClient.post<unknown, ApiResponse<{ id: string }>>(
       ENDPOINTS.adminSchedules.assign,
+      payload
+    ),
+
+  replace: (id: string, payload: ReplaceScheduleEmployeeRequest) =>
+    apiClient.put<unknown, ApiResponse<{ id: string }>>(
+      ENDPOINTS.adminSchedules.replace(id),
       payload
     ),
 

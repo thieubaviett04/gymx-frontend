@@ -112,9 +112,15 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
   }
 
   if (cleanPath.includes('/admin/schedules')) {
+    const isDeep = segments.length > 2;
     return {
       title: 'Lịch làm việc nhân viên',
-      breadcrumbs: [{ label: 'Lịch làm việc' }],
+      breadcrumbs: isDeep
+        ? [
+            { label: 'Lịch làm việc', href: '/admin/schedules' },
+            { label: 'Chi tiết đơn đăng ký tuần' },
+          ]
+        : [{ label: 'Lịch làm việc' }],
     };
   }
 
