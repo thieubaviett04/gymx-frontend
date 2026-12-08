@@ -156,16 +156,57 @@ export type EmployeeDetailTab = 'general' | 'trainer' | 'biometrics' | 'history'
 
 export interface EmployeeCheckinItem {
   id: string;
+  workScheduleId?: string;
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  employeePhone?: string | null;
+  employeeEmail?: string | null;
+  employeeAvatarUrl?: string | null;
+  position: string;
   workDate: string;
+  shiftId?: string;
   shiftName: string;
+  shiftCode?: string | null;
+  shiftStartTime?: string | null;
+  shiftEndTime?: string | null;
+  shiftColor?: string | null;
+  scheduledMinutes?: number;
   checkInAt?: string | null;
   checkOutAt?: string | null;
   checkInMethod?: string | null;
   checkOutMethod?: string | null;
   lateMinutes: number;
   earlyLeaveMinutes: number;
+  actualWorkMinutes?: number | null;
+  overtimeMinutes?: number | null;
   status: string;
+  rawStatus?: string;
+  scheduleStatus?: string;
   note?: string | null;
+  scheduleNote?: string | null;
+  approvedByName?: string | null;
+  approvedAt?: string | null;
+  createdDate?: string;
+  lastModifiedDate?: string | null;
+}
+
+export interface EmployeeCheckinsQueryParams {
+  search?: string;
+  employeeId?: string;
+  position?: string;
+  status?: string;
+  fromDate?: string;
+  toDate?: string;
+  pageIndex?: number;
+  pageSize?: number;
+}
+
+export interface AttendanceCheckResult {
+  actionType: 'CHECK_IN' | 'CHECK_OUT';
+  confidence?: number | null;
+  message: string;
+  record: EmployeeCheckinItem;
 }
 
 export interface PagedEmployeeCheckinResult {

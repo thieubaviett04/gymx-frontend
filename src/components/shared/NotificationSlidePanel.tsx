@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bell,
-  Calendar,
   CheckCheck,
   CreditCard,
   FileText,
@@ -16,6 +15,7 @@ import {
 import notificationService from '@/lib/api/modules/notificationService';
 import {
   Button,
+  FigmaCalendarIcon,
   Tabs,
   TrashBinIcon,
   type TabItem,
@@ -40,7 +40,7 @@ export function NotificationTypeIcon({
 }) {
   switch ((type || '').toUpperCase()) {
     case 'SCHEDULE':
-      return <Calendar className={className} />;
+      return <FigmaCalendarIcon className={className} />;
     case 'PAYMENT':
       return <CreditCard className={className} />;
     case 'PAYROLL':

@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui';
 import { FolderOpenIcon } from '@/components/ui/icons';
 import { adminMemberService } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils/error-helper';
+import { captureNormalizedFaceBlob } from '@/lib/utils/face-capture';
 
 interface MemberFaceTarget {
   id: string;
@@ -126,26 +127,32 @@ export function MemberFaceEnrollmentModal({
         clearInterval(submitProgressTimerRef.current);
         submitProgressTimerRef.current = null;
       }
-      setStep('CAPTURE');
-      setCapturedBlob(null);
-      setPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      setScanProgress(0);
-      setSubmitProgress(0);
-      setAlert(null);
-      setCameraError(null);
-      return;
+      const resetTimer = setTimeout(() => {
+        setStep('CAPTURE');
+        setCapturedBlob(null);
+        setPreviewUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return null;
+        });
+        setScanProgress(0);
+        setSubmitProgress(0);
+        setAlert(null);
+        setCameraError(null);
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
 
+    let startTimer: ReturnType<typeof setTimeout> | null = null;
     if (step === 'CAPTURE') {
-      startCameraStream();
+      startTimer = setTimeout(() => {
+        void startCameraStream();
+      }, 0);
     } else {
       stopCameraStream();
     }
 
     return () => {
+      if (startTimer) clearTimeout(startTimer);
       stopCameraStream();
       if (submitProgressTimerRef.current) {
         clearInterval(submitProgressTimerRef.current);
@@ -163,19 +170,9 @@ export function MemberFaceEnrollmentModal({
       return;
     }
 
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    ctx.translate(canvas.width, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    canvas.toBlob(
+    captureNormalizedFaceBlob(
+      video,
       (blob) => {
-        if (!blob) return;
         const url = URL.createObjectURL(blob);
         setPreviewUrl((prev) => {
           if (prev) URL.revokeObjectURL(prev);
@@ -190,15 +187,14 @@ export function MemberFaceEnrollmentModal({
         });
         setStep('PREVIEW');
       },
-      'image/jpeg',
-      0.92
+      { mirror: true },
     );
   }, [member?.memberCode, member?.fullName, playSuccessChime]);
 
   useEffect(() => {
     if (!isOpen || step !== 'CAPTURE' || cameraLoading || !!cameraError) {
-      setScanProgress(0);
-      return;
+      const resetTimer = setTimeout(() => setScanProgress(0), 0);
+      return () => clearTimeout(resetTimer);
     }
 
     const interval = setInterval(() => {

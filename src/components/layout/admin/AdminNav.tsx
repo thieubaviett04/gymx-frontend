@@ -9,8 +9,7 @@ import {
   Banknote,
   Calculator,
   CalendarDays,
-  Camera,
-  CreditCard,
+  Clock,
   Dumbbell,
   FileCheck,
   FileText,
@@ -21,6 +20,7 @@ import {
   PauseCircle,
   Receipt,
   RefreshCw,
+  ScanFace,
   ShoppingBag,
   Target,
   TrendingUp,
@@ -49,9 +49,9 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: ShoppingBag,
   },
   {
-    label: 'Lấy khuôn mặt',
+    label: 'Chấm công',
     href: '/admin/face-enrollment',
-    icon: Camera,
+    icon: ScanFace,
   },
   {
     label: 'Quản lý nhân viên',
@@ -92,6 +92,11 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: 'Lịch làm việc',
     href: '/admin/schedules',
     icon: CalendarDays,
+  },
+  {
+    label: 'Lịch sử chấm công',
+    href: '/admin/attendance',
+    icon: Clock,
   },
   {
     label: 'Quản lý gói tập',

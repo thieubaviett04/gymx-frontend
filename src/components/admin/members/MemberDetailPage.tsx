@@ -46,9 +46,28 @@ type TabKey = 'overview' | 'packages' | 'biometrics' | 'checkins' | 'transaction
 
 interface MemberDetailPageProps {
   id?: string;
+  initialEditing?: boolean;
 }
 
-export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
+function mapMemberToFormData(member: MemberDetail): UpdateMemberProfileRequest {
+  return {
+    fullName: member.fullName || '',
+    phoneNumber: member.phoneNumber || '',
+    dateOfBirth: member.dateOfBirth ? member.dateOfBirth.split('T')[0] : '',
+    gender: member.gender || '',
+    nationalId: member.nationalId || '',
+    province: member.province || '',
+    ward: member.ward || '',
+    address: member.address || '',
+    customerSource: member.customerSource || '',
+    emergencyContactName: member.emergencyContactName || '',
+    emergencyContactPhone: member.emergencyContactPhone || '',
+    emergencyContactRelation: member.emergencyContactRelation || '',
+    healthNote: member.healthNote || '',
+  };
+}
+
+export function MemberDetailPage({ id: propId, initialEditing = false }: MemberDetailPageProps) {
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname() || '';
@@ -56,13 +75,15 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
   const setHeaderRightContent = useUiStore((s) => s.setHeaderRightContent);
 
   const memberId = propId || (params?.id as string);
+  const isEditRoute = pathname.includes('/edit');
   const backPath = pathname.includes('/receptionist')
     ? '/receptionist/members'
     : '/admin/members';
 
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState<boolean>(Boolean(initialEditing || isEditRoute));
   const [formData, setFormData] = useState<UpdateMemberProfileRequest>({});
+  const [hasEditedForm, setHasEditedForm] = useState(false);
   const [errors, setErrors] = useState<MemberOverviewErrors>({});
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -107,8 +128,16 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
       queryClient.invalidateQueries({ queryKey: ['admin-members'] });
-      setIsEditing(false);
       setErrors({});
+      setHasEditedForm(false);
+      if (isEditRoute) {
+        try {
+          sessionStorage.setItem('gymx_member_flash', 'Cập nhật thông tin hội viên thành công');
+        } catch {}
+        router.push(`${backPath}/${memberId}`);
+        return;
+      }
+      setIsEditing(false);
       setToast({ type: 'success', message: 'Cập nhật thông tin hội viên thành công' });
     },
     onError: (err: unknown) => {
@@ -197,43 +226,39 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     },
   });
 
+  const effectiveFormData: UpdateMemberProfileRequest =
+    isEditing && !hasEditedForm && member ? mapMemberToFormData(member) : formData;
+
   const startEdit = useCallback(() => {
     if (!member) return;
-    setFormData({
-      fullName: member.fullName || '',
-      phoneNumber: member.phoneNumber || '',
-      dateOfBirth: member.dateOfBirth ? member.dateOfBirth.split('T')[0] : '',
-      gender: member.gender || '',
-      nationalId: member.nationalId || '',
-      province: member.province || '',
-      ward: member.ward || '',
-      address: member.address || '',
-      customerSource: member.customerSource || '',
-      emergencyContactName: member.emergencyContactName || '',
-      emergencyContactPhone: member.emergencyContactPhone || '',
-      emergencyContactRelation: member.emergencyContactRelation || '',
-      healthNote: member.healthNote || '',
-    });
+    setFormData(mapMemberToFormData(member));
+    setHasEditedForm(true);
     setErrors({});
     setIsEditing(true);
   }, [member]);
 
   const cancelEdit = useCallback(() => {
-    setIsEditing(false);
     setErrors({});
-  }, []);
+    setHasEditedForm(false);
+    if (isEditRoute) {
+      router.push(`${backPath}/${memberId}`);
+      return;
+    }
+    setIsEditing(false);
+  }, [backPath, isEditRoute, memberId, router]);
 
   const saveEdit = useCallback(() => {
+    const currentData = effectiveFormData;
     const newErrors: MemberOverviewErrors = {};
-    if (!formData.fullName?.trim()) {
+    if (!currentData.fullName?.trim()) {
       newErrors.fullName = 'Họ và tên hội viên không được để trống.';
     }
-    if (formData.phoneNumber?.trim() && !/^0\d{9}$/.test(formData.phoneNumber.trim())) {
+    if (currentData.phoneNumber?.trim() && !/^0\d{9}$/.test(currentData.phoneNumber.trim())) {
       newErrors.phoneNumber = 'Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0.';
     }
     if (
-      formData.emergencyContactPhone?.trim() &&
-      !/^0\d{9}$/.test(formData.emergencyContactPhone.trim())
+      currentData.emergencyContactPhone?.trim() &&
+      !/^0\d{9}$/.test(currentData.emergencyContactPhone.trim())
     ) {
       newErrors.emergencyContactPhone = 'Số điện thoại liên hệ khẩn cấp không hợp lệ.';
     }
@@ -244,25 +269,31 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     }
 
     updateMutation.mutate({
-      fullName: formData.fullName?.trim(),
-      phoneNumber: formData.phoneNumber?.trim() || undefined,
-      dateOfBirth: formData.dateOfBirth || undefined,
-      gender: formData.gender || undefined,
-      address: formData.address?.trim() || undefined,
-      emergencyContactName: formData.emergencyContactName?.trim() || undefined,
-      emergencyContactPhone: formData.emergencyContactPhone?.trim() || undefined,
-      healthNote: formData.healthNote?.trim() || undefined,
+      fullName: currentData.fullName?.trim(),
+      phoneNumber: currentData.phoneNumber?.trim() || undefined,
+      dateOfBirth: currentData.dateOfBirth || undefined,
+      gender: currentData.gender || undefined,
+      nationalId: currentData.nationalId?.trim() || undefined,
+      province: currentData.province || undefined,
+      ward: currentData.ward || undefined,
+      address: currentData.address?.trim() || undefined,
+      customerSource: currentData.customerSource || undefined,
+      emergencyContactName: currentData.emergencyContactName?.trim() || undefined,
+      emergencyContactPhone: currentData.emergencyContactPhone?.trim() || undefined,
+      emergencyContactRelation: currentData.emergencyContactRelation || undefined,
+      healthNote: currentData.healthNote?.trim() || undefined,
     });
-  }, [formData, updateMutation]);
+  }, [effectiveFormData, updateMutation]);
 
   const startEditRef = useRef(startEdit);
-  startEditRef.current = startEdit;
-
   const cancelEditRef = useRef(cancelEdit);
-  cancelEditRef.current = cancelEdit;
-
   const saveEditRef = useRef(saveEdit);
-  saveEditRef.current = saveEdit;
+
+  useEffect(() => {
+    startEditRef.current = startEdit;
+    cancelEditRef.current = cancelEdit;
+    saveEditRef.current = saveEdit;
+  });
 
   useEffect(() => {
     if (activeTab === 'overview' && isEditing) {
@@ -384,6 +415,8 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
   }, [activeTab, isEditing, updateMutation.isPending, backPath, router, goToRegisterPackage, setHeaderRightContent, member?.hasFaceEnrolled, member?.memberCode]);
 
   useEffect(() => {
+    let tabToSelect: TabKey | null = null;
+    let flashMsg: string | null = null;
     try {
       const sp = new URLSearchParams(window.location.search);
       const tabParam = sp.get('tab');
@@ -395,14 +428,21 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         tabParam === 'transactions' ||
         tabParam === 'violations'
       ) {
-        setActiveTab(tabParam);
+        tabToSelect = tabParam;
       }
-      const flashMsg = sessionStorage.getItem('gymx_member_flash');
+      flashMsg = sessionStorage.getItem('gymx_member_flash');
       if (flashMsg) {
         sessionStorage.removeItem('gymx_member_flash');
-        setToast({ type: 'success', message: flashMsg });
       }
     } catch {}
+
+    if (!tabToSelect && !flashMsg) return;
+
+    const timer = setTimeout(() => {
+      if (tabToSelect) setActiveTab(tabToSelect);
+      if (flashMsg) setToast({ type: 'success', message: flashMsg });
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -416,7 +456,11 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     field: K,
     value: UpdateMemberProfileRequest[K]
   ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setHasEditedForm(true);
+    setFormData((prev) => {
+      const base = !hasEditedForm && member ? mapMemberToFormData(member) : prev;
+      return { ...base, [field]: value };
+    });
     setErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
@@ -597,7 +641,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
           <OverviewTab
             member={member}
             isEditing={isEditing}
-            formData={formData}
+            formData={effectiveFormData}
             errors={errors}
             onChangeField={changeField}
           />
