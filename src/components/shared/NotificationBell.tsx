@@ -1,143 +1,200 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { Bell, Check, Clock } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import * as signalR from '@microsoft/signalr';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
+import { Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import notificationService from '@/lib/api/modules/notificationService';
+import { getNotificationHubUrl } from '@/lib/payments';
+import { useAuthStore } from '@/lib/store/authStore';
+import {
+  useSettingsStore,
+  playNotificationChime,
+  type ToastNotificationCategory,
+} from '@/lib/store/settingsStore';
+import type { NotificationItem, PagedNotificationsResult } from '@/types/notification';
+import { NotificationSlidePanel } from './NotificationSlidePanel';
 
-interface NotificationItem {
-  id: string;
-  title: string;
-  message: string;
-  time: string;
-  unread: boolean;
-  type: 'member' | 'payment' | 'session' | 'alert';
+// Module-level deduplication so duplicate header mounts or rapid pushes never stack duplicate toasts
+const seenRealtimeNotificationIds = new Set<string>();
+
+function invalidateDomainQueriesByType(
+  queryClient: ReturnType<typeof useQueryClient>,
+  notificationType?: string,
+) {
+  switch ((notificationType || '').toUpperCase()) {
+    case 'SCHEDULE':
+      void queryClient.invalidateQueries({ queryKey: ['weekly-schedule'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-schedule-registrations'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-weekly-registrations'] });
+      break;
+    case 'PAYMENT':
+      void queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-finance-expenses'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+      break;
+    case 'PAYROLL':
+      void queryClient.invalidateQueries({ queryKey: ['admin-violations'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-payroll-periods'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-payroll-bonuses'] });
+      break;
+    case 'DOCUMENT':
+      void queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-cancellation-tickets'] });
+      break;
+    case 'SYSTEM':
+    default:
+      void queryClient.invalidateQueries({ queryKey: ['admin-members'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-employees'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] });
+      break;
+  }
 }
 
-const mockNotifications: NotificationItem[] = [
-  {
-    id: '1',
-    title: 'Hội viên mới đăng ký',
-    message: 'Trần Văn Nam vừa đăng ký gói Pro 12 tháng.',
-    time: '5 phút trước',
-    unread: true,
-    type: 'member',
-  },
-  {
-    id: '2',
-    title: 'Thanh toán thành công',
-    message: 'Hoá đơn #GYM-8924 đã được thanh toán (899.000đ).',
-    time: '20 phút trước',
-    unread: true,
-    type: 'payment',
-  },
-  {
-    id: '3',
-    title: 'Lịch PT sắp diễn ra',
-    message: 'HLV Minh Khoa có buổi hướng dẫn vào 15:00 hôm nay.',
-    time: '1 giờ trước',
-    unread: false,
-    type: 'session',
-  },
-];
-
 export function NotificationBell({ className }: { className?: string } = {}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState(mockNotifications);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
+  const { accessToken } = useAuthStore();
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+
+  const { data: unreadCountData } = useQuery({
+    queryKey: ['notifications-unread-count'],
+    queryFn: () => notificationService.getUnreadCount(),
+    enabled: Boolean(accessToken),
+    staleTime: 30_000,
+  });
+
+  const unreadCount = unreadCountData ?? 0;
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    if (!accessToken) return;
 
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
-  };
+    let isDisposed = false;
+    let startPromise: Promise<void> | null = null;
+
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl(getNotificationHubUrl(), {
+        accessTokenFactory: () => useAuthStore.getState().accessToken || '',
+      })
+      .withAutomaticReconnect()
+      .configureLogging({
+        log(logLevel: signalR.LogLevel, message: string) {
+          if (
+            message.includes('stopped during negotiation') ||
+            message.includes('stopped while negotiate') ||
+            message.includes('abort')
+          ) {
+            return;
+          }
+          if (logLevel >= signalR.LogLevel.Error) {
+            console.warn(`[NotificationSignalR] ${message}`);
+          }
+        },
+      })
+      .build();
+
+    const handleReceiveNotification = (payload: NotificationItem) => {
+      if (isDisposed || !payload?.id) return;
+
+      const isFirstSight = !seenRealtimeNotificationIds.has(payload.id);
+      if (isFirstSight) {
+        seenRealtimeNotificationIds.add(payload.id);
+        if (seenRealtimeNotificationIds.size > 200) {
+          const oldest = seenRealtimeNotificationIds.values().next().value;
+          if (oldest) seenRealtimeNotificationIds.delete(oldest);
+        }
+
+        queryClient.setQueryData<number>(['notifications-unread-count'], (prev) =>
+          typeof prev === 'number' ? prev + 1 : 1,
+        );
+
+        queryClient.setQueriesData<PagedNotificationsResult>(
+          { queryKey: ['notifications'] },
+          (old) => {
+            if (!old || !Array.isArray(old.items)) return old;
+            if (old.items.some((n) => n.id === payload.id)) return old;
+            return {
+              ...old,
+              items: [payload, ...old.items].slice(0, old.pageSize || 15),
+              totalCount: old.totalCount + 1,
+            };
+          },
+        );
+
+        const { soundEnabled, enabledToastTypes } = useSettingsStore.getState();
+        const category = (payload.notificationType || 'SYSTEM').toUpperCase() as ToastNotificationCategory;
+        const isTrackedCategory = ['SCHEDULE', 'PAYMENT', 'PAYROLL', 'DOCUMENT', 'SYSTEM'].includes(category);
+        if (soundEnabled && (!isTrackedCategory || enabledToastTypes.includes(category))) {
+          playNotificationChime();
+        }
+      }
+
+      void queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      invalidateDomainQueriesByType(queryClient, payload.notificationType);
+    };
+
+    connection.on('ReceiveNotification', handleReceiveNotification);
+
+    startPromise = connection.start().catch(() => {});
+
+    return () => {
+      isDisposed = true;
+      connection.off('ReceiveNotification', handleReceiveNotification);
+
+      const safeStop = async () => {
+        try {
+          if (startPromise) {
+            await startPromise.catch(() => {});
+          }
+          if (
+            connection.state === signalR.HubConnectionState.Connected ||
+            connection.state === signalR.HubConnectionState.Connecting ||
+            connection.state === signalR.HubConnectionState.Reconnecting
+          ) {
+            await connection.stop().catch(() => {});
+          }
+        } catch {
+          // Ignore cleanup errors on unmount
+        }
+      };
+      void safeStop();
+    };
+  }, [accessToken, queryClient]);
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        type="button"
+        onClick={() => setIsPanelOpen(true)}
         className={cn(
-          "relative p-2 rounded-xl text-[#6A7282] hover:text-[#101828] hover:bg-[#F3F4F6] transition-colors cursor-pointer",
-          className
+          'relative p-2 rounded-xl text-[#6A7282] hover:text-[#101828] hover:bg-[#F3F4F6] transition-colors cursor-pointer',
+          className,
         )}
-        aria-label="Thông báo"
+        aria-label="Mở danh sách thông báo"
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="w-5 h-5 stroke-[1.6]" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-primary rounded-full ring-2 ring-white" />
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EE464C] text-white text-[10px] font-bold flex items-center justify-center border border-white/90 shadow-xs tabular-nums">
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
         )}
       </button>
 
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-card rounded-2xl shadow-2xl border border-border z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div className="p-4 border-b border-[#F3F4F6] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h4 className="font-semibold text-foreground text-sm font-heading">Thông báo</h4>
-              {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary text-primary-foreground">
-                  {unreadCount} mới
-                </span>
-              )}
-            </div>
-            {unreadCount > 0 && (
-              <button
-                onClick={markAllAsRead}
-                className="text-xs text-secondary hover:underline font-bold flex items-center gap-1"
-              >
-                <Check className="w-3.5 h-3.5" />
-                Đánh dấu đã đọc
-              </button>
-            )}
-          </div>
-
-          <div className="max-h-80 overflow-y-auto divide-y divide-[#F3F4F6]">
-            {notifications.map((item) => (
-              <div
-                key={item.id}
-                className={`p-3.5 hover:bg-[#F9FAFB] transition-colors cursor-pointer flex gap-3 ${
-                  item.unread ? 'bg-secondary/5' : ''
-                }`}
-              >
-                <div className="mt-0.5">
-                  <div
-                    className={`w-2 h-2 rounded-full ${
-                      item.unread ? 'bg-primary' : 'bg-transparent'
-                    }`}
-                  />
-                </div>
-                <div className="space-y-1 flex-1">
-                  <p className="text-xs font-semibold text-foreground leading-snug">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                    {item.message}
-                  </p>
-                  <div className="flex items-center gap-1 text-[11px] text-muted-foreground/80 pt-1">
-                    <Clock className="w-3 h-3" />
-                    <span>{item.time}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="p-3 bg-[#F9FAFB] border-t border-[#F3F4F6] text-center">
-            <button className="text-xs font-bold text-secondary hover:underline">
-              Xem toàn bộ thông báo
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+      <NotificationSlidePanel
+        open={isPanelOpen}
+        onClose={() => setIsPanelOpen(false)}
+        unreadCount={unreadCount}
+      />
+    </>
   );
 }
 

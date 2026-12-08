@@ -8,6 +8,7 @@ import { adminMemberService, adminPosService } from '@/lib/api';
 import { formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { showFlashToast } from '@/lib/payments';
+import { usePosVatState } from '@/lib/store/settingsStore';
 import { cn } from '@/lib/utils';
 import type { MemberSummary } from '@/types/member';
 import type { PaymentGatewayInfo } from '@/types/payment';
@@ -87,6 +88,7 @@ function calculateDayTicketPricing(
 
 export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFormProps) {
   const queryClient = useQueryClient();
+  const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
 
   const todayStr = useMemo(() => {
     const now = new Date();
@@ -110,9 +112,6 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
   const [ticketDate, setTicketDate] = useState<string>(todayStr);
   const [quantity, setQuantity] = useState<number>(1);
   const [isGrouped, setIsGrouped] = useState<boolean>(false);
-
-  const [applyVat, setApplyVat] = useState<boolean>(false);
-  const [vatPercent, setVatPercent] = useState<number>(10);
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
@@ -202,8 +201,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
     setTicketDate(todayStr);
     setQuantity(1);
     setIsGrouped(false);
-    setApplyVat(false);
-    setVatPercent(10);
+    resetVat();
     setFieldErrors({});
     setPaymentData(null);
     setPendingCheckout(null);

@@ -112,7 +112,7 @@
     font-weight: var(--font-weight-normal, 400);
   }
 
-  /* Override browser autofill light-blue background to stay default white */
+  /* Override browser autofill light-blue background cleanly even with Tailwind transition utilities */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
@@ -121,12 +121,20 @@
   select:-webkit-autofill {
     -webkit-text-fill-color: #202939 !important;
     caret-color: #202939 !important;
-    transition: background-color 999999s ease-in-out 0s;
+    -webkit-box-shadow: 0 0 0 1000px #F8FAFC inset !important;
+    box-shadow: 0 0 0 1000px #F8FAFC inset !important;
+    transition: background-color 999999s ease-in-out 999999s !important;
   }
 
   /* Placeholder style is always regular (font-weight 400) */
   input::placeholder,
   textarea::placeholder {
     font-weight: 400 !important;
+  }
+
+  /* Hide Microsoft Edge native password reveal/clear icons to prevent duplicate Eye buttons */
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
   }
 }

@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { showFlashToast } from '@/lib/payments';
+import { usePosVatState } from '@/lib/store/settingsStore';
 import { formatDate, formatSalaryNumber, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { MEMBER_PACKAGE_STATUS_LABELS, type RenewPackageRequest } from '@/types/member';
@@ -72,8 +73,7 @@ export function PackageRenewForm({
   const [newEndDate, setNewEndDate] = useState<string>(todayStr);
   const [ticketCode, setTicketCode] = useState<string>('');
 
-  const [applyVat, setApplyVat] = useState<boolean>(false);
-  const [vatPercent, setVatPercent] = useState<number>(8);
+  const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
   const [priceIncludesVat, setPriceIncludesVat] = useState<boolean>(false);
   const [renewPrice, setRenewPrice] = useState<number>(0);
   const [discountAmount, setDiscountAmount] = useState<number>(0);
@@ -182,8 +182,7 @@ export function PackageRenewForm({
     setExtensionDays(0);
     setAdditionalSessions(0);
     setTicketCode('');
-    setApplyVat(false);
-    setVatPercent(8);
+    resetVat();
     setPriceIncludesVat(false);
     setRenewPrice(0);
     setDiscountAmount(0);
