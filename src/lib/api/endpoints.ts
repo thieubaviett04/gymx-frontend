@@ -268,4 +268,20 @@ export const ENDPOINTS = {
     status: (orderCode: number | string) => `${V1}/payments/${orderCode}/status`,
     cancel: (orderCode: number | string) => `${V1}/payments/${orderCode}/cancel`,
   },
+
+  users: {
+    me:             `${V1}/users/me`,
+    updateMe:       `${V1}/users/me`,
+    uploadAvatar:   `${V1}/users/me/avatar`,
+    changePassword: `${V1}/users/me/change-password`,
+  },
+
+  notifications: {
+    list:        `${V1}/notifications`,
+    unreadCount: `${V1}/notifications/unread-count`,
+    testSend:    `${V1}/notifications/test-send`,
+    markRead:    (id: string) => `${V1}/notifications/${id}/read`,
+    markAllRead: `${V1}/notifications/read-all`,
+    delete:      (id: string) => `${V1}/notifications/${id}`,
+  },
 } as const;

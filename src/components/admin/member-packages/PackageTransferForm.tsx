@@ -21,6 +21,7 @@ import {
 import { adminMemberService, trainerService } from '@/lib/api';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { showFlashToast } from '@/lib/payments';
+import { usePosVatState } from '@/lib/store/settingsStore';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import { formatSalaryNumber } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/utils/error-helper';
@@ -67,8 +68,7 @@ export function PackageTransferForm({
 
   const [transferFeeText, setTransferFeeText] = useState('0');
   const [feePayer, setFeePayer] = useState<'RECIPIENT' | 'SENDER'>('RECIPIENT');
-  const [applyVat, setApplyVat] = useState(false);
-  const [vatPercent, setVatPercent] = useState<number>(8);
+  const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
   const [priceIncludesVat, setPriceIncludesVat] = useState(false);
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
@@ -298,8 +298,7 @@ export function PackageTransferForm({
     setNewContractNumber('');
     setTransferFeeText('0');
     setFeePayer('RECIPIENT');
-    setApplyVat(false);
-    setVatPercent(8);
+    resetVat();
     setPriceIncludesVat(false);
     setPaymentData(null);
   };

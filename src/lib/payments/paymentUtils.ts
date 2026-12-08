@@ -1,12 +1,19 @@
 import QRCode from 'qrcode';
 
-export function getPaymentHubUrl(): string {
+function getHubBaseOrigin(): string {
   const rawBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5113/api';
-  const origin = rawBase
+  return rawBase
     .replace(/\/+$/, '')
     .replace(/\/v1$/, '')
     .replace(/\/api$/, '');
-  return `${origin}/hubs/payment`;
+}
+
+export function getPaymentHubUrl(): string {
+  return `${getHubBaseOrigin()}/hubs/payment`;
+}
+
+export function getNotificationHubUrl(): string {
+  return `${getHubBaseOrigin()}/hubs/notifications`;
 }
 
 export async function generateQrDataUrl(text: string): Promise<string> {

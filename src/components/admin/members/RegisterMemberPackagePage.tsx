@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link, useRouter, usePathname } from '@/i18n/routing';
 import { useUiStore } from '@/lib/store/uiStore';
+import { usePosVatState } from '@/lib/store/settingsStore';
 import { adminMemberService, adminMemberPackageService, packageService, paymentService, trainerService, employeeService } from '@/lib/api';
 import {
   Alert,
@@ -125,6 +126,7 @@ function FormReadOnlyField({
 const VAT_OPTIONS = [
   { value: 0, label: '0%' },
   { value: 5, label: '5%' },
+  { value: 8, label: '8%' },
   { value: 10, label: '10%' },
 ];
 
@@ -218,8 +220,7 @@ export function RegisterMemberPackagePage({
     'Voucher chào mừng hội viên mới',
   ]);
 
-  const [applyVat, setApplyVat] = useState(false);
-  const [vatPercent, setVatPercent] = useState<number>(10);
+  const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
   const [vatComboboxOpen, setVatComboboxOpen] = useState(false);
   const [note, setNote] = useState('');
 
@@ -717,8 +718,7 @@ export function RegisterMemberPackagePage({
     setDiscountAmount('');
     setPromotionName('');
     setPromotionSearch('');
-    setApplyVat(false);
-    setVatPercent(10);
+    resetVat();
     setNote('');
     setMemberSearch('');
     setPackageSearch('');

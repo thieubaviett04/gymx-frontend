@@ -18,6 +18,7 @@ import {
 import { cn } from '@/lib/utils';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { showFlashToast } from '@/lib/payments';
+import { usePosVatState } from '@/lib/store/settingsStore';
 import { formatDate, formatSalaryNumber, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type { FreezePackageRequest } from '@/types/member';
@@ -83,8 +84,7 @@ export function PackageFreezeForm({
   const [note, setNote] = useState<string>('');
 
   const [freezeFee, setFreezeFee] = useState<number>(0);
-  const [applyVat, setApplyVat] = useState<boolean>(false);
-  const [vatPercent, setVatPercent] = useState<number>(8);
+  const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
   const [priceIncludesVat, setPriceIncludesVat] = useState<boolean>(false);
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState<boolean>(false);
@@ -184,8 +184,7 @@ export function PackageFreezeForm({
     setReason('');
     setNote('');
     setFreezeFee(0);
-    setApplyVat(false);
-    setVatPercent(8);
+    resetVat();
     setPriceIncludesVat(false);
     setPaymentData(null);
     setToastMessage(null);

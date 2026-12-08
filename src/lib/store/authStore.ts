@@ -11,6 +11,7 @@ interface AuthState {
 
   // Actions
   login: (data: AuthTokenData) => void;
+  updateUser: (patch: Partial<AuthUser>) => void;
   setAccessToken: (token: string | null) => void;
   setTokens: (accessToken: string, _refreshToken?: string) => void;
   logout: () => void;
@@ -41,6 +42,11 @@ export const useAuthStore = create<AuthState>()(
           accessToken: data.accessToken,
           isAuthenticated: true,
         }),
+
+      updateUser: (patch: Partial<AuthUser>) =>
+        set((state) => ({
+          user: state.user ? { ...state.user, ...patch } : null,
+        })),
 
       setAccessToken: (token) =>
         set({ accessToken: token }),

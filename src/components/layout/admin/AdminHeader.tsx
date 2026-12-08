@@ -1,9 +1,22 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Settings, LogOut, ChevronRight, Menu, FileText } from 'lucide-react';
-import { Link } from '@/i18n/routing';
+import {
+  ChevronRight,
+  FileText,
+  Menu,
+  Settings,
+} from 'lucide-react';
+import {
+  LogoutSquareLineIcon,
+  ProfileOctagonIcon,
+  ShieldSecurityIcon,
+} from '@/components/ui/icons';
 import { NotificationBell } from '@/components/shared';
+import {
+  AdminSettingsModal,
+  type SettingsModalTab,
+} from './AdminSettingsModal';
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -37,6 +50,10 @@ export function AdminHeader({
   const { headerRightContent } = useUiStore();
   const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [settingsModal, setSettingsModal] = useState<{ open: boolean; tab: SettingsModalTab }>({
+    open: false,
+    tab: 'profile',
+  });
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -151,7 +168,7 @@ export function AdminHeader({
                     aria-haspopup="true"
                     aria-label="Menu tài khoản quản trị"
                   >
-                    <div className="relative w-full h-full rounded-full overflow-hidden p-[2px] bg-gradient-to-tr from-[#064343] via-[#BAFD00] to-[#71E1E1] shadow-xs">
+                    <div className="relative w-full h-full rounded-full overflow-hidden p-[1.5px] bg-gradient-to-tr from-[#064343] via-[#BAFD00] to-[#71E1E1] shadow-xs">
                       <div className="relative w-full h-full rounded-full overflow-hidden bg-[#064343] flex items-center justify-center">
                         <span className="font-bold text-xs text-[#BAFD00]">
                           {initials}
@@ -169,50 +186,90 @@ export function AdminHeader({
                   </button>
 
                   {isMenuOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                      <div className="px-3 py-2.5 mb-1 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]/60">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-9 h-9 rounded-full bg-[#064343] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#BAFD00]/30 shadow-xs shrink-0">
-                            {initials}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-bold text-[#0F172A] truncate">
-                              {user?.fullName || 'Quản trị viên'}
-                            </p>
-                            <p className="text-[11px] text-[#64748B] truncate">
-                              {user?.email || 'admin@gymx.vn'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="mt-2 pt-2 border-t border-[#E2E8F0]/60 flex items-center justify-between">
-                          <span className="text-[10px] font-semibold text-[#64748B] uppercase tracking-wider">
-                            Vai trò
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#064343] text-white">
-                            {user?.roles?.[0] || 'ADMIN'}
-                          </span>
-                        </div>
-                      </div>
+                    <div className="absolute right-0 top-full mt-2 w-[224px] bg-[#FCFCFD] rounded-xl shadow-[0_12px_36px_-4px_rgba(15,23,42,0.22),0_4px_12px_-2px_rgba(15,23,42,0.12)] border border-[#E2E8F0] p-3.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      {/* Top right speech pointer */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-4 -top-1.5 w-2.5 h-2.5 rotate-45 bg-[#FCFCFD] border-l border-t border-[#E2E8F0]"
+                      />
 
-                      <div className="space-y-0.5">
-                        <Link
-                          href="/admin/settings"
-                          onClick={() => setIsMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
+                      <div className="flex flex-col gap-2.5">
+                        {/* Group 1: Thông tin cá nhân / Chi tiết tài khoản */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            setSettingsModal({ open: true, tab: 'profile' });
+                          }}
+                          className="group w-full text-left flex items-start gap-2 cursor-pointer"
                         >
-                          <Settings className="w-4 h-4 text-[#64748B]" />
-                          <span>Cài đặt</span>
-                        </Link>
+                          <ProfileOctagonIcon className="w-[18px] h-[18px] mt-0.5 text-[#777E90] group-hover:text-[#064343] transition-colors shrink-0" />
+                          <span className="flex flex-col">
+                            <span className="text-[13px] leading-[20px] font-semibold text-[#353945] group-hover:text-[#064343] transition-colors">
+                              Thông tin cá nhân
+                            </span>
+                            <span className="text-[11.5px] leading-[17px] text-[#777E90] group-hover:text-[#064343] transition-colors">
+                              Chi tiết tài khoản
+                            </span>
+                          </span>
+                        </button>
 
+                        <div className="h-px w-full bg-[#E6E8EC] scale-y-[0.6] origin-center shrink-0" />
+
+                        {/* Group 2: Đổi mật khẩu / Thay đổi mật khẩu */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            setSettingsModal({ open: true, tab: 'security' });
+                          }}
+                          className="group w-full text-left flex items-start gap-2 cursor-pointer"
+                        >
+                          <ShieldSecurityIcon className="w-[18px] h-[18px] mt-0.5 text-[#777E90] group-hover:text-[#064343] transition-colors shrink-0" />
+                          <span className="flex flex-col">
+                            <span className="text-[13px] leading-[20px] font-semibold text-[#353945] group-hover:text-[#064343] transition-colors">
+                              Đổi mật khẩu
+                            </span>
+                            <span className="text-[11.5px] leading-[17px] text-[#777E90] group-hover:text-[#064343] transition-colors">
+                              Thay đổi mật khẩu
+                            </span>
+                          </span>
+                        </button>
+
+                        <div className="h-px w-full bg-[#E6E8EC] scale-y-[0.6] origin-center shrink-0" />
+
+                        {/* Group 3: Cài đặt / Thông báo & hệ thống */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            setSettingsModal({ open: true, tab: 'notifications' });
+                          }}
+                          className="group w-full text-left flex items-start gap-2 cursor-pointer"
+                        >
+                          <Settings className="w-[18px] h-[18px] mt-0.5 text-[#777E90] group-hover:text-[#064343] transition-colors shrink-0 stroke-[1.6]" />
+                          <span className="flex flex-col">
+                            <span className="text-[13px] leading-[20px] font-semibold text-[#353945] group-hover:text-[#064343] transition-colors">
+                              Cài đặt
+                            </span>
+                            <span className="text-[11.5px] leading-[17px] text-[#777E90] group-hover:text-[#064343] transition-colors">
+                              Thông báo &amp; hệ thống
+                            </span>
+                          </span>
+                        </button>
+
+                        <div className="h-px w-full bg-[#E6E8EC] scale-y-[0.6] origin-center shrink-0" />
+
+                        {/* Group 4: Đăng xuất */}
                         <button
                           type="button"
                           onClick={() => {
                             setIsMenuOpen(false);
                             setIsLogoutOpen(true);
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer border-t border-[#F1F5F9]"
+                          className="group w-full flex items-center gap-2 text-[13px] leading-[20px] font-semibold text-[#353945] hover:text-[#EE464C] transition-colors cursor-pointer"
                         >
-                          <LogOut className="w-4 h-4 text-red-600" />
+                          <LogoutSquareLineIcon className="w-[18px] h-[18px] text-[#777E90] group-hover:text-[#EE464C] transition-colors shrink-0" />
                           <span>Đăng xuất</span>
                         </button>
                       </div>
@@ -224,6 +281,12 @@ export function AdminHeader({
           </div>
         </div>
       </header>
+
+      <AdminSettingsModal
+        open={settingsModal.open}
+        initialTab={settingsModal.tab}
+        onClose={() => setSettingsModal((prev) => ({ ...prev, open: false }))}
+      />
 
       <ConfirmDialog
         isOpen={isLogoutOpen}
