@@ -111,6 +111,13 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
     };
   }
 
+  if (cleanPath.includes('/admin/attendance')) {
+    return {
+      title: 'Lịch sử chấm công',
+      breadcrumbs: [{ label: 'Lịch sử chấm công' }],
+    };
+  }
+
   if (cleanPath.includes('/admin/schedules')) {
     const isDeep = segments.length > 2;
     return {

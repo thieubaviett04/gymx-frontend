@@ -6,6 +6,7 @@ import type {
   EmployeeDetail,
   EmployeeFaceDetail,
   EmployeeCheckinItem,
+  EmployeeCheckinsQueryParams,
   PagedEmployeeCheckinResult,
   EmployeeQueryParams,
   PagedEmployeeResult,
@@ -70,10 +71,24 @@ export const employeeService = {
       ENDPOINTS.employees.face(employeeId)
     ),
 
-  getCheckins: (employeeId: string, params?: { pageIndex?: number; pageSize?: number }) =>
+  getCheckins: (
+    employeeId: string,
+    params?: { pageIndex?: number; pageSize?: number; fromDate?: string; toDate?: string; status?: string },
+  ) =>
     apiClient.get<unknown, ApiResponse<PagedEmployeeCheckinResult>>(
-      `${ENDPOINTS.employees.byId(employeeId)}/checkins`,
+      ENDPOINTS.employees.employeeCheckins(employeeId),
       { params }
+    ),
+
+  getAllCheckins: (params?: EmployeeCheckinsQueryParams) =>
+    apiClient.get<unknown, ApiResponse<PagedEmployeeCheckinResult>>(
+      ENDPOINTS.employees.checkins,
+      { params }
+    ),
+
+  getCheckinById: (attendanceId: string) =>
+    apiClient.get<unknown, ApiResponse<EmployeeCheckinItem>>(
+      ENDPOINTS.employees.checkinById(attendanceId)
     ),
 };
 

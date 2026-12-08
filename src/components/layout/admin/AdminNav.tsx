@@ -10,6 +10,7 @@ import {
   Calculator,
   CalendarDays,
   Camera,
+  Clock,
   CreditCard,
   Dumbbell,
   FileCheck,
@@ -92,6 +93,11 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     label: 'Lịch làm việc',
     href: '/admin/schedules',
     icon: CalendarDays,
+  },
+  {
+    label: 'Lịch sử chấm công',
+    href: '/admin/attendance',
+    icon: Clock,
   },
   {
     label: 'Quản lý gói tập',
