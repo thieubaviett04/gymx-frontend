@@ -2,6 +2,7 @@ import apiClient from '@/lib/api/core/client';
 import { ENDPOINTS } from '@/lib/api/endpoints';
 import type { ApiResponse } from '@/types/api';
 import type {
+  AttendanceCheckResult,
   CreateEmployeePayload,
   EmployeeDetail,
   EmployeeFaceDetail,
@@ -89,6 +90,37 @@ export const employeeService = {
   getCheckinById: (attendanceId: string) =>
     apiClient.get<unknown, ApiResponse<EmployeeCheckinItem>>(
       ENDPOINTS.employees.checkinById(attendanceId)
+    ),
+
+  faceCheckAttendance: (file: File | Blob) => {
+    const formData = new FormData();
+    const fileName = file instanceof File ? file.name : 'attendance-scan.jpg';
+    formData.append('file', file, fileName);
+
+    return apiClient.post<unknown, ApiResponse<AttendanceCheckResult>>(
+      ENDPOINTS.employees.faceCheckAttendance,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+  },
+
+  manualCheckAttendance: (employeeId: string, note?: string) =>
+    apiClient.post<unknown, ApiResponse<AttendanceCheckResult>>(
+      ENDPOINTS.employees.manualCheckAttendance(employeeId),
+      note ? { note } : {}
+    ),
+
+  manualCheckOutRecord: (
+    attendanceId: string,
+    payload?: { checkOutAt?: string; note?: string },
+  ) =>
+    apiClient.post<unknown, ApiResponse<AttendanceCheckResult>>(
+      ENDPOINTS.employees.manualCheckOutRecord(attendanceId),
+      payload ?? {}
     ),
 };
 

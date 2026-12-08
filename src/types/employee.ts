@@ -202,6 +202,13 @@ export interface EmployeeCheckinsQueryParams {
   pageSize?: number;
 }
 
+export interface AttendanceCheckResult {
+  actionType: 'CHECK_IN' | 'CHECK_OUT';
+  confidence?: number | null;
+  message: string;
+  record: EmployeeCheckinItem;
+}
+
 export interface PagedEmployeeCheckinResult {
   items: EmployeeCheckinItem[];
   totalCount: number;

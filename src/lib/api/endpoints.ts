@@ -84,9 +84,12 @@ export const ENDPOINTS = {
     me:             `${V1}/employees/me`,
     face:           (id: string) => `${V1}/admin/employees/${id}/face`,
     faceByCode:     (code: string) => `${V1}/admin/employees/code/${code}/face`,
-    checkins:       `${V1}/admin/employees/checkins`,
-    checkinById:    (attendanceId: string) => `${V1}/admin/employees/checkins/${attendanceId}`,
-    employeeCheckins: (id: string) => `${V1}/admin/employees/${id}/checkins`,
+    checkins:            `${V1}/admin/employees/checkins`,
+    checkinById:         (attendanceId: string) => `${V1}/admin/employees/checkins/${attendanceId}`,
+    employeeCheckins:    (id: string) => `${V1}/admin/employees/${id}/checkins`,
+    faceCheckAttendance: `${V1}/admin/employees/attendance/face-scan`,
+    manualCheckAttendance: (id: string) => `${V1}/admin/employees/${id}/attendance/manual-check`,
+    manualCheckOutRecord: (attendanceId: string) => `${V1}/admin/employees/checkins/${attendanceId}/manual-checkout`,
   },
 
   adminPenaltyRules: {

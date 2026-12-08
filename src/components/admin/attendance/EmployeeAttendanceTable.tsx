@@ -235,7 +235,12 @@ export function EmployeeAttendanceTable({
       width: 'w-[10%]',
       className: 'whitespace-nowrap',
       pr: 'pr-3',
-      render: (item) => <AttendanceMethodBadge method={item.checkInMethod} />,
+      render: (item) => (
+        <AttendanceMethodBadge
+          method={item.checkInMethod}
+          checkOutMethod={item.checkOutMethod}
+        />
+      ),
     },
     {
       key: 'status',

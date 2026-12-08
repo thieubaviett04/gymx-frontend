@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { QrCode, UserCheck } from 'lucide-react';
+import { QrCode } from 'lucide-react';
 import type { EmployeeCheckinItem } from '@/types/employee';
-import type { BadgeProps } from '@/components/ui';
+import { EditPencilIcon, type BadgeProps } from '@/components/ui';
 
 export function FaceIdIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -128,8 +128,27 @@ export function formatAttendanceMethod(method?: string | null): string {
   }
 }
 
-export function AttendanceMethodBadge({ method }: { method?: string | null }) {
-  const upper = (method || '').toUpperCase();
+export function resolveEffectiveAttendanceMethod(
+  checkInMethod?: string | null,
+  checkOutMethod?: string | null,
+): string | null {
+  const inUpper = (checkInMethod || '').toUpperCase();
+  const outUpper = (checkOutMethod || '').toUpperCase();
+  if (inUpper === 'MANUAL' || outUpper === 'MANUAL') {
+    return 'MANUAL';
+  }
+  return checkInMethod || checkOutMethod || null;
+}
+
+export function AttendanceMethodBadge({
+  method,
+  checkOutMethod,
+}: {
+  method?: string | null;
+  checkOutMethod?: string | null;
+}) {
+  const effectiveMethod = resolveEffectiveAttendanceMethod(method, checkOutMethod);
+  const upper = (effectiveMethod || '').toUpperCase();
   const isFace = upper.includes('FACE');
   const isQr = upper === 'QR';
   return (
@@ -139,9 +158,9 @@ export function AttendanceMethodBadge({ method }: { method?: string | null }) {
       ) : isQr ? (
         <QrCode className="w-3.5 h-3.5 text-[#064343] shrink-0" />
       ) : (
-        <UserCheck className="w-3.5 h-3.5 text-[#064343] shrink-0" />
+        <EditPencilIcon className="w-[15px] h-[15px] shrink-0" color="#064343" />
       )}
-      <span>{formatAttendanceMethod(method)}</span>
+      <span>{formatAttendanceMethod(effectiveMethod)}</span>
     </span>
   );
 }
@@ -191,23 +210,25 @@ export function AttendanceInfoItem({
   label,
   value,
   isHighlight = false,
+  className = '',
 }: {
   label: string;
-  value: React.ReactNode;
+  value?: React.ReactNode;
   isHighlight?: boolean;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 min-w-0">
+    <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
       <span className="text-[13px] font-medium text-[#64748B] leading-none">
         {label}
       </span>
-      <span
-        className={`text-[14px] leading-snug break-words ${
-          isHighlight ? 'font-semibold text-[#064343]' : 'font-normal text-[#011010]'
+      <div
+        className={`text-[14px] leading-relaxed break-words ${
+          isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
         }`}
       >
-        {value ?? '—'}
-      </span>
+        {value !== undefined && value !== null && value !== '' ? value : '—'}
+      </div>
     </div>
   );
 }

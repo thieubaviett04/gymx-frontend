@@ -213,7 +213,12 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
       key: 'method',
       header: 'Phương thức',
       width: 'w-[14%]',
-      render: (item) => <AttendanceMethodBadge method={item.checkInMethod} />,
+      render: (item) => (
+        <AttendanceMethodBadge
+          method={item.checkInMethod}
+          checkOutMethod={item.checkOutMethod}
+        />
+      ),
     },
     {
       key: 'status',

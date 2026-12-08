@@ -86,6 +86,7 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
 
   if (cleanPath.includes('/admin/members')) {
     const isCreate = cleanPath.includes('/create');
+    const isEdit = cleanPath.includes('/edit');
     const isRegisterPackage = cleanPath.includes('/register-package');
     const isDeep = segments.length > 2;
     const memberId = segments[2];
@@ -95,6 +96,11 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
         ? [
             { label: 'Danh sách hội viên', href: '/admin/members' },
             { label: 'Thêm mới hội viên' },
+          ]
+        : isEdit
+        ? [
+            { label: 'Danh sách hội viên', href: '/admin/members' },
+            { label: 'Cập nhật thông tin hội viên' },
           ]
         : isRegisterPackage
         ? [
@@ -133,8 +139,8 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
 
   if (cleanPath.includes('/admin/face-enrollment')) {
     return {
-      title: 'Lấy dữ liệu khuôn mặt',
-      breadcrumbs: [{ label: 'Lấy khuôn mặt' }],
+      title: 'Chấm công nhân viên',
+      breadcrumbs: [{ label: 'Chấm công' }],
     };
   }
 
