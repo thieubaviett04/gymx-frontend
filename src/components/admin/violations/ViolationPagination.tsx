@@ -34,7 +34,7 @@ export function ViolationPagination({
   if (totalCount === 0) return null;
 
   const isCompact = variant === 'compact';
-  const btnSizeClass = isCompact ? 'w-[32px] h-[32px] text-[13px]' : 'w-[40px] h-[40px] text-[14px]';
+  const btnSizeClass = isCompact ? 'w-[30px] h-[30px] sm:w-[32px] sm:h-[32px] text-[12.5px] sm:text-[13px]' : 'w-[32px] h-[32px] min-[1680px]:w-[40px] min-[1680px]:h-[40px] text-[12.5px] min-[1680px]:text-[14px]';
   const leftRadiusClass = isCompact ? 'rounded-l-[10px]' : 'rounded-l-[16px]';
   const rightRadiusClass = isCompact ? 'rounded-r-[10px]' : 'rounded-r-[16px]';
   const iconSizeClass = isCompact ? 'w-3.5 h-3.5' : 'w-4 h-4';
@@ -62,14 +62,14 @@ export function ViolationPagination({
       className={
         isCompact
           ? 'py-3 flex flex-wrap items-center justify-between gap-3 text-[13px]'
-          : 'pt-5 pb-1 flex flex-col sm:flex-row items-center justify-between gap-4 text-[14px]'
+          : 'pt-3 min-[1680px]:pt-5 pb-0.5 min-[1680px]:pb-1 flex flex-col sm:flex-row items-center justify-between gap-3 min-[1680px]:gap-4 text-[12.5px] min-[1680px]:text-[14px]'
       }
     >
       <div
         className={
           isCompact
             ? 'flex items-center gap-2 text-[#2F3D50] text-[13px]'
-            : 'flex items-center gap-2.5 text-[#2F3D50] text-[14px]'
+            : 'flex items-center gap-2 min-[1680px]:gap-2.5 text-[#2F3D50] text-[12.5px] min-[1680px]:text-[14px]'
         }
       >
         {showPageSizeSelector && onPageSizeChange ? (
@@ -83,7 +83,7 @@ export function ViolationPagination({
                 className={
                   isCompact
                     ? 'w-[74px] h-[32px] px-2.5 bg-white border border-[#D0D5DD] rounded-[8px] text-[13px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] data-[state=open]:border-[#064343] data-[state=open]:ring-1 data-[state=open]:ring-[#064343] cursor-pointer [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]'
-                    : 'w-[88px] h-[38px] px-3.5 bg-white border border-[#D0D5DD] rounded-[8px] text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] data-[state=open]:border-[#064343] data-[state=open]:ring-1 data-[state=open]:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]'
+                    : 'w-[76px] min-[1680px]:w-[88px] h-[34px] min-[1680px]:h-[38px] px-2.5 min-[1680px]:px-3.5 bg-white border border-[#D0D5DD] rounded-[8px] text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] data-[state=open]:border-[#064343] data-[state=open]:ring-1 data-[state=open]:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]'
                 }
               >
                 <SelectValue />
@@ -109,7 +109,7 @@ export function ViolationPagination({
         )}
       </div>
 
-      <div className="inline-flex items-center -space-x-[1px]">
+      <div className="inline-flex flex-wrap items-center justify-center -space-x-[1px] max-w-full">
         <button
           type="button"
           disabled={!hasPreviousPage}

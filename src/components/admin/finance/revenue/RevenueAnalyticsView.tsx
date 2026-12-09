@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ConnectionErrorState, EmptySearchState } from '@/components/shared';
+import { TOP_BAR_CONTAINER_CLASS } from '@/components/admin/member-packages/MemberPackageTopTabs';
 import { financeService } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { RevenueCategoryBreakdown } from './RevenueCategoryBreakdown';
@@ -16,6 +17,20 @@ interface RevenueAnalyticsViewProps {
   onShowToast: (type: 'success' | 'error' | 'warning', message: string) => void;
 }
 
+export function getVnTodayParts() {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const year = d.getUTCFullYear();
+  const month = d.getUTCMonth() + 1;
+  const day = d.getUTCDate();
+  const dateIso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return {
+    yearNum: year,
+    year: String(year),
+    month: String(month),
+    dateIso,
+  };
+}
+
 function getMonthDateRange(monthStr: string, yearStr: string) {
   const m = parseInt(monthStr, 10);
   const y = parseInt(yearStr, 10);
@@ -27,24 +42,25 @@ function getMonthDateRange(monthStr: string, yearStr: string) {
 }
 
 export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps) {
+  const [initialToday] = useState(() => getVnTodayParts());
   const [period, setPeriod] = useState<AnalyticsPeriod>('this_month');
-  const [selectedDate, setSelectedDate] = useState<string>('2026-11-15');
-  const [selectedWeekEndDate, setSelectedWeekEndDate] = useState<string>('2026-11-15');
-  const [selectedMonth, setSelectedMonth] = useState<string>('11');
-  const [selectedYear, setSelectedYear] = useState<string>('2026');
+  const [selectedDate, setSelectedDate] = useState<string>(initialToday.dateIso);
+  const [selectedWeekEndDate, setSelectedWeekEndDate] = useState<string>(initialToday.dateIso);
+  const [selectedMonth, setSelectedMonth] = useState<string>(initialToday.month);
+  const [selectedYear, setSelectedYear] = useState<string>(initialToday.year);
   const [viewMode, setViewMode] = useState<AnalyticsViewMode>('visual');
   const [isExporting, setIsExporting] = useState(false);
 
   const { effectivePeriod, fromDate, toDate } = useMemo(() => {
     if (period === 'today') {
-      if (selectedDate === '2026-11-15') {
+      if (selectedDate === initialToday.dateIso) {
         return { effectivePeriod: 'today' as AnalyticsPeriod, fromDate: undefined, toDate: undefined };
       }
       return { effectivePeriod: 'custom' as AnalyticsPeriod, fromDate: selectedDate, toDate: selectedDate };
     }
 
     if (period === '7days') {
-      if (selectedWeekEndDate === '2026-11-15') {
+      if (selectedWeekEndDate === initialToday.dateIso) {
         return { effectivePeriod: '7days' as AnalyticsPeriod, fromDate: undefined, toDate: undefined };
       }
       const parts = selectedWeekEndDate.split('-');
@@ -56,7 +72,7 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
     }
 
     if (period === 'this_month') {
-      if (selectedMonth === '11' && selectedYear === '2026') {
+      if (selectedMonth === initialToday.month && selectedYear === initialToday.year) {
         return { effectivePeriod: 'this_month' as AnalyticsPeriod, fromDate: undefined, toDate: undefined };
       }
       const range = getMonthDateRange(selectedMonth, selectedYear);
@@ -64,7 +80,7 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
     }
 
     if (period === 'this_year') {
-      if (selectedYear === '2026') {
+      if (selectedYear === initialToday.year) {
         return { effectivePeriod: 'this_year' as AnalyticsPeriod, fromDate: undefined, toDate: undefined };
       }
       return {
@@ -75,13 +91,15 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
     }
 
     return { effectivePeriod: period, fromDate: undefined, toDate: undefined };
-  }, [period, selectedDate, selectedWeekEndDate, selectedMonth, selectedYear]);
+  }, [period, selectedDate, selectedWeekEndDate, selectedMonth, selectedYear, initialToday]);
 
   const {
     data: analyticsData,
     isLoading,
+    isFetching,
     isError,
     error,
+    dataUpdatedAt,
     refetch,
   } = useQuery({
     queryKey: [
@@ -96,6 +114,9 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
       });
       return res.data;
     },
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: 15_000,
   });
 
   const handleExportExcel = async () => {
@@ -116,11 +137,12 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
   };
 
   const handleResetFilters = () => {
+    const todayNow = getVnTodayParts();
     setPeriod('this_month');
-    setSelectedDate('2026-11-15');
-    setSelectedWeekEndDate('2026-11-15');
-    setSelectedMonth('11');
-    setSelectedYear('2026');
+    setSelectedDate(todayNow.dateIso);
+    setSelectedWeekEndDate(todayNow.dateIso);
+    setSelectedMonth(todayNow.month);
+    setSelectedYear(todayNow.year);
   };
 
   if (isError) {
@@ -146,8 +168,8 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
   const hasData = analyticsData?.hasData ?? false;
 
   return (
-    <div className="w-full flex-1 flex flex-col space-y-6">
-      <div className="w-full bg-white rounded-[12px] border border-[#E2E8F0] p-[16px_20px] shadow-xs">
+    <div className="w-full flex-1 flex flex-col space-y-3.5 min-[1680px]:space-y-6">
+      <div className={TOP_BAR_CONTAINER_CLASS}>
         <RevenueToolbar
           period={period}
           onPeriodChange={setPeriod}
@@ -163,6 +185,9 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
           onViewModeChange={setViewMode}
           onExportExcel={handleExportExcel}
           isExporting={isExporting}
+          onRefresh={() => void refetch()}
+          isRefreshing={isFetching && !isLoading}
+          lastUpdatedAt={dataUpdatedAt}
         />
       </div>
 
@@ -177,7 +202,7 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
       />
 
       {!isLoading && !hasData && chartSlots.length === 0 ? (
-        <div className="bg-white rounded-[12px] border border-[#E2E8F0] p-8 shadow-xs">
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-6 min-[1680px]:p-8 shadow-xs">
           <EmptySearchState
             title="Không có dữ liệu doanh thu phù hợp"
             message="Không tìm thấy giao dịch thanh toán hoặc khoản chi nào trong khoảng thời gian đã chọn."
@@ -191,7 +216,7 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
           isLoading={isLoading}
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-[1680px]:gap-6 items-stretch">
           <div className="lg:col-span-8 flex flex-col">
             <RevenueTrendChart
               slots={chartSlots}

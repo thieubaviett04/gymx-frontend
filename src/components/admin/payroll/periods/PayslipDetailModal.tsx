@@ -26,12 +26,12 @@ function InfoItem({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[13px] font-medium text-[#64748B] leading-none">
+    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
+      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
         {label}
       </span>
       <div
-        className={`text-[14px] leading-relaxed break-words ${
+        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
           isHighlight
             ? 'font-semibold text-[#064343]'
             : 'font-medium text-[#011010]'
@@ -79,22 +79,19 @@ export function PayslipDetailModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[620px] min-[1680px]:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center min-h-[28px] border-l-[4px] border-[#064343] pl-5 min-w-0">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-tight tracking-[-0.025em] py-0.5">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-4 sm:pr-6 pl-0 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-tight tracking-[-0.025em] py-0.5">
               Chi tiết phiếu lương
             </h2>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
             <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
-              <Badge
-                variant={isLocked ? 'active' : 'inactive'}
-                className="text-[13px] font-normal leading-[16px] px-2.5 py-[3px] rounded-[6px]"
-              >
+              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
+              <Badge variant={isLocked ? 'active' : 'inactive'}>
                 {isLocked ? 'Đã khóa' : 'Đã tính'}
               </Badge>
             </div>
@@ -112,15 +109,15 @@ export function PayslipDetailModal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-8 space-y-8">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
           <div className="bg-white rounded-xl">
-            <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+            <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN NHÂN VIÊN
               </h4>
             </div>
 
-            <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
               <InfoItem
                 label="Mã NV"
                 value={payslip.employeeCode}
@@ -140,13 +137,13 @@ export function PayslipDetailModal({
           </div>
 
           <div className="bg-white rounded-xl">
-            <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+            <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN KỲ LƯƠNG
               </h4>
             </div>
 
-            <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
               <InfoItem
                 label="Kỳ lương"
                 value={`Tháng ${month}/${year}`}
@@ -204,7 +201,7 @@ export function PayslipDetailModal({
                 label="Tổng nhận"
                 value={
                   payslip.totalSalary && payslip.totalSalary > 0 ? (
-                    <span className="text-[16px] font-bold text-[#064343]">
+                    <span className="text-[14.5px] min-[1680px]:text-[16px] font-bold text-[#064343]">
                       {formatVND(payslip.totalSalary)}
                     </span>
                   ) : '—'
@@ -215,11 +212,11 @@ export function PayslipDetailModal({
           </div>
         </div>
 
-        <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0">
+        <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
           >
             <span>Đóng</span>
           </button>
@@ -227,7 +224,7 @@ export function PayslipDetailModal({
           <button
             type="button"
             onClick={handlePrint}
-            className="h-[40px] px-5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
           >
             <Printer className="w-4 h-4 text-white" />
             <span>In phiếu lương</span>

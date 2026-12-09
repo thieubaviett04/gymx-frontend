@@ -63,7 +63,7 @@ export function FormulaTable({
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (formula) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {TARGET_ROLE_LABELS[formula.targetRole] || formula.targetRole}
         </span>
       ),
@@ -88,7 +88,7 @@ export function FormulaTable({
       width: 'w-[13%]',
       className: 'whitespace-nowrap',
       render: (formula) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {BASE_RATE_TYPE_LABELS[formula.baseRateType] || formula.baseRateType}
         </span>
       ),
@@ -99,7 +99,7 @@ export function FormulaTable({
       width: 'w-[8%]',
       className: 'whitespace-nowrap',
       render: (formula) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {formula.salesCommissionPercent}%
         </span>
       ),
@@ -178,7 +178,7 @@ export function FormulaTable({
         isLoading={isLoading}
         keyExtractor={(formula) => formula.id}
         onClearFilter={onClearFilter}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
       />
     </div>
   );

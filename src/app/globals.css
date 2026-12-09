@@ -78,38 +78,60 @@
   }
   h1 {
     font-family: var(--font-family-h1);
-    font-size: 24px;
-    line-height: 32px;
+    font-size: 20px;
+    line-height: 28px;
     letter-spacing: var(--letter-spacing-h1, -0.012em);
     font-weight: var(--font-weight-bold, 700);
   }
   h2 {
     font-family: var(--font-family-h2);
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 17px;
+    line-height: 24px;
     letter-spacing: var(--letter-spacing-h2, -0.0075em);
     font-weight: var(--font-weight-semibold, 600);
   }
   h3 {
     font-family: var(--font-family-h3);
-    font-size: 18px;
-    line-height: 24px;
+    font-size: 15px;
+    line-height: 22px;
     letter-spacing: var(--letter-spacing-h3, -0.006em);
     font-weight: var(--font-weight-semibold, 600);
   }
   h4 {
     font-family: var(--font-family-h4);
-    font-size: 16px;
-    line-height: 22px;
+    font-size: 14px;
+    line-height: 20px;
     letter-spacing: var(--letter-spacing-h4, -0.005em);
     font-weight: var(--font-weight-semibold, 600);
   }
   p {
     font-family: var(--font-family-p);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 13px;
+    line-height: 19px;
     letter-spacing: var(--letter-spacing-p, 0);
     font-weight: var(--font-weight-normal, 400);
+  }
+  @media (min-width: 1680px) {
+    h1 {
+      font-size: 24px;
+      line-height: 32px;
+    }
+    h2 {
+      font-size: 20px;
+      line-height: 28px;
+    }
+    h3 {
+      font-size: 18px;
+      line-height: 24px;
+    }
+    h4 {
+      font-size: 16px;
+      line-height: 22px;
+    }
+    p {
+      font-size: 14px;
+      line-height: 20px;
+    }
   }
 
   /* Override browser autofill light-blue background cleanly even with Tailwind transition utilities */
@@ -126,15 +148,91 @@
     transition: background-color 999999s ease-in-out 999999s !important;
   }
 
+  /* Ensure inputs truncate long values and placeholders with ellipsis */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* Placeholder style is always regular (font-weight 400) */
   input::placeholder,
   textarea::placeholder {
     font-weight: 400 !important;
+    text-overflow: ellipsis;
   }
 
   /* Hide Microsoft Edge native password reveal/clear icons to prevent duplicate Eye buttons */
   input[type="password"]::-ms-reveal,
   input[type="password"]::-ms-clear {
+    display: none;
+  }
+
+  /* Hide native browser spin buttons on number inputs; replaced by themed Figma NumberStepper */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@keyframes collapsible-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+  }
+}
+
+@keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@layer utilities {
+  .animate-accordion-down {
+    animation: accordion-down 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .animate-accordion-up {
+    animation: accordion-up 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .animate-collapsible-down {
+    animation: collapsible-down 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .animate-collapsible-up {
+    animation: collapsible-up 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
 }

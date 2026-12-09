@@ -73,9 +73,9 @@ export function RuleToolbar({
   };
 
   return (
-    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 mb-5">
-      <div className="flex flex-wrap items-center gap-3 flex-1">
-        <div className="relative w-full sm:w-[280px] lg:w-[320px] h-[48px]">
+    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[1680px]:gap-3.5 mb-3.5 min-[1680px]:mb-5">
+      <div className="flex flex-wrap items-center gap-2.5 min-[1680px]:gap-3 flex-1">
+        <div className="relative w-full sm:w-[260px] min-[1680px]:w-[320px] h-[40px] min-[1680px]:h-[48px]">
           <Search
             className={cn(
               'absolute left-[14px] top-1/2 -translate-y-1/2 w-5 h-5 transition-colors pointer-events-none stroke-[2.2]',
@@ -90,7 +90,7 @@ export function RuleToolbar({
             onChange={(e) => setLocalSearch(e.target.value)}
             placeholder="Tìm theo mã hoặc tên quy định..."
             className={cn(
-              'w-full h-[48px] pl-[44px] pr-9 rounded-[8px] bg-white text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
+              'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
               isFocused || localSearch
                 ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
@@ -112,7 +112,7 @@ export function RuleToolbar({
 
         <div className="w-full sm:w-[175px]">
           <Select value={selectedAudience} onValueChange={onAudienceChange}>
-            <SelectTrigger className="w-full h-[48px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[14px] text-[#0A0A0A] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-2 focus:ring-[#064343]/20 data-[state=open]:border-[#064343] data-[state=open]:ring-2 data-[state=open]:ring-[#064343]/20 cursor-pointer">
+            <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-2 focus:ring-[#064343]/20 data-[state=open]:border-[#064343] data-[state=open]:ring-2 data-[state=open]:ring-[#064343]/20 cursor-pointer">
               <SelectValue placeholder="Tất cả đối tượng" />
             </SelectTrigger>
             <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[195px]">
@@ -134,7 +134,7 @@ export function RuleToolbar({
 
         <div className="w-full sm:w-[165px]">
           <Select value={selectedSeverity} onValueChange={onSeverityChange}>
-            <SelectTrigger className="w-full h-[48px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[14px] text-[#0A0A0A] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-2 focus:ring-[#064343]/20 data-[state=open]:border-[#064343] data-[state=open]:ring-2 data-[state=open]:ring-[#064343]/20 cursor-pointer">
+            <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-2 focus:ring-[#064343]/20 data-[state=open]:border-[#064343] data-[state=open]:ring-2 data-[state=open]:ring-[#064343]/20 cursor-pointer">
               <SelectValue placeholder="Tất cả mức độ" />
             </SelectTrigger>
             <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[185px]">
@@ -156,7 +156,7 @@ export function RuleToolbar({
 
         <div className="w-full sm:w-[180px]">
           <Select value={selectedStatus} onValueChange={onStatusChange}>
-            <SelectTrigger className="w-full h-[48px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[14px] text-[#0A0A0A] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-2 focus:ring-[#064343]/20 data-[state=open]:border-[#064343] data-[state=open]:ring-2 data-[state=open]:ring-[#064343]/20 cursor-pointer">
+            <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-2 focus:ring-[#064343]/20 data-[state=open]:border-[#064343] data-[state=open]:ring-2 data-[state=open]:ring-[#064343]/20 cursor-pointer">
               <SelectValue placeholder="Tất cả trạng thái" />
             </SelectTrigger>
             <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[195px]">
@@ -180,30 +180,30 @@ export function RuleToolbar({
           <button
             type="button"
             onClick={handleResetFilters}
-            className="h-[48px] px-5 min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
-            <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+            <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
             <span>Xóa bộ lọc</span>
           </button>
         )}
       </div>
 
-      <div className="flex items-center gap-3 shrink-0 self-end xl:self-auto">
+      <div className="flex flex-wrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0 self-end xl:self-auto">
         <button
           type="button"
           onClick={onPrintPreview}
-          className="h-[48px] px-5 min-w-[145px] bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] font-medium text-[14px] leading-[20px] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2.5 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
+          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[130px] min-[1680px]:min-w-[145px] bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] font-medium text-[13px] min-[1680px]:text-[14px] leading-[20px] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
         >
-          <PrinterIcon size={20} color="#064343" className="w-5 h-5 shrink-0" />
+          <PrinterIcon size={18} color="#064343" className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 shrink-0" />
           <span>In nội quy</span>
         </button>
 
         <button
           type="button"
           onClick={onAddNew}
-          className="h-[48px] px-6 min-w-[165px] bg-[#064343] hover:bg-[#053737] text-white font-medium text-[14px] leading-[20px] tracking-[0.01em] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
+          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-6 min-w-[148px] min-[1680px]:min-w-[165px] bg-[#064343] hover:bg-[#053737] text-white font-medium text-[13px] min-[1680px]:text-[14px] leading-[20px] tracking-[0.01em] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
         >
-          <Plus className="w-5 h-5 text-white" />
+          <Plus className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white" />
           <span>Thêm quy định</span>
         </button>
       </div>

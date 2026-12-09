@@ -132,7 +132,7 @@ export function PendingSchedulesTable({
         return (
           <Badge
             variant="upcoming"
-            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
           >
             {item.approvedCount > 0 || item.rejectedCount > 0
               ? `Chờ duyệt (${item.pendingCount} ca)`
@@ -143,7 +143,7 @@ export function PendingSchedulesTable({
         return (
           <Badge
             variant="active"
-            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
           >
             Đã duyệt
           </Badge>
@@ -152,7 +152,7 @@ export function PendingSchedulesTable({
         return (
           <Badge
             variant="processing"
-            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
           >
             Hoàn thành
           </Badge>
@@ -163,7 +163,7 @@ export function PendingSchedulesTable({
         return (
           <Badge
             variant="destructive"
-            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
           >
             {SCHEDULE_STATUS_LABELS[item.status]}
           </Badge>
@@ -172,7 +172,7 @@ export function PendingSchedulesTable({
         return (
           <Badge
             variant="secondary"
-            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
           >
             {SCHEDULE_STATUS_LABELS[item.status] || item.status}
           </Badge>
@@ -186,7 +186,7 @@ export function PendingSchedulesTable({
       header: 'STT',
       width: 'w-[5%]',
       render: (_: unknown, idx: number) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939]">
           {(page - 1) * pageSize + idx + 1}
         </span>
       ),
@@ -195,7 +195,6 @@ export function PendingSchedulesTable({
       key: 'employeeCode',
       header: 'Mã NV',
       width: 'w-[10%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
         <button
@@ -204,7 +203,8 @@ export function PendingSchedulesTable({
             e.stopPropagation();
             onSelectItem(item);
           }}
-          className="text-[13px] font-normal text-[#064343] hover:underline cursor-pointer truncate block text-left"
+          className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] hover:underline cursor-pointer truncate block w-full text-left"
+          title={item.employeeCode || ''}
         >
           {item.employeeCode || '—'}
         </button>
@@ -217,8 +217,8 @@ export function PendingSchedulesTable({
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
-        <div className="flex items-center gap-[10px] min-w-0">
-          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+        <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
+          <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
             <span className="font-semibold text-xs text-[#064343]">
               {item.employeeName?.trim()?.charAt(0)?.toUpperCase() || 'N'}
             </span>
@@ -226,7 +226,7 @@ export function PendingSchedulesTable({
           <button
             type="button"
             onClick={() => onSelectItem(item)}
-            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[13px] 2xl:text-[13.5px]"
+            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
             title={item.employeeName}
           >
             {item.employeeName}
@@ -238,10 +238,9 @@ export function PendingSchedulesTable({
       key: 'position',
       header: 'Chức vụ',
       width: 'w-[12%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {(item.position || '').toUpperCase() === 'TRAINER'
             ? 'PT (HLV)'
             : formatEmployeePosition(item.position)}
@@ -252,10 +251,9 @@ export function PendingSchedulesTable({
       key: 'weekRange',
       header: 'Tuần đăng ký',
       width: 'w-[17%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {formatDate(item.weekStart)} – {formatDate(item.weekEnd)}
         </span>
       ),
@@ -264,10 +262,9 @@ export function PendingSchedulesTable({
       key: 'totalShifts',
       header: 'Tổng số ca',
       width: 'w-[10%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {item.totalShifts} ca
         </span>
       ),
@@ -276,10 +273,9 @@ export function PendingSchedulesTable({
       key: 'submittedAt',
       header: 'Thời gian gửi',
       width: 'w-[12%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {item.submittedAt ? formatDateTime(item.submittedAt) : '—'}
         </span>
       ),
@@ -316,30 +312,29 @@ export function PendingSchedulesTable({
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs min-h-[58vh] flex flex-col space-y-6 relative overflow-hidden">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
-
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
         <div>
-          <div className="flex items-center">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               Danh sách đơn đăng ký tuần
             </h2>
           </div>
-          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+          <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
             Mỗi nhân viên gửi lịch đăng ký theo tuần — bấm xem chi tiết để duyệt hoặc từ chối từng ngày
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 w-full lg:w-auto flex-wrap">
-          <div className="relative w-full sm:w-[240px] md:w-[260px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
-            <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full lg:w-auto flex-wrap">
+          <div className="relative w-full sm:w-[215px] min-[1680px]:w-[260px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               placeholder="Tìm nhân viên, mã NV..."
-              className="w-full h-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] focus:outline-none"
+              className="w-full h-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] focus:outline-none"
             />
             {localSearch && (
               <button
@@ -362,7 +357,7 @@ export function PendingSchedulesTable({
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-[180px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] text-[#202939]">
+            <SelectTrigger className="w-full sm:w-[160px] min-[1680px]:w-[180px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939]">
               <SelectValue placeholder="Chức vụ" />
             </SelectTrigger>
             <SelectContent>
@@ -381,7 +376,7 @@ export function PendingSchedulesTable({
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-[170px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] text-[#202939]">
+            <SelectTrigger className="w-full sm:w-[155px] min-[1680px]:w-[170px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939]">
               <SelectValue placeholder="Trạng thái" />
             </SelectTrigger>
             <SelectContent>
@@ -397,10 +392,10 @@ export function PendingSchedulesTable({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="h-[48px] px-5 min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
               title="Xóa bộ lọc"
             >
-              <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
               <span>Xóa bộ lọc</span>
             </button>
           )}
@@ -408,8 +403,8 @@ export function PendingSchedulesTable({
       </div>
 
       {filterContext && (
-        <div className="rounded-[8px] border border-[#064343]/20 bg-[#F0FDF9] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-[13px] text-[#011010]">
+        <div className="rounded-[8px] border border-[#064343]/20 bg-[#F0FDF9] px-3.5 min-[1680px]:px-4 py-2.5 min-[1680px]:py-3 flex flex-wrap items-center justify-between gap-2.5 min-[1680px]:gap-3">
+          <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010]">
             Đang lọc đơn đăng ký tuần của{' '}
             <strong className="text-[#064343]">{filterContext.employeeName}</strong>
             {filterContext.workDate && (
@@ -423,7 +418,7 @@ export function PendingSchedulesTable({
           <button
             type="button"
             onClick={handleResetFilters}
-            className="h-[34px] px-3 rounded-[7px] bg-white border border-[#CBD5E1] hover:bg-slate-50 text-[#334155] text-[12.5px] font-medium cursor-pointer transition-colors"
+            className="h-[30px] min-[1680px]:h-[34px] px-3 rounded-[7px] bg-white border border-[#CBD5E1] hover:bg-slate-50 text-[#334155] text-[12px] min-[1680px]:text-[12.5px] font-medium cursor-pointer transition-colors"
           >
             Xem tất cả đơn
           </button>
@@ -445,7 +440,7 @@ export function PendingSchedulesTable({
             />
           </div>
         ) : (
-          <div className="max-h-[calc(100vh-410px)] overflow-auto scroll-smooth [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
+          <div className="max-h-[66vh] min-[1680px]:max-h-[calc(100vh-360px)] overflow-auto scroll-smooth [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
             <DataTable
               data={items}
               columns={columns}
@@ -453,8 +448,8 @@ export function PendingSchedulesTable({
               keyExtractor={(item) => `${item.employeeId}-${item.weekStart}`}
               onRowClick={(item) => onSelectItem(item)}
               onClearFilter={handleResetFilters}
-              rowHeightClass="h-[43px]"
-              tableClassName="w-full"
+              rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+              tableClassName="w-full min-w-[760px] lg:min-w-full"
             />
           </div>
         )}

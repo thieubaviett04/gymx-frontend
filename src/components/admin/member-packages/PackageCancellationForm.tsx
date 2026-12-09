@@ -155,7 +155,7 @@ export function PackageCancellationForm({
         isSubmitting={isSubmitting}
       >
         <div className="space-y-4">
-          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
+          <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-5 min-[1680px]:gap-x-8 gap-y-3.5 min-[1680px]:gap-y-5">
             <div className="space-y-1">
               <ContractSearchCombobox
                 label="Chọn hợp đồng cần hủy"
@@ -203,16 +203,16 @@ export function PackageCancellationForm({
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 mr-2 sm:mr-5">
-            <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <div className="space-y-3.5 min-[1680px]:space-y-4">
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mr-2 sm:mr-5">
+            <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               THÔNG TIN PHIẾU HỦY
             </h3>
           </div>
 
-          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+          <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Lý do hủy <span className="text-red-500">*</span>
               </label>
               <input
@@ -226,7 +226,7 @@ export function PackageCancellationForm({
                 }}
                 placeholder="Nhập lý do hủy hợp đồng..."
                 className={cn(
-                  'w-full h-[42px] px-3.5 border rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:outline-none transition-colors',
+                  'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 border rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:outline-none transition-colors',
                   fieldErrors.reason
                     ? 'bg-[#FFF5F5] border-[#EE464C] focus:border-[#EE464C]'
                     : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
@@ -237,8 +237,8 @@ export function PackageCancellationForm({
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Ngày hủy <span className="text-red-500">*</span>
               </label>
               <DatePicker
@@ -249,35 +249,36 @@ export function PackageCancellationForm({
                 }}
                 disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
                 placeholder="Chọn ngày hủy"
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px]"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Phí hủy
               </label>
-              <div className="h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center overflow-hidden">
+              <div className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center overflow-hidden">
                 <input
                   type="text"
                   inputMode="numeric"
                   value={cancelFeeText === '0' ? '' : formatSalaryNumber(cancelFeeText)}
                   onChange={(e) => setCancelFeeText(e.target.value.replace(/[^\d]/g, '') || '0')}
                   placeholder="0"
-                  className="flex-1 h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] outline-none"
+                  className="flex-1 h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] outline-none"
                 />
                 <div className="w-[1px] h-4 bg-[#CDD5DF] shrink-0" />
-                <span className="px-3 text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
+                <span className="px-3 text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Ghi chú thêm (nếu có)..."
-                className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
               />
             </div>
 
@@ -289,13 +290,13 @@ export function PackageCancellationForm({
                   highlight
                 />
 
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Số tiền hoàn trả
                   </label>
                   <div
                     className={cn(
-                      'h-[42px] border rounded-[8px] flex items-center overflow-hidden transition-colors',
+                      'h-[38px] min-[1680px]:h-[42px] border rounded-[8px] flex items-center overflow-hidden transition-colors',
                       fieldErrors.refundAmount
                         ? 'bg-[#FFF5F5] border-[#EE464C]'
                         : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -312,10 +313,10 @@ export function PackageCancellationForm({
                         }
                       }}
                       placeholder="0"
-                      className="flex-1 h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] outline-none"
+                      className="flex-1 h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] outline-none"
                     />
                     <div className="w-[1px] h-4 bg-[#CDD5DF] shrink-0" />
-                    <span className="px-3 text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
+                    <span className="px-3 text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
                   </div>
                   {fieldErrors.refundAmount && (
                     <p className="text-[12px] text-[#EE464C] leading-none">{fieldErrors.refundAmount}</p>
@@ -400,7 +401,7 @@ export function PackageCancellationForm({
           )}
         </div>
 
-        <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">
+        <div className="min-h-[72px] py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-[13px] text-[#64748B]">
               {totalPaid > 0 ? 'Hoàn trả:' : 'Phí hủy:'}
@@ -410,7 +411,7 @@ export function PackageCancellationForm({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 ml-auto">
             <button
               type="button"
               onClick={() => setConfirmOpen(false)}

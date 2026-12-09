@@ -303,7 +303,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             type="button"
             onClick={() => cancelEditRef.current()}
             disabled={updateMutation.isPending}
-            className="h-[40px] 2xl:h-[44px] min-w-[84px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98] disabled:opacity-50"
+            className="h-[38px] min-[1680px]:h-[44px] min-w-[80px] min-[1680px]:min-w-[84px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98] disabled:opacity-50"
           >
             <span>Hủy</span>
           </button>
@@ -312,7 +312,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             type="button"
             onClick={() => saveEditRef.current()}
             disabled={updateMutation.isPending}
-            className="h-[40px] 2xl:h-[44px] min-w-[120px] px-4 2xl:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="h-[38px] min-[1680px]:h-[44px] min-w-[110px] min-[1680px]:min-w-[120px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {updateMutation.isPending ? (
               <Loader2 className="w-[18px] h-[18px] animate-spin text-white" />
@@ -329,7 +329,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           <button
             type="button"
             onClick={() => router.push(backPath)}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
           >
             <span>Quay lại</span>
           </button>
@@ -337,7 +337,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           <button
             type="button"
             onClick={() => startEditRef.current()}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
           >
             <EditPencilIcon className="w-[18px] h-[18px]" color="#FFFFFF" />
             <span>Chỉnh sửa</span>
@@ -350,7 +350,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           <button
             type="button"
             onClick={() => router.push(backPath)}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
           >
             <span>Quay lại</span>
           </button>
@@ -358,7 +358,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           <button
             type="button"
             onClick={goToRegisterPackage}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
           >
             <Plus className="w-[18px] h-[18px] stroke-[2.5]" />
             <span>Đăng ký gói tập</span>
@@ -371,7 +371,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           <button
             type="button"
             onClick={() => router.push(backPath)}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
           >
             <span>Quay lại</span>
           </button>
@@ -379,7 +379,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           <button
             type="button"
             onClick={() => setIsFaceModalOpen(true)}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
           >
             {member?.hasFaceEnrolled ? (
               <>
@@ -401,7 +401,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           <button
             type="button"
             onClick={() => router.push(backPath)}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
           >
             <span>Quay lại</span>
           </button>
@@ -479,7 +479,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
 
   if (isLoading) {
     return (
-      <div className="w-full bg-white rounded-[12px] p-6 sm:p-8 border border-[#E2E8F0] shadow-xs min-h-[58vh] space-y-6">
+      <div className="w-full bg-white rounded-[12px] p-4 sm:p-6 min-[1680px]:p-8 border border-[#E2E8F0] shadow-xs min-[1680px]:min-h-[58vh] space-y-4 min-[1680px]:space-y-6">
         <div className="flex items-center justify-between">
           <Skeleton className="h-7 w-44" />
           <div className="flex items-center gap-3">
@@ -492,13 +492,13 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             <Skeleton key={i} className="h-9 w-28 rounded-[8px]" />
           ))}
         </div>
-        <div className="space-y-4 pt-2">
+        <div className="space-y-3 min-[1680px]:space-y-4 pt-2">
           <Skeleton className="h-4 w-40" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-[1680px]:gap-5">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="space-y-2">
                 <Skeleton className="h-3.5 w-24" />
-                <Skeleton className="h-[44px] w-full rounded-[8px]" />
+                <Skeleton className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px]" />
               </div>
             ))}
           </div>
@@ -533,26 +533,25 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
       )}
 
       <div
-        className={`relative w-full min-h-[58vh] bg-white rounded-[12px] px-5 sm:px-6 lg:px-8 pt-5 border border-[#E2E8F0] shadow-xs overflow-visible flex flex-col ${
-          activeTab === 'overview' ? 'pb-12 sm:pb-16 lg:pb-20' : 'pb-6'
+        className={`relative w-full flex-1 min-h-[calc(100vh-140px)] min-[1680px]:min-h-[calc(100vh-150px)] bg-white rounded-[12px] px-4 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 border border-[#E2E8F0] shadow-xs overflow-visible flex flex-col ${
+          activeTab === 'overview' ? 'pb-12 min-[1680px]:pb-20' : 'pb-8 min-[1680px]:pb-10'
         }`}
       >
-        <div className="absolute left-0 top-6 w-[4px] h-6 bg-[#064343] rounded-none" />
-
-        <div className="flex items-center">
-          <h2 className="text-[18px] 2xl:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+          <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-8 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+          <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
             {isEditing ? 'Chỉnh sửa thông tin hội viên' : 'Chi tiết hội viên'}
           </h2>
         </div>
 
-        <div className="w-full flex flex-col xl:flex-row xl:items-center justify-between gap-4 my-6">
-          <div className="flex items-center gap-2 overflow-x-auto shrink-0">
+        <div className="w-full flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 my-3.5 min-[1680px]:my-5">
+          <div className="flex flex-wrap items-center gap-1.5 min-[1680px]:gap-2 min-w-0 max-w-full">
             <button
               type="button"
               onClick={() => handleTabChange('overview')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'overview'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
@@ -561,9 +560,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             <button
               type="button"
               onClick={() => handleTabChange('packages')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'packages'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
@@ -572,9 +571,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             <button
               type="button"
               onClick={() => handleTabChange('checkins')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'checkins'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
@@ -583,9 +582,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             <button
               type="button"
               onClick={() => handleTabChange('biometrics')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'biometrics'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
@@ -594,9 +593,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             <button
               type="button"
               onClick={() => handleTabChange('transactions')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'transactions'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
@@ -605,9 +604,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             <button
               type="button"
               onClick={() => handleTabChange('violations')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'violations'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
@@ -615,22 +614,19 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] justify-start xl:justify-end shrink-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[#64748B] font-medium text-[14px]">Ngày tham gia:</span>
-              <span className="text-[#202939] font-medium text-[14px]">
+          <div className="min-h-[32px] min-[1680px]:min-h-[36px] flex flex-wrap items-center gap-x-3.5 min-[1680px]:gap-x-5 gap-y-1.5 text-[12.5px] min-[1680px]:text-[14px] shrink-0">
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
+              <span className="text-[#64748B] font-medium">Ngày tham gia:</span>
+              <span className="text-[#202939] font-medium tabular-nums">
                 {formatDate(member.joinedAt)}
               </span>
             </div>
 
-            <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
+            <div className="hidden sm:block w-[1px] h-3.5 min-[1680px]:h-4 bg-[#E2E8F0]" />
 
-            <div className="flex items-center gap-2">
-              <span className="text-[#64748B] font-medium text-[14px]">Trạng thái:</span>
-              <Badge
-                variant={getMemberStatusBadgeVariant(member.status)}
-                className="text-[13px] font-normal leading-[18px] px-3 py-[4px] rounded-[6px]"
-              >
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <span className="text-[#64748B] font-medium">Trạng thái:</span>
+              <Badge variant={getMemberStatusBadgeVariant(member.status)}>
                 {MEMBER_STATUS_LABELS[member.status] || member.status}
               </Badge>
             </div>
@@ -648,9 +644,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
         )}
 
         {activeTab === 'packages' && (
-          <div className="flex-1 flex flex-col space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <div className="flex-1 flex flex-col space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 DANH SÁCH HỢP ĐỒNG GÓI TẬP
               </h4>
             </div>
@@ -674,9 +670,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
         )}
 
         {activeTab === 'checkins' && (
-          <div className="flex-1 flex flex-col space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <div className="flex-1 flex flex-col space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 LỊCH SỬ ĐI TẬP &amp; CHECK-IN
               </h4>
             </div>
@@ -687,9 +683,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
         {activeTab === 'transactions' && <TransactionHistoryTab memberId={member.id} />}
 
         {activeTab === 'biometrics' && (
-          <div className="flex-1 flex flex-col space-y-6">
-            <div className="border-b border-[#F1F5F9] pb-2.5">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <div className="flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 SINH TRẮC HỌC &amp; ĐỊNH DANH TRUY CẬP
               </h4>
             </div>
@@ -713,16 +709,18 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
                     key: 'type',
                     header: 'Loại sinh trắc học',
                     width: 'w-[18%]',
+                    truncate: true,
                     render: () => <span>Khuôn mặt FaceID</span>,
                   },
                   {
                     key: 'externalFaceId',
                     header: 'Mã định danh',
                     width: 'w-[15%]',
+                    truncate: true,
                     render: () =>
                       faceDetail?.externalFaceId ? (
                         <span
-                          className="text-[14px] font-normal text-[#202939] truncate block max-w-[140px]"
+                          className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block"
                           title={faceDetail.externalFaceId}
                         >
                           {faceDetail.externalFaceId}
@@ -734,7 +732,8 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
                   {
                     key: 'provider',
                     header: 'Hệ thống',
-                    width: 'w-[12%]',
+                    width: 'w-[11%]',
+                    truncate: true,
                     render: () =>
                       faceDetail?.provider === 'FACE_PLUS_PLUS'
                         ? 'Face++ AI'
@@ -744,6 +743,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
                     key: 'enrolledByName',
                     header: 'Người đăng ký',
                     width: 'w-[14%]',
+                    truncate: true,
                     render: () => faceDetail?.enrolledByName || 'Hệ thống',
                   },
                   {
@@ -769,21 +769,22 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
                   {
                     key: 'status',
                     header: 'Tình trạng',
-                    width: 'w-[12%]',
+                    width: 'w-[11%]',
                     render: () => {
                       const isActiveFace = (faceDetail?.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
                       return (
                         <span
-                          className={`inline-flex items-center gap-2 text-[13.5px] font-medium whitespace-nowrap ${
+                          className={`inline-flex items-center gap-1.5 min-[1680px]:gap-2 max-w-full overflow-hidden text-[12.5px] min-[1680px]:text-[13.5px] font-medium whitespace-nowrap ${
                             isActiveFace ? 'text-[#064343]' : 'text-[#F97316]'
                           }`}
+                          title={isActiveFace ? 'Đang hoạt động' : 'Ngưng hoạt động'}
                         >
                           <span
-                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                            className={`w-2 h-2 min-[1680px]:w-2.5 min-[1680px]:h-2.5 rounded-full shrink-0 ${
                               isActiveFace ? 'bg-[#064343]' : 'bg-[#F97316]'
                             }`}
                           />
-                          <span>{isActiveFace ? 'Đang hoạt động' : 'Ngưng hoạt động'}</span>
+                          <span className="truncate min-w-0 flex-1">{isActiveFace ? 'Đang hoạt động' : 'Ngưng hoạt động'}</span>
                         </span>
                       );
                     },
@@ -798,9 +799,9 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
         )}
 
         {activeTab === 'violations' && (
-          <div className="flex-1 flex flex-col space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <div className="flex-1 flex flex-col space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 LỊCH SỬ VI PHẠM
               </h4>
             </div>

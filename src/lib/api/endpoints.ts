@@ -152,6 +152,7 @@ export const ENDPOINTS = {
     },
     analytics: {
       revenue: `${V1}/admin/analytics/revenue`,
+      dashboard: `${V1}/admin/analytics/dashboard`,
       export: `${V1}/admin/analytics/export`,
     },
   },

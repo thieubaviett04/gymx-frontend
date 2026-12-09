@@ -1,7 +1,11 @@
 'use client';
 
-import React from 'react';
-import { cn } from '@/lib/utils';
+import React, { useMemo } from 'react';
+import { Link } from '@/i18n/routing';
+import { Badge, Card, CardContent, CardHeader, DataTable, type ColumnDef } from '@/components/ui';
+import { PopArrowRightIcon } from '@/components/ui/icons';
+import { formatVND } from '@/lib/utils/formatters';
+import type { DashboardRecentTransactionDto } from '@/types/revenue';
 
 export interface TransactionItem {
   id: string;
@@ -14,111 +18,137 @@ export interface TransactionItem {
   statusText: string;
 }
 
-const DEFAULT_TRANSACTIONS: TransactionItem[] = [
-  {
-    id: '1',
-    customerName: 'Hoàng Anh Tuấn',
-    code: 'HD-58812',
-    packageName: 'VIP 1 Năm',
-    time: '14:32',
-    amount: '6.900.000 ₫',
-    status: 'completed',
-    statusText: 'Thành công',
-  },
-  {
-    id: '2',
-    customerName: 'Trịnh Mai Phương',
-    code: 'HD-58811',
-    packageName: 'Gym Pro',
-    time: '13:58',
-    amount: '650.000 ₫',
-    status: 'completed',
-    statusText: 'Thành công',
-  },
-  {
-    id: '3',
-    customerName: 'Lý Gia Huy',
-    code: 'HD-58810',
-    packageName: 'PT 1 kèm 1',
-    time: '12:15',
-    amount: '4.500.000 ₫',
-    status: 'pending',
-    statusText: 'Chờ xử lý',
-  },
-  {
-    id: '4',
-    customerName: 'Đỗ Khánh Vy',
-    code: 'HD-58809',
-    packageName: 'Day Pass',
-    time: '11:40',
-    amount: '80.000 ₫',
-    status: 'completed',
-    statusText: 'Thành công',
-  },
-  {
-    id: '5',
-    customerName: 'Cao Minh Đức',
-    code: 'HD-58808',
-    packageName: 'Gym Pro 3 tháng',
-    time: '10:02',
-    amount: '1.750.000 ₫',
-    status: 'completed',
-    statusText: 'Thành công',
-  },
-];
-
 export function RecentTransactionsCard({
-  transactions = DEFAULT_TRANSACTIONS,
+  transactions,
+  isLoading = false,
 }: {
-  transactions?: TransactionItem[];
+  transactions?: DashboardRecentTransactionDto[];
+  isLoading?: boolean;
 }) {
-  return (
-    <div className="p-6 rounded-2xl bg-white border border-[#EDEDED] shadow-xs flex flex-col justify-between">
-      <div className="flex items-center justify-between pb-4 border-b border-[#F8FAFC]">
-        <h3 className="text-base font-semibold text-[#011010] font-heading">
-          Giao dịch mới nhất
-        </h3>
-        <span className="text-xs text-[#64748B] font-medium">Hôm nay</span>
-      </div>
+  const list = transactions ?? [];
 
-      <div className="pt-2 divide-y divide-[#EDEDED]/70">
-        {transactions.map((tx) => (
-          <div
-            key={tx.id}
-            className="py-3 flex items-center justify-between gap-4 hover:bg-[#F8FAFC] -mx-2 px-2 rounded-lg transition-colors"
-          >
-            {/* Left: Customer & Details */}
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#011010] truncate">
-                {tx.customerName}
-              </p>
-              <p className="text-xs text-[#666666] truncate mt-0.5">
-                {tx.code} · {tx.packageName} · {tx.time}
-              </p>
-            </div>
-
-            {/* Right: Amount & Status Badge */}
-            <div className="text-right shrink-0">
-              <p className="text-sm font-semibold text-[#011010] tracking-tight">
-                {tx.amount}
-              </p>
-              <span
-                className={cn(
-                  'inline-block text-xs font-bold mt-0.5',
-                  tx.status === 'completed'
-                    ? 'text-[#059669]'
-                    : tx.status === 'pending'
-                    ? 'text-[#B45309]'
-                    : 'text-[#DC2626]'
-                )}
-              >
-                {tx.statusText}
-              </span>
-            </div>
+  const columns: ColumnDef<DashboardRecentTransactionDto>[] = useMemo(
+    () => [
+      {
+        key: 'customer',
+        header: 'Khách hàng',
+        width: 'w-[28%]',
+        truncate: true,
+        pr: 'pr-2',
+        render: (tx) => (
+          <div className="min-w-0">
+            <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#202939] truncate">
+              {tx.customerName}
+            </p>
+            <p className="text-[11px] text-[#64748B] truncate">{tx.code}</p>
           </div>
-        ))}
-      </div>
-    </div>
+        ),
+      },
+      {
+        key: 'packageName',
+        header: 'Gói / Dịch vụ',
+        width: 'w-[28%]',
+        truncate: true,
+        pr: 'pr-2',
+        render: (tx) => (
+          <span className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#475569] truncate block">
+            {tx.packageName}
+          </span>
+        ),
+      },
+      {
+        key: 'time',
+        header: 'Thời gian',
+        width: 'w-[14%]',
+        className: 'whitespace-nowrap',
+        render: (tx) => (
+          <span className="text-[12px] min-[1680px]:text-[12.5px] text-[#64748B] tabular-nums">
+            {tx.time}
+          </span>
+        ),
+      },
+      {
+        key: 'amount',
+        header: 'Số tiền',
+        width: 'w-[16%]',
+        align: 'right',
+        className: 'whitespace-nowrap',
+        render: (tx) => (
+          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#064343] tabular-nums">
+            {formatVND(tx.amount)}
+          </span>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'Trạng thái',
+        width: 'w-[14%]',
+        align: 'center',
+        className: 'whitespace-nowrap',
+        render: (tx) => (
+          <Badge
+            variant={
+              tx.status === 'completed'
+                ? 'active'
+                : tx.status === 'pending'
+                ? 'inactive'
+                : 'destructive'
+            }
+            className="text-[11px] px-2 py-0.5"
+          >
+            {tx.statusText}
+          </Badge>
+        ),
+      },
+    ],
+    []
+  );
+
+  return (
+    <Card className="h-full rounded-[8px] border-[#E2E8F0] bg-white shadow-xs relative overflow-hidden flex flex-col">
+      <CardHeader className="px-0 pt-3.5 min-[1680px]:pt-5 pb-3 min-[1680px]:pb-4 border-b border-[#F1F5F9] space-y-0">
+        <div className="relative flex items-center justify-between gap-2 px-4 sm:px-5 min-[1680px]:px-6">
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] pointer-events-none"
+          />
+          <h3 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-none tracking-[-0.02em] font-heading">
+            Giao dịch mới nhất
+          </h3>
+          <Link
+            href="/admin/finance"
+            className="text-[12px] min-[1680px]:text-[13px] text-[#064343] hover:underline font-medium inline-flex items-center gap-1 shrink-0"
+          >
+            <span>Xem tất cả</span>
+            <PopArrowRightIcon
+              size={14}
+              stroke="currentColor"
+              strokeWidth={0.35}
+              className="w-3.5 h-3.5 shrink-0"
+            />
+          </Link>
+        </div>
+      </CardHeader>
+
+      <CardContent className="px-4 sm:px-5 min-[1680px]:px-6 pt-2 pb-4 min-[1680px]:pb-6 flex-1 flex flex-col justify-between">
+        <div className="flex-1">
+          <DataTable
+            columns={columns}
+            data={list}
+            isLoading={isLoading}
+            keyExtractor={(tx) => tx.id}
+            skeletonRowCount={5}
+            rowHeightClass="h-[42px] min-[1680px]:h-[48px]"
+            tableClassName="min-w-[600px] lg:min-w-full"
+            emptyState={
+              <div className="py-10 text-center text-[13px] min-[1680px]:text-[14px] text-[#64748B]">
+                Chưa có giao dịch nào được ghi nhận
+              </div>
+            }
+          />
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

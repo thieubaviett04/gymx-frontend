@@ -1,4 +1,5 @@
 import React from 'react';
+import { Dumbbell, Receipt, Target } from 'lucide-react';
 
 export interface IconProps extends React.SVGProps<SVGSVGElement> {
   color?: string;
@@ -716,3 +717,63 @@ export function LogoutSquareLineIcon({
     </svg>
   );
 }
+
+/**
+ * Lucide icon adapters calibrated to 1.75 strokeWeight in 24px viewBox (~7.3%),
+ * optically matching Popicons Style=Line & Vuesax 1.5px/20px stroke thickness.
+ */
+export function GymDumbbellIcon({
+  className,
+  color = 'currentColor',
+  size = 18,
+  width,
+  height,
+}: IconProps) {
+  return (
+    <Dumbbell
+      width={width ?? size}
+      height={height ?? size}
+      color={color}
+      strokeWidth={1.75}
+      className={className}
+    />
+  );
+}
+
+export function KpiTargetIcon({
+  className,
+  color = 'currentColor',
+  size = 18,
+  width,
+  height,
+}: IconProps) {
+  return (
+    <Target
+      width={width ?? size}
+      height={height ?? size}
+      color={color}
+      strokeWidth={1.75}
+      className={className}
+    />
+  );
+}
+
+export function FinanceReceiptIcon({
+  className,
+  color = 'currentColor',
+  size = 18,
+  width,
+  height,
+}: IconProps) {
+  return (
+    <Receipt
+      width={width ?? size}
+      height={height ?? size}
+      color={color}
+      strokeWidth={1.75}
+      className={className}
+    />
+  );
+}
+
+export * from './popicons';

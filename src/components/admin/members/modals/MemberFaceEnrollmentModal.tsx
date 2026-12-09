@@ -301,17 +301,17 @@ export function MemberFaceEnrollmentModal({
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[600px] min-[1680px]:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center h-[24px] min-[1680px]:h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               {isUpdate ? 'Cập nhật FaceID' : 'Quét khuôn mặt'}
             </h2>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="text-[13px] text-[#64748B] truncate">
+            <div className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] truncate">
               <span>Đang chọn: </span>
               <span className="font-semibold text-[#064343]">{member.fullName}</span>
             </div>
@@ -329,9 +329,9 @@ export function MemberFaceEnrollmentModal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 flex flex-col items-center justify-center gap-4">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-6 flex flex-col items-center justify-center gap-4">
           {step === 'CAPTURE' && (
-            <div className="relative w-full max-w-[540px] aspect-square rounded-[12px] overflow-hidden bg-slate-950 border border-[#E2E8F0] flex items-center justify-center">
+            <div className="relative w-full max-w-[460px] min-[1680px]:max-w-[540px] aspect-square rounded-[12px] overflow-hidden bg-slate-950 border border-[#E2E8F0] flex items-center justify-center">
               <video
                 ref={videoRef}
                 autoPlay
@@ -379,7 +379,7 @@ export function MemberFaceEnrollmentModal({
           )}
 
           {step === 'PREVIEW' && previewUrl && (
-            <div className="relative w-full max-w-[540px] aspect-square rounded-[12px] overflow-hidden bg-slate-950 border border-[#E2E8F0] flex items-center justify-center">
+            <div className="relative w-full max-w-[460px] min-[1680px]:max-w-[540px] aspect-square rounded-[12px] overflow-hidden bg-slate-950 border border-[#E2E8F0] flex items-center justify-center">
               <img src={previewUrl} alt="Face preview" className="w-full h-full object-contain" />
 
               {isSubmitting && (
@@ -409,12 +409,12 @@ export function MemberFaceEnrollmentModal({
           )}
         </div>
 
-        <div className="h-[80px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-2.5 shrink-0">
+        <div className="min-h-[64px] min-[1680px]:min-h-[76px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-2.5 shrink-0">
           <button
             type="button"
             disabled={isSubmitting}
             onClick={handleRescan}
-            className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] font-medium rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13.5px] font-medium rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
           >
             Quét lại
           </button>
@@ -422,7 +422,7 @@ export function MemberFaceEnrollmentModal({
             type="button"
             disabled={step !== 'PREVIEW' || !capturedBlob || isSubmitting}
             onClick={handleSubmit}
-            className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-semibold rounded-[10px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13.5px] font-semibold rounded-[10px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>

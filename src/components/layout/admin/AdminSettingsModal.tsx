@@ -3,15 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Bell,
-  Camera,
-  Loader2,
-  RotateCcw,
-  Send,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import userService, { type MyUserProfile } from '@/lib/api/modules/userService';
 import notificationService from '@/lib/api/modules/notificationService';
 import { useAuthStore } from '@/lib/store/authStore';
@@ -27,6 +19,11 @@ import {
   Dialog,
   FolderOpenIcon,
   Input,
+  PopCameraIcon,
+  PopNotificationIcon,
+  PopPaperPlaneIcon,
+  PopSettingsMinimalIcon,
+  PopUndoIcon,
   ProfileOctagonIcon,
   Select,
   SelectContent,
@@ -72,13 +69,13 @@ const CATEGORIES: Array<{
     id: 'notifications',
     label: 'Thông báo thời gian thực',
     description: 'Cài đặt âm thanh và kiểm thử nhận thông báo.',
-    icon: Bell,
+    icon: PopNotificationIcon,
   },
   {
     id: 'workspace',
     label: 'Vận hành & Thu ngân',
     description: 'Cài đặt thuế VAT mặc định khi thu tiền.',
-    icon: SlidersHorizontal,
+    icon: PopSettingsMinimalIcon,
   },
 ];
 
@@ -95,11 +92,12 @@ const NOTIFICATION_CATEGORY_ITEMS: Array<{
 ];
 
 const SYSTEM_INPUT_CLASS =
-  'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]';
+  'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] text-[13px] min-[1680px]:text-[14px]';
 
-const SYSTEM_INPUT_CONTAINER_CLASS = 'gap-2';
+const SYSTEM_INPUT_CONTAINER_CLASS = 'gap-1.5 min-[1680px]:gap-2';
 
-const SYSTEM_INPUT_LABEL_CLASS = 'text-[13px] font-medium leading-[18px] text-[#202939]';
+const SYSTEM_INPUT_LABEL_CLASS =
+  'text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[18px] text-[#202939]';
 
 const PASSWORD_RULES = [
   { id: 'len', label: 'Tối thiểu 8 ký tự', test: (v: string) => v.length >= 8 },
@@ -296,12 +294,12 @@ function ProfileInfoDetail({
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between gap-6 font-sans">
-      <div className="space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between gap-4 min-[1680px]:gap-6 font-sans">
+      <div className="space-y-4 min-[1680px]:space-y-5">
         {/* Khối trên: Ảnh đại diện & Vai trò bên trái */}
-        <div className="pb-4 border-b border-[#F1F5F9] flex items-center gap-4">
+        <div className="pb-3.5 min-[1680px]:pb-4 border-b border-[#F1F5F9] flex items-center gap-3.5 min-[1680px]:gap-4">
           <div className="relative shrink-0">
-            <div className="relative w-16 h-16 rounded-full overflow-hidden bg-[#064343] text-white flex items-center justify-center font-heading font-bold text-[16px] ring-2 ring-[#E2E8F0] shadow-xs">
+            <div className="relative w-14 h-14 min-[1680px]:w-16 min-[1680px]:h-16 rounded-full overflow-hidden bg-[#064343] text-white flex items-center justify-center font-heading font-bold text-[14px] min-[1680px]:text-[16px] ring-2 ring-[#E2E8F0] shadow-xs">
               <span>{initials}</span>
               {displayAvatar && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -319,14 +317,14 @@ function ProfileInfoDetail({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploadAvatarMutation.isPending}
-              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#064343] hover:bg-[#053737] text-white border-2 border-white shadow-xs flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
+              className="absolute -bottom-1 -right-1 w-6 h-6 min-[1680px]:w-7 min-[1680px]:h-7 rounded-full bg-[#064343] hover:bg-[#053737] text-white border-2 border-white shadow-xs flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
               title="Thay ảnh đại diện"
               aria-label="Thay ảnh đại diện"
             >
               {uploadAvatarMutation.isPending ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                <Loader2 className="w-3 h-3 min-[1680px]:w-3.5 min-[1680px]:h-3.5 animate-spin text-white" />
               ) : (
-                <Camera className="w-3.5 h-3.5 text-white" />
+                <PopCameraIcon size={13} className="w-3 h-3 min-[1680px]:w-3.5 min-[1680px]:h-3.5 text-white" />
               )}
             </button>
             <input
@@ -338,7 +336,7 @@ function ProfileInfoDetail({
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-[13.5px]">
+          <div className="flex items-center gap-1.5 text-[12.5px] min-[1680px]:text-[13.5px]">
             <span className="font-sans font-normal text-[#64748B]">Vai trò:</span>
             <span className="font-sans font-medium text-[#011010]">
               {displayRoles.map(formatRoleLabel).join(', ')}
@@ -347,7 +345,7 @@ function ProfileInfoDetail({
         </div>
 
         {/* Khối nhập liệu — Layout 2 cột x 3 hàng chuẩn component Input hệ thống */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 min-[1680px]:gap-x-5 gap-y-3 min-[1680px]:gap-y-4">
           <Input
             id="profile-fullname"
             label="Họ và tên"
@@ -363,7 +361,7 @@ function ProfileInfoDetail({
             placeholder="Nhập họ và tên"
             containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
             labelClassName={SYSTEM_INPUT_LABEL_CLASS}
-            className={cn('h-[42px]', errors.fullName ? 'bg-[#FFF5F5]' : SYSTEM_INPUT_CLASS)}
+            className={cn('h-[38px] min-[1680px]:h-[42px]', errors.fullName ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS)}
           />
 
           <Input
@@ -375,7 +373,7 @@ function ProfileInfoDetail({
             tabIndex={-1}
             containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
             labelClassName={SYSTEM_INPUT_LABEL_CLASS}
-            className="h-[42px] bg-slate-50 border-slate-200 text-[#475569] cursor-not-allowed focus:bg-slate-50 focus:border-slate-200 focus:ring-0 hover:border-slate-200"
+            className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 text-[#475569] cursor-not-allowed focus:bg-slate-50 focus:border-slate-200 focus:ring-0 hover:border-slate-200"
           />
 
           <Input
@@ -393,10 +391,10 @@ function ProfileInfoDetail({
             placeholder="09xx xxx xxx"
             containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
             labelClassName={SYSTEM_INPUT_LABEL_CLASS}
-            className={cn('h-[42px]', errors.phoneNumber ? 'bg-[#FFF5F5]' : SYSTEM_INPUT_CLASS)}
+            className={cn('h-[38px] min-[1680px]:h-[42px]', errors.phoneNumber ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS)}
           />
 
-          <div className="flex flex-col gap-2 w-full min-w-0">
+          <div className="flex flex-col gap-1.5 min-[1680px]:gap-2 w-full min-w-0">
             <label className={SYSTEM_INPUT_LABEL_CLASS}>Giới tính</label>
             <Select
               value={gender || 'UNSPECIFIED'}
@@ -404,7 +402,7 @@ function ProfileInfoDetail({
             >
               <SelectTrigger
                 onPointerDown={clearAllErrors}
-                className="h-[42px] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
               >
                 <SelectValue placeholder="Chọn giới tính" />
               </SelectTrigger>
@@ -417,7 +415,7 @@ function ProfileInfoDetail({
             </Select>
           </div>
 
-          <div className="flex flex-col gap-2 w-full min-w-0" onPointerDown={clearAllErrors}>
+          <div className="flex flex-col gap-1.5 min-[1680px]:gap-2 w-full min-w-0" onPointerDown={clearAllErrors}>
             <label
               className={cn(
                 SYSTEM_INPUT_LABEL_CLASS,
@@ -436,10 +434,10 @@ function ProfileInfoDetail({
               hasError={Boolean(errors.dateOfBirth)}
               placeholder="Chọn ngày sinh"
               disabledDays={(date) => date > new Date()}
-              className="h-[42px] bg-slate-50 border-slate-200"
+              className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200"
             />
             {errors.dateOfBirth && (
-              <p className="text-xs font-normal text-danger leading-tight mt-0.5">
+              <p className="text-[11.5px] min-[1680px]:text-xs font-normal text-danger leading-tight mt-0.5">
                 {errors.dateOfBirth}
               </p>
             )}
@@ -459,17 +457,17 @@ function ProfileInfoDetail({
             placeholder="Nhập địa chỉ liên hệ..."
             containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
             labelClassName={SYSTEM_INPUT_LABEL_CLASS}
-            className={cn('h-[42px]', errors.address ? 'bg-[#FFF5F5]' : SYSTEM_INPUT_CLASS)}
+            className={cn('h-[38px] min-[1680px]:h-[42px]', errors.address ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS)}
           />
         </div>
       </div>
 
-      <div className="pt-4 pb-2 border-t border-[#F1F5F9] flex items-center justify-end gap-3 mt-auto">
+      <div className="pt-3.5 min-[1680px]:pt-4 pb-1.5 min-[1680px]:pb-2 border-t border-[#F1F5F9] flex items-center justify-end gap-2.5 min-[1680px]:gap-3 mt-auto">
         <button
           type="button"
           onClick={onCancel}
           disabled={updateProfileMutation.isPending}
-          className="h-[42px] px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2F3D50] text-[14px] font-normal leading-[20px] rounded-[10px] shadow-2xs transition-all cursor-pointer inline-flex items-center justify-center active:scale-[0.98] disabled:opacity-50"
+          className="h-[36px] min-[1680px]:h-[42px] px-4 min-[1680px]:px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2F3D50] text-[12.5px] min-[1680px]:text-[14px] font-medium leading-[20px] rounded-[10px] shadow-2xs transition-all cursor-pointer inline-flex items-center justify-center active:scale-[0.98] disabled:opacity-50"
         >
           <span>Hủy bỏ</span>
         </button>
@@ -477,16 +475,16 @@ function ProfileInfoDetail({
         <button
           type="submit"
           disabled={updateProfileMutation.isPending}
-          className="h-[42px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal leading-[20px] tracking-[0.01em] rounded-[10px] shadow-2xs transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="h-[36px] min-[1680px]:h-[42px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[14px] font-medium leading-[20px] tracking-[0.01em] rounded-[10px] shadow-2xs transition-all cursor-pointer inline-flex items-center gap-1.5 min-[1680px]:gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {updateProfileMutation.isPending ? (
             <>
-              <Loader2 className="w-5 h-5 animate-spin text-white" />
+              <Loader2 className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 animate-spin text-white" />
               <span>Đang lưu...</span>
             </>
           ) : (
             <>
-              <FolderOpenIcon className="w-5 h-5 text-white" />
+              <FolderOpenIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white" />
               <span>Lưu lại</span>
             </>
           )}
@@ -581,8 +579,8 @@ function ChangePasswordDetail({
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between gap-6 font-sans">
-      <div className="space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between gap-4 min-[1680px]:gap-6 font-sans">
+      <div className="space-y-3.5 min-[1680px]:space-y-5">
         <Input
           id="current-password"
           label="Mật khẩu hiện tại"
@@ -601,7 +599,7 @@ function ChangePasswordDetail({
           placeholder="Nhập mật khẩu hiện tại"
           containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
           labelClassName={SYSTEM_INPUT_LABEL_CLASS}
-          className={cn('h-[42px]', errors.currentPassword ? 'bg-[#FFF5F5]' : SYSTEM_INPUT_CLASS)}
+          className={cn('h-[38px] min-[1680px]:h-[42px]', errors.currentPassword ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS)}
         />
 
         <Input
@@ -622,7 +620,7 @@ function ChangePasswordDetail({
           placeholder="Nhập mật khẩu mới"
           containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
           labelClassName={SYSTEM_INPUT_LABEL_CLASS}
-          className={cn('h-[42px]', errors.newPassword ? 'bg-[#FFF5F5]' : SYSTEM_INPUT_CLASS)}
+          className={cn('h-[38px] min-[1680px]:h-[42px]', errors.newPassword ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS)}
         />
 
         <Input
@@ -643,16 +641,16 @@ function ChangePasswordDetail({
           placeholder="Nhập lại mật khẩu mới"
           containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
           labelClassName={SYSTEM_INPUT_LABEL_CLASS}
-          className={cn('h-[42px]', errors.confirmPassword ? 'bg-[#FFF5F5]' : SYSTEM_INPUT_CLASS)}
+          className={cn('h-[38px] min-[1680px]:h-[42px]', errors.confirmPassword ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS)}
         />
       </div>
 
-      <div className="pt-4 pb-2 border-t border-[#F1F5F9] flex items-center justify-end gap-3 mt-auto">
+      <div className="pt-3.5 min-[1680px]:pt-4 pb-1.5 min-[1680px]:pb-2 border-t border-[#F1F5F9] flex items-center justify-end gap-2.5 min-[1680px]:gap-3 mt-auto">
         <button
           type="button"
           onClick={onCancel}
           disabled={changePasswordMutation.isPending}
-          className="h-[42px] px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2F3D50] text-[14px] font-normal leading-[20px] rounded-[10px] shadow-2xs transition-all cursor-pointer inline-flex items-center justify-center active:scale-[0.98] disabled:opacity-50"
+          className="h-[36px] min-[1680px]:h-[42px] px-4 min-[1680px]:px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2F3D50] text-[12.5px] min-[1680px]:text-[14px] font-medium leading-[20px] rounded-[10px] shadow-2xs transition-all cursor-pointer inline-flex items-center justify-center active:scale-[0.98] disabled:opacity-50"
         >
           <span>Hủy bỏ</span>
         </button>
@@ -660,7 +658,7 @@ function ChangePasswordDetail({
         <button
           type="submit"
           disabled={changePasswordMutation.isPending}
-          className="h-[42px] px-5 bg-[#064343] text-white text-[14px] font-normal leading-[20px] tracking-[0.01em] rounded-[10px] shadow-2xs cursor-pointer inline-flex items-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="h-[36px] min-[1680px]:h-[42px] px-4 min-[1680px]:px-5 bg-[#064343] text-white text-[12.5px] min-[1680px]:text-[14px] font-medium leading-[20px] tracking-[0.01em] rounded-[10px] shadow-2xs cursor-pointer inline-flex items-center gap-1.5 min-[1680px]:gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {changePasswordMutation.isPending ? (
             <>
@@ -738,11 +736,11 @@ function AdminSettingsModalInner({
     : 'loading';
 
   return (
-    <div className="flex flex-col sm:flex-row h-[min(600px,86vh)] w-full bg-white text-[#011010] font-sans overflow-hidden">
+    <div className="flex flex-col sm:flex-row h-[88vh] sm:h-[min(540px,86vh)] min-[1680px]:h-[min(600px,86vh)] w-full bg-white text-[#011010] font-sans overflow-hidden">
       {/* Cột trái: Danh mục Cài đặt */}
-      <aside className="sm:w-[238px] shrink-0 border-b sm:border-b-0 sm:border-r border-[#E2E8F0] bg-[#F8FAFC] flex flex-col">
-        <div className="px-5 pt-6 pb-4 flex items-center justify-between">
-          <h2 className="font-heading text-[20px] leading-[28px] tracking-[-0.02em] font-bold text-[#011010]">
+      <aside className="sm:w-[214px] min-[1680px]:w-[238px] shrink-0 border-b sm:border-b-0 sm:border-r border-[#E2E8F0] bg-white flex flex-col">
+        <div className="px-4 min-[1680px]:px-5 pt-3.5 sm:pt-4 min-[1680px]:pt-6 pb-2.5 sm:pb-3 min-[1680px]:pb-4 flex items-center justify-between">
+          <h2 className="font-heading text-[17px] min-[1680px]:text-[20px] leading-[24px] min-[1680px]:leading-[28px] tracking-[-0.02em] font-bold text-[#011010]">
             Cài đặt
           </h2>
           <button
@@ -755,7 +753,7 @@ function AdminSettingsModalInner({
           </button>
         </div>
 
-        <nav className="flex-1 px-3 pb-4 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-y-auto">
+        <nav className="sm:flex-1 px-2.5 min-[1680px]:px-3 pb-2.5 sm:pb-3 min-[1680px]:pb-4 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-y-auto scrollbar-none">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             const isSelected = activeCategory === cat.id;
@@ -768,19 +766,27 @@ function AdminSettingsModalInner({
                   setFeedback(null);
                 }}
                 className={cn(
-                  'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[8px] text-left text-[13px] leading-[20px] transition-all cursor-pointer whitespace-nowrap sm:whitespace-normal border',
+                  'group shrink-0 sm:w-full flex items-center justify-between gap-2 min-[1680px]:gap-2.5 px-2.5 min-[1680px]:px-3 py-1.5 sm:py-2 min-[1680px]:py-2.5 rounded-[10px] text-left text-[12.5px] min-[1680px]:text-[13.5px] leading-[18px] min-[1680px]:leading-[20px] transition-all duration-150 cursor-pointer whitespace-nowrap sm:whitespace-normal',
                   isSelected
-                    ? 'bg-white text-[#064343] font-semibold border-[#E2E8F0] shadow-none'
-                    : 'bg-transparent text-[#475569] border-transparent hover:bg-white/70 hover:text-[#011010] font-medium',
+                    ? 'bg-[#064343]/[0.11] text-[#064343] font-medium'
+                    : 'bg-transparent text-[#0F172A] hover:bg-[#F3F4F6] font-normal',
                 )}
               >
-                <Icon
-                  className={cn(
-                    'w-[17px] h-[17px] shrink-0',
-                    isSelected ? 'text-[#064343]' : 'text-[#64748B]',
-                  )}
-                />
-                <span className="truncate">{cat.label}</span>
+                <span className="flex items-center gap-2 min-[1680px]:gap-2.5 min-w-0">
+                  <Icon
+                    className={cn(
+                      'w-4 h-4 min-[1680px]:w-[17px] min-[1680px]:h-[17px] shrink-0 transition-colors',
+                      isSelected ? 'text-[#064343]' : 'text-[#1E293B]',
+                    )}
+                  />
+                  <span className="truncate">{cat.label}</span>
+                </span>
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0"
+                  />
+                )}
               </button>
             );
           })}
@@ -788,14 +794,14 @@ function AdminSettingsModalInner({
       </aside>
 
       {/* Cột phải: Nội dung chi tiết */}
-      <section className="flex-1 flex flex-col min-w-0 bg-white">
-        <header className="px-6 pt-5 pb-0 bg-white shrink-0">
-          <div className="pb-4 border-b border-[#E2E8F0]/70 flex items-start justify-between gap-4">
+      <section className="flex-1 min-h-0 flex flex-col min-w-0 bg-white">
+        <header className="px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 sm:pt-4 min-[1680px]:pt-5 pb-0 bg-white shrink-0">
+          <div className="pb-3 min-[1680px]:pb-4 border-b border-[#E2E8F0]/70 flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <h3 className="font-heading text-[18px] leading-[24px] tracking-[-0.015em] font-bold text-[#011010] truncate">
+              <h3 className="font-heading text-[15.5px] sm:text-[16px] min-[1680px]:text-[18px] leading-[22px] min-[1680px]:leading-[24px] tracking-[-0.015em] font-bold text-[#011010] truncate">
                 {currentCategory.label}
               </h3>
-              <p className="font-sans text-[12.5px] leading-[18px] text-[#64748B] mt-0.5">
+              <p className="font-sans text-[12px] min-[1680px]:text-[12.5px] leading-[17px] min-[1680px]:leading-[18px] text-[#64748B] mt-0.5">
                 {currentCategory.description}
               </p>
             </div>
@@ -811,7 +817,7 @@ function AdminSettingsModalInner({
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-6 pt-5 pb-4 flex flex-col gap-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 sm:pt-4 min-[1680px]:pt-5 pb-3.5 min-[1680px]:pb-4 flex flex-col gap-4 min-[1680px]:gap-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {feedback && (
             <Alert
               size="sm"
@@ -850,13 +856,13 @@ function AdminSettingsModalInner({
 
           {/* Mục 2: Thông báo thời gian thực */}
           {activeCategory === 'notifications' && (
-            <div className="flex-1 flex flex-col gap-5">
-              <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-4 flex items-center justify-between gap-4">
+            <div className="flex-1 flex flex-col gap-4 min-[1680px]:gap-5">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-3.5 min-[1680px]:p-4 flex items-center justify-between gap-3.5 min-[1680px]:gap-4">
                 <div>
-                  <p className="text-[13.5px] font-semibold text-[#011010]">
+                  <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010]">
                     Âm thanh báo hiệu
                   </p>
-                  <p className="text-[12.5px] text-[#64748B] mt-0.5">
+                  <p className="text-[11.5px] min-[1680px]:text-[12.5px] text-[#64748B] mt-0.5">
                     Bật chuông báo khi có thông báo mới từ các nhóm chức năng bên dưới
                   </p>
                 </div>
@@ -878,8 +884,8 @@ function AdminSettingsModalInner({
                 />
               </div>
 
-              <div className="space-y-2">
-                <h4 className="font-heading text-[13px] font-bold text-[#011010] uppercase tracking-wide">
+              <div className="space-y-1.5 min-[1680px]:space-y-2">
+                <h4 className="font-heading text-[12px] min-[1680px]:text-[13px] font-bold text-[#011010] uppercase tracking-wide">
                   Nhóm chức năng nhận báo hiệu
                 </h4>
                 <div
@@ -891,10 +897,10 @@ function AdminSettingsModalInner({
                   {NOTIFICATION_CATEGORY_ITEMS.map((item) => {
                     const enabled = enabledToastTypes.includes(item.key);
                     return (
-                      <div key={item.key} className="px-4 py-3 flex items-center justify-between gap-3">
+                      <div key={item.key} className="px-3.5 min-[1680px]:px-4 py-2.5 min-[1680px]:py-3 flex items-center justify-between gap-3">
                         <div>
-                          <p className="text-[13.5px] font-semibold text-[#011010]">{item.label}</p>
-                          <p className="text-[12px] text-[#64748B] mt-0.5">{item.desc}</p>
+                          <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010]">{item.label}</p>
+                          <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-0.5">{item.desc}</p>
                         </div>
                         <Switch
                           checked={soundEnabled && enabled}
@@ -914,12 +920,12 @@ function AdminSettingsModalInner({
                 </div>
               </div>
 
-              <div className="p-4 rounded-[12px] bg-[#F0F5F5] flex flex-wrap items-center justify-between gap-4">
+              <div className="p-3.5 min-[1680px]:p-4 rounded-[12px] bg-[#F0F5F5] flex flex-wrap items-center justify-between gap-3.5 min-[1680px]:gap-4">
                 <div>
-                  <p className="font-heading text-[13.5px] font-bold text-[#011010]">
+                  <p className="font-heading text-[12.5px] min-[1680px]:text-[13.5px] font-bold text-[#011010]">
                     Kiểm tra thông báo
                   </p>
-                  <p className="text-[12.5px] text-[#475569] mt-0.5">
+                  <p className="text-[11.5px] min-[1680px]:text-[12.5px] text-[#475569] mt-0.5">
                     Gửi thông báo thử nghiệm tới tài khoản và chuông báo.
                   </p>
                 </div>
@@ -927,12 +933,17 @@ function AdminSettingsModalInner({
                   type="button"
                   disabled={testPushMutation.isPending}
                   onClick={() => testPushMutation.mutate()}
-                  className="h-[38px] px-4 rounded-[8px] bg-[#064343] text-white text-[13px] font-medium shadow-xs cursor-pointer inline-flex items-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="h-[34px] min-[1680px]:h-[38px] px-3.5 min-[1680px]:px-4 rounded-[8px] bg-[#064343] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium shadow-xs cursor-pointer inline-flex items-center gap-1.5 min-[1680px]:gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {testPushMutation.isPending ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                   ) : (
-                    <Send className="w-3.5 h-3.5 text-white" />
+                    <PopPaperPlaneIcon
+                      size={14}
+                      stroke="currentColor"
+                      strokeWidth={0.25}
+                      className="w-3.5 h-3.5 text-white"
+                    />
                   )}
                   <span>Gửi kiểm thử</span>
                 </button>
@@ -942,14 +953,14 @@ function AdminSettingsModalInner({
 
           {/* Mục 3: Vận hành & Thu ngân */}
           {activeCategory === 'workspace' && (
-            <div className="flex-1 flex flex-col justify-between gap-6">
-              <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-4 space-y-4">
-                <div className="flex items-center justify-between gap-4">
+            <div className="flex-1 flex flex-col justify-between gap-4 min-[1680px]:gap-6">
+              <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-3.5 min-[1680px]:p-4 space-y-3.5 min-[1680px]:space-y-4">
+                <div className="flex items-center justify-between gap-3.5 min-[1680px]:gap-4">
                   <div>
-                    <p className="text-[13.5px] font-semibold text-[#011010]">
+                    <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010]">
                       Áp dụng VAT mặc định
                     </p>
-                    <p className="text-[12.5px] text-[#64748B] mt-0.5">
+                    <p className="text-[11.5px] min-[1680px]:text-[12.5px] text-[#64748B] mt-0.5">
                       Tự động bật VAT tại quầy POS và phiếu hợp đồng
                     </p>
                   </div>
@@ -967,9 +978,9 @@ function AdminSettingsModalInner({
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-4 pt-3.5 border-t border-[#E2E8F0]/70">
-                  <span className="text-[13px] font-medium text-[#202939]">Mức thuế VAT</span>
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 min-[1680px]:gap-3 pt-3 min-[1680px]:pt-3.5 border-t border-[#E2E8F0]/70">
+                  <span className="text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939]">Mức thuế VAT</span>
+                  <div className="flex flex-wrap items-center gap-1.5 min-[1680px]:gap-2">
                     {[0, 5, 8, 10].map((pct) => {
                       const isActive = posDefaultVatPercent === pct;
                       return (
@@ -986,7 +997,7 @@ function AdminSettingsModalInner({
                             });
                           }}
                           className={cn(
-                            'h-[36px] min-w-[52px] px-3.5 rounded-[8px] text-[13px] font-medium border transition-colors cursor-pointer',
+                            'h-[32px] min-[1680px]:h-[36px] min-w-[46px] min-[1680px]:min-w-[52px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium border transition-colors cursor-pointer',
                             isActive
                               ? 'bg-[#064343] text-white border-[#064343]'
                               : 'bg-white text-[#202939] border-[#E2E8F0] hover:bg-slate-50',
@@ -1000,7 +1011,7 @@ function AdminSettingsModalInner({
                 </div>
               </div>
 
-              <div className="pt-4 pb-2 border-t border-[#F1F5F9] flex items-center justify-end gap-3 mt-auto">
+              <div className="pt-3.5 min-[1680px]:pt-4 pb-1.5 min-[1680px]:pb-2 border-t border-[#F1F5F9] flex items-center justify-end gap-2.5 min-[1680px]:gap-3 mt-auto">
                 <button
                   type="button"
                   onClick={() => {
@@ -1012,9 +1023,9 @@ function AdminSettingsModalInner({
                       notifContent: 'Quản trị viên vừa đặt lại cấu hình thông báo và thuế VAT về giá trị mặc định.',
                     });
                   }}
-                  className="h-[42px] px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2F3D50] text-[14px] font-normal leading-[20px] rounded-[10px] shadow-2xs transition-all inline-flex items-center gap-2 cursor-pointer active:scale-[0.98]"
+                  className="h-[36px] min-[1680px]:h-[42px] px-4 min-[1680px]:px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2F3D50] text-[12.5px] min-[1680px]:text-[14px] font-medium leading-[20px] rounded-[10px] shadow-2xs transition-all inline-flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer active:scale-[0.98]"
                 >
-                  <RotateCcw className="w-4 h-4 text-[#64748B]" />
+                  <PopUndoIcon size={15} className="w-[15px] h-[15px] text-[#64748B]" />
                   <span>Đặt lại mặc định</span>
                 </button>
               </div>
@@ -1081,7 +1092,7 @@ export function AdminSettingsModal({
         isOpen={open}
         onClose={handleRequestClose}
         showCloseButton={false}
-        className="!max-w-[880px] rounded-[16px] border-[#E2E8F0] shadow-[0_24px_64px_rgba(1,16,16,0.22)]"
+        className="!max-w-[760px] min-[1680px]:!max-w-[880px] rounded-[14px] min-[1680px]:rounded-[16px] border-[#E2E8F0] shadow-[0_24px_64px_rgba(1,16,16,0.22)]"
       >
         <AdminSettingsModalInner
           key={initialTab}
@@ -1101,8 +1112,8 @@ export function AdminSettingsModal({
             className={cn(
               'fixed top-3.5 md:top-4 -translate-x-1/2 z-[210] w-auto max-w-[90%] sm:min-w-[340px] pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200',
               isSidebarOpen
-                ? 'left-1/2 lg:left-[calc(50%+118px)] 2xl:left-[calc(50%+130px)]'
-                : 'left-1/2',
+                ? 'left-1/2 lg:left-[calc(50%+118px)] min-[1680px]:left-[calc(50%+130px)]'
+                : 'left-1/2 lg:left-[calc(50%+34px)] min-[1680px]:left-[calc(50%+36px)]',
             )}
           >
             <Alert

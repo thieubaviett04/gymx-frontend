@@ -50,32 +50,32 @@ export function RulePrintPreviewDialog({
       className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4 sm:p-6 overflow-y-auto animate-in fade-in duration-200"
     >
       <div className="relative w-full max-w-[920px] bg-white rounded-xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
-        <div className="h-[64px] px-6 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#064343]/10 flex items-center justify-center text-[#064343]">
+        <div className="min-h-[58px] min-[1680px]:min-h-[64px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5 min-[1680px]:gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-[1680px]:gap-3 min-w-0">
+            <div className="w-8 h-8 min-[1680px]:w-9 min-[1680px]:h-9 rounded-lg bg-[#064343]/10 flex items-center justify-center text-[#064343] shrink-0">
               <PrinterIcon size={18} color="#064343" />
             </div>
-            <div>
-              <h3 className="text-[16px] font-semibold text-[#0A0A0A] leading-tight">
+            <div className="min-w-0">
+              <h3 className="text-[14.5px] min-[1680px]:text-[16px] font-semibold text-[#0A0A0A] leading-tight">
                 Xem trước bản nội quy phòng tập
               </h3>
-              <p className="text-[12px] text-slate-500 leading-tight">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-slate-500 leading-tight">
                 Khổ giấy tiêu chuẩn A4 (Dành cho niêm yết & lưu hành)
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 min-[1680px]:gap-3 ml-auto">
             <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-slate-600 hidden sm:inline">
+              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-slate-600 hidden sm:inline">
                 Phạm vi in:
               </span>
-              <div className="w-[170px]">
+              <div className="w-[155px] sm:w-[170px]">
                 <Select
                   value={selectedScope}
                   onValueChange={(val) => setSelectedScope(val as 'ALL' | RuleTargetAudience)}
                 >
-                  <SelectTrigger className="h-[38px] text-[13px] bg-slate-50 border-slate-200">
+                  <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] text-[12.5px] min-[1680px]:text-[13px] bg-slate-50 border-slate-200">
                     <SelectValue placeholder="Chọn phạm vi" />
                   </SelectTrigger>
                   <SelectContent>
@@ -91,7 +91,7 @@ export function RulePrintPreviewDialog({
             <button
               type="button"
               onClick={handlePrint}
-              className="h-[38px] px-4 bg-[#064343] hover:bg-[#053737] text-white rounded-[8px] flex items-center gap-2 text-[13px] font-medium transition-colors cursor-pointer shadow-xs shrink-0"
+              className="h-[34px] min-[1680px]:h-[38px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] text-white rounded-[8px] flex items-center gap-1.5 min-[1680px]:gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium transition-colors cursor-pointer shadow-xs shrink-0"
             >
               <PrinterIcon size={16} color="#FFFFFF" />
               <span>In ngay</span>
@@ -107,10 +107,10 @@ export function RulePrintPreviewDialog({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto bg-slate-100 p-4 sm:p-8 flex justify-center">
+        <div className="flex-1 overflow-y-auto bg-slate-100 p-3 sm:p-8 flex justify-center">
           <div
             id="gymx-print-content"
-            className="w-full max-w-[760px] min-h-[960px] bg-white p-8 sm:p-14 shadow-lg border border-slate-200 flex flex-col justify-between"
+            className="w-full max-w-[760px] min-h-[520px] sm:min-h-[960px] bg-white p-5 sm:p-14 shadow-lg border border-slate-200 flex flex-col justify-between"
           >
             <div>
               <div className="text-center pb-6 border-b border-slate-200">

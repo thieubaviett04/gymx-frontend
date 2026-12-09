@@ -167,10 +167,10 @@ function InfoItem({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[12.5px] font-medium text-[#64748B] leading-none">{label}</span>
+    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
+      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">{label}</span>
       <div
-        className={`text-[14px] leading-relaxed break-words ${
+        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
           highlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
         }`}
       >
@@ -580,21 +580,18 @@ export function ScheduleDetailSlidePanel({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[950px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[820px] min-[1680px]:w-[950px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
         {/* Header matching DayTicketDetailSlidePanel & MemberPackageDetailSlidePanel */}
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-4 sm:pr-6 pl-0 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-snug tracking-[-0.025em]">
               Chi tiết đơn đăng ký lịch tuần
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Badge
-              variant={getBadgeVariant(reg.status)}
-              className="text-[13px] font-normal leading-[16px] px-2.5 py-[3px] rounded-[6px]"
-            >
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 ml-auto">
+            <Badge variant={getBadgeVariant(reg.status)}>
               {SCHEDULE_STATUS_LABELS[reg.status] || reg.status}
             </Badge>
 
@@ -612,28 +609,28 @@ export function ScheduleDetailSlidePanel({
         </div>
 
         {/* Detail Tabs matching MemberPackageDetailSlidePanel */}
-        <div className="px-6 py-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-4 shrink-0 bg-white border-b border-[#F1F5F9]">
           <Tabs
             tabs={DETAIL_TABS as unknown as { id: DetailTabKey; label: string }[]}
             activeTab={activeTab}
             onChange={(tab) => setActiveTab(tab as DetailTabKey)}
-            tabClassName="px-3.5 py-2 text-[13px] font-medium whitespace-nowrap"
+            tabClassName="px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[12.5px] min-[1680px]:text-[13px] font-medium whitespace-nowrap"
             className="gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           />
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-7">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-6 space-y-5 min-[1680px]:space-y-7">
           {activeTab === 'weekly' ? (
             <>
               {/* Section 1: Nhân viên & Tuần đăng ký */}
-              <div className="space-y-4">
-                <div className="border-b border-[#F1F5F9] pb-2">
-                  <h4 className="text-[13px] font-semibold text-[#011010] uppercase tracking-[-0.0074em]">
+              <div className="space-y-3 min-[1680px]:space-y-4">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] uppercase tracking-[-0.0074em]">
                     THÔNG TIN NHÂN VIÊN &amp; TUẦN LÀM VIỆC
                   </h4>
                 </div>
-                <div className="px-2 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-5">
+                <div className="px-2 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-6 gap-y-4 min-[1680px]:gap-y-5">
                   <InfoItem label="Họ tên" value={reg.employeeName} highlight />
                   <InfoItem label="Mã nhân viên" value={reg.employeeCode || '—'} />
                   <InfoItem
@@ -654,13 +651,13 @@ export function ScheduleDetailSlidePanel({
               </div>
 
               {/* Section 2: Lịch 7 ngày trong tuần */}
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-2">
+              <div className="space-y-2.5 min-[1680px]:space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2">
                   <div>
-                    <h4 className="text-[13px] font-semibold text-[#011010] uppercase tracking-[-0.0074em]">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] uppercase tracking-[-0.0074em]">
                       LỊCH ĐĂNG KÝ TRONG TUẦN (THỨ 2 – CHỦ NHẬT)
                     </h4>
-                    <span className="text-[12px] text-[#64748B]">
+                    <span className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B]">
                       Bấm vào thẻ ca để xem chi tiết &amp; nhân sự cùng ca
                     </span>
                   </div>
@@ -912,8 +909,8 @@ export function ScheduleDetailSlidePanel({
                         setActiveTab('shift_detail');
                       }
                     }}
-                    rowHeightClass="h-[44px]"
-                    tableClassName="min-w-full"
+                    rowHeightClass="h-[37px] min-[1680px]:h-[44px]"
+                    tableClassName="w-full min-w-[540px] sm:min-w-full"
                   />
                 )}
               </div>
@@ -1067,13 +1064,13 @@ export function ScheduleDetailSlidePanel({
                 return (
                   <>
                     {/* Section A: Thông tin ca đang chọn */}
-                    <div className="space-y-4">
-                      <div className="border-b border-[#F1F5F9] pb-2">
-                        <h4 className="text-[13px] font-semibold text-[#011010] uppercase tracking-[-0.0074em]">
+                    <div className="space-y-3 min-[1680px]:space-y-4">
+                      <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2">
+                        <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] uppercase tracking-[-0.0074em]">
                           THÔNG TIN CA ĐANG CHỌN ({shiftName} · {formatFullDateSlash(workDate)})
                         </h4>
                       </div>
-                      <div className="px-2 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-5">
+                      <div className="px-2 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-6 gap-y-4 min-[1680px]:gap-y-5">
                         <InfoItem label="Nhân viên" value={reg.employeeName} highlight />
                         <InfoItem label="Ca làm việc" value={shiftName} />
                         <InfoItem
@@ -1129,10 +1126,10 @@ export function ScheduleDetailSlidePanel({
                     <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-[13px] font-semibold text-[#011010]">
+                          <span className="text-[12.5px] min-[1680px]:text-[13px] font-semibold text-[#011010]">
                             Định biên ca {shiftName}:
                           </span>
-                          <span className="text-[14px] font-bold text-[#064343] tabular-nums">
+                          <span className="text-[13px] min-[1680px]:text-[14px] font-bold text-[#064343] tabular-nums">
                             {approvedCount} / {maxEmployees > 0 ? maxEmployees : '—'} nhân sự
                           </span>
                         </div>
@@ -1217,8 +1214,8 @@ export function ScheduleDetailSlidePanel({
                         columns={coShiftColumns}
                         data={coShiftList}
                         keyExtractor={(r) => r.scheduleId}
-                        rowHeightClass="h-[44px]"
-                        tableClassName="min-w-full"
+                        rowHeightClass="h-[37px] min-[1680px]:h-[44px]"
+                        tableClassName="w-full min-w-[540px] sm:min-w-full"
                       />
                     </div>
                   </>
@@ -1229,34 +1226,35 @@ export function ScheduleDetailSlidePanel({
         </div>
 
         {/* Sticky Footer */}
-        <div className="h-[76px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-2.5 shrink-0 overflow-x-auto">
-          <div>
+        <div className="min-h-[64px] min-[1680px]:min-h-[76px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-between gap-2 shrink-0 overflow-hidden">
+          <div className="min-w-0 shrink-0">
             {pendingWeekIds.length > 0 && onBulkApproveWeek && (
               <button
                 type="button"
                 disabled={isProcessing || isBulkApproving}
                 onClick={() => onBulkApproveWeek(pendingWeekIds)}
-                className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] disabled:opacity-50 text-white text-[13px] font-normal rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                title={`Duyệt cả tuần (${pendingWeekIds.length} ca)`}
+                className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] disabled:opacity-50 text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 {isBulkApproving ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 ) : (
-                  <CheckCheck className="w-4 h-4" />
+                  <CheckCheck className="w-4 h-4 shrink-0" />
                 )}
-                <span>Duyệt cả tuần ({pendingWeekIds.length} ca)</span>
+                <span className="truncate">Duyệt cả tuần ({pendingWeekIds.length} ca)</span>
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-nowrap items-center justify-end gap-2 ml-auto min-w-0">
             {canDelete && (
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={() => onDelete(reg, shiftName, workDate)}
-                className="h-[40px] px-3.5 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[13px] font-medium rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-3 min-[1680px]:px-3.5 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-4 h-4 shrink-0" />
                 <span>Xóa ca</span>
               </button>
             )}
@@ -1266,9 +1264,9 @@ export function ScheduleDetailSlidePanel({
                 type="button"
                 disabled={isProcessing}
                 onClick={() => onCancel(reg, shiftName, workDate)}
-                className="h-[40px] px-4 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[13px] font-medium rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 shrink-0" />
                 <span>Hủy ca</span>
               </button>
             )}
@@ -1278,9 +1276,10 @@ export function ScheduleDetailSlidePanel({
                 type="button"
                 disabled={isProcessing}
                 onClick={() => onReject(reg, shiftName, workDate)}
-                className="h-[40px] px-4 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[13px] font-medium rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                title={reg.status === 'APPROVED' ? 'Từ chối / Hủy duyệt' : 'Từ chối'}
+                className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer min-w-0 max-w-[160px] disabled:opacity-50"
               >
-                <span>{reg.status === 'APPROVED' ? 'Từ chối / Hủy duyệt' : 'Từ chối'}</span>
+                <span className="truncate">{reg.status === 'APPROVED' ? 'Từ chối / Hủy duyệt' : 'Từ chối'}</span>
               </button>
             )}
 
@@ -1290,9 +1289,9 @@ export function ScheduleDetailSlidePanel({
                 disabled={isProcessing || !canApprove}
                 onClick={() => onApprove(reg.scheduleId)}
                 title={!canApprove ? 'Ca làm đã đủ định biên nhân sự' : undefined}
-                className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] disabled:bg-slate-200 disabled:text-slate-400 text-white text-[13px] font-normal rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+                className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] disabled:bg-slate-200 disabled:text-slate-400 text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:cursor-not-allowed"
               >
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4 shrink-0" />
                 <span>{isFull ? 'Ca đã đủ người' : 'Duyệt ca'}</span>
               </button>
             )}
@@ -1300,7 +1299,7 @@ export function ScheduleDetailSlidePanel({
             <button
               type="button"
               onClick={onClose}
-              className="h-[40px] px-4 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[13px] font-medium rounded-[10px] transition-colors cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[10px] transition-colors cursor-pointer shrink-0"
             >
               Đóng
             </button>

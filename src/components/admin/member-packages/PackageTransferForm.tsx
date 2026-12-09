@@ -473,8 +473,8 @@ export function PackageTransferForm({
         onReset={handleReset}
         isSubmitting={isSubmitting}
       >
-        <div className="space-y-4">
-          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
+        <div className="space-y-3.5 min-[1680px]:space-y-4">
+          <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
             <ContractSearchCombobox
               label="Chọn hợp đồng chuyển"
               value={selectedContract}
@@ -548,13 +548,13 @@ export function PackageTransferForm({
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 mr-2 sm:mr-5">
-            <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <div className="space-y-3.5 min-[1680px]:space-y-4">
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mr-2 sm:mr-5">
+            <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               Bên nhận &amp; Thời điểm áp dụng
             </h3>
             <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#2F3D50]">Kích hoạt ngay</span>
+              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50]">Kích hoạt ngay</span>
               <Switch
                 checked={activateImmediately}
                 onCheckedChange={(checked) => {
@@ -568,9 +568,9 @@ export function PackageTransferForm({
             </div>
           </div>
 
-          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+          <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Hội viên nhận <span className="text-red-500">*</span>
               </label>
               <Popover open={targetOpen} onOpenChange={setTargetOpen}>
@@ -579,7 +579,7 @@ export function PackageTransferForm({
                     type="button"
                     role="combobox"
                     aria-expanded={targetOpen}
-                    className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between text-[13.5px] text-left hover:border-[#CBD5E1] focus:outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
+                    className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between text-[12.5px] min-[1680px]:text-[13.5px] text-left hover:border-[#CBD5E1] focus:outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
                   >
                     <span
                       className={cn(
@@ -605,18 +605,18 @@ export function PackageTransferForm({
                       value={targetSearch}
                       onChange={(e) => setTargetSearch(e.target.value)}
                       placeholder="Tìm tên, mã, SĐT hội viên..."
-                      className="w-full text-[13px] text-[#202939] placeholder:text-[#94A3B8] outline-none bg-transparent"
+                      className="w-full text-[12.5px] min-[1680px]:text-[13px] text-[#202939] placeholder:text-[#94A3B8] outline-none bg-transparent"
                       autoFocus
                     />
                   </div>
                   <div className="max-h-[260px] overflow-y-auto p-1.5 space-y-1">
                     {isLoadingMembers ? (
-                      <div className="py-6 flex items-center justify-center text-[#64748B] text-[13px] gap-2">
+                      <div className="py-6 flex items-center justify-center text-[#64748B] text-[12.5px] min-[1680px]:text-[13px] gap-2">
                         <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
                         <span>Đang tìm hội viên...</span>
                       </div>
                     ) : targetMembers.length === 0 ? (
-                      <div className="py-6 text-center text-[13px] text-[#64748B]">
+                      <div className="py-6 text-center text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
                         Không tìm thấy hội viên phù hợp
                       </div>
                     ) : (
@@ -629,13 +629,13 @@ export function PackageTransferForm({
                             setTargetOpen(false);
                           }}
                           className={cn(
-                            'w-full text-left px-3 py-2 rounded-[6px] flex items-center justify-between gap-2 text-[13px] hover:bg-[#F0F5F5] cursor-pointer',
+                            'w-full text-left px-3 py-2 rounded-[6px] flex items-center justify-between gap-2 text-[12.5px] min-[1680px]:text-[13px] hover:bg-[#F0F5F5] cursor-pointer',
                             targetMember?.id === m.id && 'bg-[#064343]/5'
                           )}
                         >
                           <div className="min-w-0">
                             <div className="font-medium text-[#202939] truncate">{m.fullName}</div>
-                            <div className="text-[12px] text-[#64748B] truncate">
+                            <div className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                               {m.memberCode} · {m.phoneNumber || 'Chưa có SĐT'}
                             </div>
                           </div>
@@ -651,12 +651,12 @@ export function PackageTransferForm({
             </div>
 
             {effectiveIsPtPackage && (
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   HLV phụ trách (PT)
                 </label>
                 {isLoadingTrainers ? (
-                  <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 text-[13px] text-[#64748B]">
+                  <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
                     <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
                     <span>Đang tải HLV...</span>
                   </div>
@@ -668,7 +668,7 @@ export function PackageTransferForm({
                       setTrainerTouched(true);
                     }}
                   >
-                    <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px]">
+                    <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
                       <SelectValue placeholder="Chưa gán HLV" />
                     </SelectTrigger>
                     <SelectContent>
@@ -685,15 +685,15 @@ export function PackageTransferForm({
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Hợp đồng nối tiếp
               </label>
               <Select
                 value={sequentialPackageId}
                 onValueChange={setSequentialPackageId}
               >
-                <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px] text-left [&>span]:text-left [&>span]:flex-1 [&>span]:min-w-0 [&>span]:truncate">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px] text-left [&>span]:text-left [&>span]:flex-1 [&>span]:min-w-0 [&>span]:truncate">
                   <SelectValue placeholder="Không nối tiếp" />
                 </SelectTrigger>
                 <SelectContent>
@@ -720,7 +720,7 @@ export function PackageTransferForm({
                 </SelectContent>
               </Select>
               {requireSequential && (
-                <p className="text-[12px] text-[#064343] font-medium leading-snug">
+                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#064343] font-medium leading-snug">
                   {effectiveIsPtPackage
                     ? 'Trùng gói PT & HLV — tự động nối tiếp sau khi hết hạn.'
                     : 'Trùng gói đang có — tự động nối tiếp sau khi hết hạn.'}
@@ -729,8 +729,8 @@ export function PackageTransferForm({
             </div>
 
             {!selectedSequential ? (
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   HĐ mới bắt đầu <span className="text-red-500">*</span>
                 </label>
                 <DatePicker
@@ -742,6 +742,7 @@ export function PackageTransferForm({
                   }}
                   disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
                   placeholder="Chọn ngày bắt đầu"
+                  className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px]"
                 />
               </div>
             ) : (
@@ -758,13 +759,13 @@ export function PackageTransferForm({
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 mr-2 sm:mr-5">
-            <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <div className="space-y-3.5 min-[1680px]:space-y-4">
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mr-2 sm:mr-5">
+            <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               Phí sang nhượng &amp; Thanh toán
             </h3>
             <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#2F3D50]">Xuất hóa đơn VAT</span>
+              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50]">Xuất hóa đơn VAT</span>
               <Switch
                 checked={applyVat}
                 onCheckedChange={setApplyVat}
@@ -773,33 +774,33 @@ export function PackageTransferForm({
             </div>
           </div>
 
-          <div className="px-2 sm:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+          <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Phí sang nhượng
               </label>
-              <div className="h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center overflow-hidden">
+              <div className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center overflow-hidden">
                 <input
                   type="text"
                   inputMode="numeric"
                   value={formatSalaryNumber(transferFeeText)}
                   onChange={(e) => setTransferFeeText(e.target.value.replace(/[^\d]/g, ''))}
-                  className="flex-1 h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] outline-none"
+                  className="flex-1 h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] outline-none"
                 />
                 <div className="w-[1px] h-4 bg-[#CDD5DF] shrink-0" />
-                <span className="px-3 text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
+                <span className="px-3 text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Người chịu phí
               </label>
               <Select
                 value={feePayer}
                 onValueChange={(v) => setFeePayer(v as 'RECIPIENT' | 'SENDER')}
               >
-                <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -825,15 +826,15 @@ export function PackageTransferForm({
 
             {applyVat && totalFeeBase > 0 && (
               <>
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Mức thuế VAT
                   </label>
                   <Select
                     value={String(vatPercent)}
                     onValueChange={(v) => setVatPercent(Number(v))}
                   >
-                    <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px]">
+                    <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

@@ -68,18 +68,18 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
   };
 
   const headerBar = (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#F1F5F9] pb-3">
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 min-[1680px]:gap-3 border-b border-[#F1F5F9] pb-2.5 min-[1680px]:pb-3">
       <div>
-        <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
           LỊCH SỬ CHECK-IN CHẤM CÔNG
         </h4>
-        <div className="text-[13px] text-[#64748B] mt-0.5">
+        <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-0.5">
           Tổng cộng <span className="font-semibold text-[#064343]">{totalCount}</span> phiên chấm công
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
-        <div className="w-full sm:w-[155px]">
+      <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 min-[1680px]:gap-2.5">
+        <div className="w-full sm:w-[145px] min-[1680px]:w-[155px]">
           <DatePicker
             value={fromDate}
             onChange={(val) => {
@@ -88,11 +88,11 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
               setPageIndex(1);
             }}
             placeholder="Từ ngày"
-            className="h-[40px] bg-slate-50 border-slate-200 rounded-[8px]"
+            className="h-[36px] min-[1680px]:h-[40px] bg-slate-50 border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px]"
           />
         </div>
 
-        <div className="w-full sm:w-[155px]">
+        <div className="w-full sm:w-[145px] min-[1680px]:w-[155px]">
           <DatePicker
             value={toDate}
             onChange={(val) => {
@@ -108,7 +108,7 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
               return `${y}-${m}-${d}` < fromDate;
             }}
             placeholder="Đến ngày"
-            className="h-[40px] bg-slate-50 border-slate-200 rounded-[8px]"
+            className="h-[36px] min-[1680px]:h-[40px] bg-slate-50 border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px]"
           />
         </div>
 
@@ -119,7 +119,7 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
             setPageIndex(1);
           }}
         >
-          <SelectTrigger className="w-full sm:w-[168px] h-[40px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="w-full sm:w-[155px] min-[1680px]:w-[168px] h-[36px] min-[1680px]:h-[40px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
             <SelectValue placeholder="Trạng thái" />
           </SelectTrigger>
           <SelectContent>
@@ -135,7 +135,7 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="h-[40px] px-4 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13.5px] font-normal text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             title="Xóa bộ lọc"
           >
             <TrashBinIcon className="w-4 h-4" color="#EE464C" />
@@ -167,18 +167,18 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
     {
       key: 'workDate',
       header: 'Ngày làm việc',
-      width: 'w-[11%]',
+      width: 'w-[12%]',
       className: 'whitespace-nowrap tabular-nums',
       render: (item) => formatDate(item.workDate),
     },
     {
       key: 'shiftName',
       header: 'Ca làm việc',
-      width: 'w-[14%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[15%]',
+      truncate: true,
       render: (item) =>
         item.shiftName ? (
-          <span className="truncate block">{item.shiftName}</span>
+          <span className="truncate block" title={item.shiftName}>{item.shiftName}</span>
         ) : (
           <span className="text-[#9EA5C0]">—</span>
         ),
@@ -205,14 +205,14 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
     {
       key: 'actualWorkMinutes',
       header: 'Thời lượng',
-      width: 'w-[10%]',
+      width: 'w-[11%]',
       className: 'whitespace-nowrap tabular-nums font-medium',
       render: (item) => formatDurationMinutes(item.actualWorkMinutes),
     },
     {
       key: 'method',
       header: 'Phương thức',
-      width: 'w-[14%]',
+      width: 'w-[15%]',
       render: (item) => (
         <AttendanceMethodBadge
           method={item.checkInMethod}
@@ -223,24 +223,16 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
     {
       key: 'status',
       header: 'Tình trạng',
-      width: 'w-[14%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[15%]',
       render: (item) => {
         const meta = getAttendanceStatusMeta(item);
-        return (
-          <Badge
-            variant={meta.variant}
-            className="text-[12px] font-normal px-2.5 py-0.5 rounded-[6px] whitespace-nowrap"
-          >
-            {meta.label}
-          </Badge>
-        );
+        return <Badge variant={meta.variant}>{meta.label}</Badge>;
       },
     },
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[5%]',
+      width: 'w-[7%]',
       headerClassName: 'text-left pl-[10px]',
       render: (item) => (
         <div className="flex items-center" onClick={(e) => e.stopPropagation()}>
@@ -282,7 +274,7 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
             keyExtractor={(item) => item.id}
             onRowClick={(item) => setSelectedRecord(item)}
             onClearFilter={handleResetFilters}
-            rowHeightClass="h-[43px]"
+            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
             skeletonRowCount={5}
           />
         )}

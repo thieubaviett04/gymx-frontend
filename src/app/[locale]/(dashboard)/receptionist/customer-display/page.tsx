@@ -139,43 +139,43 @@ export default function CustomerDisplayPage() {
 
   return (
     <div className="fixed inset-0 z-[9999] bg-[#021B1B] text-white flex flex-col justify-between overflow-hidden select-none font-sans">
-      <header className="h-[76px] px-8 sm:px-12 bg-[#042626]/80 backdrop-blur-md border-b border-[#064343]/60 flex items-center justify-between">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-[12px] bg-[#064343] border border-emerald-400/30 flex items-center justify-center shadow-lg shadow-emerald-950/40">
-            <Dumbbell className="w-6 h-6 text-emerald-300 stroke-[2.2]" />
+      <header className="min-h-[76px] py-3 px-4 sm:px-12 bg-[#042626]/80 backdrop-blur-md border-b border-[#064343]/60 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[12px] bg-[#064343] border border-emerald-400/30 flex items-center justify-center shadow-lg shadow-emerald-950/40 shrink-0">
+            <Dumbbell className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-300 stroke-[2.2]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[20px] font-black tracking-tight text-white font-heading">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[18px] sm:text-[20px] font-black tracking-tight text-white font-heading">
                 GYM<span className="text-emerald-400">MAX</span>
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 tracking-wider uppercase">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 tracking-wider uppercase whitespace-nowrap">
                 Customer Display
               </span>
             </div>
-            <p className="text-[11px] text-emerald-200/70 font-medium tracking-wide">
+            <p className="text-[11px] text-emerald-200/70 font-medium tracking-wide truncate">
               Hệ thống Dịch vụ &amp; Tiếp đón Khách hàng
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[12px] font-semibold">
+        <div className="flex items-center gap-3 sm:gap-6 ml-auto">
+          <div className="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-[12px] font-semibold">
             <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
             <span>POS Đồng bộ trực tiếp</span>
           </div>
 
           <div className="text-right">
-            <div className="text-[18px] font-mono font-bold text-white flex items-center justify-end gap-1.5">
+            <div className="text-[16px] sm:text-[18px] font-mono font-bold text-white flex items-center justify-end gap-1.5">
               <Clock className="w-4 h-4 text-emerald-400" />
               <span>{currentTime}</span>
             </div>
-            <p className="text-[11px] text-emerald-200/60 capitalize font-medium">{currentDate}</p>
+            <p className="text-[10.5px] sm:text-[11px] text-emerald-200/60 capitalize font-medium">{currentDate}</p>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-8 sm:p-12 overflow-y-auto">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-8 lg:p-12 overflow-y-auto">
         {displayState === 'STANDBY' && (
           <div className="w-full max-w-4xl flex flex-col items-center text-center space-y-8 animate-in fade-in duration-300">
             <div className="relative">
@@ -292,7 +292,7 @@ export default function CustomerDisplayPage() {
                       <span className="text-[16px] font-bold">Hình thức: Tiền mặt tại quầy</span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 pt-2 border-t border-emerald-900/60">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-emerald-900/60">
                       <div>
                         <span className="text-[12px] text-emerald-200/60">Tiền khách đưa:</span>
                         <p className="text-[20px] font-bold text-white mt-0.5">

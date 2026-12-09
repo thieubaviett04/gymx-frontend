@@ -45,7 +45,7 @@ export function ScheduleToolbar({
   stats,
 }: ScheduleToolbarProps) {
   return (
-    <div className="px-6 py-3.5 bg-white border-b border-[#E2E8F0] space-y-2.5">
+    <div className="px-4 sm:px-6 py-3.5 bg-white border-b border-[#E2E8F0] space-y-2.5">
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         {/* Quick Role Filter Pills for PT vs Lễ tân */}
         <div className="flex flex-wrap items-center gap-1.5">
@@ -81,7 +81,7 @@ export function ScheduleToolbar({
             />
           </div>
 
-          <div className="w-[165px]">
+          <div className="w-full sm:w-[165px]">
             <Select value={statusFilter} onValueChange={onStatusFilterChange}>
               <SelectTrigger className="h-[36px] bg-slate-50 border-slate-200 focus:border-[#064343] rounded-[8px] text-[13px]">
                 <SelectValue placeholder="Trạng thái" />
@@ -97,7 +97,7 @@ export function ScheduleToolbar({
             </Select>
           </div>
 
-          <div className="hidden 2xl:flex items-center gap-3.5 pl-2 text-[12px] text-[#525252]">
+          <div className="hidden min-[1680px]:flex items-center gap-3.5 pl-2 text-[12px] text-[#525252]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" />
               Chờ duyệt ({stats.pending})

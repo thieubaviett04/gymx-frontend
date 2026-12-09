@@ -1,42 +1,103 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from 'recharts';
+import { Link } from '@/i18n/routing';
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  DatePicker,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Skeleton,
+  type ChartConfig,
+} from '@/components/ui';
+import { PopArrowRightIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { formatVND } from '@/lib/utils/formatters';
+import type { DashboardChartPeriod, DashboardChartPointDto } from '@/types/revenue';
 
-export type RevenueFilter = 'day' | 'week' | 'month' | 'year';
+export type RevenueFilter = DashboardChartPeriod;
 
-interface MonthData {
-  month: string;
-  revenue: number; // in millions VND (tr)
-  formatted: string;
+interface RevenueBarChartProps {
+  activeFilter?: RevenueFilter;
+  onFilterChange?: (filter: RevenueFilter) => void;
+  selectedDate?: string;
+  onDateChange?: (date: string) => void;
+  selectedMonth?: string;
+  onMonthChange?: (month: string) => void;
+  selectedYear?: string;
+  onYearChange?: (year: string) => void;
+  totalRevenue?: number;
+  slots?: DashboardChartPointDto[];
+  isLoading?: boolean;
+  isFetching?: boolean;
 }
 
-const YEAR_DATA: MonthData[] = [
-  { month: 'T1', revenue: 620, formatted: '620.000.000 ₫' },
-  { month: 'T2', revenue: 540, formatted: '540.000.000 ₫' },
-  { month: 'T3', revenue: 710, formatted: '710.000.000 ₫' },
-  { month: 'T4', revenue: 680, formatted: '680.000.000 ₫' },
-  { month: 'T5', revenue: 840, formatted: '840.000.000 ₫' },
-  { month: 'T6', revenue: 890, formatted: '890.000.000 ₫' },
-  { month: 'T7', revenue: 950, formatted: '950.000.000 ₫' },
-  { month: 'T8', revenue: 790, formatted: '790.000.000 ₫' },
-  { month: 'T9', revenue: 730, formatted: '730.000.000 ₫' },
-  { month: 'T10', revenue: 860, formatted: '860.000.000 ₫' },
-  { month: 'T11', revenue: 920, formatted: '920.000.000 ₫' },
-  { month: 'T12', revenue: 88.08, formatted: '88.080.000 ₫' },
-];
+const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-const Y_TICKS = [
-  { label: '1.0 tỷ', value: 1000 },
-  { label: '750tr', value: 750 },
-  { label: '500tr', value: 500 },
-  { label: '250tr', value: 250 },
-  { label: '0tr', value: 0 },
-];
+const chartConfig = {
+  revenue: {
+    label: 'Doanh thu',
+    color: '#064343',
+  },
+} satisfies ChartConfig;
 
-export function RevenueBarChart() {
-  const [activeFilter, setActiveFilter] = useState<RevenueFilter>('year');
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+function formatAxisTick(value: number): string {
+  if (value <= 0) return '0';
+  if (value >= 1_000_000_000) {
+    const b = value / 1_000_000_000;
+    return `${Number.isInteger(b) ? b : b.toFixed(1)} tỷ`;
+  }
+  if (value >= 1_000_000) {
+    const m = value / 1_000_000;
+    return `${Number.isInteger(m) ? m : m.toFixed(1)} tr`;
+  }
+  if (value >= 1_000) {
+    const k = Math.round(value / 1_000);
+    return `${k}k`;
+  }
+  return String(Math.round(value));
+}
+
+export function RevenueBarChart({
+  activeFilter: controlledFilter,
+  onFilterChange,
+  selectedDate = '',
+  onDateChange,
+  selectedMonth = '',
+  onMonthChange,
+  selectedYear = '',
+  onYearChange,
+  totalRevenue = 0,
+  slots = [],
+  isLoading = false,
+  isFetching = false,
+}: RevenueBarChartProps) {
+  const [uncontrolledFilter, setUncontrolledFilter] = useState<RevenueFilter>('year');
+  const [currentYearNum] = useState(() => new Date(Date.now() + 7 * 60 * 60 * 1000).getUTCFullYear());
+  const yearOptions = useMemo(
+    () => [currentYearNum, currentYearNum - 1, currentYearNum - 2],
+    [currentYearNum]
+  );
+  const resolvedYear = selectedYear || String(currentYearNum);
+
+  const activeFilter = controlledFilter ?? uncontrolledFilter;
+  const handleSelectFilter = (value: RevenueFilter) => {
+    if (onFilterChange) {
+      onFilterChange(value);
+    } else {
+      setUncontrolledFilter(value);
+    }
+  };
 
   const filters: { label: string; value: RevenueFilter }[] = [
     { label: 'Ngày', value: 'day' },
@@ -45,152 +106,206 @@ export function RevenueBarChart() {
     { label: 'Năm', value: 'year' },
   ];
 
-  const maxVal = 1000;
-
   return (
-    <div className="p-6 rounded-2xl bg-white border border-[#EDEDED] shadow-xs flex flex-col justify-between">
-      {/* Chart Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#F8FAFC]">
-        <div>
-          <span className="text-xs font-bold text-[#666666] tracking-wider uppercase">
-            Doanh thu
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#011010] font-heading mt-0.5 tracking-tight">
-            88.080.000₫
-          </h2>
-        </div>
-
-        {/* Segmented Filter Control per Figma 1344:1428 */}
-        <div className="inline-flex p-1 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] self-start sm:self-auto">
-          {filters.map((tab) => {
-            const isActive = activeFilter === tab.value;
-            return (
-              <button
-                key={tab.value}
-                type="button"
-                onClick={() => setActiveFilter(tab.value)}
-                className={cn(
-                  'px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer',
-                  isActive
-                    ? 'bg-[#064343] text-white font-semibold shadow-xs'
-                    : 'text-[#666666] hover:text-[#011010] hover:bg-white/80'
-                )}
+    <Card className="w-full rounded-[8px] border-[#E2E8F0] bg-white shadow-xs relative overflow-hidden">
+      <CardHeader className="px-0 pt-3.5 min-[1680px]:pt-5 pb-3 min-[1680px]:pb-4 border-b border-[#F1F5F9] space-y-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 min-[1680px]:px-6">
+          <div>
+            <div className="relative flex items-center gap-2.5 min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span
+                aria-hidden="true"
+                className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] pointer-events-none"
+              />
+              <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                Biểu đồ doanh thu
+              </h2>
+              <Badge
+                variant="outline"
+                className="border-[#064343]/15 bg-[#064343]/[0.06] text-[#064343] px-2 py-0.5 min-[1680px]:py-0.5 text-[11px] font-medium gap-1.5 rounded-full"
               >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Chart Area */}
-      <div className="pt-6 relative">
-        <div className="flex h-64 sm:h-72 w-full">
-          {/* Y-axis benchmarks per Figma 1344:1473 */}
-          <div className="flex flex-col justify-between items-end pr-3 sm:pr-4 py-1 text-xs text-[#A1A1A1] font-mono select-none w-12 sm:w-14 shrink-0">
-            {Y_TICKS.map((tick) => (
-              <span key={tick.label} className="leading-none text-[11px] sm:text-xs">
-                {tick.label}
-              </span>
-            ))}
-          </div>
-
-          {/* Grid lines and Bars */}
-          <div className="relative flex-1 flex flex-col justify-between">
-            {/* Horizontal Grid lines */}
-            <div className="absolute inset-0 flex flex-col justify-between pointer-events-none py-1">
-              {Y_TICKS.map((tick) => (
-                <div
-                  key={`line-${tick.label}`}
-                  className="w-full border-b border-[#F1F5F9] border-dashed"
+                <span
+                  className={cn(
+                    'w-1.5 h-1.5 rounded-full bg-[#10B981]',
+                    isFetching ? 'animate-ping' : 'animate-pulse'
+                  )}
                 />
-              ))}
+                <span>Trực tiếp</span>
+              </Badge>
             </div>
 
-            {/* Bars container */}
-            <div className="relative h-full flex items-end justify-between gap-1.5 sm:gap-3 px-1 sm:px-2 z-10">
-              {YEAR_DATA.map((item, idx) => {
-                const heightPercent = Math.min(
-                  100,
-                  Math.max(6, (item.revenue / maxVal) * 100)
-                );
-                const isHovered = hoveredIndex === idx;
-                const isCurrent = idx === YEAR_DATA.length - 1; // T12 current
+            {isLoading ? (
+              <Skeleton className="h-7 w-44 mt-2" />
+            ) : (
+              <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1.5 font-normal">
+                Tổng doanh thu kỳ này:{' '}
+                <span className="text-[15px] min-[1680px]:text-[17px] font-bold text-[#064343] font-heading tabular-nums ml-1">
+                  {formatVND(totalRevenue)}
+                </span>
+              </p>
+            )}
+          </div>
 
-                return (
-                  <div
-                    key={item.month}
-                    className="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer"
-                    onMouseEnter={() => setHoveredIndex(idx)}
-                    onMouseLeave={() => setHoveredIndex(null)}
-                  >
-                    {/* Tooltip on hover */}
-                    <div
-                      className={cn(
-                        'absolute -top-10 px-2.5 py-1 rounded-lg bg-[#011010] text-white text-[11px] font-semibold tracking-tight shadow-lg transition-all duration-150 pointer-events-none z-30 whitespace-nowrap',
-                        isHovered
-                          ? 'opacity-100 scale-100 translate-y-0'
-                          : 'opacity-0 scale-95 translate-y-1'
-                      )}
-                    >
-                      <span className="text-[#BAFD00] font-bold mr-1">
-                        {item.month}:
-                      </span>
-                      {item.formatted}
-                    </div>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {(activeFilter === 'day' || activeFilter === 'week') && onDateChange && (
+              <DatePicker
+                value={selectedDate}
+                onChange={onDateChange}
+                placeholder="Chọn ngày"
+                className="h-[34px] min-[1680px]:h-[38px] w-[148px] min-[1680px]:w-[166px] px-3 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] bg-slate-50 border-[#E2E8F0] hover:border-[#064343] rounded-[8px] shadow-none [&_svg]:w-4 [&_svg]:h-4 min-[1680px]:[&_svg]:w-[18px] min-[1680px]:[&_svg]:h-[18px]"
+              />
+            )}
 
-                    {/* Bar */}
-                    <div className="w-full max-w-[42px] relative flex items-end justify-center h-full">
-                      <div
-                        style={{ height: `${heightPercent}%` }}
-                        className={cn(
-                          'w-full rounded-t-md transition-all duration-300 relative',
-                          isCurrent
-                            ? 'bg-gradient-to-t from-[#064343] to-[#BAFD00] shadow-[0_0_12px_rgba(186,253,0,0.35)]'
-                            : isHovered
-                            ? 'bg-[#085555]'
-                            : 'bg-[#064343]/85 group-hover:bg-[#064343]'
-                        )}
+            {activeFilter === 'month' && onMonthChange && (
+              <div className="w-[138px] min-[1680px]:w-[152px] shrink-0">
+                <Select value={selectedMonth} onValueChange={onMonthChange}>
+                  <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+                    <SelectValue placeholder="Chọn tháng" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[148px]">
+                    {MONTH_OPTIONS.map((m) => (
+                      <SelectItem
+                        key={m}
+                        value={String(m)}
+                        className="text-[12.5px] min-[1680px]:text-[13px] py-2 cursor-pointer font-medium"
                       >
-                        {/* Glow highlight on top */}
-                        <div
-                          className={cn(
-                            'absolute top-0 left-0 right-0 h-1 rounded-t-md',
-                            isCurrent ? 'bg-[#BAFD00]' : 'bg-white/30'
-                          )}
-                        />
-                      </div>
-                    </div>
-                  </div>
+                        Tháng {m}/{resolvedYear}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {activeFilter === 'year' && onYearChange && (
+              <div className="w-[116px] min-[1680px]:w-[128px] shrink-0">
+                <Select value={resolvedYear} onValueChange={onYearChange}>
+                  <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+                    <SelectValue placeholder="Chọn năm" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[124px]">
+                    {yearOptions.map((y) => (
+                      <SelectItem
+                        key={y}
+                        value={String(y)}
+                        className="text-[12.5px] min-[1680px]:text-[13px] py-2 cursor-pointer font-medium"
+                      >
+                        Năm {y}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            <div className="inline-flex h-[34px] min-[1680px]:h-[38px] items-center p-0.5 rounded-[8px] bg-[#F8FAFC] border border-[#E2E8F0]">
+              {filters.map((tab) => {
+                const isActive = activeFilter === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    onClick={() => handleSelectFilter(tab.value)}
+                    aria-pressed={isActive}
+                    className={cn(
+                      'px-3 min-[1680px]:px-3.5 h-[28px] min-[1680px]:h-[32px] rounded-[6px] text-[12px] min-[1680px]:text-[12.5px] font-medium transition-all duration-150 cursor-pointer select-none',
+                      isActive
+                        ? 'bg-[#064343] text-white shadow-xs'
+                        : 'text-[#64748B] hover:text-[#011010] hover:bg-white'
+                    )}
+                  >
+                    {tab.label}
+                  </button>
                 );
               })}
             </div>
+
+            <Link
+              href="/admin/finance/analytics"
+              className="h-[34px] min-[1680px]:h-[38px] px-3 rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:text-[#064343] text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            >
+              <span>Phân tích chi tiết</span>
+              <PopArrowRightIcon
+                size={14}
+                stroke="currentColor"
+                strokeWidth={0.35}
+                className="w-3.5 h-3.5 shrink-0"
+              />
+            </Link>
           </div>
         </div>
+      </CardHeader>
 
-        {/* X-axis Month Labels */}
-        <div className="flex pl-12 sm:pl-14 pt-3 justify-between items-center px-1 sm:px-2">
-          {YEAR_DATA.map((item, idx) => {
-            const isHovered = hoveredIndex === idx;
-            const isCurrent = idx === YEAR_DATA.length - 1;
-
-            return (
-              <span
-                key={`label-${item.month}`}
-                className={cn(
-                  'flex-1 text-center text-xs transition-colors duration-150 font-medium select-none',
-                  isHovered || isCurrent
-                    ? 'text-[#064343] font-bold'
-                    : 'text-[#A1A1A1]'
-                )}
+      <CardContent className="px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6">
+        {/* Chart Area using shadcn ChartContainer */}
+        <div>
+          {isLoading ? (
+            <Skeleton className="h-[220px] min-[1680px]:h-[280px] w-full rounded-[8px]" />
+          ) : slots.length === 0 ? (
+            <div className="h-[220px] min-[1680px]:h-[280px] flex items-center justify-center text-[13px] min-[1680px]:text-[14px] text-[#64748B]">
+              Chưa có dữ liệu doanh thu trong kỳ này
+            </div>
+          ) : (
+            <ChartContainer
+              config={chartConfig}
+              className="w-full h-[220px] sm:h-[250px] min-[1680px]:h-[300px]"
+            >
+              <BarChart
+                data={slots}
+                margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
               >
-                {item.month}
-              </span>
-            );
-          })}
+                <CartesianGrid
+                  vertical={false}
+                  strokeDasharray="3 3"
+                  stroke="#F1F5F9"
+                />
+                <XAxis
+                  dataKey="label"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  fontSize={11}
+                  interval={slots.length > 18 ? 2 : 0}
+                  tick={{ fill: '#64748B' }}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  fontSize={11}
+                  tickFormatter={formatAxisTick}
+                  tick={{ fill: '#64748B' }}
+                  width={48}
+                />
+                <ChartTooltip
+                  cursor={{ fill: 'rgba(6, 67, 67, 0.05)' }}
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={(_label, payload) =>
+                        payload?.[0]?.payload?.fullLabel || payload?.[0]?.payload?.label || ''
+                      }
+                      formatter={(value) => (
+                        <span className="font-bold text-[#064343] tabular-nums">
+                          {formatVND(Number(value))}
+                        </span>
+                      )}
+                    />
+                  }
+                />
+                <Bar dataKey="revenue" radius={[4, 4, 0, 0]} maxBarSize={36}>
+                  {slots.map((entry, idx) => (
+                    <Cell
+                      key={`bar-${entry.label}-${idx}`}
+                      fill={entry.isCurrent ? '#14907C' : '#064343'}
+                      fillOpacity={entry.revenue > 0 ? (entry.isCurrent ? 1 : 0.85) : 0.15}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+          )}
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
 

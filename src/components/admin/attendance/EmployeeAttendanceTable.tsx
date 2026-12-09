@@ -92,7 +92,7 @@ export function EmployeeAttendanceTable({
       header: 'STT',
       width: 'w-[4%]',
       render: (_item, idx) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {(page - 1) * pageSize + idx + 1}
         </span>
       ),
@@ -100,8 +100,7 @@ export function EmployeeAttendanceTable({
     {
       key: 'employeeCode',
       header: 'Mã NV',
-      width: 'w-[8%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[7%]',
       pr: 'pr-3',
       render: (item) => (
         <button
@@ -110,7 +109,8 @@ export function EmployeeAttendanceTable({
             e.stopPropagation();
             onSelectRecord(item);
           }}
-          className="text-[13px] font-normal text-[#064343] hover:underline cursor-pointer truncate block text-left"
+          className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] hover:underline cursor-pointer truncate block w-full text-left"
+          title={item.employeeCode || ''}
         >
           {item.employeeCode || '—'}
         </button>
@@ -119,12 +119,12 @@ export function EmployeeAttendanceTable({
     {
       key: 'employeeName',
       header: 'Nhân viên',
-      width: 'w-[15%]',
+      width: 'w-[13%]',
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
-        <div className="flex items-center gap-[10px] min-w-0">
-          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+        <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
+          <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
             <span className="font-semibold text-xs text-[#064343]">
               {item.employeeName?.trim()?.charAt(0)?.toUpperCase() || 'N'}
             </span>
@@ -146,7 +146,7 @@ export function EmployeeAttendanceTable({
               e.stopPropagation();
               onSelectRecord(item);
             }}
-            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[13px] 2xl:text-[13.5px]"
+            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
             title={item.employeeName}
           >
             {item.employeeName || '—'}
@@ -157,11 +157,10 @@ export function EmployeeAttendanceTable({
     {
       key: 'position',
       header: 'Chức vụ',
-      width: 'w-[10%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[9%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full" title={formatPosition(item.position)}>
           {formatPosition(item.position)}
         </span>
       ),
@@ -169,11 +168,10 @@ export function EmployeeAttendanceTable({
     {
       key: 'workDate',
       header: 'Ngày làm',
-      width: 'w-[9%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[8%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939] tabular-nums">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] tabular-nums truncate block w-full">
           {formatDate(item.workDate)}
         </span>
       ),
@@ -181,11 +179,10 @@ export function EmployeeAttendanceTable({
     {
       key: 'shiftName',
       header: 'Ca làm việc',
-      width: 'w-[11%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[10%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939] truncate block">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full" title={item.shiftName || ''}>
           {item.shiftName || '—'}
         </span>
       ),
@@ -193,11 +190,10 @@ export function EmployeeAttendanceTable({
     {
       key: 'checkInAt',
       header: 'Check-in',
-      width: 'w-[9%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[7%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939] tabular-nums">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] tabular-nums truncate block w-full">
           {formatClockTime(item.checkInAt)}
         </span>
       ),
@@ -205,26 +201,24 @@ export function EmployeeAttendanceTable({
     {
       key: 'checkOutAt',
       header: 'Check-out',
-      width: 'w-[9%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[8%]',
       pr: 'pr-3',
       render: (item) =>
         item.checkOutAt ? (
-          <span className="text-[13px] font-normal text-[#202939] tabular-nums">
+          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] tabular-nums truncate block w-full">
             {formatClockTime(item.checkOutAt)}
           </span>
         ) : (
-          <span className="text-[13px] text-[#9EA5C0]">Chưa ra</span>
+          <span className="text-[12.5px] min-[1680px]:text-[13.5px] text-[#9EA5C0] truncate block w-full">Chưa ra</span>
         ),
     },
     {
       key: 'actualWorkMinutes',
       header: 'Thời lượng',
       width: 'w-[8%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
-        <span className="font-medium text-[13px] text-[#202939] tabular-nums">
+        <span className="font-medium text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] tabular-nums truncate block w-full">
           {formatDurationMinutes(item.actualWorkMinutes)}
         </span>
       ),
@@ -232,8 +226,7 @@ export function EmployeeAttendanceTable({
     {
       key: 'method',
       header: 'Hình thức',
-      width: 'w-[10%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[9%]',
       pr: 'pr-3',
       render: (item) => (
         <AttendanceMethodBadge
@@ -245,15 +238,14 @@ export function EmployeeAttendanceTable({
     {
       key: 'status',
       header: 'Trạng thái',
-      width: 'w-[12%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[11%]',
       pr: 'pr-3',
       render: (item) => {
         const meta = getAttendanceStatusMeta(item);
         return (
           <Badge
             variant={meta.variant}
-            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 py-0.5 rounded-[6px] whitespace-nowrap"
           >
             {meta.label}
           </Badge>
@@ -263,7 +255,7 @@ export function EmployeeAttendanceTable({
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[5%]',
+      width: 'w-[6%]',
       headerClassName: 'text-left pl-[10px]',
       render: (item) => (
         <div className="flex items-center gap-[10px]" onClick={(e) => e.stopPropagation()}>
@@ -282,30 +274,29 @@ export function EmployeeAttendanceTable({
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs min-h-[58vh] flex flex-col space-y-6 relative overflow-hidden">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
-
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
         <div>
-          <div className="flex items-center">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               {title}
             </h2>
           </div>
-          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+          <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
             {subtitle}
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row flex-wrap xl:flex-nowrap items-stretch sm:items-center justify-end gap-2.5 w-full xl:w-auto">
-          <div className="relative w-full sm:w-[215px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
-            <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 w-full xl:w-auto">
+          <div className="relative w-full sm:w-[195px] min-[1680px]:w-[215px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               placeholder="Tìm tên nhân viên, mã NV..."
-              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
             />
             {localSearch && (
               <button
@@ -331,7 +322,7 @@ export function EmployeeAttendanceTable({
                 setPage(1);
               }}
               placeholder="Từ ngày"
-              className="h-[48px] bg-slate-50 border-slate-200 rounded-[8px]"
+              className="h-[40px] min-[1680px]:h-[48px] bg-slate-50 border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px]"
             />
           </div>
 
@@ -351,7 +342,7 @@ export function EmployeeAttendanceTable({
                 return `${y}-${m}-${d}` < fromDate;
               }}
               placeholder="Đến ngày"
-              className="h-[48px] bg-slate-50 border-slate-200 rounded-[8px]"
+              className="h-[40px] min-[1680px]:h-[48px] bg-slate-50 border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px]"
             />
           </div>
 
@@ -362,7 +353,7 @@ export function EmployeeAttendanceTable({
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-[162px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+            <SelectTrigger className="w-full sm:w-[150px] min-[1680px]:w-[162px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
               <SelectValue placeholder="Tất cả trạng thái" />
             </SelectTrigger>
             <SelectContent>
@@ -378,10 +369,10 @@ export function EmployeeAttendanceTable({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="h-[48px] px-4 min-w-[116px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="h-[40px] min-[1680px]:h-[48px] px-3.5 min-[1680px]:px-4 min-w-[108px] min-[1680px]:min-w-[116px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
               title="Xóa bộ lọc"
             >
-              <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
               <span>Xóa bộ lọc</span>
             </button>
           )}
@@ -408,8 +399,8 @@ export function EmployeeAttendanceTable({
             keyExtractor={(item) => item.id}
             onRowClick={(item) => onSelectRecord(item)}
             onClearFilter={handleResetFilters}
-            rowHeightClass="h-[43px]"
-            tableClassName="w-full"
+            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+            tableClassName="w-full min-w-[780px] lg:min-w-full"
           />
         )}
       </div>

@@ -1,10 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Image from 'next/image';
 import { Loader2 } from 'lucide-react';
-import { Tabs } from '@/components/ui/tabs';
-import type { TabItem } from '@/components/ui/tabs';
+import { PopReloadIcon } from '@/components/ui/icons';
+import {
+  getTopTabButtonClass,
+  TOP_BAR_SECONDARY_ACTION_CLASS,
+} from '@/components/admin/member-packages/MemberPackageTopTabs';
 import {
   Select,
   SelectContent,
@@ -12,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import type { AnalyticsPeriod, AnalyticsViewMode } from '@/types/revenue';
 
 interface RevenueToolbarProps {
@@ -29,109 +33,22 @@ interface RevenueToolbarProps {
   onViewModeChange: (mode: AnalyticsViewMode) => void;
   onExportExcel: () => void;
   isExporting?: boolean;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
+  lastUpdatedAt?: number;
 }
 
-const PERIOD_TABS: TabItem<AnalyticsPeriod>[] = [
+const PERIOD_TABS: { id: AnalyticsPeriod; label: string }[] = [
   { id: 'today', label: 'Theo ngày' },
   { id: '7days', label: 'Theo tuần' },
   { id: 'this_month', label: 'Theo tháng' },
   { id: 'this_year', label: 'Theo năm' },
 ];
 
-const DAY_OPTIONS = [
-  ...Array.from({ length: 15 }, (_, i) => {
-    const day = 15 - i;
-    const dStr = String(day).padStart(2, '0');
-    return { value: `2026-11-${dStr}`, label: `${dStr}/11/2026` };
-  }),
-  { value: '2026-10-31', label: '31/10/2026' },
-  { value: '2026-10-30', label: '30/10/2026' },
-  { value: '2026-10-29', label: '29/10/2026' },
-  { value: '2026-10-28', label: '28/10/2026' },
-  { value: '2026-10-27', label: '27/10/2026' },
-  { value: '2026-10-26', label: '26/10/2026' },
-  { value: '2026-10-25', label: '25/10/2026' },
-];
-
-const WEEK_OPTIONS = [
-  { value: '2026-11-15', label: '09/11 - 15/11/2026' },
-  { value: '2026-11-08', label: '02/11 - 08/11/2026' },
-  { value: '2026-11-01', label: '26/10 - 01/11/2026' },
-  { value: '2026-10-25', label: '19/10 - 25/10/2026' },
-  { value: '2026-10-18', label: '12/10 - 18/10/2026' },
-  { value: '2026-10-11', label: '05/10 - 11/10/2026' },
-  { value: '2026-10-04', label: '28/09 - 04/10/2026' },
-  { value: '2026-09-27', label: '21/09 - 27/09/2026' },
-];
-
 const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
-const YEAR_OPTIONS = [2026, 2025, 2024];
-
-function ChartViewIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <line x1="18" x2="18" y1="20" y2="10" />
-      <line x1="12" x2="12" y1="20" y2="4" />
-      <line x1="6" x2="6" y1="20" y2="14" />
-      <line x1="2" x2="2" y1="20" y2="4" />
-      <line x1="2" x2="22" y1="20" y2="20" />
-    </svg>
-  );
-}
-
-function TableViewIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <path d="M3 12h18" />
-      <path d="M12 3v18" />
-    </svg>
-  );
-}
-
-const VIEW_MODE_TABS: TabItem<AnalyticsViewMode>[] = [
-  {
-    id: 'visual',
-    label: (
-      <span className="flex items-center gap-2">
-        <ChartViewIcon className="w-4 h-4" />
-        <span>Biểu đồ</span>
-      </span>
-    ),
-  },
-  {
-    id: 'table',
-    label: (
-      <span className="flex items-center gap-2">
-        <TableViewIcon className="w-4 h-4" />
-        <span>Dạng bảng</span>
-      </span>
-    ),
-  },
-];
 
 function formatDateDisplay(dateStr?: string) {
-  if (!dateStr) return '15/11/2026';
+  if (!dateStr) return '--/--/----';
   const parts = dateStr.split('-');
   if (parts.length === 3) {
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
@@ -140,7 +57,7 @@ function formatDateDisplay(dateStr?: string) {
 }
 
 function formatWeekDisplay(endDateStr?: string) {
-  if (!endDateStr) return '09/11 - 15/11/2026';
+  if (!endDateStr) return '--/-- - --/--/----';
   const parts = endDateStr.split('-');
   if (parts.length === 3) {
     const end = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
@@ -152,6 +69,40 @@ function formatWeekDisplay(endDateStr?: string) {
   }
   return endDateStr;
 }
+
+function buildRecentDayOptions(anchorIso: string) {
+  const parts = anchorIso.split('-').map((n) => parseInt(n, 10));
+  const anchor = new Date(parts[0], parts[1] - 1, parts[2]);
+  return Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(anchor);
+    d.setDate(anchor.getDate() - i);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    return {
+      value: iso,
+      label: i === 0 ? `${label} (Hôm nay)` : label,
+    };
+  });
+}
+
+function buildRecentWeekOptions(anchorIso: string) {
+  const parts = anchorIso.split('-').map((n) => parseInt(n, 10));
+  const anchor = new Date(parts[0], parts[1] - 1, parts[2]);
+  return Array.from({ length: 8 }, (_, i) => {
+    const end = new Date(anchor);
+    end.setDate(anchor.getDate() - i * 7);
+    const iso = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+    return {
+      value: iso,
+      label: formatWeekDisplay(iso),
+    };
+  });
+}
+
+const VIEW_MODE_TABS: { id: AnalyticsViewMode; label: string }[] = [
+  { id: 'visual', label: 'Biểu đồ' },
+  { id: 'table', label: 'Dạng bảng' },
+];
 
 export function RevenueToolbar({
   period,
@@ -168,42 +119,73 @@ export function RevenueToolbar({
   onViewModeChange,
   onExportExcel,
   isExporting = false,
+  onRefresh,
+  isRefreshing = false,
+  lastUpdatedAt,
 }: RevenueToolbarProps) {
-  const dayOptions = React.useMemo(() => {
-    const hasCurrent = DAY_OPTIONS.some((o) => o.value === selectedDate);
-    if (hasCurrent) return DAY_OPTIONS;
-    return [{ value: selectedDate, label: formatDateDisplay(selectedDate) }, ...DAY_OPTIONS];
-  }, [selectedDate]);
+  const [vnTodayIso] = React.useState(() => {
+    const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  });
 
-  const weekOptions = React.useMemo(() => {
-    const hasCurrent = WEEK_OPTIONS.some((o) => o.value === selectedWeekEndDate);
-    if (hasCurrent) return WEEK_OPTIONS;
-    return [{ value: selectedWeekEndDate, label: formatWeekDisplay(selectedWeekEndDate) }, ...WEEK_OPTIONS];
-  }, [selectedWeekEndDate]);
+  const currentYearNum = parseInt(vnTodayIso.slice(0, 4), 10);
+  const yearOptions = useMemo(
+    () => [currentYearNum, currentYearNum - 1, currentYearNum - 2],
+    [currentYearNum]
+  );
+
+  const dayOptions = useMemo(() => {
+    const base = buildRecentDayOptions(vnTodayIso);
+    if (base.some((o) => o.value === selectedDate)) return base;
+    return [{ value: selectedDate, label: formatDateDisplay(selectedDate) }, ...base];
+  }, [vnTodayIso, selectedDate]);
+
+  const weekOptions = useMemo(() => {
+    const base = buildRecentWeekOptions(vnTodayIso);
+    if (base.some((o) => o.value === selectedWeekEndDate)) return base;
+    return [{ value: selectedWeekEndDate, label: formatWeekDisplay(selectedWeekEndDate) }, ...base];
+  }, [vnTodayIso, selectedWeekEndDate]);
+
+  const formattedUpdatedTime = useMemo(() => {
+    if (!lastUpdatedAt) return null;
+    const d = new Date(lastUpdatedAt);
+    return d.toLocaleTimeString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  }, [lastUpdatedAt]);
 
   return (
-    <div className="w-full flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-      <div className="flex items-center gap-3 flex-wrap select-none">
-        <Tabs
-          tabs={PERIOD_TABS}
-          activeTab={period}
-          onChange={onPeriodChange}
-          className="h-[42px] gap-2 shrink-0"
-          tabClassName="h-[42px] px-4 rounded-[8px] text-[13px] font-medium"
-        />
+    <div className="w-full flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 min-[1680px]:gap-4">
+      <div className="flex items-center gap-2 flex-wrap select-none">
+        {PERIOD_TABS.map((tab) => {
+          const isActive = period === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onPeriodChange(tab.id)}
+              aria-pressed={isActive}
+              className={getTopTabButtonClass(isActive)}
+            >
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
 
         {period === 'today' && (
-          <div className="shrink-0 min-w-[145px]">
+          <div className="shrink-0 min-w-[160px] min-[1680px]:min-w-[175px]">
             <Select value={selectedDate} onValueChange={onDateChange}>
-              <SelectTrigger className="h-[42px] px-3.5 rounded-[8px] bg-[#F8FAFC] text-[13px] text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
+              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
                 <SelectValue placeholder="Chọn ngày" />
               </SelectTrigger>
-              <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg max-h-[280px] min-w-[145px]">
+              <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg max-h-[280px] min-w-[175px]">
                 {dayOptions.map((d) => (
                   <SelectItem
                     key={d.value}
                     value={d.value}
-                    className="text-[13px] py-2 cursor-pointer font-medium"
+                    className="text-[12.5px] min-[1680px]:text-[13px] py-2 cursor-pointer font-medium"
                   >
                     {d.label}
                   </SelectItem>
@@ -214,9 +196,9 @@ export function RevenueToolbar({
         )}
 
         {period === '7days' && (
-          <div className="shrink-0 min-w-[195px]">
+          <div className="shrink-0 min-w-[180px] min-[1680px]:min-w-[195px]">
             <Select value={selectedWeekEndDate} onValueChange={onWeekEndDateChange}>
-              <SelectTrigger className="h-[42px] px-3.5 rounded-[8px] bg-[#F8FAFC] text-[13px] text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
+              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
                 <SelectValue placeholder="Chọn tuần" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg max-h-[280px] min-w-[195px]">
@@ -224,7 +206,7 @@ export function RevenueToolbar({
                   <SelectItem
                     key={w.value}
                     value={w.value}
-                    className="text-[13px] py-2 cursor-pointer font-medium"
+                    className="text-[12.5px] min-[1680px]:text-[13px] py-2 cursor-pointer font-medium"
                   >
                     {w.label}
                   </SelectItem>
@@ -235,9 +217,9 @@ export function RevenueToolbar({
         )}
 
         {period === 'this_month' && (
-          <div className="shrink-0 min-w-[155px]">
+          <div className="shrink-0 min-w-[140px] min-[1680px]:min-w-[155px]">
             <Select value={selectedMonth} onValueChange={onMonthChange}>
-              <SelectTrigger className="h-[42px] px-3.5 rounded-[8px] bg-[#F8FAFC] text-[13px] text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
+              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
                 <SelectValue placeholder="Chọn tháng" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[155px]">
@@ -245,7 +227,7 @@ export function RevenueToolbar({
                   <SelectItem
                     key={m}
                     value={String(m)}
-                    className="text-[13px] py-2 cursor-pointer font-medium"
+                    className="text-[12.5px] min-[1680px]:text-[13px] py-2 cursor-pointer font-medium"
                   >
                     Tháng {m}/{selectedYear}
                   </SelectItem>
@@ -256,17 +238,17 @@ export function RevenueToolbar({
         )}
 
         {period === 'this_year' && (
-          <div className="shrink-0 min-w-[130px]">
+          <div className="shrink-0 min-w-[120px] min-[1680px]:min-w-[130px]">
             <Select value={selectedYear} onValueChange={onYearChange}>
-              <SelectTrigger className="h-[42px] px-3.5 rounded-[8px] bg-[#F8FAFC] text-[13px] text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
+              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
                 <SelectValue placeholder="Chọn năm" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[130px]">
-                {YEAR_OPTIONS.map((y) => (
+                {yearOptions.map((y) => (
                   <SelectItem
                     key={y}
                     value={String(y)}
-                    className="text-[13px] py-2 cursor-pointer font-medium"
+                    className="text-[12.5px] min-[1680px]:text-[13px] py-2 cursor-pointer font-medium"
                   >
                     Năm {y}
                   </SelectItem>
@@ -277,20 +259,53 @@ export function RevenueToolbar({
         )}
       </div>
 
-      <div className="flex items-center gap-3 shrink-0 flex-wrap select-none">
-        <Tabs
-          tabs={VIEW_MODE_TABS}
-          activeTab={viewMode}
-          onChange={onViewModeChange}
-          className="h-[42px] gap-2 shrink-0"
-          tabClassName="h-[42px] px-4 rounded-[8px] text-[13px] font-medium"
-        />
+      <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end select-none">
+        {onRefresh && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            title={formattedUpdatedTime ? `Cập nhật lúc ${formattedUpdatedTime} — Nhấn để làm mới ngay` : 'Làm mới dữ liệu'}
+            className="h-[38px] min-[1680px]:h-[42px] px-2.5 min-[1680px]:px-3 rounded-[8px] bg-white border border-[#DDE5EC] hover:border-[#064343]/40 transition-colors inline-flex items-center gap-2 text-[12px] min-[1680px]:text-[12.5px] text-[#475569] cursor-pointer disabled:opacity-60"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981]/60 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]" />
+            </span>
+            <span className="hidden min-[1680px]:inline tabular-nums">
+              {formattedUpdatedTime ? `Trực tiếp · ${formattedUpdatedTime}` : 'Trực tiếp'}
+            </span>
+            <PopReloadIcon
+              size={14}
+              stroke="currentColor"
+              strokeWidth={0.3}
+              className={cn('w-3.5 h-3.5 text-[#064343]', isRefreshing && 'animate-spin')}
+            />
+          </button>
+        )}
+
+        <div className="flex items-center gap-2 shrink-0">
+          {VIEW_MODE_TABS.map((tab) => {
+            const isActive = viewMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onViewModeChange(tab.id)}
+                aria-pressed={isActive}
+                className={getTopTabButtonClass(isActive)}
+              >
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <button
           type="button"
           onClick={onExportExcel}
           disabled={isExporting}
-          className="h-[42px] px-4 rounded-[8px] bg-white border border-[#E2E8F0] shadow-[0px_3px_26px_0px_rgba(175,190,211,0.15)] hover:bg-slate-50 transition-colors flex items-center gap-2 cursor-pointer select-none shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+          className={TOP_BAR_SECONDARY_ACTION_CLASS}
         >
           {isExporting ? (
             <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
@@ -300,12 +315,10 @@ export function RevenueToolbar({
               alt="Excel"
               width={22}
               height={22}
-              className="w-5 h-5 shrink-0"
+              className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 shrink-0"
             />
           )}
-          <span className="text-[#2F3D50] text-[14px] font-normal leading-[24px]">
-            Xuất excel
-          </span>
+          <span>Xuất Excel</span>
         </button>
       </div>
     </div>

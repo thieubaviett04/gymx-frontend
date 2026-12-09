@@ -28,12 +28,12 @@ function InfoItem({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[13px] font-medium text-[#64748B] leading-none">
+    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
+      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
         {label}
       </span>
       <div
-        className={`text-[14px] leading-relaxed break-words ${
+        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
           isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
         }`}
       >
@@ -73,11 +73,11 @@ export function ExpenseDetailSlidePanel({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[700px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[620px] min-[1680px]:w-[700px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5 min-w-0">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center h-[24px] min-[1680px]:h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               Chi tiết phiếu chi vận hành
             </h2>
           </div>
@@ -85,11 +85,8 @@ export function ExpenseDetailSlidePanel({
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             {detail && (
               <div className="flex items-center gap-2">
-                <span className="text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
-                <Badge
-                  variant={isConfirmed ? 'active' : 'discontinued'}
-                  className="text-[13px] font-normal leading-[16px] px-2.5 py-[3px] rounded-[6px]"
-                >
+                <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
+                <Badge variant={isConfirmed ? 'active' : 'discontinued'}>
                   {isConfirmed ? 'Đã chi' : 'Đã hủy'}
                 </Badge>
               </div>
@@ -110,23 +107,23 @@ export function ExpenseDetailSlidePanel({
 
         {isLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 text-[#064343] animate-spin" />
-            <p className="text-[14px] text-[#64748B]">Đang tải chi tiết phiếu chi...</p>
+            <Loader2 className="w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 text-[#064343] animate-spin" />
+            <p className="text-[13px] min-[1680px]:text-[14px] text-[#64748B]">Đang tải chi tiết phiếu chi...</p>
           </div>
         ) : !detail ? (
-          <div className="flex-1 flex items-center justify-center text-[14px] text-[#64748B]">
+          <div className="flex-1 flex items-center justify-center text-[13px] min-[1680px]:text-[14px] text-[#64748B]">
             Không tìm thấy thông tin phiếu chi này.
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto px-6 py-8 space-y-8">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
             <div className="bg-white rounded-xl">
-              <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   THÔNG TIN PHIẾU CHI
                 </h4>
               </div>
 
-              <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
+              <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
                 <InfoItem label="Số phiếu chi" value={detail.expenseCode} />
                 <InfoItem label="Người lập phiếu" value={detail.recordedByName || 'Hệ thống'} />
                 <InfoItem label="Ngày chi" value={formatDate(detail.expenseDate)} />
@@ -147,14 +144,14 @@ export function ExpenseDetailSlidePanel({
             </div>
 
             <div className="bg-white rounded-xl">
-              <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   NỘI DUNG & DIỄN GIẢI
                 </h4>
               </div>
 
-              <div className="px-5">
-                <p className="text-[14px] text-[#011010] leading-relaxed whitespace-pre-wrap break-words">
+              <div className="px-2 sm:px-4 min-[1680px]:px-5">
+                <p className="text-[13px] min-[1680px]:text-[14px] text-[#011010] leading-relaxed whitespace-pre-wrap break-words">
                   {detail.description || 'Không có ghi chú diễn giải.'}
                 </p>
               </div>
@@ -162,13 +159,13 @@ export function ExpenseDetailSlidePanel({
 
             {!isConfirmed && (
               <div className="bg-white rounded-xl">
-                <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     THÔNG TIN HỦY PHIẾU CHI
                   </h4>
                 </div>
 
-                <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
+                <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
                   <InfoItem label="Người thực hiện hủy" value={detail.cancelledByName || '—'} />
                   <InfoItem
                     label="Thời điểm hủy"
@@ -180,7 +177,7 @@ export function ExpenseDetailSlidePanel({
           </div>
         )}
 
-        <div className="h-[68px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0">
+        <div className="min-h-[64px] min-[1680px]:min-h-[68px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0">
           {detail && isConfirmed && onCancelRequest && (
             <button
               type="button"
@@ -188,7 +185,7 @@ export function ExpenseDetailSlidePanel({
                 onClose();
                 onCancelRequest(detail);
               }}
-              className="h-[40px] px-4 rounded-[10px] text-[13px] font-medium leading-[20px] text-[#EE0033] hover:bg-red-50 transition-colors cursor-pointer flex items-center gap-1.5 border border-red-200"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#EE0033] hover:bg-red-50 transition-colors cursor-pointer flex items-center gap-1.5 border border-red-200 shrink-0"
             >
               <TrashBinIcon className="w-4 h-4 text-[#EE0033]" color="#EE0033" />
               <span>Hủy phiếu chi</span>
@@ -198,7 +195,7 @@ export function ExpenseDetailSlidePanel({
           <button
             type="button"
             onClick={onClose}
-            className="h-[40px] px-6 min-w-[90px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[14px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center"
+            className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 min-w-[82px] min-[1680px]:min-w-[90px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center shrink-0"
           >
             <span>Đóng</span>
           </button>

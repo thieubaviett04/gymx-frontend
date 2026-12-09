@@ -133,7 +133,9 @@ export function AdminPaymentNotificationListener() {
       void queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-pos-ticket-detail'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-finance-expenses'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });
     };
 
     const handlePaymentSuccess = (payload: PaymentNotificationPayload) => {

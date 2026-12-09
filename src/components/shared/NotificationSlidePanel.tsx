@@ -145,15 +145,15 @@ export function NotificationSlidePanel({
       }}
     >
       <aside
-        className="w-full sm:w-[700px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[620px] min-[1680px]:w-[700px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
         role="dialog"
         aria-modal="true"
         aria-label="Trung tâm thông báo"
       >
         {/* Header chuẩn SlidePanel hệ thống */}
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between gap-4 shrink-0 bg-white border-b border-[#E2E8F0]">
-          <div className="min-h-[30px] border-l-[4px] border-[#064343] pl-5 flex items-center">
-            <h2 className="font-heading text-[20px] sm:text-[22px] font-bold text-[#011010] leading-[1.35] tracking-[-0.02em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between gap-4 shrink-0 bg-white border-b border-[#E2E8F0]">
+          <div className="min-h-[26px] min-[1680px]:min-h-[30px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 flex items-center">
+            <h2 className="font-heading text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-[1.35] tracking-[-0.02em]">
               Trung tâm thông báo
             </h2>
           </div>
@@ -169,8 +169,8 @@ export function NotificationSlidePanel({
         </div>
 
         {/* Toolbar điều hướng: 2 Tabs bên trái + Nút Đọc tất cả bên phải */}
-        <div className="px-6 pt-3.5 pb-0 bg-white shrink-0">
-          <div className="pb-3.5 border-b border-[#E2E8F0]/70 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 pt-3 min-[1680px]:pt-3.5 pb-0 bg-white shrink-0">
+          <div className="pb-3 min-[1680px]:pb-3.5 border-b border-[#E2E8F0]/70 flex flex-wrap items-center justify-between gap-2.5 min-[1680px]:gap-3">
             <Tabs
               tabs={readTabs}
               activeTab={readFilter}
@@ -178,9 +178,10 @@ export function NotificationSlidePanel({
                 setReadFilter(tab);
                 setPageIndex(1);
               }}
+              tabClassName="px-3.5 min-[1680px]:px-4 py-1.5 min-[1680px]:py-2 text-[12.5px] min-[1680px]:text-[13px] font-medium whitespace-nowrap"
             />
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 min-[1680px]:gap-2.5 shrink-0">
               {isFetching && !isLoading && (
                 <Loader2 className="w-4 h-4 text-[#064343] animate-spin shrink-0" />
               )}
@@ -190,7 +191,7 @@ export function NotificationSlidePanel({
                 size="sm"
                 onClick={() => markAllReadMutation.mutate()}
                 disabled={unreadCount === 0 || markAllReadMutation.isPending}
-                className="h-[36px] px-2.5 rounded-[8px] border-0 shadow-none text-[13px] font-semibold text-[#064343] hover:text-[#053737] hover:bg-[#F0F5F5] disabled:opacity-45 cursor-pointer"
+                className="h-[32px] min-[1680px]:h-[36px] px-2.5 rounded-[8px] border-0 shadow-none text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] hover:text-[#053737] hover:bg-[#F0F5F5] disabled:opacity-45 cursor-pointer"
               >
                 {markAllReadMutation.isPending ? 'Đang xử lý...' : 'Đọc tất cả'}
               </Button>
@@ -199,23 +200,23 @@ export function NotificationSlidePanel({
         </div>
 
         {/* Danh sách thông báo ngăn cách bằng line nhạt */}
-        <div className="flex-1 overflow-y-auto px-6 py-3 bg-white [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-2.5 min-[1680px]:py-3 bg-white [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {isLoading ? (
-            <div className="h-full min-h-[260px] flex flex-col items-center justify-center gap-2.5 text-[#64748B]">
+            <div className="h-full min-h-[220px] min-[1680px]:min-h-[260px] flex flex-col items-center justify-center gap-2.5 text-[#64748B]">
               <Loader2 className="w-6 h-6 animate-spin text-[#064343]" />
-              <span className="text-[13px]">Đang tải danh sách thông báo...</span>
+              <span className="text-[12.5px] min-[1680px]:text-[13px]">Đang tải danh sách thông báo...</span>
             </div>
           ) : items.length === 0 ? (
-            <div className="h-full min-h-[280px] flex flex-col items-center justify-center text-center px-6">
-              <div className="w-12 h-12 rounded-full bg-[#F0F5F5] flex items-center justify-center text-[#064343] mb-3">
+            <div className="h-full min-h-[240px] min-[1680px]:min-h-[280px] flex flex-col items-center justify-center text-center px-5 min-[1680px]:px-6">
+              <div className="w-11 h-11 min-[1680px]:w-12 min-[1680px]:h-12 rounded-full bg-[#F0F5F5] flex items-center justify-center text-[#064343] mb-3">
                 <Bell className="w-5 h-5" />
               </div>
-              <p className="font-heading text-[15px] font-semibold text-[#011010]">
+              <p className="font-heading text-[14px] min-[1680px]:text-[15px] font-semibold text-[#011010]">
                 {readFilter === 'UNREAD'
                   ? 'Không có thông báo chưa đọc'
                   : 'Chưa có thông báo nào'}
               </p>
-              <p className="font-sans text-[13px] text-[#64748B] mt-1 max-w-[300px]">
+              <p className="font-sans text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1 max-w-[300px]">
                 Mọi cập nhật mới từ hệ thống và nhân sự sẽ xuất hiện tại đây.
               </p>
             </div>
@@ -230,23 +231,23 @@ export function NotificationSlidePanel({
                   <div
                     key={item.id}
                     className={cn(
-                      'py-1.5 first:pt-0 last:pb-0',
+                      'py-1 min-[1680px]:py-1.5 first:pt-0 last:pb-0',
                       showDivider && 'border-t border-[#E2E8F0]/70',
                     )}
                   >
                     <div
                       onClick={() => handleSelectItem(item)}
                       className={cn(
-                        'rounded-[8px] px-3.5 py-3 transition-colors flex items-start justify-between gap-4',
+                        'rounded-[8px] px-3 min-[1680px]:px-3.5 py-2.5 min-[1680px]:py-3 transition-colors flex items-start justify-between gap-3 min-[1680px]:gap-4',
                         isUnread
                           ? 'bg-[#F0F5F5] hover:bg-[#E3EDED] cursor-pointer'
                           : 'bg-white hover:bg-[#F8FAFC]',
                       )}
                     >
-                      <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                      <div className="flex items-start gap-3 min-[1680px]:gap-3.5 min-w-0 flex-1">
                         <div
                           className={cn(
-                            'w-9 h-9 rounded-[8px] flex items-center justify-center shrink-0 mt-0.5',
+                            'w-8 h-8 min-[1680px]:w-9 min-[1680px]:h-9 rounded-[8px] flex items-center justify-center shrink-0 mt-0.5',
                             isUnread
                               ? 'bg-white text-[#064343]'
                               : 'bg-[#F0F5F5] text-[#64748B]',
@@ -254,14 +255,14 @@ export function NotificationSlidePanel({
                         >
                           <NotificationTypeIcon
                             type={item.notificationType}
-                            className="w-[18px] h-[18px]"
+                            className="w-4 h-4 min-[1680px]:w-[18px] min-[1680px]:h-[18px]"
                           />
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <h3
                             className={cn(
-                              'font-heading text-[14px] leading-[20px] tracking-[-0.01em] truncate',
+                              'font-heading text-[13px] min-[1680px]:text-[14px] leading-[18px] min-[1680px]:leading-[20px] tracking-[-0.01em] truncate',
                               isUnread
                                 ? 'font-extrabold text-[#011010]'
                                 : 'font-bold text-[#0F172A]',
@@ -272,7 +273,7 @@ export function NotificationSlidePanel({
 
                           <p
                             className={cn(
-                              'font-sans text-[13px] leading-[19px] font-normal mt-0.5 break-words',
+                              'font-sans text-[12px] min-[1680px]:text-[13px] leading-[17px] min-[1680px]:leading-[19px] font-normal mt-0.5 break-words',
                               isUnread ? 'text-[#334155]' : 'text-[#64748B]',
                             )}
                           >
@@ -281,7 +282,7 @@ export function NotificationSlidePanel({
 
                           <time
                             dateTime={item.createdDate}
-                            className="block font-sans text-[12px] leading-[18px] font-normal text-[#64748B] mt-1.5 tabular-nums"
+                            className="block font-sans text-[11px] min-[1680px]:text-[12px] leading-[16px] min-[1680px]:leading-[18px] font-normal text-[#64748B] mt-1 min-[1680px]:mt-1.5 tabular-nums"
                           >
                             {formatFullNotificationTime(item.createdDate)}
                           </time>
@@ -301,9 +302,9 @@ export function NotificationSlidePanel({
                             disabled={markAsReadMutation.isPending}
                             title="Đánh dấu đã đọc"
                             aria-label="Đánh dấu đã đọc"
-                            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#064343]/10 transition-colors cursor-pointer disabled:opacity-50"
+                            className="w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#064343]/10 transition-colors cursor-pointer disabled:opacity-50"
                           >
-                            <CheckCheck className="w-[18px] h-[18px] text-[#064343] stroke-[2]" />
+                            <CheckCheck className="w-4 h-4 min-[1680px]:w-[18px] min-[1680px]:h-[18px] text-[#064343] stroke-[2]" />
                           </button>
                         )}
 
@@ -316,9 +317,9 @@ export function NotificationSlidePanel({
                           disabled={deleteMutation.isPending}
                           title="Xóa thông báo"
                           aria-label="Xóa thông báo"
-                          className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#EE464C]/10 transition-colors cursor-pointer disabled:opacity-50"
+                          className="w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#EE464C]/10 transition-colors cursor-pointer disabled:opacity-50"
                         >
-                          <TrashBinIcon className="w-[18px] h-[18px]" color="#EE464C" />
+                          <TrashBinIcon className="w-4 h-4 min-[1680px]:w-[18px] min-[1680px]:h-[18px]" color="#EE464C" />
                         </button>
                       </div>
                     </div>
@@ -331,7 +332,7 @@ export function NotificationSlidePanel({
 
         {/* Phân trang chuẩn hệ thống bản gọn cho SlidePanel */}
         {totalCount > 0 && (
-          <div className="px-6 bg-white shrink-0">
+          <div className="px-4 sm:px-5 min-[1680px]:px-6 bg-white shrink-0">
             <div className="py-1 border-t border-[#E2E8F0]/70">
               <ViolationPagination
                 pageIndex={pageIndex}

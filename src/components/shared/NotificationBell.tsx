@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import * as signalR from '@microsoft/signalr';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
-import { Bell } from 'lucide-react';
+import { PopNotificationBellIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import notificationService from '@/lib/api/modules/notificationService';
 import { getNotificationHubUrl } from '@/lib/payments';
@@ -38,23 +38,27 @@ function invalidateDomainQueriesByType(
       void queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-finance-expenses'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });
       break;
     case 'PAYROLL':
       void queryClient.invalidateQueries({ queryKey: ['admin-violations'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-payroll-periods'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-payroll-bonuses'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });
       break;
     case 'DOCUMENT':
       void queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-freeze-tickets'] });
       void queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-cancellation-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });
       break;
     case 'SYSTEM':
     default:
       void queryClient.invalidateQueries({ queryKey: ['admin-members'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-employees'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });
       break;
   }
 }
@@ -142,13 +146,24 @@ export function NotificationBell({ className }: { className?: string } = {}) {
       invalidateDomainQueriesByType(queryClient, payload.notificationType);
     };
 
+    const handleAnalyticsUpdated = () => {
+      if (isDisposed) return;
+      void queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-finance-expenses'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] });
+    };
+
     connection.on('ReceiveNotification', handleReceiveNotification);
+    connection.on('AnalyticsUpdated', handleAnalyticsUpdated);
 
     startPromise = connection.start().catch(() => {});
 
     return () => {
       isDisposed = true;
       connection.off('ReceiveNotification', handleReceiveNotification);
+      connection.off('AnalyticsUpdated', handleAnalyticsUpdated);
 
       const safeStop = async () => {
         try {
@@ -181,9 +196,9 @@ export function NotificationBell({ className }: { className?: string } = {}) {
         )}
         aria-label="Mở danh sách thông báo"
       >
-        <Bell className="w-5 h-5 stroke-[1.6]" />
+        <PopNotificationBellIcon size={20} className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EE464C] text-white text-[10px] font-bold flex items-center justify-center border border-white/90 shadow-xs tabular-nums">
+          <span className="absolute top-0.5 right-0.5 min-w-[17px] h-[17px] min-[1680px]:min-w-[18px] min-[1680px]:h-[18px] px-1 rounded-full bg-[#EE464C] text-white text-[10px] leading-none font-bold inline-flex items-center justify-center text-center border border-white/90 shadow-xs tabular-nums">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}

@@ -55,9 +55,8 @@ export function PeriodListView({
       key: 'totalSalary',
       header: 'Tổng lương',
       width: 'w-[16%]',
-      className: 'whitespace-nowrap',
       render: (item: PayrollPeriodSummaryDto) => (
-        <span className="font-semibold text-[#064343] text-[14px]">
+        <span className="font-semibold text-[#064343] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full">
           {item.totalSalary && item.totalSalary > 0 ? formatVND(item.totalSalary) : '—'}
         </span>
       ),
@@ -70,7 +69,7 @@ export function PeriodListView({
       render: (item: PayrollPeriodSummaryDto) => {
         const bonus = ((item.totalPtAmount || 0) + (item.totalCommissionAmount || 0)) || item.totalBonus || 0;
         return (
-          <span className="text-[14px] font-normal text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
             {bonus > 0 ? formatVND(bonus) : '—'}
           </span>
         );
@@ -84,7 +83,7 @@ export function PeriodListView({
       render: (item: PayrollPeriodSummaryDto) => {
         const penalty = item.totalPenaltyAmount ?? item.totalPenalty ?? 0;
         return (
-          <span className={`text-[14px] ${penalty > 0 ? 'text-[#EE0033] font-medium' : 'text-[#64748B]'}`}>
+          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${penalty > 0 ? 'text-[#EE0033] font-medium' : 'text-[#64748B]'}`}>
             {penalty > 0 ? `-${formatVND(penalty)}` : '—'}
           </span>
         );
@@ -96,7 +95,7 @@ export function PeriodListView({
       width: 'w-[11%]',
       className: 'whitespace-nowrap',
       render: (item: PayrollPeriodSummaryDto) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {item.totalEmployees && item.totalEmployees > 0 ? `${item.totalEmployees} nhân viên` : '—'}
         </span>
       ),
@@ -110,7 +109,7 @@ export function PeriodListView({
         const rawDate = item.createdAt || item.calculatedAt;
         const formatted = rawDate ? formatDate(rawDate) : '';
         return (
-          <span className="text-[14px] font-normal text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
             {formatted || '—'}
           </span>
         );
@@ -160,7 +159,7 @@ export function PeriodListView({
         isLoading={isLoading}
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
       />
     </div>
   );

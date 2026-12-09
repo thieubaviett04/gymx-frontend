@@ -352,16 +352,16 @@ export function EmployeeFaceEnrollmentModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-[580px] bg-white rounded-[14px] shadow-[0px_10px_40px_rgba(0,0,0,0.2)] border border-[#E2E8F0] overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9] shrink-0">
+        <div className="flex items-center justify-between px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-4 border-b border-[#F1F5F9] shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-[#064343]/10 text-[#064343] flex items-center justify-center">
-              <Scan className="w-5 h-5 stroke-[2.2]" />
+            <div className="w-8 h-8 min-[1680px]:w-9 min-[1680px]:h-9 rounded-full bg-[#064343]/10 text-[#064343] flex items-center justify-center">
+              <Scan className="w-4.5 h-4.5 min-[1680px]:w-5 min-[1680px]:h-5 stroke-[2.2]" />
             </div>
             <div>
-              <h3 className="text-[17px] font-bold text-[#0A0A0A] leading-tight">
+              <h3 className="text-[15.5px] min-[1680px]:text-[17px] font-bold text-[#0A0A0A] leading-tight">
                 Thêm dữ liệu khuôn mặt
               </h3>
-              <p className="text-[12px] text-[#64748B] mt-0.5">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-0.5">
                 Thiết lập nhận diện sinh trắc học Face++ cho hệ thống GymX
               </p>
             </div>
@@ -376,21 +376,21 @@ export function EmployeeFaceEnrollmentModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-5 min-[1680px]:p-6 space-y-4 min-[1680px]:space-y-5">
           {step === 'CODE_INPUT' && (
-            <form onSubmit={handleValidateUserCode} className="space-y-5">
-              <div className="p-4 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
-                <span className="text-[12px] font-semibold text-[#064343] uppercase tracking-wider">
+            <form onSubmit={handleValidateUserCode} className="space-y-4 min-[1680px]:space-y-5">
+              <div className="p-3.5 min-[1680px]:p-4 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5 min-[1680px]:space-y-2">
+                <span className="text-[11.5px] min-[1680px]:text-[12px] font-semibold text-[#064343] uppercase tracking-wider">
                   Bước 1: Định danh người dùng
                 </span>
-                <p className="text-[13px] text-[#64748B] leading-relaxed">
+                <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] leading-relaxed">
                   Nhập mã nhân viên hoặc mã hội viên để kiểm tra tính hợp lệ và trạng thái dữ liệu
                   khuôn mặt trên hệ thống.
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-[13px] font-medium text-[#202939] block">
+              <div className="space-y-1.5 min-[1680px]:space-y-2">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">
                   Mã người dùng <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -404,7 +404,7 @@ export function EmployeeFaceEnrollmentModal({
                     placeholder="VD: NV0028, NV0001..."
                     autoFocus
                     className={cn(
-                      'w-full h-[46px] px-3.5 rounded-[8px] bg-white border text-[14px] text-[#0A0A0A] font-medium tracking-wide uppercase transition-all outline-none',
+                      'w-full h-[40px] min-[1680px]:h-[46px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white border text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] font-medium tracking-wide uppercase transition-all outline-none',
                       codeError
                         ? 'border-red-400 bg-red-50/20 focus:border-red-500 focus:ring-1 focus:ring-red-500'
                         : 'border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
@@ -421,25 +421,25 @@ export function EmployeeFaceEnrollmentModal({
                   )}
                 </div>
                 {codeError && (
-                  <div className="flex items-center gap-1.5 text-red-600 text-[13px] font-medium mt-1">
+                  <div className="flex items-center gap-1.5 text-red-600 text-[12px] min-[1680px]:text-[13px] font-medium mt-1">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{codeError}</span>
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-end gap-2.5 min-[1680px]:gap-3 pt-3 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[14px] rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[14px] rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Hủy (A-1)
                 </button>
                 <button
                   type="submit"
                   disabled={isValidatingCode || !userCode.trim()}
-                  className="h-[40px] min-w-[110px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-[36px] min-[1680px]:h-[40px] min-w-[100px] min-[1680px]:min-w-[110px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[14px] font-medium rounded-[8px] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isValidatingCode ? (
                     <>
@@ -512,7 +512,7 @@ export function EmployeeFaceEnrollmentModal({
                 không?
               </p>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-end gap-2.5 min-[1680px]:gap-3 pt-3 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={() => {
@@ -522,14 +522,14 @@ export function EmployeeFaceEnrollmentModal({
                       setStep('CODE_INPUT');
                     }
                   }}
-                  className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[14px] rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[14px] rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Hủy (Quay lại)
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep('CAPTURE')}
-                  className="h-[40px] min-w-[130px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="h-[36px] min-[1680px]:h-[40px] min-w-[120px] min-[1680px]:min-w-[130px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[14px] font-medium rounded-[8px] transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Tiếp tục thêm</span>
@@ -671,7 +671,7 @@ export function EmployeeFaceEnrollmentModal({
                       type="button"
                       onClick={handleCaptureSnapshot}
                       disabled={cameraLoading || !!cameraError}
-                      className="h-[44px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] shadow-sm transition-all cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="h-[38px] min-[1680px]:h-[44px] px-4 min-[1680px]:px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-medium rounded-[8px] shadow-sm transition-all cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Camera className="w-4 h-4" />
                       <span>{autoCaptureEnabled ? `Chụp ngay (${scanProgress}%)` : 'Chụp ảnh ngay'}</span>
@@ -687,10 +687,10 @@ export function EmployeeFaceEnrollmentModal({
                     <div className="w-12 h-12 rounded-full bg-white border border-[#E2E8F0] shadow-xs flex items-center justify-center text-[#64748B] group-hover:text-[#064343] transition-colors mb-3">
                       <Upload className="w-6 h-6" />
                     </div>
-                    <p className="text-[14px] font-medium text-[#0A0A0A]">
+                    <p className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#0A0A0A]">
                       Nhấp để chọn ảnh khuôn mặt
                     </p>
-                    <p className="text-[12px] text-[#64748B] mt-1 max-w-[280px]">
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1 max-w-[280px]">
                       Hỗ trợ định dạng JPG, PNG, WEBP. Dung lượng tối đa 5MB. Ảnh rõ nét, chụp thẳng,
                       đủ ánh sáng.
                     </p>
@@ -706,7 +706,7 @@ export function EmployeeFaceEnrollmentModal({
               )}
 
               {enrollmentError && (
-                <div className="p-3.5 rounded-[8px] bg-red-50 border border-red-200 flex items-start gap-2.5 text-[13px] text-red-700">
+                <div className="p-3 min-[1680px]:p-3.5 rounded-[8px] bg-red-50 border border-red-200 flex items-start gap-2.5 text-[12.5px] min-[1680px]:text-[13px] text-red-700">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
                   <div className="flex-1">
                     <p className="font-semibold text-red-900">Không thể xử lý khuôn mặt</p>
@@ -715,11 +715,11 @@ export function EmployeeFaceEnrollmentModal({
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-end gap-2.5 min-[1680px]:gap-3 pt-3 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[14px] rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[14px] rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Hủy (A-1)
                 </button>
@@ -779,12 +779,12 @@ export function EmployeeFaceEnrollmentModal({
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-end gap-2.5 min-[1680px]:gap-3 pt-3 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={handleRetake}
                   disabled={isSubmitting}
-                  className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[14px] rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[14px] rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   Chụp lại
                 </button>
@@ -792,7 +792,7 @@ export function EmployeeFaceEnrollmentModal({
                   type="button"
                   onClick={handleCompleteSubmit}
                   disabled={isSubmitting}
-                  className="h-[40px] min-w-[130px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shadow-xs"
+                  className="h-[36px] min-[1680px]:h-[40px] min-w-[120px] min-[1680px]:min-w-[130px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[14px] font-medium rounded-[8px] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shadow-xs"
                 >
                   {isSubmitting ? (
                     <>

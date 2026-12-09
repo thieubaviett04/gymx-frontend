@@ -2,8 +2,16 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Plus, Receipt, Wallet } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { formatVND } from '@/lib/utils/formatters';
+import {
+  getTopTabButtonClass,
+  TOP_BAR_CONTAINER_CLASS,
+  TOP_BAR_PRIMARY_ACTION_CLASS,
+  TOP_BAR_SECONDARY_ACTION_CLASS,
+  TopTabStats,
+  useSyncTabBreadcrumb,
+} from '@/components/admin/member-packages/MemberPackageTopTabs';
 
 export type FinanceTabType = 'receipts' | 'expenses';
 
@@ -28,78 +36,63 @@ export function FinanceTopBar({
 }: FinanceTopBarProps) {
   const formattedCount = totalCount < 10 ? `0${totalCount}` : String(totalCount);
 
+  useSyncTabBreadcrumb(activeTab === 'receipts' ? 'Phiếu thu' : 'Phiếu chi');
+
   return (
-    <div className="w-full bg-white rounded-[12px] border border-[#EAEDF2] p-[16px_20px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+    <div className={TOP_BAR_CONTAINER_CLASS}>
       <div className="flex items-center gap-2 shrink-0 flex-wrap">
         <button
           type="button"
           onClick={() => onTabChange('receipts')}
-          className={`h-[48px] px-4 sm:px-5 rounded-[8px] text-[13px] font-medium leading-[20px] transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${
-            activeTab === 'receipts'
-              ? 'bg-[#064343] text-white shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] font-semibold'
-              : 'bg-[#F8FAFC] text-[#202939] border border-[#E2E8F0] hover:bg-slate-100'
-          }`}
+          aria-pressed={activeTab === 'receipts'}
+          className={getTopTabButtonClass(activeTab === 'receipts')}
         >
-          <Receipt className="w-4 h-4" />
-          <span>Dữ liệu phiếu thu</span>
+          <span>Phiếu thu</span>
         </button>
 
         <button
           type="button"
           onClick={() => onTabChange('expenses')}
-          className={`h-[48px] px-4 sm:px-5 rounded-[8px] text-[13px] font-medium leading-[20px] transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${
-            activeTab === 'expenses'
-              ? 'bg-[#064343] text-white shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] font-semibold'
-              : 'bg-[#F8FAFC] text-[#202939] border border-[#E2E8F0] hover:bg-slate-100'
-          }`}
+          aria-pressed={activeTab === 'expenses'}
+          className={getTopTabButtonClass(activeTab === 'expenses')}
         >
-          <Wallet className="w-4 h-4" />
-          <span>Dữ liệu phiếu chi</span>
+          <span>Phiếu chi</span>
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-5">
-        <div className="flex items-center gap-4 sm:gap-5 flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <span className="text-[14px] sm:text-[15px] font-medium text-[#64748B] leading-none">
-              {activeTab === 'receipts' ? 'Tổng thu' : 'Tổng chi'}
-            </span>
-            <span className="text-[16px] sm:text-[17px] font-bold leading-none tracking-tight text-[#064343]">
-              {formatVND(totalAmount)}
-            </span>
-          </div>
+      <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 min-[1680px]:gap-4">
+        <TopTabStats
+          stats={[
+            {
+              label: activeTab === 'receipts' ? 'Tổng thu' : 'Tổng chi',
+              value: formatVND(totalAmount),
+              tone: 'primary',
+            },
+            {
+              label: 'Đã ghi nhận',
+              value: formattedCount,
+              tone: 'default',
+            },
+          ]}
+        />
 
-          <div className="w-[1px] h-5 bg-[#E2E8F0] shrink-0" />
+        <div className="hidden sm:block w-[1px] h-4 min-[1680px]:h-5 bg-[#CBD5E1]/70 shrink-0" />
 
-          <div className="flex items-center gap-2.5">
-            <span className="text-[14px] sm:text-[15px] font-medium text-[#64748B] leading-none">
-              Đã ghi nhận
-            </span>
-            <span className="text-[15px] sm:text-[16px] font-semibold text-[#202939] leading-none">
-              {formattedCount}
-            </span>
-          </div>
-        </div>
-
-        <div className="hidden sm:block w-[1px] h-5 bg-[#E2E8F0] shrink-0" />
-
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           {onExportExcel && (
             <button
               type="button"
               onClick={onExportExcel}
-              className="h-[48px] px-4 rounded-[8px] bg-white border border-[#E2E8F0] shadow-[0px_3px_26px_0px_rgba(175,190,211,0.15)] hover:bg-slate-50 transition-colors flex items-center gap-2 cursor-pointer select-none shrink-0"
+              className={TOP_BAR_SECONDARY_ACTION_CLASS}
             >
               <Image
                 src="/icons/excel-icon.svg"
                 alt="Excel"
                 width={24}
                 height={24}
-                className="w-6 h-6 shrink-0"
+                className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 shrink-0"
               />
-              <span className="text-[#2F3D50] text-[15px] font-normal leading-[24px]">
-                Xuất excel
-              </span>
+              <span>Xuất excel</span>
             </button>
           )}
 
@@ -107,7 +100,7 @@ export function FinanceTopBar({
             <button
               type="button"
               onClick={onOpenCreateReceipt}
-              className="h-[48px] px-5 rounded-[8px] bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal leading-[20px] tracking-[0.01em] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] flex items-center gap-2 transition-colors cursor-pointer select-none"
+              className={TOP_BAR_PRIMARY_ACTION_CLASS}
             >
               <Plus className="w-4 h-4 text-white" />
               <span>Lập phiếu thu</span>
@@ -118,7 +111,7 @@ export function FinanceTopBar({
             <button
               type="button"
               onClick={onOpenCreateExpense}
-              className="h-[48px] px-5 rounded-[8px] bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-normal leading-[20px] tracking-[0.01em] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] flex items-center gap-2 transition-colors cursor-pointer select-none"
+              className={TOP_BAR_PRIMARY_ACTION_CLASS}
             >
               <Plus className="w-4 h-4 text-white" />
               <span>Lập phiếu chi</span>

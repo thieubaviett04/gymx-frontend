@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2, AlertCircle, Calendar, ShieldAlert } from 'lucide-react';
 import {
+  NumberStepper,
   Select,
   SelectContent,
   SelectItem,
@@ -191,11 +192,11 @@ export function SalaryFormulaFormDialog({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[620px] min-[1680px]:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5 min-w-0">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-4 sm:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               {isEdit ? 'Chỉnh sửa công thức tính lương' : 'Thêm mới công thức tính lương'}
             </h2>
           </div>
@@ -212,23 +213,23 @@ export function SalaryFormulaFormDialog({
         </div>
 
         {lockedInUse && (
-          <div className="mx-6 mt-4 p-3.5 bg-amber-50 border border-amber-200 rounded-[8px] flex items-start gap-2.5">
+          <div className="mx-4 sm:mx-6 mt-3 min-[1680px]:mt-4 p-3 min-[1680px]:p-3.5 bg-amber-50 border border-amber-200 rounded-[8px] flex items-start gap-2.5">
             <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <div className="text-[13px] text-amber-800 leading-snug">
+            <div className="text-[12px] min-[1680px]:text-[13px] text-amber-800 leading-snug">
               <strong className="font-semibold">Công thức đang được áp dụng:</strong> Công thức này đã được sử dụng trong kỳ tính lương đã chốt. Để đảm bảo tính toàn vẹn dữ liệu kế toán, nội dung công thức đã bị khóa chỉnh sửa.
             </div>
           </div>
         )}
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden">
-          <div className="p-6 overflow-y-auto space-y-7 flex-1">
-            <div className="space-y-4">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2">
+          <div className="p-4 sm:p-5 min-[1680px]:p-6 overflow-y-auto space-y-5 min-[1680px]:space-y-7 flex-1">
+            <div className="space-y-3 min-[1680px]:space-y-4">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2">
                 1. Thông tin chung
               </h3>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                   Tên công thức tính lương <span className="text-[#EE464C]">*</span>
                 </label>
                 <input
@@ -242,7 +243,7 @@ export function SalaryFormulaFormDialog({
                   }}
                   placeholder="Nhập"
                   className={cn(
-                    'w-full h-[42px] px-3.5 rounded-[8px] border text-[14px] text-[#202939] placeholder-[#9EA5C0] outline-none transition-colors',
+                    'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder-[#9EA5C0] outline-none transition-colors',
                     isReadOnly && 'bg-slate-100 cursor-not-allowed text-[#64748B]',
                     errors.name
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
@@ -250,15 +251,15 @@ export function SalaryFormulaFormDialog({
                   )}
                 />
                 {errors.name && (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
                     {errors.name}
                   </p>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-[1680px]:gap-4">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Đối tượng áp dụng <span className="text-[#EE464C]">*</span>
                   </label>
                   <Select
@@ -268,33 +269,33 @@ export function SalaryFormulaFormDialog({
                   >
                     <SelectTrigger
                       className={cn(
-                        'w-full h-[42px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[14px] text-[#202939] focus:border-[#064343]',
+                        'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:border-[#064343]',
                         isReadOnly && 'bg-slate-100 cursor-not-allowed'
                       )}
                     >
                       <SelectValue placeholder="Chọn" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg">
-                      <SelectItem value="ALL" className="text-[14px] py-2 cursor-pointer">
+                      <SelectItem value="ALL" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
                         {TARGET_ROLE_LABELS.ALL}
                       </SelectItem>
-                      <SelectItem value="TRAINER" className="text-[14px] py-2 cursor-pointer">
+                      <SelectItem value="TRAINER" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
                         {TARGET_ROLE_LABELS.TRAINER}
                       </SelectItem>
-                      <SelectItem value="RECEPTIONIST" className="text-[14px] py-2 cursor-pointer">
+                      <SelectItem value="RECEPTIONIST" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
                         {TARGET_ROLE_LABELS.RECEPTIONIST}
                       </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Ngày hiệu lực <span className="text-[#EE464C]">*</span>
                   </label>
                   <div
                     className={cn(
-                      'h-[42px] px-3.5 rounded-[8px] border transition-colors flex items-center justify-between',
+                      'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border transition-colors flex items-center justify-between',
                       isReadOnly && 'bg-slate-100 cursor-not-allowed',
                       errors.effectiveDate
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
@@ -310,20 +311,20 @@ export function SalaryFormulaFormDialog({
                         clearError('effectiveDate');
                         setFormData((prev) => ({ ...prev, effectiveDate: e.target.value }));
                       }}
-                      className="w-full bg-transparent text-[14px] text-[#202939] outline-none cursor-pointer disabled:cursor-not-allowed"
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none cursor-pointer disabled:cursor-not-allowed"
                     />
                     <Calendar className="w-4 h-4 text-[#64748B] pointer-events-none shrink-0" />
                   </div>
                   {errors.effectiveDate && (
-                    <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1">
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
                       {errors.effectiveDate}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#202939]">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Mô tả / Ghi chú chính sách
                 </label>
                 <textarea
@@ -335,21 +336,21 @@ export function SalaryFormulaFormDialog({
                   rows={2}
                   placeholder="Nhập"
                   className={cn(
-                    'w-full p-3 rounded-[8px] border border-[#E2E8F0] text-[14px] text-[#202939] placeholder-[#9EA5C0] outline-none transition-colors focus:border-[#064343] resize-none',
+                    'w-full p-2.5 min-[1680px]:p-3 rounded-[8px] border border-[#E2E8F0] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder-[#9EA5C0] outline-none transition-colors focus:border-[#064343] resize-none',
                     isReadOnly && 'bg-slate-100 cursor-not-allowed text-[#64748B]'
                   )}
                 />
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2">
+            <div className="space-y-3 min-[1680px]:space-y-4">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2">
                 2. Lương cơ bản & Ngày công
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 min-[1680px]:gap-4">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Hình thức tính lương <span className="text-[#EE464C]">*</span>
                   </label>
                   <Select
@@ -359,33 +360,33 @@ export function SalaryFormulaFormDialog({
                   >
                     <SelectTrigger
                       className={cn(
-                        'w-full h-[42px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[14px] text-[#202939] focus:border-[#064343]',
+                        'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:border-[#064343]',
                         isReadOnly && 'bg-slate-100 cursor-not-allowed'
                       )}
                     >
                       <SelectValue placeholder="Chọn" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg">
-                      <SelectItem value="MONTHLY" className="text-[14px] py-2 cursor-pointer">
+                      <SelectItem value="MONTHLY" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
                         {BASE_RATE_TYPE_LABELS.MONTHLY}
                       </SelectItem>
-                      <SelectItem value="PER_SHIFT" className="text-[14px] py-2 cursor-pointer">
+                      <SelectItem value="PER_SHIFT" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
                         {BASE_RATE_TYPE_LABELS.PER_SHIFT}
                       </SelectItem>
-                      <SelectItem value="HOURLY" className="text-[14px] py-2 cursor-pointer">
+                      <SelectItem value="HOURLY" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
                         {BASE_RATE_TYPE_LABELS.HOURLY}
                       </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
-                <div className="space-y-1.5 sm:col-span-2">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                <div className="space-y-1 min-[1680px]:space-y-1.5 sm:col-span-2">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Mức lương cứng (VNĐ) <span className="text-[#EE464C]">*</span>
                   </label>
                   <div
                     className={cn(
-                      'h-[42px] px-3.5 rounded-[8px] border transition-colors flex items-center justify-between',
+                      'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border transition-colors flex items-center justify-between',
                       isReadOnly && 'bg-slate-100 cursor-not-allowed',
                       errors.baseRate
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
@@ -406,73 +407,78 @@ export function SalaryFormulaFormDialog({
                           baseRate: Number(e.target.value) || 0,
                         }));
                       }}
-                      className="w-full bg-transparent text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed font-medium"
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed font-medium"
                     />
                     <div className="flex items-center gap-2 pl-2 select-none shrink-0">
                       <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                      <span className="text-[13px] font-semibold text-[#064343]">
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                         VND
                       </span>
                     </div>
                   </div>
                   {errors.baseRate && (
-                    <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1">
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
                       {errors.baseRate}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                   Ngày công chuẩn trong tháng (ngày) <span className="text-[#EE464C]">*</span>
                 </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={31}
-                  value={formData.standardWorkDays}
-                  disabled={isReadOnly}
-                  onFocus={() => clearError('standardWorkDays')}
-                  onChange={(e) => {
-                    clearError('standardWorkDays');
-                    setFormData((prev) => ({
-                      ...prev,
-                      standardWorkDays: Number(e.target.value) || 0,
-                    }));
-                  }}
+                <div
                   className={cn(
-                    'w-full h-[42px] px-3.5 rounded-[8px] border text-[14px] text-[#202939] outline-none transition-colors',
-                    isReadOnly && 'bg-slate-100 cursor-not-allowed text-[#64748B]',
+                    'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border flex items-center justify-between transition-colors',
+                    isReadOnly && 'bg-slate-100 cursor-not-allowed',
                     errors.standardWorkDays
-                      ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
-                      : 'border-[#E2E8F0] bg-white focus:border-[#064343]'
+                      ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                      : 'border-[#E2E8F0] bg-white focus-within:border-[#064343]'
                   )}
-                />
-                <p className="text-[12px] text-[#64748B] mt-1">
+                >
+                  <input
+                    type="number"
+                    min={1}
+                    max={31}
+                    value={formData.standardWorkDays}
+                    disabled={isReadOnly}
+                    onFocus={() => clearError('standardWorkDays')}
+                    onChange={(e) => {
+                      clearError('standardWorkDays');
+                      setFormData((prev) => ({
+                        ...prev,
+                        standardWorkDays: Number(e.target.value) || 0,
+                      }));
+                    }}
+                    className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed disabled:text-[#64748B]"
+                  />
+                  <NumberStepper disabled={isReadOnly} className="ml-1.5" />
+                </div>
+                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1">
                   Mặc định là 26 ngày công chuẩn/tháng để tính tỷ lệ ngày công thực tế.
                 </p>
                 {errors.standardWorkDays && (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
                     {errors.standardWorkDays}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2">
+            <div className="space-y-3 min-[1680px]:space-y-4">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2">
                 3. Thù lao dạy PT & Hoa hồng
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-[1680px]:gap-4">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Thù lao mỗi buổi dạy PT (VNĐ)
                   </label>
                   <div
                     className={cn(
-                      'h-[42px] px-3.5 rounded-[8px] border transition-colors flex items-center justify-between',
+                      'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border transition-colors flex items-center justify-between',
                       (isReadOnly || isTrainerDisabled) && 'bg-slate-100 cursor-not-allowed',
                       errors.pricePerPtSession
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
@@ -493,34 +499,34 @@ export function SalaryFormulaFormDialog({
                           pricePerPtSession: Number(e.target.value) || 0,
                         }));
                       }}
-                      className="w-full bg-transparent text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed font-medium"
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed font-medium"
                     />
                     <div className="flex items-center gap-2 pl-2 select-none shrink-0">
                       <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                      <span className="text-[13px] font-semibold text-[#064343]">
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                         VND
                       </span>
                     </div>
                   </div>
                   {isTrainerDisabled && (
-                    <p className="text-[12px] text-[#64748B] mt-1">
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1">
                       Không áp dụng cho vị trí Lễ tân.
                     </p>
                   )}
                   {errors.pricePerPtSession && (
-                    <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1">
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
                       {errors.pricePerPtSession}
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     % Hoa hồng bán gói tập
                   </label>
                   <div
                     className={cn(
-                      'h-[42px] px-3.5 rounded-[8px] border transition-colors flex items-center justify-between',
+                      'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border transition-colors flex items-center justify-between',
                       isReadOnly && 'bg-slate-100 cursor-not-allowed',
                       errors.salesCommissionPercent
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
@@ -542,17 +548,18 @@ export function SalaryFormulaFormDialog({
                           salesCommissionPercent: Number(e.target.value) || 0,
                         }));
                       }}
-                      className="w-full bg-transparent text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed font-medium"
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed font-medium"
                     />
-                    <span className="text-[13px] font-medium text-[#064343] shrink-0 ml-2">
+                    <NumberStepper disabled={isReadOnly} className="ml-1.5" />
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343] shrink-0 ml-2">
                       %
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#64748B] mt-1">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1">
                     Tỷ lệ trích thưởng trực tiếp từ giá trị hợp đồng gói tập nhân viên bán được.
                   </p>
                   {errors.salesCommissionPercent && (
-                    <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1">
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
                       {errors.salesCommissionPercent}
                     </p>
                   )}
@@ -561,12 +568,12 @@ export function SalaryFormulaFormDialog({
             </div>
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0">
+          <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
             >
               <span>{lockedInUse ? 'Đóng' : 'Hủy'}</span>
             </button>
@@ -575,7 +582,7 @@ export function SalaryFormulaFormDialog({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-[40px] px-5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>

@@ -18,6 +18,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { paymentService } from '@/lib/api';
+import { NumberStepper } from '@/components/ui';
 import { GatewayPaymentPanel } from '@/components/shared';
 import { VietQRIcon } from '@/components/ui';
 import { formatPaymentMethodLabel, showFlashToast } from '@/lib/payments';
@@ -369,17 +370,17 @@ export function RenewPackageModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-[12px] shadow-2xl w-full max-w-[760px] max-h-[92vh] flex flex-col overflow-hidden border border-[#E2E8F0]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-slate-50/70">
+      <div className="bg-white rounded-[12px] shadow-2xl w-full max-w-[680px] min-[1680px]:max-w-[760px] max-h-[92vh] flex flex-col overflow-hidden border border-[#E2E8F0]">
+        <div className="flex items-center justify-between px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-4 border-b border-[#E2E8F0] bg-slate-50/70">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[10px] bg-[#064343] text-white flex items-center justify-center shadow-xs">
-              <RefreshCw className="w-5 h-5 text-emerald-300" />
+            <div className="w-9 h-9 min-[1680px]:w-10 min-[1680px]:h-10 rounded-[10px] bg-[#064343] text-white flex items-center justify-center shadow-xs">
+              <RefreshCw className="w-4.5 h-4.5 min-[1680px]:w-5 min-[1680px]:h-5 text-emerald-300" />
             </div>
             <div>
-              <h3 className="text-[17px] font-bold text-[#011010] leading-snug">
+              <h3 className="text-[15.5px] min-[1680px]:text-[17px] font-bold text-[#011010] leading-snug">
                 Gia hạn gói tập
               </h3>
-              <p className="text-[12px] text-[#64748B]">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B]">
                 Gói: <span className="font-semibold text-[#064343]">{pkg.packageName}</span>
                 <span className="ml-1 text-slate-500 font-mono">({pkg.packageCode})</span>
               </p>
@@ -429,7 +430,7 @@ export function RenewPackageModal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 min-[1680px]:p-6 space-y-4 min-[1680px]:space-y-5">
           {errorMessage && (
             <div className="p-3.5 bg-red-50 border border-red-200 rounded-[10px] flex items-start gap-3 text-red-700 animate-in fade-in duration-150">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
@@ -497,44 +498,50 @@ export function RenewPackageModal({
 
                 <div className="flex items-center gap-3 pt-1">
                   <span className="text-[12px] text-slate-500 shrink-0">Hoặc nhập số ngày:</span>
-                  <input
-                    type="number"
-                    min={1}
-                    value={extensionDays}
-                    onChange={(e) => setExtensionDays(Math.max(1, parseInt(e.target.value) || 0))}
-                    className="w-[120px] h-[38px] px-3 text-[13px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
-                  />
+                  <div className="w-[110px] min-[1680px]:w-[120px] h-[36px] min-[1680px]:h-[38px] px-2.5 bg-white rounded-[8px] border border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center gap-1">
+                    <input
+                      type="number"
+                      min={1}
+                      value={extensionDays}
+                      onChange={(e) => setExtensionDays(Math.max(1, parseInt(e.target.value) || 0))}
+                      className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13px] font-bold text-slate-900 outline-none"
+                    />
+                    <NumberStepper />
+                  </div>
                   <span className="text-[12px] text-slate-500">ngày</span>
                 </div>
               </div>
 
               {pkg.totalSessions !== null && pkg.totalSessions !== undefined && (
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-semibold text-[#202939]">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#202939]">
                     Thêm buổi tập (nếu có)
                   </label>
-                  <input
-                    type="number"
-                    min={0}
-                    placeholder="0"
-                    value={additionalSessions}
-                    onChange={(e) =>
-                      setAdditionalSessions(e.target.value === '' ? '' : parseInt(e.target.value) || 0)
-                    }
-                    className="w-full h-[40px] px-3 text-[13px] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
-                  />
+                  <div className="w-full h-[38px] min-[1680px]:h-[40px] px-3 bg-white rounded-[8px] border border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="0"
+                      value={additionalSessions}
+                      onChange={(e) =>
+                        setAdditionalSessions(e.target.value === '' ? '' : parseInt(e.target.value) || 0)
+                      }
+                      className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13px] outline-none"
+                    />
+                    <NumberStepper />
+                  </div>
                   <p className="text-[11px] text-slate-500">
                     Hiện tại: {pkg.usedSessions ?? 0} / {pkg.totalSessions} buổi đã sử dụng
                   </p>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-[10px] bg-emerald-50/60 border border-emerald-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-[1680px]:gap-4 p-3.5 min-[1680px]:p-4 rounded-[10px] bg-emerald-50/60 border border-emerald-200">
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                     Ngày bắt đầu gia hạn
                   </span>
-                  <p className="text-[15px] font-bold text-slate-900 flex items-center gap-1.5">
+                  <p className="text-[14px] min-[1680px]:text-[15px] font-bold text-slate-900 flex items-center gap-1.5">
                     <Calendar className="w-4 h-4 text-emerald-700" />
                     <span>{formatDate(smartDates.newStartStr)}</span>
                   </p>
@@ -547,7 +554,7 @@ export function RenewPackageModal({
                   <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                     Ngày hết hạn mới sau gia hạn
                   </span>
-                  <p className="text-[15px] font-extrabold text-[#064343] flex items-center gap-1.5">
+                  <p className="text-[14px] min-[1680px]:text-[15px] font-extrabold text-[#064343] flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-[#064343]" />
                     <span>{formatDate(smartDates.newEndStr)}</span>
                   </p>
@@ -555,8 +562,8 @@ export function RenewPackageModal({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-semibold text-[#202939]">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#202939]">
                   Số tiền thu gia hạn <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -565,9 +572,9 @@ export function RenewPackageModal({
                     min={0}
                     value={price || ''}
                     onChange={(e) => setPrice(Math.max(0, parseFloat(e.target.value) || 0))}
-                    className="w-full h-[44px] px-3.5 pr-8 text-[16px] font-extrabold text-[#064343] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
+                    className="w-full h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 pr-8 text-[14.5px] min-[1680px]:text-[16px] font-extrabold text-[#064343] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[14px] font-bold text-slate-400">
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] min-[1680px]:text-[14px] font-bold text-slate-400">
                     ₫
                   </span>
                 </div>
@@ -646,10 +653,10 @@ export function RenewPackageModal({
                   )}
 
                   {paymentMethod === 'CASH' && (
-                <div className="p-4 rounded-[12px] bg-slate-50 border border-slate-200 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-[13px] font-semibold text-[#202939]">
+                <div className="p-3.5 min-[1680px]:p-4 rounded-[12px] bg-slate-50 border border-slate-200 space-y-3.5 min-[1680px]:space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 min-[1680px]:gap-4">
+                    <div className="space-y-1 min-[1680px]:space-y-1.5">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#202939]">
                         Số tiền khách đưa <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
@@ -661,20 +668,20 @@ export function RenewPackageModal({
                           onChange={(e) =>
                             handleCashGivenChange(e.target.value === '' ? '' : Number(e.target.value))
                           }
-                          className="w-full h-[44px] px-3.5 pr-8 text-[15px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
+                          className="w-full h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 pr-8 text-[14px] min-[1680px]:text-[15px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold text-slate-400">
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] min-[1680px]:text-[13px] font-bold text-slate-400">
                           ₫
                         </span>
                       </div>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <label className="text-[13px] font-semibold text-[#202939]">
+                    <div className="space-y-1 min-[1680px]:space-y-1.5">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#202939]">
                         Tiền thối lại cho khách
                       </label>
                       <div
-                        className={`h-[44px] px-3.5 rounded-[8px] border flex items-center justify-between font-bold text-[15px] ${
+                        className={`h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 rounded-[8px] border flex items-center justify-between font-bold text-[14px] min-[1680px]:text-[15px] ${
                           cashGiven === ''
                             ? 'bg-white border-slate-200 text-slate-400'
                             : changeAmount >= 0
@@ -799,13 +806,13 @@ export function RenewPackageModal({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-[#E2E8F0] bg-slate-50/70 flex items-center justify-between">
+        <div className="px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-4 border-t border-[#E2E8F0] bg-slate-50/70 flex flex-nowrap items-center justify-between gap-2.5">
           {step === 1 && (
             <>
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[40px] px-5 border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-white transition-colors"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-white transition-colors shrink-0"
               >
                 Đóng
               </button>
@@ -813,28 +820,28 @@ export function RenewPackageModal({
               <button
                 type="button"
                 onClick={handleGoToStep2}
-                className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs"
+                className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs shrink-0"
               >
                 <span>Tiếp tục thanh toán</span>
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 shrink-0" />
               </button>
             </>
           )}
 
           {step === 2 && (
             pendingPayment ? (
-              <div className="flex items-center justify-end gap-3 w-full">
+              <div className="flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full">
                 <button
                   type="button"
                   onClick={handleCloseDeferredPayment}
-                  className="h-[40px] px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Đóng chờ thanh toán
                 </button>
                 <button
                   type="button"
                   onClick={() => handleGatewayCancelled()}
-                  className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Đổi phương thức
                 </button>
@@ -845,9 +852,9 @@ export function RenewPackageModal({
                   type="button"
                   onClick={() => setStep(1)}
                   disabled={isLoading}
-                  className="h-[40px] px-5 border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4 shrink-0" />
                   <span>Quay lại</span>
                 </button>
 
@@ -855,7 +862,7 @@ export function RenewPackageModal({
                   type="button"
                   onClick={handleConfirmSubmit}
                   disabled={isLoading}
-                  className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer shrink-0"
                 >
                   {isLoading ? (
                     <>
@@ -882,18 +889,18 @@ export function RenewPackageModal({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="h-[40px] px-5 border border-slate-300 text-slate-700 text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-2 transition-colors"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 border border-slate-300 text-slate-700 text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-2 transition-colors shrink-0"
               >
-                <Printer className="w-4 h-4" />
+                <Printer className="w-4 h-4 shrink-0" />
                 <span>In hóa đơn / biên nhận</span>
               </button>
 
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[40px] px-7 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs"
+                className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-7 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs shrink-0"
               >
-                <Check className="w-4 h-4 stroke-[3]" />
+                <Check className="w-4 h-4 stroke-[3] shrink-0" />
                 <span>Hoàn tất</span>
               </button>
             </>

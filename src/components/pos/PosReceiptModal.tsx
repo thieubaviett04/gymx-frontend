@@ -109,23 +109,20 @@ export function PosReceiptModal({
         className="bg-white rounded-[14px] shadow-[0px_20px_50px_rgba(15,23,42,0.18)] border border-[#E2E8F0] w-full max-w-[680px] max-h-[90vh] flex flex-col overflow-hidden print:shadow-none print:border-none print:max-h-none"
       >
         {/* Header */}
-        <div className="pt-5 pb-4 pr-6 pl-0 flex items-center justify-between gap-4 shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center border-l-[4px] border-[#064343] pl-5 min-w-0">
+        <div className="pt-4 pb-3 min-[1680px]:pt-5 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between gap-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
             <div className="min-w-0">
-              <h3 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-tight tracking-[-0.02em]">
+              <h3 className="text-[16.5px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight tracking-[-0.02em]">
                 Hóa đơn bán lẻ vé ngày
               </h3>
-              <p className="text-[12.5px] text-[#64748B] mt-1">
+              <p className="text-[12px] min-[1680px]:text-[12.5px] text-[#64748B] mt-1">
                 #{data.invoiceNumber} · Xuất lúc {formatDateTime(data.issuedAt)}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <Badge
-              variant={statusMeta.variant}
-              className="text-[12.5px] font-normal leading-[16px] px-2.5 py-[4px] rounded-[6px]"
-            >
+            <Badge variant={statusMeta.variant}>
               {statusMeta.label}
             </Badge>
             <button
@@ -140,7 +137,7 @@ export function PosReceiptModal({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 print:p-4">
+        <div className="flex-1 overflow-y-auto px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 space-y-5 min-[1680px]:space-y-6 print:p-4">
           {/* Meta Info */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] p-4">
             <ReceiptMetaItem
@@ -176,36 +173,38 @@ export function PosReceiptModal({
             </h4>
 
             <div className="border border-[#E2E8F0] rounded-[12px] overflow-hidden">
-              <table className="w-full text-[13px]">
-                <thead className="bg-[#F8FAFC] text-[#475569] font-medium border-b border-[#E2E8F0]">
-                  <tr>
-                    <th className="py-2.5 px-4 text-left">Loại vé</th>
-                    <th className="py-2.5 px-3 text-left">Quy cách</th>
-                    <th className="py-2.5 px-3 text-center">SL</th>
-                    <th className="py-2.5 px-3 text-right">Đơn giá</th>
-                    <th className="py-2.5 px-4 text-right">Thành tiền</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F1F5F9] bg-white">
-                  <tr>
-                    <td className="py-3 px-4 font-medium text-[#011010]">
-                      {ticketTypeName}
-                    </td>
-                    <td className="py-3 px-3 text-[#475569]">
-                      {firstTicket?.isGrouped ? 'Gộp 1 phiếu' : 'Xuất vé lẻ'}
-                    </td>
-                    <td className="py-3 px-3 text-center text-[#011010] tabular-nums">
-                      {totalQuantity}
-                    </td>
-                    <td className="py-3 px-3 text-right text-[#475569] tabular-nums">
-                      {unitPrice > 0 ? formatVND(unitPrice) : 'Miễn phí'}
-                    </td>
-                    <td className="py-3 px-4 text-right font-medium text-[#011010] tabular-nums">
-                      {data.subtotal > 0 ? formatVND(data.subtotal) : 'Miễn phí'}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="w-full overflow-x-auto">
+                <table className="w-full min-w-[500px] text-[13px]">
+                  <thead className="bg-[#F8FAFC] text-[#475569] font-medium border-b border-[#E2E8F0]">
+                    <tr>
+                      <th className="py-2.5 px-4 text-left">Loại vé</th>
+                      <th className="py-2.5 px-3 text-left">Quy cách</th>
+                      <th className="py-2.5 px-3 text-center">SL</th>
+                      <th className="py-2.5 px-3 text-right">Đơn giá</th>
+                      <th className="py-2.5 px-4 text-right">Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F1F5F9] bg-white">
+                    <tr>
+                      <td className="py-3 px-4 font-medium text-[#011010]">
+                        {ticketTypeName}
+                      </td>
+                      <td className="py-3 px-3 text-[#475569]">
+                        {firstTicket?.isGrouped ? 'Gộp 1 phiếu' : 'Xuất vé lẻ'}
+                      </td>
+                      <td className="py-3 px-3 text-center text-[#011010] tabular-nums">
+                        {totalQuantity}
+                      </td>
+                      <td className="py-3 px-3 text-right text-[#475569] tabular-nums">
+                        {unitPrice > 0 ? formatVND(unitPrice) : 'Miễn phí'}
+                      </td>
+                      <td className="py-3 px-4 text-right font-medium text-[#011010] tabular-nums">
+                        {data.subtotal > 0 ? formatVND(data.subtotal) : 'Miễn phí'}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
 
               <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] px-4 py-3 space-y-1.5 text-[13px]">
                 {data.vatAmount > 0 && (
@@ -284,13 +283,13 @@ export function PosReceiptModal({
                             {t.isGrouped ? `Nhóm ${t.quantity} vé` : 'Vé lẻ'}
                           </span>
                         </div>
-                        <p className="text-[14px] font-bold text-[#011010] tracking-tight truncate">
+                        <p className="text-[13px] min-[1680px]:text-[14px] font-bold text-[#011010] tracking-tight truncate">
                           {t.ticketCode}
                         </p>
-                        <p className="text-[12.5px] text-[#202939] truncate">
+                        <p className="text-[12px] min-[1680px]:text-[12.5px] text-[#202939] truncate">
                           {t.customerName || t.guestName || data.customerName || 'Khách vãng lai'}
                         </p>
-                        <p className="text-[12px] text-[#64748B] truncate">
+                        <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                           {t.ticketTypeName}
                         </p>
                       </div>
@@ -298,7 +297,7 @@ export function PosReceiptModal({
                         <img
                           src={qrSrc}
                           alt={`QR ${t.ticketCode}`}
-                          className="w-[72px] h-[72px] shrink-0 rounded-[8px] border border-[#E2E8F0] bg-white p-1"
+                          className="w-[68px] h-[68px] min-[1680px]:w-[72px] min-[1680px]:h-[72px] shrink-0 rounded-[8px] border border-[#E2E8F0] bg-white p-1"
                         />
                       )}
                     </div>
@@ -310,14 +309,14 @@ export function PosReceiptModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0 print:hidden">
+        <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0 print:hidden">
           <button
             type="button"
             onClick={() => {
               onClose();
               onNewOrder?.();
             }}
-            className="h-[40px] px-5 rounded-[10px] border border-[#E2E8F0] bg-white text-[#202939] hover:bg-slate-50 text-[13px] font-medium transition-colors cursor-pointer"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] border border-[#E2E8F0] bg-white text-[#202939] hover:bg-slate-50 text-[12.5px] min-[1680px]:text-[13px] font-medium transition-colors cursor-pointer shrink-0"
           >
             {onNewOrder ? 'Đóng & Tiếp tục' : 'Đóng'}
           </button>
@@ -325,7 +324,7 @@ export function PosReceiptModal({
           <button
             type="button"
             onClick={handlePrint}
-            className="h-[40px] px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 transition-colors cursor-pointer shadow-2xs shrink-0"
           >
             <Printer className="w-4 h-4" />
             <span>In hóa đơn / vé</span>

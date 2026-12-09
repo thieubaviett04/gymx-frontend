@@ -89,9 +89,9 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
     {
       key: 'stt',
       header: 'STT',
-      width: 'w-[5%]',
+      width: 'w-[4%]',
       render: (_item, idx) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {(page - 1) * pageSize + idx + 1}
         </span>
       ),
@@ -99,8 +99,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
     {
       key: 'ticketCode',
       header: 'Mã vé',
-      width: 'w-[14%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[13%]',
       pr: 'pr-3',
       render: (item) => (
         <button
@@ -109,7 +108,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
             e.stopPropagation();
             onSelectTicket(item);
           }}
-          className="text-[13px] font-normal text-[#064343] hover:underline cursor-pointer truncate block text-left"
+          className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] hover:underline cursor-pointer truncate block w-full text-left"
           title={item.ticketCode}
         >
           {item.ticketCode}
@@ -119,14 +118,14 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
     {
       key: 'customer',
       header: 'Khách hàng',
-      width: 'w-[18%]',
+      width: 'w-[17%]',
       truncate: true,
       pr: 'pr-3',
       render: (item) => {
         const name = item.customerName || item.guestName || 'Khách vãng lai';
         return (
-          <div className="flex items-center gap-[10px] min-w-0">
-            <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+          <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
+            <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
               <span className="font-semibold text-xs text-[#064343]">
                 {name.trim().charAt(0).toUpperCase() || 'K'}
               </span>
@@ -137,7 +136,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
                 e.stopPropagation();
                 onSelectTicket(item);
               }}
-              className="text-[13px] font-normal text-[#202939] hover:text-[#064343] hover:underline truncate cursor-pointer text-left"
+              className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] hover:text-[#064343] hover:underline truncate block w-full cursor-pointer text-left"
               title={name}
             >
               {name}
@@ -149,11 +148,10 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
     {
       key: 'phone',
       header: 'Số điện thoại',
-      width: 'w-[11%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[10%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full" title={item.customerPhone || item.guestPhone || ''}>
           {item.customerPhone || item.guestPhone || '—'}
         </span>
       ),
@@ -161,11 +159,11 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
     {
       key: 'ticketType',
       header: 'Loại vé',
-      width: 'w-[14%]',
+      width: 'w-[13%]',
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939] truncate block" title={item.ticketTypeName}>
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full" title={item.ticketTypeName}>
           {item.ticketTypeName || 'Vé ngày'}
           {item.isGrouped && item.quantity > 1 ? ` (${item.quantity} vé)` : ''}
         </span>
@@ -174,11 +172,10 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
     {
       key: 'ticketDate',
       header: 'Ngày hiệu lực',
-      width: 'w-[10%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[9%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {formatDate(item.ticketDate)}
         </span>
       ),
@@ -187,10 +184,9 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
       key: 'quantity',
       header: 'Số lượng',
       width: 'w-[7%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {item.quantity}
         </span>
       ),
@@ -199,10 +195,9 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
       key: 'priceAtPurchase',
       header: 'Tổng tiền',
       width: 'w-[10%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {item.priceAtPurchase > 0 ? formatVND(item.priceAtPurchase) : 'Miễn phí'}
         </span>
       ),
@@ -211,7 +206,6 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
       key: 'status',
       header: 'Trạng thái',
       width: 'w-[11%]',
-      className: 'whitespace-nowrap',
       render: (item) => {
         const cfg = DAY_TICKET_STATUS_BADGE[item.status] || {
           label: item.status,
@@ -220,7 +214,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
         return (
           <Badge
             variant={cfg.variant}
-            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 py-0.5 rounded-[6px] whitespace-nowrap"
           >
             {cfg.label}
           </Badge>
@@ -249,28 +243,29 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-5 sm:p-6 shadow-xs min-h-[58vh] flex flex-col space-y-5 relative overflow-hidden">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
-
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-5 relative overflow-hidden">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4">
         <div>
-          <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-            Danh sách vé đã bán
-          </h2>
-          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+              Danh sách vé đã bán
+            </h2>
+          </div>
+          <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
             Danh sách các vé ngày và vé tập thử đã bán trong hệ thống
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-3 w-full lg:w-auto">
-          <div className="relative w-full sm:w-[240px] md:w-[260px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
-            <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full lg:w-auto">
+          <div className="relative w-full sm:w-[215px] min-[1680px]:w-[260px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               placeholder="Tìm kiếm mã vé, khách hàng..."
-              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
             />
             {localSearch && (
               <button
@@ -295,7 +290,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
                 setPage(1);
               }}
               placeholder="Ngày hiệu lực"
-              className="h-[48px]"
+              className="h-[40px] min-[1680px]:h-[48px] text-[13px] min-[1680px]:text-[14px]"
             />
             {filterDate && (
               <button
@@ -319,7 +314,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-[170px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+            <SelectTrigger className="w-full sm:w-[155px] min-[1680px]:w-[170px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
               <SelectValue placeholder="Đối tượng" />
             </SelectTrigger>
             <SelectContent>
@@ -336,7 +331,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-[180px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+            <SelectTrigger className="w-full sm:w-[165px] min-[1680px]:w-[180px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
               <SelectValue placeholder="Tất cả trạng thái" />
             </SelectTrigger>
             <SelectContent>
@@ -352,10 +347,10 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="h-[48px] px-5 min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
               title="Xóa bộ lọc"
             >
-              <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
               <span>Xóa bộ lọc</span>
             </button>
           )}
@@ -382,8 +377,8 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
             keyExtractor={(item) => item.id}
             onRowClick={(item) => onSelectTicket(item)}
             onClearFilter={handleResetFilters}
-            rowHeightClass="h-[43px]"
-            tableClassName="w-full"
+            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+            tableClassName="w-full min-w-[780px] lg:min-w-full"
           />
         )}
       </div>

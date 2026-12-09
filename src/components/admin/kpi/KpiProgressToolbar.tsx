@@ -90,14 +90,14 @@ export function KpiProgressToolbar({
 
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 w-full">
-      <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-[300px] h-[42px] 2xl:h-[44px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-        <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
+      <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-[280px] min-[1680px]:max-w-[300px] h-[40px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+        <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
         <input
           type="text"
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
           placeholder="Tìm theo tên hoặc mã NV..."
-          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
         />
         {localSearch && (
           <button
@@ -119,7 +119,7 @@ export function KpiProgressToolbar({
           value={selectedPeriodValue}
           onValueChange={handlePeriodChange}
         >
-          <SelectTrigger className="h-[42px] 2xl:h-[44px] w-full rounded-[8px] bg-slate-50 px-3.5 text-[13.5px] 2xl:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[44px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
             <SelectValue placeholder="Chọn kỳ" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[175px] max-h-[300px]">
@@ -137,7 +137,7 @@ export function KpiProgressToolbar({
           value={status}
           onValueChange={(val) => onStatusChange(val as 'ALL' | KpiStatus)}
         >
-          <SelectTrigger className="h-[42px] 2xl:h-[44px] w-full rounded-[8px] bg-slate-50 px-3.5 text-[13.5px] 2xl:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[44px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
             <SelectValue placeholder="Trạng thái" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[170px]">
@@ -158,10 +158,10 @@ export function KpiProgressToolbar({
         <button
           type="button"
           onClick={handleResetFilters}
-          className="h-[42px] 2xl:h-[44px] px-4 min-w-[120px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+          className="h-[40px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-4 min-w-[116px] min-[1680px]:min-w-[120px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
           title="Xóa bộ lọc"
         >
-          <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+          <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
           <span>Xóa bộ lọc</span>
         </button>
       )}

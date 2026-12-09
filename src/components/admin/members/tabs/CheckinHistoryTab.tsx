@@ -102,12 +102,20 @@ export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
       key: 'method',
       header: 'Phương thức',
       width: 'w-[20%]',
-      render: (item) => (
-        <span className="inline-flex items-center gap-1.5 text-[12px] text-[#525252] bg-white border border-[#E2E8F0] px-2.5 py-1 rounded-[6px]">
-          <CheckinMethodIcon method={item.method} />
-          {methodLabel(item.method)}
-        </span>
-      ),
+      render: (item) => {
+        const label = methodLabel(item.method);
+        return (
+          <span
+            title={label}
+            className="inline-flex items-center gap-1.5 max-w-full overflow-hidden text-[12px] text-[#525252] bg-white border border-[#E2E8F0] px-2.5 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
+          >
+            <span className="shrink-0">
+              <CheckinMethodIcon method={item.method} />
+            </span>
+            <span className="truncate min-w-0 flex-1">{label}</span>
+          </span>
+        );
+      },
     },
     {
       key: 'staffName',
@@ -127,8 +135,8 @@ export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
   ];
 
   return (
-    <div className="flex-1 flex flex-col gap-4">
-      <div className="text-[13px] text-[#64748B]">Tổng cộng {total} lần check-in</div>
+    <div className="flex-1 flex flex-col gap-3 min-[1680px]:gap-4">
+      <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">Tổng cộng {total} lần check-in</div>
 
       <div className="flex-1 flex flex-col">
         <DataTable

@@ -118,6 +118,20 @@ export default function AdminKpiPage() {
     enabled: activeTab === 'templates',
   });
 
+  const { data: kpiPeriodStats } = useQuery({
+    queryKey: ['admin-employee-kpis', 'top-stats', month, year],
+    queryFn: async () => {
+      const [allRes, achievedRes] = await Promise.all([
+        kpiService.getEmployeeKpis({ month, year, pageIndex: 1, pageSize: 1 }),
+        kpiService.getEmployeeKpis({ month, year, status: 'ACHIEVED', pageIndex: 1, pageSize: 1 }),
+      ]);
+      return {
+        total: allRes.data?.totalCount ?? 0,
+        achieved: achievedRes.data?.totalCount ?? 0,
+      };
+    },
+  });
+
   const { data: templatesLookupData } = useQuery({
     queryKey: ['admin-kpi-templates-lookup'],
     queryFn: async () => {
@@ -209,7 +223,7 @@ export default function AdminKpiPage() {
   });
 
   return (
-    <div className="w-full flex-1 flex flex-col space-y-6 sm:space-y-7">
+    <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-7">
       {toast && (
         <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[100] max-w-[90vw] md:max-w-[620px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
@@ -239,17 +253,22 @@ export default function AdminKpiPage() {
           setTemplatePageIndex(1);
         }}
         onOpenAssignModal={() => setIsAssignModalOpen(true)}
+        stats={[
+          { label: `Kỳ ${month}/${year}`, value: kpiPeriodStats?.total ?? '—', tone: 'primary' },
+          { label: 'Đạt KPI', value: kpiPeriodStats?.achieved ?? '—', tone: 'success' },
+          { label: 'Mẫu KPI', value: templatesLookupData?.length ?? '—', tone: 'default' },
+        ]}
       />
 
       {activeTab === 'progress' && (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-          <div className="flex-1 flex flex-col justify-between space-y-6">
-            <div className="space-y-6 flex-1 flex flex-col">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1 shrink-0">
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+          <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
+            <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1 shrink-0">
                 <div>
                   <div className="flex items-center">
-                    <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                    <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                       Tiến độ KPI nhân sự
                     </h2>
                   </div>
@@ -327,7 +346,7 @@ export default function AdminKpiPage() {
       )}
 
       {activeTab === 'templates' && (
-        <div className="space-y-6">
+        <div className="space-y-4 min-[1680px]:space-y-6">
           <KpiTemplateFormCard
             onSubmit={async (payload) => {
               await createTemplateMutation.mutateAsync(payload);
@@ -335,12 +354,12 @@ export default function AdminKpiPage() {
             isSubmitting={createTemplateMutation.isPending}
           />
 
-          <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-6 relative overflow-hidden">
-            <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1">
+          <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
+            <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
               <div>
                 <div className="flex items-center">
-                  <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                  <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                     Danh mục mẫu KPI
                   </h2>
                 </div>
