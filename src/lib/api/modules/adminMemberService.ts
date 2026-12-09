@@ -45,10 +45,10 @@ const adminMemberService = {
       ENDPOINTS.adminMembers.delete(id)
     ),
 
-  changeStatus: (id: string, status: string) =>
+  changeStatus: (id: string, status: string, effectiveDate?: string | null) =>
     apiClient.patch<unknown, ApiResponse<boolean>>(
       `${ENDPOINTS.adminMembers.byId(id)}/status`,
-      { status }
+      effectiveDate ? { status, effectiveDate } : { status }
     ),
 
   packages: (id: string) =>

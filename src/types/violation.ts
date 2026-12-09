@@ -15,7 +15,7 @@ export interface PenaltyRuleLookupItem {
   name: string;
   fineAmount: number;
   severityLevel: 'LOW' | 'MEDIUM' | 'HIGH';
-  targetAudience: 'GENERAL' | 'STAFF' | 'TRAINER';
+  targetAudience: 'GENERAL' | 'STAFF' | 'TRAINER' | 'MEMBER';
   effectiveDate: string;
   description?: string;
 }

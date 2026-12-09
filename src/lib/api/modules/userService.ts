@@ -36,6 +36,10 @@ export interface ChangePasswordPayload {
   confirmPassword: string;
 }
 
+export interface UpdateMyEmployeePayload {
+  nationalId?: string | null;
+}
+
 interface ApiEnvelope<T> {
   success?: boolean;
   data?: T;
@@ -57,6 +61,16 @@ export const userService = {
     );
     return {
       data: res.data as MyUserProfile,
+      message: res.message,
+    };
+  },
+
+  updateMyEmployeeProfile: async (payload: UpdateMyEmployeePayload): Promise<{ message?: string }> => {
+    const res = await apiClient.patch<unknown, ApiEnvelope<unknown>>(
+      ENDPOINTS.users.updateMyEmployee,
+      payload,
+    );
+    return {
       message: res.message,
     };
   },
