@@ -1,31 +1,34 @@
 'use client';
 
 import React from 'react';
-import { Link, usePathname } from '@/i18n/routing';
-import { Dumbbell, X } from 'lucide-react';
-import { useLogout } from '@/lib/hooks';
+import { Link } from '@/i18n/routing';
+import { X } from 'lucide-react';
 import {
-  ConfirmDialog,
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
 } from '@/components/ui';
 import {
   ContractLoopIcon,
   ContractPauseIcon,
   ContractReloadIcon,
-  LogoutSquareLineIcon,
+  KpiTargetIcon,
   PopBagShoppingIcon,
-  PopCardIcon,
-  PopClipboardTextIcon,
+  PopBoxIcon,
+  PopCalendarIcon,
+  PopClockIcon,
+  PopFaceIdIcon,
   PopFileCheckIcon,
   PopFileMinusIcon,
   PopHomeAltIcon,
-  PopMonitorIcon,
+  PopIdCardIcon,
+  PopLayerIcon,
+  PopTriangleExclamationIcon,
   PopUsersIcon,
-  SquareCheckIcon,
+  PopWalletIcon,
   VuesaxBuildingIcon,
+  VuesaxDataIcon,
+  VuesaxNoteIcon,
   VuesaxPeopleIcon,
 } from '@/components/ui/icons';
 import {
@@ -36,42 +39,33 @@ import {
 
 interface ReceptionistSidebarProps {
   isOpen?: boolean;
+  isCollapsed?: boolean;
   onClose?: () => void;
   activePath?: string;
 }
 
-const RECEPTIONIST_HOME_ITEM: NavItem = {
+export const RECEPTIONIST_HOME_ITEM: NavItem = {
   label: 'Tổng quan',
   href: '/receptionist',
   icon: PopHomeAltIcon,
   exactMatch: true,
 };
 
-const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
+export const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
   {
-    id: 'counter-ops',
-    label: 'Quầy lễ tân',
+    id: 'operations',
+    label: 'Vận hành',
     icon: VuesaxBuildingIcon,
     items: [
-      {
-        label: 'Check-in',
-        href: '/receptionist/check-in',
-        icon: SquareCheckIcon,
-      },
       {
         label: 'Bán vé lẻ',
         href: '/receptionist/pos',
         icon: PopBagShoppingIcon,
       },
       {
-        label: 'Màn hình POS',
-        href: '/receptionist/customer-display',
-        icon: PopMonitorIcon,
-      },
-      {
-        label: 'Hàng đợi',
-        href: '/receptionist/queue',
-        icon: PopClipboardTextIcon,
+        label: 'Chấm FaceID',
+        href: '/receptionist/face-enrollment',
+        icon: PopFaceIdIcon,
       },
     ],
   },
@@ -84,11 +78,6 @@ const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
         label: 'Hội viên',
         href: '/receptionist/members',
         icon: PopUsersIcon,
-      },
-      {
-        label: 'Đăng ký gói',
-        href: '/receptionist/register-package',
-        icon: PopCardIcon,
       },
       {
         label: 'Hợp đồng',
@@ -115,57 +104,119 @@ const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
         href: '/receptionist/cancellations',
         icon: PopFileMinusIcon,
       },
+      {
+        label: 'Vi phạm hội viên',
+        href: '/receptionist/member-violations',
+        icon: PopTriangleExclamationIcon,
+      },
+    ],
+  },
+  {
+    id: 'packages',
+    label: 'Gói & Dịch vụ',
+    icon: VuesaxDataIcon,
+    items: [
+      {
+        label: 'Các gói tập',
+        href: '/receptionist/packages',
+        icon: PopBoxIcon,
+      },
+      {
+        label: 'Danh mục gói',
+        href: '/receptionist/package-categories',
+        icon: PopLayerIcon,
+      },
+    ],
+  },
+  {
+    id: 'personal',
+    label: 'Cá nhân',
+    icon: PopIdCardIcon,
+    items: [
+      {
+        label: 'Lịch làm việc',
+        href: '/receptionist/my-schedule',
+        icon: PopCalendarIcon,
+      },
+      {
+        label: 'Lịch sử công',
+        href: '/receptionist/my-attendance',
+        icon: PopClockIcon,
+      },
+      {
+        label: 'Bảng lương',
+        href: '/receptionist/my-payroll',
+        icon: PopWalletIcon,
+      },
+      {
+        label: 'KPI của tôi',
+        href: '/receptionist/my-kpi',
+        icon: KpiTargetIcon,
+      },
+      {
+        label: 'Vi phạm',
+        href: '/receptionist/my-violations',
+        icon: PopTriangleExclamationIcon,
+      },
+      {
+        label: 'Nội quy',
+        href: '/receptionist/rules',
+        icon: VuesaxNoteIcon,
+      },
     ],
   },
 ];
 
 export function ReceptionistSidebar({
   isOpen,
+  isCollapsed = false,
   onClose,
   activePath,
 }: ReceptionistSidebarProps) {
-  const pathname = usePathname() || '';
-  const effectivePath =
-    activePath && activePath !== '/receptionist'
-      ? activePath
-      : pathname || '/receptionist';
-  const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } =
-    useLogout();
+  const effectiveCollapsed = Boolean(isCollapsed && !isOpen);
 
   return (
     <>
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/50 z-[35] lg:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-black/50 z-[35] lg:hidden backdrop-blur-xs transition-opacity"
         />
       )}
 
       <Sidebar
-        className={`w-64 border-r border-[#E5E7EB] lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`border-r border-[#E2E8F0] transition-all duration-300 ease-in-out lg:translate-x-0 ${
+          effectiveCollapsed
+            ? 'w-[248px] lg:w-[68px] min-[1680px]:w-[72px]'
+            : 'w-[248px] lg:w-[236px] min-[1680px]:w-[260px]'
+        } ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <SidebarHeader className="h-16 px-6 border-b border-[#F3F4F6] flex-row items-center justify-between">
-          <Link href="/receptionist" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-md">
-              <Dumbbell className="w-4 h-4 text-primary-foreground stroke-[1.8]" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-lg font-black tracking-tight text-foreground leading-tight">
-                GYM<span className="text-secondary">MAX</span>
+        <SidebarHeader
+          className={`pt-2.5 md:pt-3 min-[1680px]:pt-3.5 pb-2.5 md:pb-3 min-[1680px]:pb-3.5 border-b border-[#F1F5F9] flex-row items-center justify-center relative ${
+            effectiveCollapsed ? 'px-2' : 'px-4 min-[1680px]:px-6'
+          }`}
+        >
+          <Link
+            href="/receptionist"
+            title="GYMMAX"
+            className="h-10 md:h-11 flex items-center justify-center gap-2 group"
+          >
+            {effectiveCollapsed ? (
+              <span className="text-[18px] min-[1680px]:text-[20px] leading-none translate-y-[1px] font-black tracking-tight text-[#0F172A] select-none">
+                G<span className="text-[#064343]">M</span>
               </span>
-              <span className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">
-                Lễ tân
+            ) : (
+              <span className="text-[20px] min-[1680px]:text-2xl leading-none translate-y-[1px] font-black tracking-tight text-[#0F172A] select-none">
+                GYM<span className="text-[#064343]">MAX</span>
               </span>
-            </div>
+            )}
           </Link>
 
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="lg:hidden p-1.5 rounded-lg text-muted-foreground hover:bg-[#F3F4F6]"
+              className="lg:hidden absolute right-4 p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] transition-colors"
               aria-label="Đóng thanh điều hướng"
             >
               <X className="w-5 h-5" />
@@ -173,36 +224,24 @@ export function ReceptionistSidebar({
           )}
         </SidebarHeader>
 
-        <SidebarContent className="p-3 pt-4">
+        <SidebarContent
+          className={
+            effectiveCollapsed
+              ? 'p-2 pt-3 min-[1680px]:px-2.5 min-[1680px]:pt-4'
+              : 'p-2.5 pt-3 min-[1680px]:p-4 min-[1680px]:pt-5'
+          }
+        >
           <SidebarGroupedNav
             standaloneItems={[RECEPTIONIST_HOME_ITEM]}
             groups={RECEPTIONIST_NAV_GROUPS}
-            activePath={effectivePath}
+            activePath={activePath}
             onItemClick={onClose}
-            defaultExpandedGroupIds={['counter-ops', 'members-contracts']}
-            variant="receptionist"
+            defaultExpandedGroupIds={['operations', 'members-contracts']}
+            variant="admin"
+            collapsed={effectiveCollapsed}
           />
         </SidebarContent>
-
-        <SidebarFooter className="p-4 border-t border-[#F3F4F6]">
-          <button
-            type="button"
-            onClick={() => setIsLogoutOpen(true)}
-            className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl text-[13px] font-normal text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-          >
-            <LogoutSquareLineIcon size={17} />
-            <span>Đăng xuất</span>
-          </button>
-        </SidebarFooter>
       </Sidebar>
-
-      <ConfirmDialog
-        isOpen={isLogoutOpen}
-        onClose={() => setIsLogoutOpen(false)}
-        onConfirm={handleLogout}
-        state="logout"
-        isLoading={isLoggingOut}
-      />
     </>
   );
 }

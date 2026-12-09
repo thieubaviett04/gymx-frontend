@@ -13,18 +13,25 @@ interface EmployeeKpiDetailSlidePanelProps {
   isOpen: boolean;
   onClose: () => void;
   kpiId: string | null;
+  queryKeyPrefix?: string;
+  fetchDetailFn?: (id: string) => Promise<EmployeeKpiDetail | null>;
+  hideRewardAction?: boolean;
 }
 
 export function EmployeeKpiDetailSlidePanel({
   isOpen,
   onClose,
   kpiId,
+  queryKeyPrefix = 'admin-employee-kpi-detail',
+  fetchDetailFn,
+  hideRewardAction = false,
 }: EmployeeKpiDetailSlidePanelProps) {
   const router = useRouter();
   const { data: detailData, isLoading } = useQuery({
-    queryKey: ['admin-employee-kpi-detail', kpiId],
+    queryKey: [queryKeyPrefix, kpiId],
     queryFn: async () => {
       if (!kpiId) return null;
+      if (fetchDetailFn) return await fetchDetailFn(kpiId);
       const res = await kpiService.getEmployeeKpiById(kpiId);
       return res.data as EmployeeKpiDetail;
     },
@@ -298,7 +305,7 @@ export function EmployeeKpiDetailSlidePanel({
             <span>Đóng</span>
           </button>
 
-          {isAchieved && (
+          {!hideRewardAction && isAchieved && (
             <button
               type="button"
               onClick={() => {

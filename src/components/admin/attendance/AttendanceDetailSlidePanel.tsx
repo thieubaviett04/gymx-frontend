@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { employeeService } from '@/lib/api';
+import { employeeService, staffSelfService } from '@/lib/api';
 import { showFlashToast } from '@/lib/payments';
 import {
   Badge,
@@ -32,6 +32,7 @@ import {
 } from './attendanceUtils';
 
 interface AttendanceDetailSlidePanelProps {
+  mode?: 'admin' | 'self';
   attendanceId: string | null;
   initialItem?: EmployeeCheckinItem | null;
   isOpen: boolean;
@@ -62,6 +63,7 @@ function getVnDateAndTimeNow(): { dateStr: string; timeStr: string } {
 }
 
 export function AttendanceDetailSlidePanel({
+  mode = 'admin',
   attendanceId,
   initialItem = null,
   isOpen,
@@ -78,10 +80,16 @@ export function AttendanceDetailSlidePanel({
   const [isSubmittingManual, setIsSubmittingManual] = useState(false);
 
   const { data: detailRes, isLoading } = useQuery({
-    queryKey: ['admin-employee-checkin-detail', attendanceId],
+    queryKey: [
+      mode === 'self' ? 'staff-my-checkin-detail' : 'admin-employee-checkin-detail',
+      attendanceId,
+    ],
     queryFn: async () => {
       if (!attendanceId) return null;
-      const res = await employeeService.getCheckinById(attendanceId);
+      const res =
+        mode === 'self'
+          ? await staffSelfService.getMyCheckinById(attendanceId)
+          : await employeeService.getCheckinById(attendanceId);
       return res.data;
     },
     enabled: isOpen && Boolean(attendanceId),
@@ -91,7 +99,8 @@ export function AttendanceDetailSlidePanel({
 
   const item: EmployeeCheckinItem | null = detailRes ?? initialItem;
   const statusMeta = item ? getAttendanceStatusMeta(item) : null;
-  const canManualCheckOut = Boolean(item && item.checkInAt && !item.checkOutAt);
+  const canManualCheckOut =
+    mode === 'admin' && Boolean(item && item.checkInAt && !item.checkOutAt);
 
   const scheduledMinutes = item?.scheduledMinutes ?? 0;
   const actualWorkMinutes = item?.actualWorkMinutes ?? null;
@@ -257,7 +266,7 @@ export function AttendanceDetailSlidePanel({
                     <AttendanceInfoItem
                       label="Mã nhân viên"
                       value={
-                        item.employeeId ? (
+                        mode === 'admin' && item.employeeId ? (
                           <Link
                             href={`/admin/employees/${item.employeeId}`}
                             onClick={onClose}

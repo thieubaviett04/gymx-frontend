@@ -41,9 +41,15 @@ function getTodayVnDateStr(): string {
   }).format(new Date());
 }
 
-function FaceEnrollmentStationContent() {
+interface FaceEnrollmentStationViewProps {
+  mode?: 'admin' | 'kiosk';
+}
+
+function FaceEnrollmentStationContent({ mode = 'admin' }: FaceEnrollmentStationViewProps) {
+  const isKioskMode = mode === 'kiosk';
   const queryClient = useQueryClient();
   const isSidebarOpen = useUiStore((s) => s.isSidebarOpen);
+  const [sessionCheckins, setSessionCheckins] = useState<EmployeeCheckinItem[]>([]);
 
   const [liveNow, setLiveNow] = useState<Date>(() => new Date());
 
@@ -108,14 +114,17 @@ function FaceEnrollmentStationContent() {
         pageIndex: 1,
         pageSize: 30,
       }),
+    enabled: !isKioskMode,
   });
 
   const recentCheckins = useMemo<EmployeeCheckinItem[]>(
     () =>
-      (todayCheckinsRes?.data?.items ?? []).filter((item) =>
-        Boolean(item.checkInAt || item.checkOutAt),
-      ),
-    [todayCheckinsRes],
+      isKioskMode
+        ? sessionCheckins
+        : (todayCheckinsRes?.data?.items ?? []).filter((item) =>
+            Boolean(item.checkInAt || item.checkOutAt),
+          ),
+    [isKioskMode, sessionCheckins, todayCheckinsRes],
   );
 
   const playSuccessChime = useCallback(() => {
@@ -219,7 +228,15 @@ function FaceEnrollmentStationContent() {
           setLastCheckResult(res.data);
           setSubmitSuccess(res.data.message);
           playSuccessChime();
-          invalidateAttendanceQueries();
+          if (isKioskMode && res.data.record) {
+            const scannedRecord = res.data.record;
+            setSessionCheckins((prev) => [
+              scannedRecord,
+              ...prev.filter((item) => item.id !== scannedRecord.id),
+            ]);
+          } else {
+            invalidateAttendanceQueries();
+          }
         } else {
           startCooldown(3500);
         }
@@ -229,7 +246,7 @@ function FaceEnrollmentStationContent() {
         startCooldown(3500);
       }
     },
-    [invalidateAttendanceQueries, playSuccessChime, startCooldown, startSubmitProgress, stopSubmitProgress],
+    [invalidateAttendanceQueries, isKioskMode, playSuccessChime, startCooldown, startSubmitProgress, stopSubmitProgress],
   );
 
   const startCameraStream = useCallback(async () => {
@@ -671,14 +688,14 @@ function FaceEnrollmentStationContent() {
             <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
               <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
               <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                Chấm công gần nhất
+                {isKioskMode ? 'Vừa chấm công tại quầy' : 'Chấm công gần nhất'}
               </h2>
             </div>
             <Link
-              href="/admin/attendance"
+              href={isKioskMode ? '/receptionist/my-attendance' : '/admin/attendance'}
               className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
             >
-              <span>Xem tất cả</span>
+              <span>{isKioskMode ? 'Công của tôi' : 'Xem tất cả'}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -688,14 +705,14 @@ function FaceEnrollmentStationContent() {
             <DataTable
               columns={recentColumns}
               data={recentCheckins}
-              isLoading={isLoadingTodayCheckins}
+              isLoading={!isKioskMode && isLoadingTodayCheckins}
               keyExtractor={(item) => item.id}
               className="[scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80"
               tableClassName="w-full min-w-[500px] sm:min-w-full"
               maxHeightClassName="max-h-[420px]"
               rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
               skeletonRowCount={5}
-              onRowClick={(item) => setDetailRecord(item)}
+              onRowClick={isKioskMode ? undefined : (item) => setDetailRecord(item)}
               emptyState={
                 <div className="py-12 flex flex-col items-center justify-center text-center text-[#64748B]">
                   <ScanFace className="w-9 h-9 text-[#94A3B8] mb-2" />
@@ -712,24 +729,26 @@ function FaceEnrollmentStationContent() {
         </div>
       </div>
 
-      <AttendanceDetailSlidePanel
-        attendanceId={detailRecord?.id ?? null}
-        initialItem={detailRecord}
-        isOpen={Boolean(detailRecord)}
-        onClose={() => setDetailRecord(null)}
-      />
+      {!isKioskMode && (
+        <AttendanceDetailSlidePanel
+          attendanceId={detailRecord?.id ?? null}
+          initialItem={detailRecord}
+          isOpen={Boolean(detailRecord)}
+          onClose={() => setDetailRecord(null)}
+        />
+      )}
     </div>
   );
 }
 
-export function FaceEnrollmentStationView() {
+export function FaceEnrollmentStationView({ mode = 'admin' }: FaceEnrollmentStationViewProps) {
   return (
     <Suspense
       fallback={
         <div className="w-full h-[500px] bg-white rounded-[8px] border border-[#E2E8F0] animate-pulse" />
       }
     >
-      <FaceEnrollmentStationContent />
+      <FaceEnrollmentStationContent mode={mode} />
     </Suspense>
   );
 }
