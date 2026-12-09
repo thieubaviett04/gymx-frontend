@@ -317,10 +317,10 @@ export const MEMBER_PACKAGE_STATUS_LABELS: Record<MemberPackageStatus, string> =
   EXPIRED: 'Đã hết hạn',
   FROZEN: 'Đang bảo lưu',
   SUSPENDED: 'Đang bảo lưu',
-  PENDING: 'Chờ kích hoạt',
+  PENDING: 'Chưa kích hoạt',
   PENDING_PAYMENT: 'Chờ thanh toán',
-  TRANSFERRED: 'Đã chuyển nhượng',
-  TRANSFERRED_OUT: 'Đã chuyển nhượng',
+  TRANSFERRED: 'Đã sang nhượng',
+  TRANSFERRED_OUT: 'Đã sang nhượng',
   CANCELLED: 'Đã hủy',
 };
 

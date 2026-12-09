@@ -54,7 +54,7 @@ const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
     icon: VuesaxBuildingIcon,
     items: [
       {
-        label: 'Check-in hội viên',
+        label: 'Check-in',
         href: '/receptionist/check-in',
         icon: SquareCheckIcon,
       },
@@ -69,7 +69,7 @@ const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
         icon: PopMonitorIcon,
       },
       {
-        label: 'Hàng đợi hôm nay',
+        label: 'Hàng đợi',
         href: '/receptionist/queue',
         icon: PopClipboardTextIcon,
       },
@@ -77,7 +77,7 @@ const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'members-contracts',
-    label: 'Hội viên & Hợp đồng',
+    label: 'Hội viên & HĐ',
     icon: VuesaxPeopleIcon,
     items: [
       {
@@ -86,7 +86,7 @@ const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
         icon: PopUsersIcon,
       },
       {
-        label: 'Đăng ký gói tập',
+        label: 'Đăng ký gói',
         href: '/receptionist/register-package',
         icon: PopCardIcon,
       },
@@ -96,22 +96,22 @@ const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
         icon: PopFileCheckIcon,
       },
       {
-        label: 'Phiếu gia hạn',
+        label: 'Gia hạn gói',
         href: '/receptionist/renewals',
         icon: ContractReloadIcon,
       },
       {
-        label: 'Phiếu bảo lưu',
+        label: 'Bảo lưu gói',
         href: '/receptionist/freezes',
         icon: ContractPauseIcon,
       },
       {
-        label: 'Phiếu sang nhượng',
+        label: 'Sang nhượng',
         href: '/receptionist/transfers',
         icon: ContractLoopIcon,
       },
       {
-        label: 'Phiếu hủy gói',
+        label: 'Hủy gói',
         href: '/receptionist/cancellations',
         icon: PopFileMinusIcon,
       },

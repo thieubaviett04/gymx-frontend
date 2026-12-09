@@ -3,7 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
-import { Badge, TrashBinIcon, LinkChainIcon } from '@/components/ui';
+import { Badge, InfoItem, LinkChainIcon, TrashBinIcon } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
 import { violationService } from '@/lib/api/modules/violationService';
 import type { ViolationSummaryItem, ViolationDetail } from '@/types';
@@ -14,35 +14,6 @@ interface ViolationDetailSlidePanelProps {
   violation: ViolationSummaryItem | null;
   onCancelViolation?: (violation: ViolationSummaryItem) => void;
   isPeriodLocked?: boolean;
-}
-
-function InfoItem({
-  label,
-  value,
-  isHighlight = false,
-  className = '',
-}: {
-  label: string;
-  value?: React.ReactNode;
-  isHighlight?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-        {label}
-      </span>
-      <div
-        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
-          isHighlight
-            ? 'font-semibold text-[#EE0033]'
-            : 'font-medium text-[#011010]'
-        }`}
-      >
-        {value !== undefined && value !== null && value !== '' ? value : '—'}
-      </div>
-    </div>
-  );
 }
 
 export function ViolationDetailSlidePanel({
@@ -204,6 +175,7 @@ export function ViolationDetailSlidePanel({
                     : '—'
                 }
                 isHighlight
+                valueClassName="text-[#EE0033]"
               />
 
               <InfoItem

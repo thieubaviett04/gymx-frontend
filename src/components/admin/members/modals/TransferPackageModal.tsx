@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, Loader2, Search } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { adminMemberService } from '@/lib/api';
+import { Dialog } from '@/components/ui';
 import type { MemberPackageDetail, MemberSummary, TransferPackageRequest } from '@/types/member';
 import { formatDate, formatSalaryNumber } from '@/lib/utils';
 
@@ -31,16 +32,20 @@ export function TransferPackageModal({ open, pkg, currentMemberId, onClose, onSu
 
   const candidates = (res?.data?.items ?? []).filter((m: MemberSummary) => m.id !== currentMemberId);
 
-  if (!open || !pkg) return null;
-
   const handleSubmit = async () => {
     if (!selected) { setErrors({ target: 'Vui lòng chọn hội viên nhận gói' }); return; }
     await onSubmit({ targetMemberId: selected.id, transferFee, paymentMethod: paymentMethod || undefined });
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <div className="bg-white rounded-[12px] shadow-xl w-full max-w-[490px] min-[1680px]:max-w-[520px] max-h-[90vh] overflow-y-auto">
+    <Dialog
+      isOpen={open && Boolean(pkg)}
+      onClose={onClose}
+      showCloseButton={false}
+      className="max-w-[490px] min-[1680px]:max-w-[520px] max-h-[90vh] overflow-y-auto border-0 shadow-xl"
+    >
+      {pkg && (
+        <>
         <div className="flex items-center justify-between px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 border-b border-[#E2E8F0]">
           <h3 className="text-[15.5px] min-[1680px]:text-[17px] font-bold text-[#011010]">Chuyển nhượng gói tập</h3>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-[6px] hover:bg-slate-100 inline-flex items-center justify-center">
@@ -108,8 +113,9 @@ export function TransferPackageModal({ open, pkg, currentMemberId, onClose, onSu
             {isLoading ? 'Đang chuyển...' : 'Xác nhận chuyển nhượng'}
           </button>
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Dialog>
   );
 }
 

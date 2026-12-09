@@ -59,12 +59,12 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: PopBagShoppingIcon,
       },
       {
-        label: 'Chấm công FaceID',
+        label: 'Chấm FaceID',
         href: '/admin/face-enrollment',
         icon: PopFaceIdIcon,
       },
       {
-        label: 'Lịch sử chấm công',
+        label: 'Lịch sử công',
         href: '/admin/attendance',
         icon: PopClockIcon,
       },
@@ -74,7 +74,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: PopTriangleExclamationIcon,
       },
       {
-        label: 'Nội quy phòng tập',
+        label: 'Nội quy',
         href: '/admin/rules',
         icon: VuesaxNoteIcon,
       },
@@ -82,7 +82,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'members-contracts',
-    label: 'Hội viên & Hợp đồng',
+    label: 'Hội viên & HĐ',
     icon: VuesaxPeopleIcon,
     items: [
       {
@@ -96,22 +96,22 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: PopFileCheckIcon,
       },
       {
-        label: 'Phiếu gia hạn',
+        label: 'Gia hạn gói',
         href: '/admin/renewals',
         icon: ContractReloadIcon,
       },
       {
-        label: 'Phiếu bảo lưu',
+        label: 'Bảo lưu gói',
         href: '/admin/freezes',
         icon: ContractPauseIcon,
       },
       {
-        label: 'Phiếu sang nhượng',
+        label: 'Sang nhượng',
         href: '/admin/transfers',
         icon: ContractLoopIcon,
       },
       {
-        label: 'Phiếu hủy gói',
+        label: 'Hủy gói',
         href: '/admin/cancellations',
         icon: PopFileMinusIcon,
       },
@@ -119,11 +119,11 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'packages',
-    label: 'Gói tập & Dịch vụ',
+    label: 'Gói & Dịch vụ',
     icon: VuesaxDataIcon,
     items: [
       {
-        label: 'Danh sách gói tập',
+        label: 'Các gói tập',
         href: '/admin/packages',
         icon: PopBoxIcon,
       },
@@ -178,13 +178,13 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     icon: VuesaxBuildings2Icon,
     items: [
       {
-        label: 'Khoản thu & chi',
+        label: 'Thu & chi',
         href: '/admin/finance',
         icon: FinanceReceiptIcon,
         exactMatch: true,
       },
       {
-        label: 'Thống kê doanh thu',
+        label: 'Doanh thu',
         href: '/admin/finance/analytics',
         icon: PopChartLineUpIcon,
       },

@@ -2,32 +2,12 @@
 
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { InfoItem } from '@/components/ui';
 import { formatDateTime } from '@/lib/utils/formatters';
 import type { PackageDetail, PackageSummary } from '@/types/package';
 
 interface PackageHistoryTabProps {
   packageData: PackageDetail | PackageSummary;
-}
-
-function InfoItem({
-  label,
-  value,
-  className = '',
-}: {
-  label: string;
-  value?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-        {label}
-      </span>
-      <div className="text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words font-medium text-[#011010]">
-        {value || '—'}
-      </div>
-    </div>
-  );
 }
 
 export function PackageHistoryTab({ packageData }: PackageHistoryTabProps) {

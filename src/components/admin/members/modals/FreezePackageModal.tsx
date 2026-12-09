@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { NumberStepper } from '@/components/ui';
+import { Dialog, NumberStepper } from '@/components/ui';
 import type { FreezePackageRequest, MemberPackageDetail } from '@/types/member';
 import { formatDate } from '@/lib/utils';
 
@@ -18,8 +18,6 @@ export function FreezePackageModal({ open, pkg, onClose, onSubmit, isLoading }: 
   const [form, setForm] = useState<FreezePackageRequest>({ freezeDays: 0, reason: '' });
   const [errors, setErrors] = useState<{ freezeDays?: string; reason?: string }>({});
 
-  if (!open || !pkg) return null;
-
   const handleSubmit = async () => {
     const errs: typeof errors = {};
     if (!form.freezeDays || form.freezeDays <= 0) errs.freezeDays = 'Vui lòng nhập số ngày bảo lưu';
@@ -29,8 +27,14 @@ export function FreezePackageModal({ open, pkg, onClose, onSubmit, isLoading }: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <div className="bg-white rounded-[12px] shadow-xl w-full max-w-[420px] min-[1680px]:max-w-[440px] max-h-[90vh] overflow-y-auto">
+    <Dialog
+      isOpen={open && Boolean(pkg)}
+      onClose={onClose}
+      showCloseButton={false}
+      className="max-w-[420px] min-[1680px]:max-w-[440px] max-h-[90vh] overflow-y-auto border-0 shadow-xl"
+    >
+      {pkg && (
+        <>
         <div className="flex items-center justify-between px-4 sm:px-5 min-[1680px]:px-6 py-3.5 sm:py-4 min-[1680px]:py-5 border-b border-[#E2E8F0]">
           <h3 className="text-[15.5px] min-[1680px]:text-[17px] font-bold text-[#011010]">Bảo lưu gói tập</h3>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-[6px] hover:bg-slate-100 inline-flex items-center justify-center">
@@ -85,8 +89,9 @@ export function FreezePackageModal({ open, pkg, onClose, onSubmit, isLoading }: 
             {isLoading ? 'Đang bảo lưu...' : 'Xác nhận bảo lưu'}
           </button>
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Dialog>
   );
 }
 

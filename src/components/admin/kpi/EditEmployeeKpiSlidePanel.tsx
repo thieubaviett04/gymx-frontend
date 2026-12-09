@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { FolderOpenIcon, NumberStepper } from '@/components/ui';
+import { FolderOpenIcon, InfoItem, NumberStepper } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type { EmployeeKpiProgressSummary, UpdateEmployeeKpiPayload } from '@/types/kpi';
 
@@ -374,15 +374,6 @@ export function EditEmployeeKpiSlidePanel({
           </button>
         </div>
       </div>
-    </div>
-  );
-}
-
-function InfoItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1 min-w-0">
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B]">{label}</span>
-      <span className="text-[13px] min-[1680px]:text-[14px] font-semibold text-[#011010] truncate">{value}</span>
     </div>
   );
 }
