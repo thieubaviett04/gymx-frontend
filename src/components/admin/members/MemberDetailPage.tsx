@@ -7,8 +7,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Plus } from 'lucide-react';
 import { adminMemberService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
-import { Alert, Badge, DataTable, Skeleton, type ColumnDef } from '@/components/ui';
-import { EditPencilIcon, FolderOpenIcon } from '@/components/ui/icons';
+import { Alert, Badge, ConfirmDialog, DataTable, Skeleton, type ColumnDef } from '@/components/ui';
+import { EditPencilIcon, FolderOpenIcon, TrashBinIcon, UnlockKeyIcon } from '@/components/ui/icons';
 import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import {
@@ -32,14 +32,15 @@ import {
 import {
   OverviewTab,
   type MemberOverviewErrors,
-  PackagesTab,
   CheckinHistoryTab,
   TransactionHistoryTab,
+  MemberViolationsTab,
 } from './tabs';
 import {
   RenewPackageModal,
   FreezePackageModal,
   TransferPackageModal,
+  UnlockMemberDialog,
 } from './modals';
 
 type TabKey = 'overview' | 'packages' | 'biometrics' | 'checkins' | 'transactions' | 'violations';
@@ -112,7 +113,10 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
   });
 
   const member: MemberDetail | undefined = memberRes?.data;
+  const isAdminPortal = !pathname.includes('/receptionist');
   const [isFaceModalOpen, setIsFaceModalOpen] = useState(false);
+  const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const { data: faceDetailRes, isLoading: isFaceLoading } = useQuery({
     queryKey: ['admin-member-face', memberId],
@@ -190,22 +194,6 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
     },
   });
 
-  const reinstateMutation = useMutation({
-    mutationFn: (packageId: string) =>
-      adminMemberService.reinstatePackage(memberId, packageId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
-      queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
-      setToast({ type: 'success', message: 'Khôi phục gói tập thành công' });
-    },
-    onError: (err: unknown) => {
-      setToast({
-        type: 'error',
-        message: getErrorMessage(err) || 'Có lỗi xảy ra khi khôi phục gói tập',
-      });
-    },
-  });
-
   const transferMutation = useMutation({
     mutationFn: (payload: TransferPackageRequest) => {
       if (!selectedPackage) throw new Error('No package selected');
@@ -222,6 +210,71 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
       setToast({
         type: 'error',
         message: getErrorMessage(err) || 'Có lỗi xảy ra khi chuyển nhượng gói tập',
+      });
+    },
+  });
+
+  const unlockMutation = useMutation({
+    mutationFn: (effectiveDate: string) =>
+      adminMemberService.changeStatus(memberId, 'ACTIVE', effectiveDate),
+    onSuccess: (_res, effectiveDate) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-members'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages', memberId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-violations', memberId] });
+      queryClient.invalidateQueries({ queryKey: ['member-violations-list'] });
+      queryClient.invalidateQueries({ queryKey: ['member-violations-members-lookup'] });
+      setIsUnlockModalOpen(false);
+
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+        now.getDate()
+      ).padStart(2, '0')}`;
+
+      if (effectiveDate > todayStr) {
+        const [y, m, d] = effectiveDate.split('-');
+        setToast({
+          type: 'success',
+          message: `Đã hẹn ngày mở khóa tài khoản hội viên vào ${d}/${m}/${y}.`,
+        });
+        return;
+      }
+
+      setToast({
+        type: 'success',
+        message: 'Đã mở khóa tài khoản và khôi phục các gói tập cho hội viên.',
+      });
+    },
+    onError: (err: unknown) => {
+      setToast({
+        type: 'error',
+        message: getErrorMessage(err) || 'Không thể mở khóa tài khoản hội viên.',
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => adminMemberService.delete(memberId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-members'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
+      setIsDeleteModalOpen(false);
+      try {
+        sessionStorage.setItem('gymx_member_flash', 'Xóa hội viên thành công');
+      } catch {}
+      router.push(backPath);
+    },
+    onError: (err: unknown) => {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      const msg =
+        status === 409
+          ? 'Hội viên vẫn còn gói tập đang hoạt động hoặc bảo lưu, không thể xóa!'
+          : getErrorMessage(err) || 'Không thể xóa hội viên.';
+      setIsDeleteModalOpen(false);
+      setToast({
+        type: 'error',
+        message: msg,
       });
     },
   });
@@ -323,6 +376,51 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           </button>
         </div>
       );
+    } else if (member?.status === 'SUSPENDED' && isAdminPortal) {
+      setHeaderRightContent(
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => router.push(backPath)}
+            className="h-[38px] min-[1680px]:h-[44px] min-w-[80px] min-[1680px]:min-w-[84px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+          >
+            <span>Hủy</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsUnlockModalOpen(true)}
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+          >
+            <UnlockKeyIcon className="w-[18px] h-[18px]" color="#FFFFFF" />
+            <span>Mở khóa</span>
+          </button>
+        </div>
+      );
+    } else if (member?.status === 'INACTIVE') {
+      setHeaderRightContent(
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => router.push(backPath)}
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+          >
+            <span>Quay lại</span>
+          </button>
+
+          {isAdminPortal && (
+            <button
+              type="button"
+              disabled={deleteMutation.isPending}
+              onClick={() => setIsDeleteModalOpen(true)}
+              className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <TrashBinIcon className="w-[18px] h-[18px]" color="#FFFFFF" />
+              <span>Xóa hội viên</span>
+            </button>
+          )}
+        </div>
+      );
     } else if (activeTab === 'overview') {
       setHeaderRightContent(
         <div className="flex items-center gap-2.5 sm:gap-3">
@@ -412,7 +510,7 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
     return () => {
       setHeaderRightContent(null);
     };
-  }, [activeTab, isEditing, updateMutation.isPending, backPath, router, goToRegisterPackage, setHeaderRightContent, member?.hasFaceEnrolled, member?.memberCode]);
+  }, [activeTab, isEditing, updateMutation.isPending, deleteMutation.isPending, backPath, router, goToRegisterPackage, setHeaderRightContent, member?.hasFaceEnrolled, member?.memberCode, member?.status, isAdminPortal]);
 
   useEffect(() => {
     let tabToSelect: TabKey | null = null;
@@ -799,19 +897,12 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
         )}
 
         {activeTab === 'violations' && (
-          <div className="flex-1 flex flex-col space-y-3 min-[1680px]:space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
-              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                LỊCH SỬ VI PHẠM
-              </h4>
-            </div>
-            <div className="flex-1 flex flex-col items-center justify-center">
-              <TicketEmptyState
-                title="Chưa có ghi nhận vi phạm"
-                subtitle="Lịch sử vi phạm hoặc cảnh báo của hội viên sẽ hiển thị tại đây."
-              />
-            </div>
-          </div>
+          <MemberViolationsTab
+            memberId={member.id}
+            canReview={!pathname.includes('/receptionist')}
+            onSuccessFeedback={(msg) => setToast({ type: 'success', message: msg })}
+            onErrorFeedback={(msg) => setToast({ type: 'error', message: msg })}
+          />
         )}
       </div>
 
@@ -909,6 +1000,47 @@ export function MemberDetailPage({ id: propId, initialEditing = false }: MemberD
           });
         }}
       />
+
+      {member && isUnlockModalOpen && (
+        <UnlockMemberDialog
+          key={`${member.id}-${member.violationSuspendedUntil ?? 'none'}`}
+          isOpen={isUnlockModalOpen}
+          member={member}
+          isSubmitting={unlockMutation.isPending}
+          onClose={() => setIsUnlockModalOpen(false)}
+          onConfirm={async (effectiveDate) => {
+            await unlockMutation.mutateAsync(effectiveDate);
+          }}
+        />
+      )}
+
+      {member && (
+        <ConfirmDialog
+          isOpen={isDeleteModalOpen}
+          size="sm"
+          onClose={() => {
+            if (deleteMutation.isPending) return;
+            setIsDeleteModalOpen(false);
+          }}
+          onConfirm={() => {
+            deleteMutation.mutate();
+          }}
+          state="delete"
+          title="Xác nhận xóa hội viên"
+          description={
+            <span>
+              Bạn có chắc muốn xóa hội viên{' '}
+              <span className="text-[#064343] font-medium">
+                &quot;{member.fullName} ({member.memberCode})&quot;
+              </span>{' '}
+              chứ? Hành động này sẽ khóa tài khoản và không thể hoàn tác nếu không có gói hoạt động.
+            </span>
+          }
+          confirmText="Xác nhận xóa"
+          cancelText="Hủy bỏ"
+          isLoading={deleteMutation.isPending}
+        />
+      )}
     </div>
   );
 }
