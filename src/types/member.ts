@@ -304,6 +304,7 @@ export interface CreateCancellationTicketRequest {
   reason: string;
   note?: string;
   ticketCode?: string;
+  salesEmployeeId?: string;
 }
 
 export interface MemberQueryParams extends PaginationParams {

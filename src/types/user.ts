@@ -23,4 +23,5 @@ export interface AuthUser {
   fullName: string;
   roles: UserRole[];
   avatarUrl?: string | null;
+  hasEmployeeProfile?: boolean;
 }

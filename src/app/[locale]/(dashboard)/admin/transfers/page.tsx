@@ -108,9 +108,9 @@ export default function TransfersPage() {
     ? [
         { label: 'Mã phiếu', value: ticketDetail.ticketCode },
         { label: 'Gói tập', value: ticketDetail.packageName },
+        { label: 'Ngày chuyển', value: formatDate(ticketDetail.transferDate) },
         { label: 'Bên chuyển', value: ticketDetail.sourceMemberName },
         { label: 'Bên nhận', value: ticketDetail.targetMemberName },
-        { label: 'Ngày chuyển', value: formatDate(ticketDetail.transferDate) },
         {
           label: 'HĐ mới',
           value: `${formatDate(ticketDetail.newStartDate)} → ${formatDate(ticketDetail.newEndDate)}`,
@@ -119,10 +119,14 @@ export default function TransfersPage() {
         ...(Number(ticketDetail.trainerUpgradeFee ?? 0) > 0
           ? [{ label: 'Chênh lệch nâng PT', value: formatVND(ticketDetail.trainerUpgradeFee ?? 0) }]
           : []),
-        { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount) },
         {
           label: 'Người chịu phí',
           value: ticketDetail.feePayer === 'SENDER' ? 'Người chuyển' : 'Người nhận',
+        },
+        { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount) },
+        {
+          label: 'Nhân viên thực hiện',
+          value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
         },
       ]
     : [];

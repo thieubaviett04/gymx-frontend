@@ -39,6 +39,7 @@ import {
   OperationPaymentDialog,
   type OperationSummaryItem,
 } from '@/components/admin/member-packages/shared/OperationPaymentDialog';
+import { StaffPerformerSelect, useIsDeskReceptionistAccount } from '@/components/shared';
 
 interface DayTicketSaleFormProps {
   onSaleCompleted?: () => void;
@@ -89,6 +90,7 @@ function calculateDayTicketPricing(
 
 export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFormProps) {
   const queryClient = useQueryClient();
+  const isDeskAccount = useIsDeskReceptionistAccount();
   const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
 
   const todayStr = useMemo(() => {
@@ -113,6 +115,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
   const [ticketDate, setTicketDate] = useState<string>(todayStr);
   const [quantity, setQuantity] = useState<number>(1);
   const [isGrouped, setIsGrouped] = useState<boolean>(false);
+  const [salesEmployeeId, setSalesEmployeeId] = useState<string>('');
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
@@ -202,6 +205,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
     setTicketDate(todayStr);
     setQuantity(1);
     setIsGrouped(false);
+    setSalesEmployeeId('');
     resetVat();
     setFieldErrors({});
     setPaymentData(null);
@@ -232,6 +236,10 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
 
     if (!quantity || quantity < 1 || quantity > 100) {
       errors.quantity = 'Số lượng vé phải từ 1 đến 100.';
+    }
+
+    if (isDeskAccount && !salesEmployeeId) {
+      errors.salesEmployeeId = 'Vui lòng chọn nhân viên bán.';
     }
 
     if (Object.values(errors).some(Boolean)) {
@@ -291,6 +299,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
         priceIncludesVat: false,
         paymentMethod,
         note: note.trim() || null,
+        salesEmployeeId: salesEmployeeId || null,
       };
 
       const res = await adminPosService.checkout(payload);
@@ -530,19 +539,6 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                 </div>
               </>
             )}
-
-            {customerType === 'MEMBER' && (
-              <div className="space-y-1 min-[1680px]:space-y-1.5">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
-                <input
-                  type="text"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Nhập ghi chú"
-                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
-                />
-              </div>
-            )}
           </div>
         </section>
 
@@ -665,6 +661,33 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                 </div>
               </div>
             </div>
+
+            <StaffPerformerSelect
+              label="Nhân viên bán"
+              positions="RECEPTIONIST"
+              value={salesEmployeeId}
+              onChange={(val) => {
+                setSalesEmployeeId(val);
+                if (fieldErrors.salesEmployeeId) {
+                  setFieldErrors((prev) => ({ ...prev, salesEmployeeId: undefined }));
+                }
+              }}
+              required={isDeskAccount}
+              error={fieldErrors.salesEmployeeId}
+            />
+
+            {customerType === 'MEMBER' && (
+              <div className="space-y-1 min-[1680px]:space-y-1.5 sm:col-span-1 lg:col-span-3">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Nhập ghi chú"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                />
+              </div>
+            )}
           </div>
         </section>
 

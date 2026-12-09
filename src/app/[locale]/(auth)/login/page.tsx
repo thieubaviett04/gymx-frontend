@@ -122,7 +122,12 @@ export default function LoginPage() {
         const roles = res.data.roles || [];
         const priority: UserRole[] = ['ADMIN', 'RECEPTIONIST', 'TRAINER', 'MEMBER'];
         const highestRole = priority.find((r) => roles.includes(r));
-        const redirectPath = highestRole ? DASHBOARD_MAP[highestRole] ?? '/' : '/';
+        const redirectPath =
+          highestRole === 'RECEPTIONIST' && res.data.hasEmployeeProfile
+            ? '/receptionist/my-schedule'
+            : highestRole
+            ? DASHBOARD_MAP[highestRole] ?? '/'
+            : '/';
 
         router.push(redirectPath);
       } else {
@@ -172,7 +177,13 @@ export default function LoginPage() {
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <Link
-                href={primaryRole() ? DASHBOARD_MAP[primaryRole()!] ?? '/' : '/'}
+                href={
+                  primaryRole() === 'RECEPTIONIST' && user.hasEmployeeProfile
+                    ? '/receptionist/my-schedule'
+                    : primaryRole()
+                    ? DASHBOARD_MAP[primaryRole()!] ?? '/'
+                    : '/'
+                }
                 className="font-medium text-[#3A5A00] hover:underline"
               >
                 Vào Dashboard →

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Link } from '@/i18n/routing';
 import { X } from 'lucide-react';
+import { useAuthStore } from '@/lib/store/authStore';
 import {
   Sidebar,
   SidebarContent,
@@ -173,6 +174,23 @@ export function ReceptionistSidebar({
   onClose,
   activePath,
 }: ReceptionistSidebarProps) {
+  const { user } = useAuthStore();
+  const isReceptionistOnly =
+    Boolean(user?.roles?.includes('RECEPTIONIST')) && !user?.roles?.includes('ADMIN');
+  const isPersonalReceptionist = isReceptionistOnly && user?.hasEmployeeProfile === true;
+  const isDeskReceptionist = isReceptionistOnly && user?.hasEmployeeProfile === false;
+
+  const standaloneItems = isPersonalReceptionist ? [] : [RECEPTIONIST_HOME_ITEM];
+  const visibleGroups = isPersonalReceptionist
+    ? RECEPTIONIST_NAV_GROUPS.filter((g) => g.id === 'personal')
+    : isDeskReceptionist
+    ? RECEPTIONIST_NAV_GROUPS.filter((g) => g.id !== 'personal')
+    : RECEPTIONIST_NAV_GROUPS;
+  const defaultExpandedGroupIds = isPersonalReceptionist
+    ? ['personal']
+    : ['operations', 'members-contracts'];
+  const logoHref = isPersonalReceptionist ? '/receptionist/my-schedule' : '/receptionist';
+
   const effectiveCollapsed = Boolean(isCollapsed && !isOpen);
 
   return (
@@ -197,7 +215,7 @@ export function ReceptionistSidebar({
           }`}
         >
           <Link
-            href="/receptionist"
+            href={logoHref}
             title="GYMMAX"
             className="h-10 md:h-11 flex items-center justify-center gap-2 group"
           >
@@ -232,11 +250,11 @@ export function ReceptionistSidebar({
           }
         >
           <SidebarGroupedNav
-            standaloneItems={[RECEPTIONIST_HOME_ITEM]}
-            groups={RECEPTIONIST_NAV_GROUPS}
+            standaloneItems={standaloneItems}
+            groups={visibleGroups}
             activePath={activePath}
             onItemClick={onClose}
-            defaultExpandedGroupIds={['operations', 'members-contracts']}
+            defaultExpandedGroupIds={defaultExpandedGroupIds}
             variant="admin"
             collapsed={effectiveCollapsed}
           />

@@ -47,6 +47,7 @@ export interface PosCheckoutRequest {
   priceIncludesVat: boolean;
   paymentMethod: 'CASH' | 'VIETQR';
   note?: string | null;
+  salesEmployeeId?: string | null;
 }
 
 export interface DayTicket {

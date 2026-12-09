@@ -230,6 +230,11 @@ export default function RenewalsPage() {
             { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount) },
             { label: 'Đã thanh toán', value: formatVND(ticketDetail.paidAmount) },
             { label: 'Còn nợ', value: formatVND(ticketDetail.remainingDebt) },
+            {
+              label: 'Nhân viên thực hiện',
+              value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
+            },
+            { label: 'Ghi chú', value: ticketDetail.note || '—' },
           ]}
           impact={
             ticketDetail.contractImpact ??

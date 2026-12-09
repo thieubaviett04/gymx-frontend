@@ -43,6 +43,7 @@ export interface CreateMemberViolationPayload {
   evidenceUrl?: string | null;
   note?: string | null;
   suspensionDays?: number | null;
+  recordedBy?: string | null;
 }
 
 export interface ReviewMemberViolationPayload {

@@ -14,6 +14,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { PenaltyRuleLookupItem } from '@/types';
 import type { MemberSummary } from '@/types/member';
+import { StaffPerformerSelect, useIsDeskReceptionistAccount } from '@/components/shared';
 import { formatSuggestedViolationPolicy } from '@/types/memberViolation';
 import { MemberViolationEvidenceInput } from './detail/MemberViolationEvidenceInput';
 
@@ -24,6 +25,7 @@ export interface MemberViolationFormData {
   occurredAt: string;
   evidenceUrl: string;
   note: string;
+  recordedBy: string;
 }
 
 interface MemberViolationConfigCardProps {
@@ -58,6 +60,7 @@ export function MemberViolationConfigCard({
   isSubmitting = false,
   submitLabel = 'Gửi ghi nhận',
 }: MemberViolationConfigCardProps) {
+  const isDeskAccount = useIsDeskReceptionistAccount();
   const clearErrors = () => {
     if (onClearAllErrors) onClearAllErrors();
   };
@@ -299,6 +302,20 @@ export function MemberViolationConfigCard({
           )}
         </div>
 
+        <StaffPerformerSelect
+          label="Người ghi nhận"
+          positions="RECEPTIONIST"
+          value={formData.recordedBy}
+          onChange={(val) => {
+            clearErrors();
+            onClearError('recordedBy');
+            onChangeField('recordedBy', val);
+          }}
+          required={isDeskAccount}
+          error={errors.recordedBy}
+          onFocusField={clearErrors}
+        />
+
         <MemberViolationEvidenceInput
           value={formData.evidenceUrl}
           error={errors.evidenceUrl}
@@ -307,7 +324,7 @@ export function MemberViolationConfigCard({
           onFocusField={clearErrors}
         />
 
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 md:col-span-2" onClick={clearErrors}>
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
             Ghi chú
           </label>

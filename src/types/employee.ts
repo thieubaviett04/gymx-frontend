@@ -21,6 +21,18 @@ export interface EmployeeSummary {
   hasFaceEnrolled?: boolean;
 }
 
+export interface StaffLookupItem {
+  id: string;
+  userId: string;
+  employeeCode: string;
+  fullName: string;
+  nickname?: string | null;
+  position: string;
+  employmentStatus: string;
+  trainerId?: string | null;
+  trainerPricePerSession?: number | null;
+}
+
 export interface TrainerDetailInfo {
   trainerId: string;
   specializationId: string;

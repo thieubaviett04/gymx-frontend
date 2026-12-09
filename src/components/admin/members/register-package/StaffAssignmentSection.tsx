@@ -18,6 +18,9 @@ interface StaffAssignmentSectionProps {
   setSelectedTrainerId: (id: string) => void;
   onClearTrainerError: () => void;
   trainerError?: string;
+  creatorRequired?: boolean;
+  creatorError?: string;
+  onClearCreatorError?: () => void;
   customerSignedDate: string;
   setCustomerSignedDate: (val: string) => void;
 }
@@ -34,6 +37,9 @@ export function StaffAssignmentSection({
   setSelectedTrainerId,
   onClearTrainerError,
   trainerError,
+  creatorRequired = false,
+  creatorError,
+  onClearCreatorError,
   customerSignedDate,
   setCustomerSignedDate,
 }: StaffAssignmentSectionProps) {
@@ -75,21 +81,26 @@ export function StaffAssignmentSection({
     );
   }, [trainerList, trainerSearch]);
 
+  const creatorOptions = useMemo(
+    () => employeeList.filter((emp) => emp.position?.toUpperCase() === 'RECEPTIONIST'),
+    [employeeList]
+  );
+
   const selectedCreator = useMemo(
-    () => employeeList.find((e) => e.id === creatorEmployeeId) || null,
-    [employeeList, creatorEmployeeId]
+    () => creatorOptions.find((e) => e.id === creatorEmployeeId) || null,
+    [creatorOptions, creatorEmployeeId]
   );
 
   const filteredCreatorEmployees = useMemo(() => {
-    if (!creatorSearch.trim()) return employeeList;
+    if (!creatorSearch.trim()) return creatorOptions;
     const q = creatorSearch.toLowerCase();
-    return employeeList.filter(
+    return creatorOptions.filter(
       (emp) =>
         emp.fullName.toLowerCase().includes(q) ||
         emp.employeeCode.toLowerCase().includes(q) ||
         emp.position.toLowerCase().includes(q)
     );
-  }, [employeeList, creatorSearch]);
+  }, [creatorOptions, creatorSearch]);
 
   return (
     <section className="space-y-3 min-[1680px]:space-y-4">
@@ -340,8 +351,9 @@ export function StaffAssignmentSection({
         </div>
 
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-            Người tạo hợp đồng
+          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <span>Người tạo hợp đồng</span>
+            {creatorRequired && <span className="text-[#EE0033]">*</span>}
           </label>
           <Popover open={creatorComboboxOpen} onOpenChange={setCreatorComboboxOpen}>
             <PopoverTrigger asChild>
@@ -349,9 +361,12 @@ export function StaffAssignmentSection({
                 type="button"
                 role="combobox"
                 aria-expanded={creatorComboboxOpen}
+                onClick={onClearCreatorError}
                 className={cn(
                   'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
-                  creatorComboboxOpen
+                  creatorError
+                    ? 'border-[#EE464C] bg-[#FFF5F5]'
+                    : creatorComboboxOpen
                     ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
                     : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
                 )}
@@ -411,6 +426,7 @@ export function StaffAssignmentSection({
                         type="button"
                         onClick={() => {
                           setCreatorEmployeeId(emp.id);
+                          onClearCreatorError?.();
                           setCreatorComboboxOpen(false);
                           setCreatorSearch('');
                         }}
@@ -435,6 +451,11 @@ export function StaffAssignmentSection({
               </div>
             </PopoverContent>
           </Popover>
+          {creatorError && (
+            <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+              {creatorError}
+            </p>
+          )}
         </div>
       </div>
     </section>

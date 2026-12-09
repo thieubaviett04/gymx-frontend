@@ -19,6 +19,7 @@ import {
   adminPosService,
   staffSelfService,
 } from '@/lib/api';
+import { useAuthStore } from '@/lib/store/authStore';
 import {
   extractPagedTotal,
   TOP_BAR_CONTAINER_CLASS,
@@ -73,6 +74,8 @@ function formatWeekdayDate(iso: string) {
 }
 
 export default function ReceptionistDashboardPage() {
+  const { user } = useAuthStore();
+  const isDeskAccount = user?.hasEmployeeProfile === false;
   const [{ todayIso, weekStart }] = useState(() => getVnTodayAndMonday());
 
   const { data: counterStats, isLoading: isLoadingStats } = useQuery({
@@ -141,6 +144,7 @@ export default function ReceptionistDashboardPage() {
   const { data: myScheduleRes, isLoading: isLoadingSchedule } = useQuery({
     queryKey: ['receptionist-dashboard-my-schedule', weekStart],
     queryFn: () => staffSelfService.getMyWeeklySchedule({ weekStart, includeCancelled: false }),
+    enabled: !isDeskAccount,
     staleTime: 30_000,
   });
 
@@ -402,19 +406,93 @@ export default function ReceptionistDashboardPage() {
             <div className="relative flex items-center min-h-[24px]">
               <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 bg-[#064343] pointer-events-none" />
               <h2 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-none tracking-[-0.02em]">
-                Lịch trực tuần này của tôi
+                {isDeskAccount ? 'Thao tác nhanh tại quầy' : 'Lịch trực tuần này của tôi'}
               </h2>
             </div>
-            <Link
-              href="/receptionist/my-schedule"
-              className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
-            >
-              <span>Đăng ký / Chi tiết</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
+            {!isDeskAccount && (
+              <Link
+                href="/receptionist/my-schedule"
+                className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
+              >
+                <span>Đăng ký / Chi tiết</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
 
-          {isLoadingSchedule ? (
+          {isDeskAccount ? (
+            <div className="space-y-2.5">
+              <Link
+                href="/receptionist/face-enrollment"
+                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#064343]/40 hover:bg-[#064343]/[0.03] transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <PopFaceIdIcon size={18} className="text-[#064343] shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-[#011010] truncate">
+                      Chấm công FaceID nhân viên
+                    </p>
+                    <p className="text-[12px] text-[#64748B] truncate">
+                      Mở máy quét nhận diện khuôn mặt đầu/cuối ca
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" />
+              </Link>
+              <Link
+                href="/receptionist/members/create"
+                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#064343]/40 hover:bg-[#064343]/[0.03] transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <PopUserCheckIcon size={18} className="text-[#064343] shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-[#011010] truncate">
+                      Thêm hội viên mới
+                    </p>
+                    <p className="text-[12px] text-[#64748B] truncate">
+                      Tạo hồ sơ hội viên và gán nhân viên phụ trách
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" />
+              </Link>
+              <Link
+                href="/receptionist/member-violations"
+                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#064343]/40 hover:bg-[#064343]/[0.03] transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <PopFileCheckIcon size={18} className="text-[#064343] shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-[#011010] truncate">
+                      Ghi nhận vi phạm hội viên
+                    </p>
+                    <p className="text-[12px] text-[#64748B] truncate">
+                      Lập biên bản ghi nhận lỗi vi phạm gửi Admin duyệt
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" />
+              </Link>
+              <Link
+                href="/receptionist/customer-display"
+                target="_blank"
+                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#064343]/40 hover:bg-[#064343]/[0.03] transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Tv className="w-[18px] h-[18px] text-[#064343] shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-[#011010] truncate">
+                      Màn hình phụ khách hàng
+                    </p>
+                    <p className="text-[12px] text-[#64748B] truncate">
+                      Hiển thị mã VietQR và thông tin thanh toán tại quầy
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" />
+              </Link>
+            </div>
+          ) : isLoadingSchedule ? (
             <div className="space-y-2.5">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="h-[52px] rounded-[8px] bg-[#F8FAFC] animate-pulse" />

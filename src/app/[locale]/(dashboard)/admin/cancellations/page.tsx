@@ -111,10 +111,15 @@ export default function CancellationsPage() {
         { label: 'Hội viên', value: ticketDetail.memberName },
         { label: 'Gói tập', value: ticketDetail.packageName },
         { label: 'Ngày hủy', value: formatDate(ticketDetail.cancelDate) },
+        {
+          label: 'Nhân viên thực hiện',
+          value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
+        },
         { label: 'Tổng đã thu', value: formatVND(ticketDetail.totalPaidSnapshot) },
         { label: 'Phí hủy', value: formatVND(ticketDetail.cancelFee) },
         { label: 'Số tiền hoàn', value: formatVND(ticketDetail.refundAmount) },
         { label: 'Lý do hủy', value: ticketDetail.reason || '—' },
+        { label: 'Ghi chú', value: ticketDetail.note || '—' },
       ]
     : [];
 

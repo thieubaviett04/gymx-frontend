@@ -11,6 +11,7 @@ export const ENDPOINTS = {
     verifyOtp:      `${V1}/auth/verify-otp`,
     resetPassword:  `${V1}/auth/reset-password`,
     googleLogin:    `${V1}/auth/google-login`,
+    profile:        `${V1}/auth/profile`,
   },
 
   members: {
@@ -77,6 +78,7 @@ export const ENDPOINTS = {
 
   employees: {
     list:           `${V1}/admin/employees`,
+    lookup:         `${V1}/employees/lookup`,
     byId:           (id: string) => `${V1}/admin/employees/${id}`,
     create:         `${V1}/admin/employees`,
     update:         (id: string) => `${V1}/admin/employees/${id}`,
