@@ -66,6 +66,7 @@ export interface PackageSummary {
   price: number;
   durationMonths: number;
   durationDays: number;
+  totalSessions?: number | null;
   description: string | null;
   status: PackageStatus;
   effectiveStartDate: string;
@@ -89,6 +90,7 @@ export interface CreatePackagePayload {
   price: number;
   status?: PackageStatus | string;
   durationMonths: number;
+  totalSessions?: number | null;
   description?: string | null;
   categoryId?: string | null;
   effectiveStartDate: string;
@@ -98,6 +100,7 @@ export interface UpdatePackagePayload {
   name: string;
   price: number;
   durationMonths: number;
+  totalSessions?: number | null;
   description?: string | null;
   categoryId?: string | null;
   status?: PackageStatus | string;
@@ -129,10 +132,38 @@ export interface PackageFormData {
   name: string;
   price: string | number;
   durationMonths: string | number;
+  totalSessions: string | number;
+  isPt: boolean;
   categoryId: string;
   description: string;
   status: PackageFormStatus;
   effectiveStartDate: string;
+}
+
+const PT_TOKEN_REGEX = /(^|[\s\-_/()])pt($|[\s\-_/()])/i;
+
+export function isPtCategory(code?: string | null, name?: string | null): boolean {
+  const c = (code || '').trim();
+  const n = (name || '').trim();
+  const lowerC = c.toLowerCase();
+  const lowerN = n.toLowerCase();
+  return (
+    PT_TOKEN_REGEX.test(c) ||
+    PT_TOKEN_REGEX.test(n) ||
+    lowerC.includes('personal') ||
+    lowerN.includes('personal') ||
+    lowerN.includes('huấn luyện') ||
+    lowerN.includes('1 kèm 1') ||
+    lowerN.includes('1-1')
+  );
+}
+
+export function isPtPackage(
+  pkg?: Pick<PackageSummary, 'totalSessions' | 'categoryCode' | 'categoryName' | 'name' | 'packageCode'> | null
+): boolean {
+  if (!pkg) return false;
+  if (pkg.totalSessions && pkg.totalSessions > 0) return true;
+  return isPtCategory(pkg.categoryCode, pkg.categoryName) || isPtCategory(pkg.packageCode, pkg.name);
 }
 
 export type PackageFormErrors = Partial<Record<keyof PackageFormData | 'general', string>>;

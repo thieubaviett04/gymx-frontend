@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
  * - planning: #5B70B3 (Lên kế hoạch)
  */
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-[6px] px-3 py-[5px] text-[13px] leading-[18px] font-normal transition-colors select-none focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center justify-center max-w-full overflow-hidden whitespace-nowrap rounded-[6px] px-2.5 py-[3px] min-[1680px]:px-3 min-[1680px]:py-[5px] text-[12px] min-[1680px]:text-[13px] leading-[17px] min-[1680px]:leading-[18px] font-normal transition-colors select-none focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
@@ -59,9 +59,36 @@ export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof badgeVariants> {}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+function Badge({ className, variant, children, title, ...props }: BadgeProps) {
+  const isPlainText =
+    typeof children === "string" ||
+    typeof children === "number" ||
+    (Array.isArray(children) &&
+      children.every(
+        (c) => typeof c === "string" || typeof c === "number" || c == null || typeof c === "boolean"
+      ))
+
+  const textTitle =
+    title ?? (isPlainText ? React.Children.toArray(children).join("") : undefined)
+
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+    <div
+      title={textTitle}
+      className={cn(badgeVariants({ variant }), className)}
+      {...props}
+    >
+      {isPlainText ? (
+        <span className="truncate min-w-0 flex-1">{children}</span>
+      ) : (
+        React.Children.map(children, (child) =>
+          typeof child === "string" || typeof child === "number" ? (
+            <span className="truncate min-w-0 flex-1">{child}</span>
+          ) : (
+            child
+          )
+        )
+      )}
+    </div>
   )
 }
 

@@ -48,7 +48,7 @@ export function RuleTable({
       truncate: true,
       pr: 'pr-2',
       render: (rule) => (
-        <span className="text-[#064343] font-normal text-[14px]">
+        <span className="text-[#064343] font-normal text-[12.5px] min-[1680px]:text-[14px]">
           {rule.ruleCode}
         </span>
       ),
@@ -75,7 +75,7 @@ export function RuleTable({
       width: 'w-[11%]',
       className: 'whitespace-nowrap',
       render: (rule) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {getRuleAudienceLabel(rule)}
         </span>
       ),
@@ -86,7 +86,7 @@ export function RuleTable({
       width: 'w-[10%]',
       className: 'whitespace-nowrap',
       render: (rule) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {PENALTY_RULE_SEVERITY_LABELS[rule.severityLevel] || rule.severityLevel}
         </span>
       ),
@@ -172,7 +172,7 @@ export function RuleTable({
         isLoading={isLoading}
         keyExtractor={(rule) => rule.id}
         onClearFilter={onClearFilter}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
       />
     </div>
   );

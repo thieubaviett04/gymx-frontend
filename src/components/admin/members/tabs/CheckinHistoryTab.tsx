@@ -6,8 +6,10 @@ import { QrCode, Camera, UserCheck } from 'lucide-react';
 import { adminMemberService } from '@/lib/api';
 import { DataTable, type ColumnDef } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { formatDateTime } from '@/lib/utils';
 import type { MemberCheckin } from '@/types/member';
+import { MemberPagination } from '../MemberPagination';
 
 interface CheckinHistoryTabProps {
   memberId: string;
@@ -39,10 +41,10 @@ function methodLabel(method: string): string {
 
 export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
   const [page, setPage] = useState(1);
-  const pageSize = 15;
+  const [pageSize, setPageSize] = useState(10);
 
   const { data: res, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin-member-checkins', memberId, page],
+    queryKey: ['admin-member-checkins', memberId, page, pageSize],
     queryFn: () => adminMemberService.checkins(memberId, { page, pageSize }),
     enabled: !!memberId,
   });
@@ -61,8 +63,11 @@ export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
 
   if (!isLoading && checkins.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[200px] gap-2">
-        <p className="text-[14px] text-[#64748B]">Chưa có lịch sử check-in.</p>
+      <div className="flex-1 flex flex-col items-center justify-center">
+        <TicketEmptyState
+          title="Chưa có lịch sử check-in"
+          subtitle="Các lượt check-in tập luyện của hội viên sẽ hiển thị tại đây."
+        />
       </div>
     );
   }
@@ -97,12 +102,20 @@ export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
       key: 'method',
       header: 'Phương thức',
       width: 'w-[20%]',
-      render: (item) => (
-        <span className="inline-flex items-center gap-1.5 text-[12px] text-[#525252] bg-white border border-[#E2E8F0] px-2.5 py-1 rounded-[6px]">
-          <CheckinMethodIcon method={item.method} />
-          {methodLabel(item.method)}
-        </span>
-      ),
+      render: (item) => {
+        const label = methodLabel(item.method);
+        return (
+          <span
+            title={label}
+            className="inline-flex items-center gap-1.5 max-w-full overflow-hidden text-[12px] text-[#525252] bg-white border border-[#E2E8F0] px-2.5 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
+          >
+            <span className="shrink-0">
+              <CheckinMethodIcon method={item.method} />
+            </span>
+            <span className="truncate min-w-0 flex-1">{label}</span>
+          </span>
+        );
+      },
     },
     {
       key: 'staffName',
@@ -122,40 +135,34 @@ export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="text-[13px] text-[#64748B]">Tổng cộng {total} lần check-in</div>
+    <div className="flex-1 flex flex-col gap-3 min-[1680px]:gap-4">
+      <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">Tổng cộng {total} lần check-in</div>
 
-      <DataTable
-        columns={columns}
-        data={checkins}
-        isLoading={isLoading}
-        keyExtractor={(item) => item.id}
-        skeletonRowCount={5}
-      />
+      <div className="flex-1 flex flex-col">
+        <DataTable
+          columns={columns}
+          data={checkins}
+          isLoading={isLoading}
+          keyExtractor={(item) => item.id}
+          skeletonRowCount={5}
+        />
+      </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="h-8 px-3 rounded-[6px] border border-[#E2E8F0] text-[13px] text-[#525252] disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
-          >
-            Trước
-          </button>
-          <span className="text-[13px] text-[#64748B]">
-            {page} / {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            className="h-8 px-3 rounded-[6px] border border-[#E2E8F0] text-[13px] text-[#525252] disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
-          >
-            Sau
-          </button>
-        </div>
-      )}
+      <div className="mt-auto pt-2">
+        <MemberPagination
+          pageIndex={page}
+          pageSize={pageSize}
+          totalCount={total}
+          totalPages={Math.max(1, totalPages)}
+          hasPreviousPage={page > 1}
+          hasNextPage={page < totalPages}
+          onPageChange={(nextPage) => setPage(nextPage)}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
+      </div>
     </div>
   );
 }

@@ -1,45 +1,19 @@
 'use client';
 
 import React from 'react';
-import { Ban, X } from 'lucide-react';
-import { Badge } from '@/components/ui';
+import { X } from 'lucide-react';
+import { Link } from '@/i18n/routing';
+import { Badge, InfoItem, TrashBinIcon } from '@/components/ui';
 import { formatDate, formatPhoneNumber, formatVND } from '@/lib/utils/formatters';
 import { formatPaymentMethodLabel } from '@/lib/payments';
 import type { InvoiceSummaryDto } from '@/types/finance';
-import { getCustomerDisplayName, getReferenceTypeLabel } from './ReceiptsTable';
+import { getCustomerDisplayName, getReceiptDescription, getReferenceTypeLabel } from './ReceiptsTable';
 
 interface ReceiptDetailSlidePanelProps {
   invoice: InvoiceSummaryDto | null;
   isOpen: boolean;
   onClose: () => void;
   onCancelInvoice?: (invoice: InvoiceSummaryDto) => void;
-}
-
-function InfoItem({
-  label,
-  value,
-  isHighlight = false,
-  className = '',
-}: {
-  label: string;
-  value?: React.ReactNode;
-  isHighlight?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[13px] font-medium text-[#64748B] leading-none">
-        {label}
-      </span>
-      <div
-        className={`text-[14px] leading-relaxed break-words ${
-          isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
-        }`}
-      >
-        {value !== undefined && value !== null && value !== '' ? value : '—'}
-      </div>
-    </div>
-  );
 }
 
 export function ReceiptDetailSlidePanel({
@@ -52,6 +26,15 @@ export function ReceiptDetailSlidePanel({
 
   const isPaid = invoice.status === 'PAID';
   const isPending = invoice.status === 'PENDING';
+  const isContractReferenceType = [
+    'PACKAGE',
+    'PT_SESSION',
+    'PT_PACKAGE',
+    'PACKAGE_RENEWAL',
+    'PACKAGE_FREEZE',
+    'PACKAGE_TRANSFER',
+    'PACKAGE_CANCELLATION',
+  ].includes((invoice.referenceType || '').toUpperCase());
 
   return (
     <div
@@ -63,22 +46,19 @@ export function ReceiptDetailSlidePanel({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[700px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[620px] min-[1680px]:w-[700px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5 min-w-0">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center h-[24px] min-[1680px]:h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               Chi tiết phiếu thu tiền
             </h2>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
-              <Badge
-                variant={isPaid ? 'active' : isPending ? 'upcoming' : 'discontinued'}
-                className="text-[13px] font-normal leading-[16px] px-2.5 py-[3px] rounded-[6px]"
-              >
+              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
+              <Badge variant={isPaid ? 'active' : isPending ? 'upcoming' : 'discontinued'}>
                 {isPaid ? 'Đã thu tiền' : isPending ? 'Chờ thanh toán' : 'Đã hủy'}
               </Badge>
             </div>
@@ -96,15 +76,15 @@ export function ReceiptDetailSlidePanel({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-8 space-y-8">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
           <div className="bg-white rounded-xl">
-            <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+            <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN CHUNG
               </h4>
             </div>
 
-            <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
+            <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
               <InfoItem label="Số phiếu thu" value={invoice.invoiceNumber} />
               <InfoItem label="Ngày lập phiếu" value={formatDate(invoice.issuedAt)} />
               <InfoItem label="Người lập phiếu" value={invoice.creatorName || 'Hệ thống'} />
@@ -121,13 +101,13 @@ export function ReceiptDetailSlidePanel({
           </div>
 
           <div className="bg-white rounded-xl">
-            <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+            <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 CHI TIẾT KHOẢN THU & THANH TOÁN
               </h4>
             </div>
 
-            <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
+            <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
               <InfoItem
                 label="Nguồn thu"
                 value={getReferenceTypeLabel(invoice.referenceType)}
@@ -144,43 +124,39 @@ export function ReceiptDetailSlidePanel({
                   </span>
                 }
               />
+              {isContractReferenceType && invoice.referenceId && (
+                <InfoItem
+                  label="Hợp đồng liên quan"
+                  value={
+                    <Link
+                      href={`/admin/contracts?tab=list&contractId=${invoice.referenceId}`}
+                      onClick={onClose}
+                      className="text-[#064343] hover:underline font-medium"
+                    >
+                      HD-{invoice.referenceId.slice(0, 8).toUpperCase()}
+                    </Link>
+                  }
+                />
+              )}
             </div>
           </div>
 
           <div className="bg-white rounded-xl">
-            <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-              <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+            <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 NỘI DUNG & DIỄN GIẢI
               </h4>
             </div>
 
-            <div className="px-5">
-              <p className="text-[14px] text-[#011010] leading-relaxed whitespace-pre-wrap break-words">
-                {(() => {
-                  switch (invoice.referenceType) {
-                    case 'PACKAGE':
-                      return `Ghi nhận khoản thu tiền thanh toán gói tập hội viên theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'PT_SESSION':
-                    case 'PT_PACKAGE':
-                      return `Ghi nhận khoản thu tiền thanh toán gói tập PT theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'DAY_TICKET':
-                      return `Ghi nhận khoản thu bán vé tập lượt trong ngày cho khách hàng theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'SERVICE_FEE':
-                      return `Ghi nhận khoản thu phí dịch vụ & tiện ích hội viên theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'RETAIL':
-                      return `Ghi nhận khoản thu từ bán lẻ quầy (nước uống, thực phẩm bổ sung, phụ kiện) theo phiếu thu ${invoice.invoiceNumber}.`;
-                    case 'OTHER':
-                      return `Ghi nhận khoản thu khác (thanh lý tài sản, thuê sảnh, hoàn ứng) theo phiếu thu ${invoice.invoiceNumber}.`;
-                    default:
-                      return `Ghi nhận khoản thu theo phiếu thu ${invoice.invoiceNumber}.`;
-                  }
-                })()}
+            <div className="px-2 sm:px-4 min-[1680px]:px-5">
+              <p className="text-[13px] min-[1680px]:text-[14px] text-[#011010] leading-relaxed whitespace-pre-wrap break-words">
+                {getReceiptDescription(invoice)}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="h-[68px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0">
+        <div className="min-h-[64px] min-[1680px]:min-h-[68px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0">
           {isPending && onCancelInvoice && (
             <button
               type="button"
@@ -188,8 +164,9 @@ export function ReceiptDetailSlidePanel({
                 onCancelInvoice(invoice);
                 onClose();
               }}
-              className="h-[40px] px-5 bg-white hover:bg-slate-50 border border-[#CDD5DF] rounded-[10px] text-[13.5px] font-medium text-[#202939] transition-colors cursor-pointer flex items-center justify-center"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#EE0033] bg-white hover:bg-red-50 transition-colors cursor-pointer flex items-center gap-1.5 border border-red-200 shrink-0"
             >
+              <TrashBinIcon className="w-4 h-4 text-[#EE0033]" color="#EE0033" />
               <span>Hủy giao dịch</span>
             </button>
           )}
@@ -197,7 +174,7 @@ export function ReceiptDetailSlidePanel({
           <button
             type="button"
             onClick={onClose}
-            className="h-[40px] px-6 min-w-[90px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[14px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center"
+            className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 min-w-[82px] min-[1680px]:min-w-[90px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center shrink-0"
           >
             <span>Đóng</span>
           </button>

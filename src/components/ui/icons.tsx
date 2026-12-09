@@ -1,4 +1,5 @@
 import React from 'react';
+import { Dumbbell, Receipt, Target } from 'lucide-react';
 
 export interface IconProps extends React.SVGProps<SVGSVGElement> {
   color?: string;
@@ -550,3 +551,229 @@ export function VietQRIcon({
     </svg>
   );
 }
+
+export function SquareCheckIcon({
+  className,
+  color = 'currentColor',
+  size = 20,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <path
+        d="M13.2099 7.56915C12.8791 7.31398 12.4041 7.37527 12.1489 7.70605L9.15729 11.5841L7.8025 10.1472C7.51591 9.84325 7.03718 9.82917 6.73322 10.1158C6.42926 10.4024 6.41518 10.8811 6.70177 11.185L8.09909 12.6671C8.21506 12.7902 8.35038 12.9339 8.48268 13.0396C8.64031 13.1655 8.89566 13.3228 9.2425 13.3056C9.58934 13.2884 9.82791 13.1067 9.97233 12.9658C10.0935 12.8476 10.214 12.6913 10.3172 12.5573L13.3468 8.6301C13.6019 8.29933 13.5407 7.82432 13.2099 7.56915Z"
+        fill={color}
+      />
+      <path
+        d="M10.0456 1H9.95442C8.27568 0.999993 6.95402 0.999987 5.90414 1.11373C4.83065 1.23004 3.95202 1.47249 3.19966 2.01912C2.74664 2.34826 2.34826 2.74664 2.01912 3.19966C1.47249 3.95202 1.23004 4.83065 1.11373 5.90414C0.999987 6.95402 0.999993 8.27568 1 9.95442V10.0456C0.999993 11.7243 0.999987 13.046 1.11373 14.0959C1.23004 15.1693 1.47249 16.048 2.01912 16.8003C2.34826 17.2534 2.74664 17.6517 3.19966 17.9809C3.95202 18.5275 4.83065 18.77 5.90414 18.8863C6.954 19 8.27565 19 9.95436 19H10.0456C11.7244 19 13.046 19 14.0959 18.8863C15.1693 18.77 16.048 18.5275 16.8003 17.9809C17.2534 17.6517 17.6517 17.2534 17.9809 16.8003C18.5275 16.048 18.77 15.1693 18.8863 14.0959C19 13.046 19 11.7244 19 10.0456V9.95436C19 8.27565 19 6.954 18.8863 5.90414C18.77 4.83065 18.5275 3.95202 17.9809 3.19966C17.6517 2.74664 17.2534 2.34826 16.8003 2.01912C16.048 1.47249 15.1693 1.23004 14.0959 1.11373C13.046 0.999987 11.7243 0.999993 10.0456 1ZM6.06709 2.61778C7.02602 2.51389 8.26584 2.51285 10 2.51285C11.7342 2.51285 12.974 2.51389 13.9329 2.61778C14.8777 2.72014 15.4596 2.91501 15.9111 3.24304C16.2357 3.47886 16.5211 3.76431 16.757 4.08889C17.085 4.54038 17.2799 5.12233 17.3822 6.06709C17.4861 7.02602 17.4872 8.26584 17.4872 10C17.4872 11.7342 17.4861 12.974 17.3822 13.9329C17.2799 14.8777 17.085 15.4596 16.757 15.9111C16.5211 16.2357 16.2357 16.5211 15.9111 16.757C15.4596 17.085 14.8777 17.2799 13.9329 17.3822C12.974 17.4861 11.7342 17.4872 10 17.4872C8.26584 17.4872 7.02602 17.4861 6.06709 17.3822C5.12233 17.2799 4.54038 17.085 4.08889 16.757C3.76431 16.5211 3.47886 16.2357 3.24304 15.9111C2.91501 15.4596 2.72014 14.8777 2.61778 13.9329C2.51389 12.974 2.51285 11.7342 2.51285 10C2.51285 8.26584 2.51389 7.02602 2.61778 6.06709C2.72014 5.12233 2.91501 4.54038 3.24304 4.08889C3.47886 3.76431 3.76431 3.47886 4.08889 3.24304C4.54038 2.91501 5.12233 2.72014 6.06709 2.61778Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+export function ProfileOctagonIcon({
+  className,
+  color = 'currentColor',
+  size = 20,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <path
+        d="M17.5665 7.15035V12.8503C17.5665 13.7837 17.0665 14.6504 16.2581 15.1254L11.3081 17.9837C10.4998 18.4504 9.4998 18.4504 8.68314 17.9837L3.73314 15.1254C2.9248 14.6587 2.4248 13.792 2.4248 12.8503V7.15035C2.4248 6.21702 2.9248 5.35032 3.73314 4.87532L8.68314 2.01699C9.49147 1.55033 10.4915 1.55033 11.3081 2.01699L16.2581 4.87532C17.0665 5.35032 17.5665 6.20869 17.5665 7.15035Z"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M11.9419 7.22483C11.9419 8.29719 11.0726 9.16651 10.0003 9.16651C8.92791 9.16651 8.05859 8.29719 8.05859 7.22483C8.05859 6.15248 8.92791 5.2832 10.0003 5.2832C11.0726 5.2832 11.9419 6.15248 11.9419 7.22483Z"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M13.3337 13.8836C13.3337 12.3836 11.842 11.167 10.0003 11.167C8.15866 11.167 6.66699 12.3836 6.66699 13.8836"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ShieldSecurityIcon({
+  className,
+  color = 'currentColor',
+  size = 20,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <path
+        d="M8.7418 1.85879L4.58346 3.42546C3.62513 3.78379 2.8418 4.91712 2.8418 5.93379V12.1255C2.8418 13.1088 3.4918 14.4005 4.28346 14.9921L7.8668 17.6671C9.0418 18.5505 10.9751 18.5505 12.1501 17.6671L15.7335 14.9921C16.5251 14.4005 17.1751 13.1088 17.1751 12.1255V5.93379C17.1751 4.90879 16.3918 3.77546 15.4335 3.41712L11.2751 1.85879C10.5668 1.60046 9.43346 1.60046 8.7418 1.85879Z"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M11.6663 8.74967C11.6663 9.67015 10.9201 10.4163 9.99967 10.4163C9.0792 10.4163 8.33301 9.67015 8.33301 8.74967C8.33301 7.8292 9.0792 7.08301 9.99967 7.08301C10.9201 7.08301 11.6663 7.8292 11.6663 8.74967Z"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeMiterlimit="10"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10 10.417V12.917"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeMiterlimit="10"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function LogoutSquareLineIcon({
+  className,
+  color = 'currentColor',
+  size = 20,
+  width,
+  height,
+  ...props
+}: IconProps) {
+  const iconWidth = width ?? size;
+  const iconHeight = height ?? size;
+
+  return (
+    <svg
+      width={iconWidth}
+      height={iconHeight}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      {...props}
+    >
+      <path
+        d="M8.36614 12.5012C8.82573 12.4767 9.21815 12.8294 9.24265 13.289C9.27609 13.9162 9.31699 14.413 9.35794 14.8012C9.41292 15.3226 9.73316 15.6394 10.1938 15.692C10.8552 15.7676 11.8561 15.8333 13.3329 15.8333C14.8098 15.8333 15.8107 15.7676 16.472 15.692C16.9335 15.6393 17.2528 15.3233 17.3078 14.8027C17.404 13.891 17.4996 12.384 17.4996 10C17.4996 7.61604 17.404 6.10898 17.3078 5.19729C17.2528 4.67672 16.9335 4.36074 16.472 4.30799C15.8107 4.23238 14.8098 4.16667 13.3329 4.16667C11.8561 4.16667 10.8552 4.23238 10.1938 4.30799C9.73316 4.36065 9.41292 4.67743 9.35794 5.19878C9.31699 5.587 9.27609 6.08379 9.24265 6.71103C9.21815 7.17061 8.82573 7.52332 8.36614 7.49882C7.90656 7.47432 7.55385 7.08189 7.57835 6.6223C7.61313 5.96994 7.65614 5.44422 7.70046 5.02397C7.83092 3.78697 8.7085 2.80026 10.0045 2.65211C10.7432 2.56767 11.8092 2.5 13.3329 2.5C14.8567 2.5 15.9227 2.56767 16.6613 2.65211C17.9566 2.80017 18.8346 3.78459 18.9652 5.02236C19.0691 6.00672 19.1663 7.57435 19.1663 10C19.1663 12.4257 19.0691 13.9933 18.9652 14.9776C18.8346 16.2154 17.9566 17.1998 16.6613 17.3479C15.9227 17.4323 14.8567 17.5 13.3329 17.5C11.8092 17.5 10.7432 17.4323 10.0045 17.3479C8.7085 17.1997 7.83092 16.213 7.70046 14.976C7.65614 14.5558 7.61313 14.0301 7.57835 13.3777C7.55385 12.9181 7.90656 12.5257 8.36614 12.5012Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill={color}
+      />
+      <path
+        d="M5.17226 12.3274C5.4977 12.6528 5.4977 13.1805 5.17226 13.5059C4.84683 13.8314 4.31919 13.8314 3.99375 13.5059L1.07709 10.5893C0.751648 10.2638 0.751648 9.73618 1.07709 9.41074L3.99375 6.49408C4.31919 6.16864 4.84683 6.16864 5.17226 6.49408C5.4977 6.81951 5.4977 7.34715 5.17226 7.67259L3.67819 9.16667L11.6663 9.16667C12.1266 9.16667 12.4997 9.53976 12.4997 10C12.4997 10.4602 12.1266 10.8333 11.6663 10.8333L3.67819 10.8333L5.17226 12.3274Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+/**
+ * Lucide icon adapters calibrated to 1.75 strokeWeight in 24px viewBox (~7.3%),
+ * optically matching Popicons Style=Line & Vuesax 1.5px/20px stroke thickness.
+ */
+export function GymDumbbellIcon({
+  className,
+  color = 'currentColor',
+  size = 18,
+  width,
+  height,
+}: IconProps) {
+  return (
+    <Dumbbell
+      width={width ?? size}
+      height={height ?? size}
+      color={color}
+      strokeWidth={1.75}
+      className={className}
+    />
+  );
+}
+
+export function KpiTargetIcon({
+  className,
+  color = 'currentColor',
+  size = 18,
+  width,
+  height,
+}: IconProps) {
+  return (
+    <Target
+      width={width ?? size}
+      height={height ?? size}
+      color={color}
+      strokeWidth={1.75}
+      className={className}
+    />
+  );
+}
+
+export function FinanceReceiptIcon({
+  className,
+  color = 'currentColor',
+  size = 18,
+  width,
+  height,
+}: IconProps) {
+  return (
+    <Receipt
+      width={width ?? size}
+      height={height ?? size}
+      color={color}
+      strokeWidth={1.75}
+      className={className}
+    />
+  );
+}
+
+export * from './popicons';

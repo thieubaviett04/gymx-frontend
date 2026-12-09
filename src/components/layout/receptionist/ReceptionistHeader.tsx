@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Menu, QrCode } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, QrCode } from 'lucide-react';
 import { NotificationBell } from '@/components/shared';
 import { useUiStore } from '@/lib/store/uiStore';
 
@@ -11,18 +11,34 @@ interface ReceptionistHeaderProps {
 }
 
 export function ReceptionistHeader({ onToggleSidebar, title = 'Quầy lễ tân' }: ReceptionistHeaderProps) {
-  const { headerRightContent } = useUiStore();
+  const { headerRightContent, isMobileMenuOpen } = useUiStore();
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] px-4 md:px-6 flex items-center justify-between gap-4">
       <div className="flex items-center gap-3 md:gap-4 min-w-0">
         {onToggleSidebar && (
           <button
+            type="button"
             onClick={onToggleSidebar}
-            className="lg:hidden p-2 -ml-1 rounded-xl text-[#6A7282] hover:bg-[#F3F4F6] transition-colors shrink-0"
-            aria-label="Toggle menu"
+            className="lg:hidden group/navtoggle relative p-2 -ml-1 rounded-xl text-[#475569] hover:bg-[#F3F4F6] hover:text-[#0F172A] active:scale-90 transition-all duration-200 shrink-0 cursor-pointer inline-flex items-center justify-center"
+            aria-label="Bật/tắt thanh điều hướng"
           >
-            <Menu className="w-5 h-5" />
+            <span className="relative flex items-center justify-center w-5 h-5">
+              <PanelLeftClose
+                className={`w-[18px] h-[18px] stroke-[1.75] absolute transition-all duration-200 ${
+                  isMobileMenuOpen
+                    ? 'opacity-100 scale-100 rotate-0'
+                    : 'opacity-0 scale-75 -rotate-12 pointer-events-none'
+                }`}
+              />
+              <PanelLeftOpen
+                className={`w-[18px] h-[18px] stroke-[1.75] absolute transition-all duration-200 ${
+                  !isMobileMenuOpen
+                    ? 'opacity-100 scale-100 rotate-0'
+                    : 'opacity-0 scale-75 rotate-12 pointer-events-none'
+                }`}
+              />
+            </span>
           </button>
         )}
         <h1 className="text-base md:text-lg font-bold text-foreground font-heading truncate">

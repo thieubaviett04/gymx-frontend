@@ -4,7 +4,8 @@ import React from 'react';
 import { Badge, DataTable, type ColumnDef } from '@/components/ui';
 import { EyeViewIcon, EditPencilIcon, TrashBinIcon } from '@/components/ui/icons';
 import { getMediaUrl } from '@/lib/utils/media-url';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatVND } from '@/lib/utils';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import {
   MEMBER_STATUS_LABELS,
   getMemberStatusBadgeVariant,
@@ -36,30 +37,31 @@ export function MemberTable({
     {
       key: 'stt',
       header: 'STT',
-      width: 'w-[5%]',
+      width: 'w-[4%]',
       render: (_item, idx) => (pageIndex - 1) * pageSize + idx + 1,
     },
     {
       key: 'memberCode',
       header: 'Mã HV',
-      width: 'w-[10%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[9%]',
       render: (member) => (
-        <span className="text-[#064343] font-normal">{member.memberCode}</span>
+        <span className="text-[#064343] font-normal truncate block w-full" title={member.memberCode}>
+          {member.memberCode}
+        </span>
       ),
     },
     {
       key: 'fullName',
       header: 'Họ & Tên',
-      width: 'w-[19%]',
+      width: 'w-[17%]',
       pr: 'pr-3',
       render: (member) => {
         const avatarSrc = member.avatarUrl ? getMediaUrl(member.avatarUrl) : null;
         const initial = member.fullName?.trim()?.charAt(0)?.toUpperCase() || 'H';
 
         return (
-          <div className="flex items-center gap-[10px] min-w-0">
-            <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+          <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
+            <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
               <span className="font-semibold text-xs text-[#064343]">{initial}</span>
               {avatarSrc && (
                 <img
@@ -87,34 +89,64 @@ export function MemberTable({
     {
       key: 'phoneNumber',
       header: 'Số điện thoại',
-      width: 'w-[12%]',
-      className: 'whitespace-nowrap',
-      render: (member) => member.phoneNumber || '—',
+      width: 'w-[10%]',
+      render: (member) => (
+        <span className="truncate block w-full" title={member.phoneNumber || ''}>
+          {member.phoneNumber || '—'}
+        </span>
+      ),
     },
     {
       key: 'activePackageName',
       header: 'Gói tập đang dùng',
-      width: 'w-[17%]',
+      width: 'w-[15%]',
       truncate: true,
       render: (member) =>
         member.activePackageName ? (
-          <span title={member.activePackageName}>{member.activePackageName}</span>
+          <span title={member.activePackageName} className="truncate block w-full">{member.activePackageName}</span>
         ) : (
-          <span className="text-[#9EA5C0]">Chưa có gói</span>
+          <span className="truncate block w-full">Chưa có gói</span>
         ),
     },
     {
       key: 'activePackageExpiry',
       header: 'Hạn dùng',
-      width: 'w-[12%]',
-      className: 'whitespace-nowrap',
-      render: (member) =>
-        member.activePackageExpiry ? formatDate(member.activePackageExpiry) : '—',
+      width: 'w-[9%]',
+      render: (member) => (
+        <span className="truncate block w-full">
+          {member.activePackageExpiry ? formatDate(member.activePackageExpiry) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'remainingDebt',
+      header: 'Còn nợ',
+      width: 'w-[9%]',
+      render: (member) => {
+        const debt = member.remainingDebt ?? 0;
+        return (
+          <span className={debt > 0 ? 'text-[#EE464C] truncate block w-full' : 'text-[#202939] truncate block w-full'}>
+            {formatVND(debt)}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'daysSinceLastCheckin',
+      header: 'Chưa đi tập',
+      width: 'w-[8%]',
+      render: (member) => (
+        <span className="truncate block w-full">
+          {typeof member.daysSinceLastCheckin === 'number'
+            ? `${member.daysSinceLastCheckin} ngày`
+            : 'Chưa đi'}
+        </span>
+      ),
     },
     {
       key: 'status',
       header: 'Trạng thái',
-      width: 'w-[14%]',
+      width: 'w-[10%]',
       render: (member) => (
         <Badge variant={getMemberStatusBadgeVariant(member.status)} className="whitespace-nowrap">
           {MEMBER_STATUS_LABELS[member.status] || member.status}
@@ -124,8 +156,8 @@ export function MemberTable({
     {
       key: 'actions',
       header: 'Hành động',
-      width: 'w-[11%]',
-      headerClassName: 'pl-[15px]',
+      width: 'w-[9%]',
+      headerClassName: 'pl-[12px]',
       render: (member) => (
         <div className="flex items-center gap-[10px]">
           <button
@@ -163,13 +195,22 @@ export function MemberTable({
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      data={items}
-      isLoading={isLoading}
-      keyExtractor={(member) => member.id}
-      onClearFilter={onClearFilter}
-    />
+    <div className="w-full overflow-x-auto">
+      <DataTable
+        columns={columns}
+        data={items}
+        isLoading={isLoading}
+        keyExtractor={(member) => member.id}
+        onClearFilter={onClearFilter}
+        tableClassName="w-full min-w-[780px] lg:min-w-full"
+        emptyState={
+          <TicketEmptyState
+            title="Chưa có hội viên nào"
+            subtitle="Danh sách hội viên sẽ hiển thị tại đây sau khi được tạo."
+          />
+        }
+      />
+    </div>
   );
 }
 

@@ -1,914 +1,675 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import {
-  Banknote,
-  Check,
-  Clock,
-  Dumbbell,
-  Loader2,
-  QrCode,
-  RefreshCw,
-  Search,
-  User,
-  X,
-} from 'lucide-react';
+  Alert,
+  Checkbox,
+  DatePicker,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+} from '@/components/ui';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
-import { adminMemberService, paymentService } from '@/lib/api';
-import { formatDate, formatVND } from '@/lib/utils/formatters';
-import { formatSalaryNumber } from '@/lib/utils';
-import { DatePicker } from '@/components/ui';
-import { GatewayPaymentPanel } from '@/components/shared/GatewayPaymentPanel';
-import { cn } from '@/lib/utils';
-import type { MemberPackageDetail, MemberSummary, RenewPackageRequest } from '@/types/member';
-import type { PaymentGatewayInfo, PaymentMethod, PaymentNotificationPayload } from '@/types/payment';
+import { showFlashToast } from '@/lib/payments';
+import { usePosVatState } from '@/lib/store/settingsStore';
+import { formatDate, formatSalaryNumber, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
+import { MEMBER_PACKAGE_STATUS_LABELS, type RenewPackageRequest } from '@/types/member';
+import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
+import { ContractOperationShell } from './shared/ContractOperationShell';
+import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
+import { FormReadOnlyField } from './shared/FormReadOnlyField';
+import { OperationPaymentDialog, type OperationSummaryItem } from './shared/OperationPaymentDialog';
 
 interface PackageRenewFormProps {
   onSuccess?: () => void;
+  onPendingPaymentClose?: () => void;
   preselectedMemberId?: string;
   preselectedPackageId?: string;
 }
 
+function addCalendarMonthsAndDays(baseDateStr: string, months: number, days: number): string {
+  const parts = baseDateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return baseDateStr;
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (months > 0) {
+    const targetMonth = date.getMonth() + months;
+    const day = date.getDate();
+    date.setMonth(targetMonth);
+    if (date.getDate() < day) {
+      date.setDate(0);
+    }
+  }
+  if (days > 0) {
+    date.setDate(date.getDate() + days);
+  }
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 export function PackageRenewForm({
   onSuccess,
-  preselectedMemberId,
+  onPendingPaymentClose,
   preselectedPackageId,
 }: PackageRenewFormProps) {
   const queryClient = useQueryClient();
+  const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
 
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const [selectedMemberId, setSelectedMemberId] = useState<string>(preselectedMemberId || '');
-  const [selectedPackageId, setSelectedPackageId] = useState<string>(preselectedPackageId || '');
-  const [ticketCode, setTicketCode] = useState<string>('');
+  const [selectedContract, setSelectedContract] = useState<AdminMemberPackageSummaryDto | null>(null);
+  const [activateImmediately, setActivateImmediately] = useState<boolean>(true);
   const [renewalType, setRenewalType] = useState<'FROM_OLD_EXPIRY' | 'FROM_TODAY'>('FROM_OLD_EXPIRY');
-  const [extensionMonths, setExtensionMonths] = useState<number | ''>(1);
-  const [extensionDays, setExtensionDays] = useState<number>(0);
   const [extensionDate, setExtensionDate] = useState<string>(todayStr);
-  const [discountPercent, setDiscountPercent] = useState<number | ''>(0);
-  const [discountAmount, setDiscountAmount] = useState<number | ''>(0);
+  const [extensionMonths, setExtensionMonths] = useState<number>(1);
+  const [extensionDays, setExtensionDays] = useState<number>(0);
   const [additionalSessions, setAdditionalSessions] = useState<number>(0);
-  const [renewPrice, setRenewPrice] = useState<number | ''>(0);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>('VIETQR');
-  const [cashGiven, setCashGiven] = useState<number | ''>('');
-  const [cashError, setCashError] = useState<string | null>(null);
+  const [newStartDate, setNewStartDate] = useState<string>(todayStr);
+  const [newEndDate, setNewEndDate] = useState<string>(todayStr);
+  const [ticketCode, setTicketCode] = useState<string>('');
+
+  const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
+  const [priceIncludesVat, setPriceIncludesVat] = useState<boolean>(false);
+  const [renewPrice, setRenewPrice] = useState<number>(0);
+  const [discountAmount, setDiscountAmount] = useState<number>(0);
   const [note, setNote] = useState<string>('');
 
-  const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paymentDialogOpen, setPaymentDialogOpen] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [createdTicketId, setCreatedTicketId] = useState<string | null>(null);
+  const [paymentData, setPaymentData] = useState<{
+    qrCodeUrl?: string;
+    paymentId?: string;
+    invoiceId?: string;
+    amount?: number;
+    expiresAt?: string;
+  } | null>(null);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    contract?: string;
+    extensionDate?: string;
+    newStartDate?: string;
+    duration?: string;
+  }>({});
 
-  // Search member combobox
-  const [memberSearch, setMemberSearch] = useState('');
-  const [isMemberDropdownOpen, setIsMemberDropdownOpen] = useState(false);
-
-  // Lookup members
-  const { data: membersData, isLoading: isLoadingMembers } = useQuery({
-    queryKey: ['admin-members-renew-lookup', memberSearch],
+  const { data: preselectedDetail } = useQuery({
+    queryKey: ['member-package-detail-preselect', preselectedPackageId],
     queryFn: async () => {
-      const res = await adminMemberService.list({ search: memberSearch.trim() || undefined, pageSize: 30 });
+      if (!preselectedPackageId) return null;
+      const res = await adminMemberPackageService.getMemberPackageDetail(preselectedPackageId);
       return res.data;
     },
+    enabled: Boolean(preselectedPackageId),
   });
 
-  const memberList: MemberSummary[] = useMemo(() => {
-    if (!membersData) return [];
-    if (Array.isArray(membersData)) return membersData;
-    return (membersData as { items?: MemberSummary[] }).items || [];
-  }, [membersData]);
-
-  const selectedMember = useMemo(() => {
-    if (!selectedMemberId) return null;
-    return memberList.find((m) => m.id === selectedMemberId) || null;
-  }, [selectedMemberId, memberList]);
-
-  // Fetch active packages of selected member
-  const { data: memberPackagesData, isLoading: isLoadingMemberPackages } = useQuery({
-    queryKey: ['admin-member-active-packages', selectedMemberId],
-    queryFn: async () => {
-      if (!selectedMemberId) return [];
-      const res = await adminMemberService.packages(selectedMemberId);
-      return res.data || [];
-    },
-    enabled: Boolean(selectedMemberId),
-  });
-
-  const memberPackages: MemberPackageDetail[] = useMemo(() => {
-    if (!memberPackagesData) return [];
-    return Array.isArray(memberPackagesData) ? memberPackagesData : [];
-  }, [memberPackagesData]);
-
-  // Auto-select package if member only has 1 or preselected
   useEffect(() => {
-    if (memberPackages.length > 0) {
-      if (preselectedPackageId) {
-        const found = memberPackages.find((p) => p.id === preselectedPackageId || p.packageId === preselectedPackageId);
-        if (found) {
-          setSelectedPackageId(found.id);
-          setRenewPrice(found.price || 0);
-          return;
-        }
-      }
-      if (!selectedPackageId) {
-        setSelectedPackageId(memberPackages[0].id);
-        setRenewPrice(memberPackages[0].price || 0);
-      }
+    if (preselectedDetail?.package && (!selectedContract || selectedContract.id !== preselectedDetail.package.id)) {
+      setSelectedContract(preselectedDetail.package);
+      setRenewPrice(preselectedDetail.package.price || 0);
     }
-  }, [memberPackages, preselectedPackageId, selectedPackageId]);
+  }, [preselectedDetail]);
 
-  const selectedPackage = useMemo(() => {
-    if (!selectedPackageId) return null;
-    return memberPackages.find((p) => p.id === selectedPackageId) || null;
-  }, [selectedPackageId, memberPackages]);
-
-  // Tính ngày hết hạn mới (dự kiến)
-  const newEndDate = useMemo(() => {
-    if (!selectedPackage) return '';
-    const curEnd = new Date(selectedPackage.endDate).getTime();
-    const now = Date.now();
-    const baseTime =
-      renewalType === 'FROM_TODAY'
-        ? now
-        : !isNaN(curEnd) && curEnd > now
-        ? curEnd
-        : now;
-
-    const totalDays =
-      (extensionMonths ? Number(extensionMonths) * 30 : 0) +
-      (extensionDays ? Number(extensionDays) : 0);
-
-    const nextDate = new Date(baseTime + (totalDays || 30) * 24 * 60 * 60 * 1000);
-    const ey = nextDate.getFullYear();
-    const em = String(nextDate.getMonth() + 1).padStart(2, '0');
-    const ed = String(nextDate.getDate()).padStart(2, '0');
-    return `${ey}-${em}-${ed}`;
-  }, [selectedPackage, extensionDays, extensionMonths, renewalType]);
-
-  const finalPayable = useMemo(() => {
-    const p = typeof renewPrice === 'number' ? renewPrice : 0;
-    const d = typeof discountAmount === 'number' ? discountAmount : 0;
-    return Math.max(0, p - d);
-  }, [renewPrice, discountAmount]);
-
-  // Tiền thừa tiền mặt
-  const changeAmount = useMemo(() => {
-    if (cashGiven === '' || finalPayable <= 0) return 0;
-    return Number(cashGiven) - finalPayable;
-  }, [cashGiven, finalPayable]);
-
-  const quickCashOptions = useMemo(() => {
-    if (finalPayable <= 0) return [];
-    const options: number[] = [finalPayable];
-    const roundNext100k = Math.ceil(finalPayable / 100000) * 100000;
-    if (roundNext100k > finalPayable && !options.includes(roundNext100k)) options.push(roundNext100k);
-    const roundNext500k = Math.ceil(finalPayable / 500000) * 500000;
-    if (roundNext500k > finalPayable && !options.includes(roundNext500k)) options.push(roundNext500k);
-    return options;
-  }, [finalPayable]);
-
-  const handleGatewayPaid = useCallback(
-    (payload: PaymentNotificationPayload) => {
-      setPendingPayment(null);
-      setToastMessage({ type: 'success', text: 'Gia hạn gói tập thành công qua VietQR!' });
-      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-member-active-packages'] });
-      onSuccess?.();
-    },
-    [queryClient, onSuccess]
-  );
-
-  const handleGatewayCancelled = useCallback(
-    (payload?: Partial<PaymentNotificationPayload>) => {
-      const orderCode = payload?.orderCode || pendingPayment?.orderCode;
-      if (orderCode) {
-        paymentService.cancel(orderCode).catch(() => {});
-      }
-      setPendingPayment(null);
-      setToastMessage({
-        type: 'error',
-        text: payload?.status === 'EXPIRED' ? 'Mã QR đã hết hạn.' : 'Đã hủy giao dịch gia hạn.',
-      });
-    },
-    [pendingPayment]
-  );
-
-  const handleSubmit = async () => {
-    if (!selectedMemberId) {
-      setToastMessage({ type: 'error', text: 'Vui lòng chọn hội viên.' });
-      return;
+  useEffect(() => {
+    if (selectedContract?.endDate) {
+      const end = selectedContract.endDate.slice(0, 10);
+      setNewStartDate(end >= todayStr ? end : todayStr);
+    } else {
+      setNewStartDate(extensionDate || todayStr);
     }
-    if (!selectedPackageId) {
-      setToastMessage({ type: 'error', text: 'Vui lòng chọn gói tập cần gia hạn.' });
-      return;
-    }
-    if (extensionDays <= 0 && additionalSessions <= 0 && (!extensionMonths || Number(extensionMonths) <= 0)) {
-      setToastMessage({ type: 'error', text: 'Vui lòng nhập số tháng, số ngày hoặc số buổi gia hạn.' });
-      return;
-    }
-    if (finalPayable < 0) {
-      setToastMessage({ type: 'error', text: 'Giá gia hạn không hợp lệ.' });
-      return;
-    }
-    if (!paymentMethod) {
-      setToastMessage({ type: 'error', text: 'Vui lòng chọn phương thức thanh toán.' });
-      return;
-    }
-    if (paymentMethod === 'CASH') {
-      if (cashGiven === '' || Number(cashGiven) < finalPayable) {
-        setCashError('Số tiền khách đưa chưa đủ để thanh toán.');
-        return;
-      }
-    }
+  }, [selectedContract?.id, selectedContract?.endDate, todayStr]);
 
-    setCashError(null);
-    setIsSubmitting(true);
-
-    const payload: RenewPackageRequest = {
-      packageId: selectedPackageId,
-      extensionDays: extensionDays > 0 ? extensionDays : undefined,
-      extensionMonths: typeof extensionMonths === 'number' && extensionMonths > 0 ? extensionMonths : undefined,
-      additionalSessions: additionalSessions > 0 ? additionalSessions : undefined,
-      price: finalPayable,
-      paymentMethod,
-      note: note.trim() || undefined,
-      ticketCode: ticketCode.trim() || undefined,
-      renewalType,
-      extensionDate: extensionDate || undefined,
-      discountPercent: typeof discountPercent === 'number' && discountPercent > 0 ? discountPercent : undefined,
-      discountAmount: typeof discountAmount === 'number' && discountAmount > 0 ? discountAmount : undefined,
+  const { preVatAmount, vatAmount, totalAmount } = useMemo(() => {
+    const baseAfterDiscount = Math.max(0, (renewPrice || 0) - (discountAmount || 0));
+    if (!applyVat || vatPercent <= 0) {
+      return {
+        preVatAmount: baseAfterDiscount,
+        vatAmount: 0,
+        totalAmount: baseAfterDiscount,
+      };
+    }
+    if (priceIncludesVat) {
+      const preVat = Math.round(baseAfterDiscount / (1 + vatPercent / 100));
+      return {
+        preVatAmount: preVat,
+        vatAmount: baseAfterDiscount - preVat,
+        totalAmount: baseAfterDiscount,
+      };
+    }
+    const vat = Math.round((baseAfterDiscount * vatPercent) / 100);
+    return {
+      preVatAmount: baseAfterDiscount,
+      vatAmount: vat,
+      totalAmount: baseAfterDiscount + vat,
     };
+  }, [renewPrice, discountAmount, applyVat, vatPercent, priceIncludesVat]);
 
+  const isSessionPackage = useMemo(() => {
+    if (!selectedContract) return false;
+    if (selectedContract.totalSessions && selectedContract.totalSessions > 0) return true;
+    const cat = (selectedContract.categoryName || '').toLowerCase();
+    const name = (selectedContract.packageName || '').toLowerCase();
+    const code = (selectedContract.packageCode || '').toLowerCase();
+    return (
+      cat.includes('pt') ||
+      cat.includes('huấn luyện') ||
+      name.includes('pt ') ||
+      name.startsWith('pt') ||
+      name.includes('1-1') ||
+      name.includes('1 kèm 1') ||
+      code.includes('pt')
+    );
+  }, [selectedContract]);
+
+  useEffect(() => {
+    if (isSessionPackage) {
+      setNewEndDate(addCalendarMonthsAndDays(newStartDate, 0, additionalSessions));
+    } else {
+      setNewEndDate(addCalendarMonthsAndDays(newStartDate, extensionMonths, extensionDays));
+    }
+  }, [isSessionPackage, newStartDate, additionalSessions, extensionMonths, extensionDays]);
+
+  const handleReset = () => {
+    setSelectedContract(null);
+    setActivateImmediately(true);
+    setRenewalType('FROM_OLD_EXPIRY');
+    setExtensionDate(todayStr);
+    setExtensionMonths(1);
+    setExtensionDays(0);
+    setAdditionalSessions(0);
+    setTicketCode('');
+    resetVat();
+    setPriceIncludesVat(false);
+    setRenewPrice(0);
+    setDiscountAmount(0);
+    setNote('');
+    setPaymentData(null);
+    setToastMessage(null);
+    setFieldErrors({});
+  };
+
+  const handleOpenSubmit = () => {
+    setToastMessage(null);
+    const errors: { contract?: string; extensionDate?: string; newStartDate?: string; duration?: string } = {};
+    if (!selectedContract) {
+      errors.contract = 'Vui lòng chọn hợp đồng cần gia hạn.';
+    }
+    if (!extensionDate) {
+      errors.extensionDate = 'Vui lòng chọn ngày gia hạn.';
+    } else if (extensionDate < todayStr) {
+      errors.extensionDate = 'Ngày gia hạn không được nhỏ hơn ngày hiện tại.';
+    }
+    if (!newStartDate) {
+      errors.newStartDate = 'Vui lòng chọn ngày bắt đầu mới.';
+    } else if (newStartDate < todayStr) {
+      errors.newStartDate = 'Ngày bắt đầu mới không được nhỏ hơn ngày hiện tại.';
+    }
+    if (isSessionPackage) {
+      if (additionalSessions <= 0) {
+        errors.duration = 'Vui lòng nhập số buổi gia hạn lớn hơn 0.';
+      }
+    } else if (extensionMonths <= 0 && extensionDays <= 0) {
+      errors.duration = 'Vui lòng nhập số tháng gia hạn lớn hơn 0.';
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+    setFieldErrors({});
+    setPaymentData(null);
+    setCreatedTicketId(null);
+    setPaymentDialogOpen(true);
+  };
+
+  const handleConfirmPayment = async (paymentMethod: 'CASH' | 'VIETQR', paidAmount?: number) => {
+    if (!selectedContract) return;
+    setIsSubmitting(true);
     try {
-      const res = await adminMemberPackageService.renewPackage(selectedMemberId, payload);
-      const created = res.data;
-
-      if (created?.paymentInfo) {
-        setPendingPayment(created.paymentInfo);
-        setToastMessage({
-          type: 'success',
-          text: `Đã tạo giao dịch gia hạn #${created.paymentInfo.orderCode}. Vui lòng quét mã QR.`,
+      let data: Record<string, unknown> | undefined;
+      if (createdTicketId) {
+        const payRes = await adminMemberPackageService.payRenewalTicket(createdTicketId, {
+          paymentMethod,
+          paidAmount: paidAmount ?? totalAmount,
         });
+        data = ((payRes as unknown as Record<string, unknown>)?.data ?? payRes) as Record<string, unknown> | undefined;
+      } else {
+        const payload: RenewPackageRequest = {
+          packageId: selectedContract.id,
+          renewalType,
+          extensionMonths: isSessionPackage ? undefined : (extensionMonths > 0 ? extensionMonths : undefined),
+          extensionDays: isSessionPackage
+            ? (extensionDays > 0 ? extensionDays : (additionalSessions > 0 ? additionalSessions : undefined))
+            : (extensionDays > 0 ? extensionDays : undefined),
+          additionalSessions: isSessionPackage ? (additionalSessions > 0 ? additionalSessions : undefined) : undefined,
+          extensionDate,
+          newEndDate,
+          ticketCode: ticketCode.trim() || undefined,
+          price: renewPrice,
+          discountAmount,
+          applyVat,
+          vatPercent: applyVat ? vatPercent : 0,
+          priceIncludesVat: applyVat ? priceIncludesVat : false,
+          activateImmediately,
+          paymentMethod,
+          paidAmount: paidAmount ?? totalAmount,
+          note: note.trim() || undefined,
+        };
+
+        const res = await adminMemberPackageService.renewPackage(selectedContract.memberId, payload);
+        data = ((res as unknown as Record<string, unknown>)?.data ?? res) as Record<string, unknown> | undefined;
+      }
+      const gatewayInfo = (data?.paymentInfo as Record<string, unknown> | undefined) ?? data;
+
+      if (
+        paymentMethod === 'VIETQR' &&
+        totalAmount > 0 &&
+        gatewayInfo &&
+        (gatewayInfo.qrCode ||
+          gatewayInfo.qrCodeUrl ||
+          gatewayInfo.paymentLinkId ||
+          gatewayInfo.paymentId ||
+          gatewayInfo.orderCode)
+      ) {
+        if (typeof data?.ticketId === 'string' && data.ticketId) {
+          setCreatedTicketId(data.ticketId);
+        }
+        setPaymentData(gatewayInfo as typeof paymentData);
+        queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
         return;
       }
 
-      setToastMessage({ type: 'success', text: 'Gia hạn gói tập thành công!' });
+      setPaymentDialogOpen(false);
+      setCreatedTicketId(null);
+      const successMsg = `Đã tạo phiếu gia hạn cho hội viên ${selectedContract.memberName} thành công!`;
+      setToastMessage({ type: 'success', text: successMsg });
+      if (!onSuccess) showFlashToast('success', successMsg);
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
-      queryClient.invalidateQueries({ queryKey: ['admin-member-active-packages'] });
+      queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+      handleReset();
       onSuccess?.();
-    } catch (err: unknown) {
-      const msg = getErrorMessage(err) || 'Gia hạn gói tập thất bại. Vui lòng thử lại.';
-      setToastMessage({ type: 'error', text: msg });
+    } catch (err) {
+      const errMsg = getErrorMessage(err) || 'Không thể tạo phiếu gia hạn. Vui lòng thử lại.';
+      setToastMessage({ type: 'error', text: errMsg });
+      showFlashToast('error', errMsg);
+      setPaymentDialogOpen(false);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const summaryItems: OperationSummaryItem[] = [
+    { label: 'Hội viên', value: selectedContract ? `${selectedContract.memberName} (${selectedContract.memberCode})` : '—' },
+    { label: 'Hợp đồng', value: selectedContract?.contractNumber || selectedContract?.packageName || '—' },
+    {
+      label: 'Thời gian gia hạn',
+      value: isSessionPackage
+        ? `${additionalSessions} buổi`
+        : `${extensionMonths} tháng${extensionDays > 0 ? ` ${extensionDays} ngày` : ''}`,
+    },
+    { label: 'Hạn kết thúc mới', value: formatDate(newEndDate) },
+    { label: 'Tổng thanh toán', value: formatVND(totalAmount), highlight: true },
+  ];
+
   return (
-    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)]">
+    <div className="space-y-4">
       {toastMessage && (
-        <div
-          className={cn(
-            'fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[100] max-w-[90vw] md:max-w-[560px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200 p-3.5 rounded-[10px] text-[13.5px] font-medium flex items-center justify-between gap-3 shadow-lg border',
-            toastMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
-          )}
-        >
-          <span>{toastMessage.text}</span>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+          <Alert
+            size="sm"
+            variant={toastMessage.type === 'success' ? 'success' : 'danger'}
+            onClose={() => setToastMessage(null)}
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
-            <X className="w-4 h-4" />
-          </button>
+            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
+              {toastMessage.text}
+            </p>
+          </Alert>
         </div>
       )}
 
-      <div className="w-full flex-1 flex flex-col lg:flex-row gap-4 items-stretch min-h-full">
-        {/* Cột trái: Form gia hạn */}
-        <div className="relative flex-1 min-w-0 bg-white rounded-[12px] p-5 sm:p-6 2xl:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col justify-between min-h-full">
-          <div className="space-y-7">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
-              <div className="relative flex items-center">
-                <div className="absolute -left-5 sm:-left-6 2xl:-left-[32px] top-1/2 -translate-y-1/2 w-[4px] h-[22px] 2xl:h-[24px] bg-[#064343] rounded-none pointer-events-none" />
-                <h2 className="text-[18px] 2xl:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                  Gia hạn gói tập
-                </h2>
-              </div>
-            </div>
-
-            {/* Khối 1: Thông tin hội viên & Gói tập */}
-            <section className="bg-white">
-              <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 flex items-center justify-between gap-2">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                  THÔNG TIN HỘI VIÊN &amp; GÓI TẬP HIỆN TẠI
-                </h4>
-              </div>
-
-              <div className="px-1 sm:px-3 space-y-4">
-                <div className="space-y-1.5 relative">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                    Hội viên cần gia hạn <span className="text-[#EE0033]">*</span>
-                  </label>
-                  {selectedMember ? (
-                    <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 truncate">
-                        <div className="w-6 h-6 rounded-full bg-[#064343]/10 text-[#064343] flex items-center justify-center font-bold text-[11px]">
-                          {selectedMember.fullName.charAt(0)}
-                        </div>
-                        <span className="text-[14px] font-semibold text-[#0F172A]">
-                          {selectedMember.fullName}
-                        </span>
-                        <span className="text-[12px] text-[#64748B]">
-                          ({selectedMember.memberCode} {selectedMember.phoneNumber && `· ${selectedMember.phoneNumber}`})
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedMemberId('');
-                          setSelectedPackageId('');
-                        }}
-                        className="p-1 text-slate-400 hover:text-rose-600 rounded-full hover:bg-slate-200 transition-colors cursor-pointer"
-                        title="Chọn lại hội viên"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="relative">
-                      <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
-                        <Search className="w-4 h-4 text-[#64748B] shrink-0" />
-                        <input
-                          type="text"
-                          value={memberSearch}
-                          onChange={(e) => {
-                            setMemberSearch(e.target.value);
-                            setIsMemberDropdownOpen(true);
-                          }}
-                          onFocus={() => setIsMemberDropdownOpen(true)}
-                          placeholder="Tìm theo tên, số điện thoại hoặc mã hội viên..."
-                          className="w-full bg-transparent text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
-                        />
-                        {isLoadingMembers && <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />}
-                      </div>
-
-                      {isMemberDropdownOpen && (
-                        <>
-                          <div className="fixed inset-0 z-20" onClick={() => setIsMemberDropdownOpen(false)} />
-                          <div className="absolute left-0 right-0 top-[48px] z-30 max-h-[220px] overflow-y-auto bg-white border border-[#E2E8F0] rounded-[8px] shadow-lg divide-y divide-slate-100">
-                            {memberList.length === 0 ? (
-                              <div className="p-3 text-center text-[12.5px] text-[#64748B]">
-                                Không tìm thấy hội viên phù hợp.
-                              </div>
-                            ) : (
-                              memberList.map((m) => (
-                                <div
-                                  key={m.id}
-                                  onClick={() => {
-                                    setSelectedMemberId(m.id);
-                                    setSelectedPackageId('');
-                                    setIsMemberDropdownOpen(false);
-                                  }}
-                                  className="p-2.5 px-3 hover:bg-[#F0F5F5] cursor-pointer flex items-center justify-between text-[13px] transition-colors"
-                                >
-                                  <div>
-                                    <p className="font-semibold text-[#0F172A]">{m.fullName}</p>
-                                    <p className="text-[11.5px] text-[#64748B]">
-                                      {m.memberCode} · {m.phoneNumber || 'Chưa có SĐT'}
-                                    </p>
-                                  </div>
-                                  <span className="text-[11.5px] text-[#064343] font-medium">Chọn</span>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Danh sách gói tập của hội viên */}
-                {selectedMemberId && (
-                  <div className="space-y-1.5 pt-1">
-                    <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                      Gói tập cần gia hạn <span className="text-[#EE0033]">*</span>
-                    </label>
-                    {isLoadingMemberPackages ? (
-                      <div className="p-4 bg-slate-50 rounded-[8px] text-center text-[13px] text-[#64748B] flex items-center justify-center gap-2">
-                        <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
-                        <span>Đang tải danh sách gói của hội viên...</span>
-                      </div>
-                    ) : memberPackages.length === 0 ? (
-                      <div className="p-4 bg-amber-50 border border-amber-200 rounded-[8px] text-[13px] text-amber-800">
-                        Hội viên này hiện chưa có gói tập nào để gia hạn.
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {memberPackages.map((pkg) => {
-                          const isSelected = selectedPackageId === pkg.id;
-                          return (
-                            <div
-                              key={pkg.id}
-                              onClick={() => {
-                                setSelectedPackageId(pkg.id);
-                                setRenewPrice(pkg.price || 0);
-                              }}
-                              className={cn(
-                                'p-3 rounded-[8px] border transition-all cursor-pointer flex flex-col justify-between text-left select-none',
-                                isSelected
-                                  ? 'border-[#064343] bg-[#F0F5F5] ring-1 ring-[#064343]'
-                                  : 'border-slate-200 bg-white hover:border-slate-300'
-                              )}
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="font-bold text-[13.5px] text-[#0F172A] leading-tight">
-                                  {pkg.packageName}
-                                </span>
-                                {isSelected && <Check className="w-4 h-4 text-[#064343]" />}
-                              </div>
-                              <div className="mt-2 pt-1 border-t border-slate-100 flex items-center justify-between text-[11.5px] text-[#64748B]">
-                                <span>Hết hạn: {formatDate(pkg.endDate)}</span>
-                                <span className="font-bold text-[#064343]">{formatVND(pkg.price)}</span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
+      <ContractOperationShell
+        title="Tạo phiếu gia hạn"
+        submitLabel="Gia hạn"
+        onSubmit={handleOpenSubmit}
+        onReset={handleReset}
+        isSubmitting={isSubmitting}
+      >
+        <div className="space-y-5 min-[1680px]:space-y-8">
+          <section>
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="sm:col-span-2 lg:col-span-1 space-y-1">
+                <ContractSearchCombobox
+                  value={selectedContract}
+                  prioritizeExpiring
+                  onChange={(pkg) => {
+                    setSelectedContract(pkg);
+                    if (pkg) {
+                      setRenewPrice(pkg.price || 0);
+                    }
+                    if (fieldErrors.contract) {
+                      setFieldErrors((prev) => ({ ...prev, contract: undefined }));
+                    }
+                  }}
+                  disabledReason={(pkg) =>
+                    pkg.status === 'CANCELLED' || pkg.status === 'TRANSFERRED_OUT'
+                      ? 'Hợp đồng đã hủy hoặc đã sang nhượng'
+                      : null
+                  }
+                />
+                {fieldErrors.contract && (
+                  <p className="text-[12px] text-[#EE464C] leading-none">{fieldErrors.contract}</p>
                 )}
               </div>
-            </section>
+              <FormReadOnlyField label="Mã hội viên" value={selectedContract?.memberCode} />
+              <FormReadOnlyField label="Tên hội viên" value={selectedContract?.memberName} />
+              <FormReadOnlyField label="Số điện thoại" value={selectedContract?.memberPhone} />
+              <FormReadOnlyField label="Gói tập" value={selectedContract?.packageName} />
+              <FormReadOnlyField
+                label="Ngày bắt đầu cũ"
+                value={selectedContract?.startDate ? formatDate(selectedContract.startDate) : undefined}
+              />
+              <FormReadOnlyField
+                label="Ngày kết thúc cũ"
+                value={selectedContract?.endDate ? formatDate(selectedContract.endDate) : undefined}
+              />
+              <FormReadOnlyField
+                label="Trạng thái hiện tại"
+                value={
+                  selectedContract?.status
+                    ? MEMBER_PACKAGE_STATUS_LABELS[selectedContract.status] || selectedContract.status
+                    : undefined
+                }
+              />
+            </div>
+          </section>
 
-            {/* Khối 2: Thông tin gia hạn */}
-            <section className="bg-white">
-              <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 flex items-center justify-between gap-2">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                  THÔNG TIN GIA HẠN
-                </h4>
+          <section className="space-y-3.5 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                THÔNG TIN GIA HẠN &amp; VÒNG ĐỜI
+              </h3>
+              <label className="flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
+                <span>Kích hoạt ngay</span>
+                <Switch
+                  checked={activateImmediately}
+                  onCheckedChange={(checked) => {
+                    setActivateImmediately(checked);
+                    if (checked) {
+                      setExtensionDate(todayStr);
+                    }
+                  }}
+                />
+              </label>
+            </div>
+
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                  Ngày gia hạn <span className="text-red-500">*</span>
+                </label>
+                <DatePicker
+                  value={extensionDate}
+                  onChange={(val) => {
+                    const nextDate = val && val >= todayStr ? val : todayStr;
+                    setExtensionDate(nextDate);
+                    setActivateImmediately(nextDate === todayStr);
+                    setFieldErrors((prev) => ({ ...prev, extensionDate: undefined }));
+                  }}
+                  disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
+                  className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px]"
+                />
+                {fieldErrors.extensionDate && (
+                  <p className="text-xs text-[#E53E3E]">{fieldErrors.extensionDate}</p>
+                )}
               </div>
 
-              <div className="px-1 sm:px-3 space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
-                      Mã phiếu gia hạn
-                    </label>
+              {isSessionPackage ? (
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                    Số buổi gia hạn thêm <span className="text-red-500">*</span>
+                  </label>
+                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
                     <input
                       type="text"
-                      value={ticketCode}
-                      onChange={(e) => setTicketCode(e.target.value)}
-                      placeholder="Tự sinh (GH-...)"
-                      className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors font-mono"
+                      inputMode="numeric"
+                      value={additionalSessions === 0 ? '' : additionalSessions}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, '');
+                        setAdditionalSessions(raw ? Number(raw) : 0);
+                        setFieldErrors((prev) => ({ ...prev, duration: undefined }));
+                      }}
+                      placeholder="0"
+                      className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                     />
-                  </div>
-
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
-                      Loại gia hạn
-                    </label>
-                    <select
-                      value={renewalType}
-                      onChange={(e) => setRenewalType(e.target.value as 'FROM_OLD_EXPIRY' | 'FROM_TODAY')}
-                      className="w-full h-[42px] px-3.5 bg-white border border-slate-200 rounded-[8px] text-[13.5px] text-[#0F172A] font-medium outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
-                    >
-                      <option value="FROM_OLD_EXPIRY">Từ ngày hết hạn cũ (Chuẩn)</option>
-                      <option value="FROM_TODAY">Từ hôm nay (Dời mới)</option>
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                      Ngày thực hiện <span className="text-[#EE0033]">*</span>
-                    </label>
-                    <DatePicker
-                      value={extensionDate}
-                      onChange={(val) => setExtensionDate(val || todayStr)}
-                      className="w-full h-[42px]"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
-                      Số tháng gia hạn thêm
-                    </label>
-                    <div className="h-[42px] px-3.5 bg-white border border-slate-200 rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                      <input
-                        type="number"
-                        min={0}
-                        value={extensionMonths === '' ? '' : extensionMonths}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setExtensionMonths(val === '' ? '' : Math.max(0, Number(val)));
-                        }}
-                        className="w-full bg-transparent text-[14px] font-bold text-[#0F172A] outline-none"
-                      />
-                      <span className="text-[12.5px] text-[#64748B] font-medium ml-2">tháng</span>
+                    <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
+                      <span className="w-[1px] h-4 bg-[#CDD5DF]" />
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Buổi</span>
                     </div>
                   </div>
-
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
-                      Số ngày gia hạn thêm
-                    </label>
-                    <div className="h-[42px] px-3.5 bg-white border border-slate-200 rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                      <input
-                        type="number"
-                        min={0}
-                        value={extensionDays || ''}
-                        onChange={(e) => setExtensionDays(Math.max(0, Number(e.target.value)))}
-                        className="w-full bg-transparent text-[14px] font-bold text-[#0F172A] outline-none"
-                      />
-                      <span className="text-[12.5px] text-[#64748B] font-medium ml-2">ngày</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
-                      Số buổi thêm (gói buổi)
-                    </label>
-                    <div className="h-[42px] px-3.5 bg-white border border-slate-200 rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                      <input
-                        type="number"
-                        min={0}
-                        value={additionalSessions || ''}
-                        onChange={(e) => setAdditionalSessions(Math.max(0, Number(e.target.value)))}
-                        placeholder="0"
-                        className="w-full bg-transparent text-[14px] font-bold text-[#0F172A] outline-none"
-                      />
-                      <span className="text-[12.5px] text-[#64748B] font-medium ml-2">buổi</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                      Giá gia hạn <span className="text-[#EE0033]">*</span>
-                    </label>
-                    <div className="h-[42px] px-3.5 bg-white border border-slate-200 rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={renewPrice === '' ? '' : formatSalaryNumber(Number(renewPrice))}
-                        onChange={(e) => {
-                          const raw = e.target.value.replace(/\D/g, '');
-                          setRenewPrice(raw === '' ? '' : Number(raw));
-                        }}
-                        className="w-full bg-transparent text-[14px] font-bold text-[#064343] outline-none"
-                      />
-                      <span className="text-[12.5px] font-bold text-[#064343] ml-2">VND</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
-                      Chiết khấu / Giảm giá
-                    </label>
-                    <div className="h-[42px] px-3.5 bg-white border border-slate-200 rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={discountAmount === '' ? '' : formatSalaryNumber(Number(discountAmount))}
-                        onChange={(e) => {
-                          const raw = e.target.value.replace(/\D/g, '');
-                          setDiscountAmount(raw === '' ? '' : Number(raw));
-                        }}
-                        placeholder="0"
-                        className="w-full bg-transparent text-[14px] font-bold text-emerald-700 outline-none"
-                      />
-                      <span className="text-[12.5px] font-bold text-emerald-700 ml-2">VND</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">Ghi chú gia hạn</label>
-                    <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                      <input
-                        type="text"
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        placeholder="Nhập ghi chú gia hạn..."
-                        className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-        </div>
-
-        {/* Cột phải: Card thanh toán chuẩn form đăng ký */}
-        <aside className="w-full lg:w-[460px] xl:w-[500px] 2xl:w-[540px] shrink-0 bg-white rounded-[12px] border border-[#E2E8F0] shadow-xs flex flex-col justify-between overflow-hidden">
-          <div>
-            {/* Khối 1: Thông tin hóa đơn */}
-            <div className="pt-5 px-5 sm:px-6 pb-5">
-              <div className="relative flex items-center">
-                <div className="absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-[22px] 2xl:h-[24px] bg-[#064343] rounded-none pointer-events-none" />
-                <h3 className="text-[20px] 2xl:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                  Thông tin hóa đơn
-                </h3>
-              </div>
-
-              <div className="pt-5 space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[13px] text-[#64748B]">Hội viên</span>
-                  <span className="text-[14px] font-medium text-[#202939] text-right truncate max-w-[260px]">
-                    {selectedMember ? selectedMember.fullName : 'Chưa chọn'}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[13px] text-[#64748B]">Gói tập gia hạn</span>
-                  <span className="text-[14px] font-medium text-[#202939] text-right truncate max-w-[260px]">
-                    {selectedPackage ? selectedPackage.packageName : 'Chưa chọn'}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[13px] text-[#64748B]">Hạn gói hiện tại</span>
-                  <span className="text-[14px] font-medium text-[#202939]">
-                    {selectedPackage ? formatDate(selectedPackage.endDate) : 'Chưa chọn'}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[13px] text-[#64748B]">Thời gian cộng thêm</span>
-                  <span className="text-[14px] font-semibold text-[#064343]">
-                    {extensionMonths ? `${extensionMonths} tháng ` : ''}
-                    {extensionDays ? `${extensionDays} ngày` : ''}
-                    {!extensionMonths && !extensionDays ? '30 ngày' : ''}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[13px] text-[#64748B]">Hết hạn mới (dự kiến)</span>
-                  <span className="text-[14px] font-bold text-[#064343]">
-                    {newEndDate ? formatDate(newEndDate) : 'Chưa chọn'}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[13px] text-[#64748B]">Giá gia hạn</span>
-                  <span className="text-[14px] font-medium text-[#202939]">
-                    {formatSalaryNumber(renewPrice || 0)} ₫
-                  </span>
-                </div>
-
-                {Number(discountAmount) > 0 && (
-                  <div className="flex items-center justify-between gap-3 text-emerald-700">
-                    <span className="text-[13px]">Giảm giá</span>
-                    <span className="text-[14px] font-medium">
-                      -{formatSalaryNumber(Number(discountAmount))} ₫
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Line thụt vào giữa Khối 1 và Khối 2 */}
-            <div className="px-5 sm:px-6">
-              <div className="border-b-[1.5px] border-dashed border-[#E2E8F0]" />
-            </div>
-
-            {/* Khối 2: Phương thức thanh toán */}
-            <div className="pt-5 px-5 sm:px-6 pb-5">
-              <div className="relative flex items-center">
-                <div className="absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-[22px] 2xl:h-[24px] bg-[#064343] rounded-none pointer-events-none" />
-                <h3 className="text-[20px] 2xl:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                  Phương thức thanh toán
-                </h3>
-              </div>
-
-              <div className="pt-4 space-y-4">
-                {pendingPayment ? (
-                  <GatewayPaymentPanel
-                    paymentInfo={pendingPayment}
-                    onPaid={handleGatewayPaid}
-                    onCancelled={handleGatewayCancelled}
-                  />
-                ) : (
-                  <>
-                    <div className="space-y-2.5">
-                      {[
-                        {
-                          value: 'VIETQR',
-                          title: 'Chuyển khoản VietQR',
-                          desc: 'Quét mã VietQR qua PayOS, kích hoạt ngay',
-                          Icon: QrCode,
-                        },
-                        {
-                          value: 'CASH',
-                          title: 'Tiền mặt tại quầy',
-                          desc: 'Thu tiền trực tiếp tại quầy lễ tân',
-                          Icon: Banknote,
-                        },
-                      ].map((opt) => {
-                        const isSelected = paymentMethod === opt.value;
-                        const Icon = opt.Icon;
-                        return (
-                          <div
-                            key={opt.value}
-                            onClick={() => {
-                              setPaymentMethod(opt.value as PaymentMethod);
-                              setCashError(null);
-                            }}
-                            className={cn(
-                              'w-full p-3 rounded-[10px] border border-[#E2E8F0] transition-all cursor-pointer flex items-center justify-between gap-3 text-left select-none',
-                              isSelected
-                                ? 'bg-[#F0F5F5] hover:bg-[#E3EDED] shadow-2xs'
-                                : 'bg-white hover:border-[#CBD5E1] hover:bg-[#F8FAFC]'
-                            )}
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div
-                                className={cn(
-                                  'w-9 h-9 rounded-[8px] flex items-center justify-center shrink-0 transition-colors',
-                                  isSelected
-                                    ? 'bg-white shadow-2xs text-[#064343]'
-                                    : 'bg-slate-100/80 text-slate-500'
-                                )}
-                              >
-                                <Icon className="w-5 h-5" />
-                              </div>
-                              <div className="min-w-0">
-                                <p className="text-[13.5px] font-semibold text-[#0F172A] leading-tight">
-                                  {opt.title}
-                                </p>
-                                <p className="text-[11.5px] text-[#64748B] truncate mt-0.5">
-                                  {opt.desc}
-                                </p>
-                              </div>
-                            </div>
-                            <span
-                              className={cn(
-                                'w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition-colors',
-                                isSelected
-                                  ? 'border-[2px] border-[#064343] bg-white'
-                                  : 'border border-[#CBD5E1] bg-white'
-                              )}
-                            >
-                              {isSelected && <span className="w-2 h-2 rounded-full bg-[#064343]" />}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {paymentMethod === 'CASH' && (
-                      <div className="pt-1 space-y-3.5">
-                        <div className="flex flex-col gap-1.5 min-w-0">
-                          <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                            Tiền khách đưa <span className="text-[#EE0033]">*</span>
-                          </label>
-                          <div
-                            className={cn(
-                              'h-[42px] px-3.5 bg-white border rounded-[8px] flex items-center transition-colors',
-                              cashError
-                                ? 'border-[#EE464C] bg-[#FFF5F5]'
-                                : 'border-slate-200 focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
-                            )}
-                          >
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              value={cashGiven === '' ? '' : formatSalaryNumber(Number(cashGiven))}
-                              onChange={(e) => {
-                                const raw = e.target.value.replace(/\D/g, '');
-                                setCashGiven(raw === '' ? '' : Number(raw));
-                                setCashError(null);
-                              }}
-                              placeholder="0"
-                              className="w-full bg-transparent text-[15px] font-bold text-[#064343] placeholder:text-[#94A3B8] placeholder:font-normal outline-none"
-                            />
-                            <span className="text-[12.5px] font-bold text-[#064343] ml-2 shrink-0 select-none">
-                              VND
-                            </span>
-                          </div>
-                          {cashError && (
-                            <p className="text-[12px] text-[#EE464C] leading-none mt-0.5">{cashError}</p>
-                          )}
-
-                          {quickCashOptions.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                              {quickCashOptions.map((amt) => (
-                                <button
-                                  key={amt}
-                                  type="button"
-                                  onClick={() => {
-                                    setCashGiven(amt);
-                                    setCashError(null);
-                                  }}
-                                  className={cn(
-                                    'h-[32px] px-3.5 rounded-[8px] text-[12.5px] leading-none font-medium transition-colors cursor-pointer select-none inline-flex items-center justify-center',
-                                    cashGiven === amt
-                                      ? 'bg-[#064343] text-white'
-                                      : 'bg-[#F0F5F5] text-[#334155] hover:bg-[#E3EDED] hover:text-[#064343]'
-                                  )}
-                                >
-                                  {formatSalaryNumber(amt)} ₫
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="flex flex-col gap-1.5 min-w-0">
-                          <label className="text-[13px] font-medium text-[#202939]">
-                            Tiền thừa trả khách
-                          </label>
-                          <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center">
-                            <input
-                              type="text"
-                              readOnly
-                              tabIndex={-1}
-                              value={
-                                cashGiven !== '' && Number(cashGiven) >= finalPayable
-                                  ? formatSalaryNumber(changeAmount)
-                                  : '0'
-                              }
-                              className="w-full bg-transparent text-[15px] font-bold text-[#064343] outline-none cursor-default select-none"
-                            />
-                            <span className="text-[12.5px] font-bold text-[#064343] ml-2 shrink-0 select-none">
-                              VND
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Line thụt vào giữa Khối 2 và Khối 3 */}
-            <div className="px-5 sm:px-6">
-              <div className="border-b-[1.5px] border-dashed border-[#E2E8F0]" />
-            </div>
-          </div>
-
-          {/* Khối 3: Tổng thanh toán & buttons */}
-          <div className="p-5 sm:p-6 pt-4 mt-auto">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <span className="text-[14px] font-medium text-[#64748B]">Tổng thanh toán</span>
-              <span className="text-[18px] font-bold text-[#064343] leading-none">
-                {formatSalaryNumber(finalPayable)} ₫
-              </span>
-            </div>
-
-            {pendingPayment ? (
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleGatewayCancelled()}
-                  className="h-[42px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer inline-flex items-center justify-center"
-                >
-                  Đổi phương thức
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleGatewayCancelled()}
-                  className="h-[42px] px-4 bg-white hover:bg-slate-50 border border-[#CDD5DF] text-[#525252] text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer inline-flex items-center justify-center"
-                >
-                  Hủy QR
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedMemberId('');
-                    setSelectedPackageId('');
-                  }}
-                  disabled={isSubmitting}
-                  className="h-[42px] px-4 bg-white hover:bg-slate-50 border border-[#CDD5DF] text-[#525252] text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer inline-flex items-center justify-center disabled:opacity-50"
-                >
-                  Làm mới
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={isSubmitting || !selectedPackageId || !selectedMemberId}
-                  className="h-[42px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] shadow-2xs transition-colors cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Đang xử lý...</span>
-                    </>
-                  ) : (
-                    <span>{paymentMethod === 'VIETQR' ? 'Tạo giao dịch QR' : 'Xác nhận gia hạn'}</span>
+                  {fieldErrors.duration && (
+                    <p className="text-xs text-[#E53E3E]">{fieldErrors.duration}</p>
                   )}
-                </button>
+                </div>
+              ) : (
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                    Số tháng gia hạn <span className="text-red-500">*</span>
+                  </label>
+                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={extensionMonths === 0 ? '' : extensionMonths}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, '');
+                        setExtensionMonths(raw ? Number(raw) : 0);
+                        setFieldErrors((prev) => ({ ...prev, duration: undefined }));
+                      }}
+                      placeholder="0"
+                      className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    />
+                    <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
+                      <span className="w-[1px] h-4 bg-[#CDD5DF]" />
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Tháng</span>
+                    </div>
+                  </div>
+                  {fieldErrors.duration && (
+                    <p className="text-xs text-[#E53E3E]">{fieldErrors.duration}</p>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                  Ngày bắt đầu mới <span className="text-red-500">*</span>
+                </label>
+                <DatePicker
+                  value={newStartDate}
+                  onChange={(val) => {
+                    const nextDate = val && val >= todayStr ? val : todayStr;
+                    setNewStartDate(nextDate);
+                    setFieldErrors((prev) => ({ ...prev, newStartDate: undefined }));
+                  }}
+                  disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
+                  className={`h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] ${fieldErrors.newStartDate ? 'border-[#E53E3E]' : ''}`}
+                />
+                {fieldErrors.newStartDate && (
+                  <p className="text-xs text-[#E53E3E]">{fieldErrors.newStartDate}</p>
+                )}
               </div>
-            )}
-          </div>
-        </aside>
-      </div>
+
+              <FormReadOnlyField
+                label="Ngày kết thúc mới"
+                value={newEndDate ? formatDate(newEndDate) : undefined}
+              />
+            </div>
+          </section>
+
+          <section className="space-y-3.5 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                GIÁ &amp; THANH TOÁN
+              </h3>
+              <label className="flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
+                <span>Xuất hóa đơn VAT</span>
+                <Switch checked={applyVat} onCheckedChange={setApplyVat} />
+              </label>
+            </div>
+
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                  Giá gia hạn <span className="text-red-500">*</span>
+                </label>
+                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={renewPrice === 0 ? '' : formatSalaryNumber(renewPrice)}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/\D/g, '');
+                      setRenewPrice(raw ? Number(raw) : 0);
+                    }}
+                    placeholder="0"
+                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
+                    <span className="w-[1px] h-4 bg-[#CDD5DF]" />
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Giảm giá</label>
+                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={discountAmount === 0 ? '' : formatSalaryNumber(discountAmount)}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/\D/g, '');
+                      setDiscountAmount(raw ? Number(raw) : 0);
+                    }}
+                    placeholder="0"
+                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
+                    <span className="w-[1px] h-4 bg-[#CDD5DF]" />
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Ghi chú thêm cho phiếu gia hạn..."
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                />
+              </div>
+
+              <FormReadOnlyField
+                label="Tổng thanh toán"
+                value={totalAmount.toLocaleString('vi-VN')}
+                suffix="VND"
+                highlight
+              />
+
+              {applyVat && (
+                <>
+                  <div className="space-y-1 min-[1680px]:space-y-1.5">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Mức thuế VAT</label>
+                    <Select
+                      value={String(vatPercent)}
+                      onValueChange={(val) => setVatPercent(Number(val))}
+                    >
+                      <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">0%</SelectItem>
+                        <SelectItem value="5">5%</SelectItem>
+                        <SelectItem value="8">8%</SelectItem>
+                        <SelectItem value="10">10%</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <FormReadOnlyField
+                    label="Giá trước VAT"
+                    value={preVatAmount.toLocaleString('vi-VN')}
+                    suffix="VND"
+                  />
+                  <FormReadOnlyField
+                    label="Tiền VAT"
+                    value={vatAmount.toLocaleString('vi-VN')}
+                    suffix="VND"
+                  />
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      </ContractOperationShell>
+
+      <OperationPaymentDialog
+        open={paymentDialogOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setPaymentData(null);
+            setCreatedTicketId(null);
+          }
+          setPaymentDialogOpen(nextOpen);
+        }}
+        title="Xác nhận & Thanh toán gia hạn"
+        subtitle="Kiểm tra thông tin phiếu gia hạn trước khi hoàn tất"
+        summaryItems={summaryItems}
+        totalAmount={totalAmount}
+        isSubmitting={isSubmitting}
+        paymentData={paymentData}
+        onConfirm={handleConfirmPayment}
+        onResetPaymentData={() => setPaymentData(null)}
+        onPaymentSuccess={() => {
+          setPaymentDialogOpen(false);
+          setPaymentData(null);
+          setCreatedTicketId(null);
+          setToastMessage({
+            type: 'success',
+            text: `Đã thanh toán và kích hoạt phiếu gia hạn cho ${selectedContract?.memberName}!`,
+          });
+          queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+          queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+          handleReset();
+          onSuccess?.();
+        }}
+        onDeferClose={() => {
+          setPaymentDialogOpen(false);
+          setPaymentData(null);
+          setCreatedTicketId(null);
+          queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+          queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+          queryClient.invalidateQueries({ queryKey: ['admin-finance-revenue-analytics'] });
+          handleReset();
+          onPendingPaymentClose?.();
+        }}
+      />
     </div>
   );
 }

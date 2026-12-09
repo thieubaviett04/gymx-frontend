@@ -35,12 +35,12 @@ export function AttendanceTable({
       key: 'employeeCode',
       header: 'Mã NV',
       width: 'w-[9%]',
-      className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
         <button
           type="button"
           onClick={() => onViewPayslip(item)}
-          className="text-left font-normal text-[#064343] hover:underline cursor-pointer"
+          className="text-left font-normal text-[#064343] hover:underline cursor-pointer truncate block w-full"
+          title={item.employeeCode || ''}
         >
           {item.employeeCode || '—'}
         </button>
@@ -75,7 +75,7 @@ export function AttendanceTable({
       width: 'w-[11%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {item.position === 'TRAINER' ? 'Huấn luyện viên' : 'Lễ tân'}
         </span>
       ),
@@ -86,7 +86,7 @@ export function AttendanceTable({
       width: 'w-[10%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className="text-[14px] font-normal text-[#64748B]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#64748B]">
           {item.baseRateType ? BASE_RATE_TYPE_LABELS[item.baseRateType] : 'Theo tháng'}
         </span>
       ),
@@ -97,7 +97,7 @@ export function AttendanceTable({
       width: 'w-[9%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className="text-[14px] text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
           {item.standardWorkDays && item.standardWorkDays > 0 ? `${item.standardWorkDays} ngày` : '26 ngày'}
         </span>
       ),
@@ -109,11 +109,11 @@ export function AttendanceTable({
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => {
         if (!item.workedShifts || item.workedShifts <= 0) {
-          return <span className="text-[14px] text-[#64748B]">—</span>;
+          return <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#64748B]">—</span>;
         }
         const isTrainer = item.position === 'TRAINER';
         return (
-          <span className="font-medium text-[#064343] text-[14px]">
+          <span className="font-medium text-[#064343] text-[12.5px] min-[1680px]:text-[14px]">
             {isTrainer ? `${item.workedShifts} công` : `${item.workedShifts} giờ`}
           </span>
         );
@@ -127,7 +127,7 @@ export function AttendanceTable({
       render: (item: PayslipSummaryDto) => {
         const total = (item.lateCount || 0) + (item.earlyLeaveCount || 0);
         return (
-          <span className={`text-[14px] ${total > 0 ? 'text-amber-600 font-medium' : 'text-[#64748B]'}`}>
+          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${total > 0 ? 'text-amber-600 font-medium' : 'text-[#64748B]'}`}>
             {total > 0 ? `${total} lần` : '—'}
           </span>
         );
@@ -140,11 +140,11 @@ export function AttendanceTable({
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => {
         if (item.position !== 'TRAINER') {
-          return <span className="text-[14px] text-[#64748B]">—</span>;
+          return <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#64748B]">—</span>;
         }
         const count = item.ptSessionsCount ?? item.ptSessions ?? 0;
         return (
-          <span className="text-[14px] text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
             {count > 0 ? `${count} buổi` : '—'}
           </span>
         );
@@ -158,7 +158,7 @@ export function AttendanceTable({
       render: (item: PayslipSummaryDto) => {
         const revenue = item.salesRevenue ?? item.salesAmount ?? 0;
         return (
-          <span className="text-[14px] text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
             {revenue > 0 ? formatVND(revenue) : '—'}
           </span>
         );
@@ -174,7 +174,7 @@ export function AttendanceTable({
         isLoading={isLoading}
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
       />
     </div>
   );

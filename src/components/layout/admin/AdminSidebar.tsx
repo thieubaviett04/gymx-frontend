@@ -3,64 +3,93 @@
 import React from 'react';
 import { Link } from '@/i18n/routing';
 import { X } from 'lucide-react';
-import { AdminNav, ADMIN_NAV_ITEMS } from './AdminNav';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+} from '@/components/ui';
+import { AdminNav } from './AdminNav';
 
 interface AdminSidebarProps {
   isOpen?: boolean;
+  isCollapsed?: boolean;
   onClose?: () => void;
   activePath?: string;
 }
 
-export function AdminSidebar({ isOpen, onClose, activePath }: AdminSidebarProps) {
+export function AdminSidebar({
+  isOpen,
+  isCollapsed = false,
+  onClose,
+  activePath,
+}: AdminSidebarProps) {
+  const effectiveCollapsed = Boolean(isCollapsed && !isOpen);
+
   return (
     <>
-      {/* Mobile backdrop */}
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-xs transition-opacity"
+          className="fixed inset-0 bg-black/50 z-[35] lg:hidden backdrop-blur-xs transition-opacity"
         />
       )}
 
-      <aside
-        className={`fixed top-0 left-0 bottom-0 z-50 w-[260px] lg:w-[236px] 2xl:w-[260px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+      <Sidebar
+        className={`border-r border-[#E2E8F0] transition-all duration-300 ease-in-out lg:translate-x-0 ${
+          effectiveCollapsed
+            ? 'w-[248px] lg:w-[68px] min-[1680px]:w-[72px]'
+            : 'w-[248px] lg:w-[236px] min-[1680px]:w-[260px]'
+        } ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="flex flex-col flex-1 overflow-y-auto">
-          {/* Logo Header: GYMMAX centered as requested */}
-          <div className="h-[60px] 2xl:h-[68px] px-5 2xl:px-6 border-b border-[#F1F5F9] flex items-center justify-center relative shrink-0">
-            <Link href="/admin" className="flex items-center gap-2 group">
-              <span className="text-[22px] 2xl:text-2xl font-black tracking-tight text-[#0F172A] font-heading select-none">
+        <SidebarHeader
+          className={`pt-2.5 md:pt-3 min-[1680px]:pt-3.5 pb-2.5 md:pb-3 min-[1680px]:pb-3.5 border-b border-[#F1F5F9] flex-row items-center justify-center relative ${
+            effectiveCollapsed ? 'px-2' : 'px-4 min-[1680px]:px-6'
+          }`}
+        >
+          <Link
+            href="/admin"
+            title="GYMMAX"
+            className="h-10 md:h-11 flex items-center justify-center gap-2 group"
+          >
+            {effectiveCollapsed ? (
+              <span className="text-[18px] min-[1680px]:text-[20px] leading-none translate-y-[1px] font-black tracking-tight text-[#0F172A] select-none">
+                G<span className="text-[#064343]">M</span>
+              </span>
+            ) : (
+              <span className="text-[20px] min-[1680px]:text-2xl leading-none translate-y-[1px] font-black tracking-tight text-[#0F172A] select-none">
                 GYM<span className="text-[#064343]">MAX</span>
               </span>
-            </Link>
-
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="lg:hidden absolute right-4 p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] transition-colors"
-                aria-label="Đóng thanh điều hướng"
-              >
-                <X className="w-5 h-5" />
-              </button>
             )}
-          </div>
+          </Link>
 
-          {/* Navigation Links: only management tabs */}
-          <div className="p-3 pt-4 2xl:p-4 2xl:pt-5 flex-1">
-            <AdminNav
-              items={ADMIN_NAV_ITEMS}
-              activePath={activePath}
-              onItemClick={onClose}
-            />
-          </div>
-        </div>
-      </aside>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="lg:hidden absolute right-4 p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] transition-colors"
+              aria-label="Đóng thanh điều hướng"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </SidebarHeader>
+
+        <SidebarContent
+          className={
+            effectiveCollapsed
+              ? 'p-2 pt-3 min-[1680px]:px-2.5 min-[1680px]:pt-4'
+              : 'p-2.5 pt-3 min-[1680px]:p-4 min-[1680px]:pt-5'
+          }
+        >
+          <AdminNav
+            activePath={activePath}
+            onItemClick={onClose}
+            collapsed={effectiveCollapsed}
+          />
+        </SidebarContent>
+      </Sidebar>
     </>
   );
 }
 
 export default AdminSidebar;
-

@@ -2,35 +2,49 @@
 
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@/i18n/routing';
 import { adminMemberService } from '@/lib/api';
 import { DataTable, type ColumnDef } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { formatDateTime, formatSalaryNumber } from '@/lib/utils';
 import { formatPaymentMethodLabel } from '@/lib/payments';
 import type { MemberTransaction } from '@/types/member';
+import { MemberPagination } from '../MemberPagination';
 
 interface TransactionHistoryTabProps {
   memberId: string;
 }
 
 const TRANSACTION_TYPE_LABELS: Record<string, string> = {
+  PACKAGE: 'Đăng ký gói tập',
   PURCHASE: 'Mua gói',
   RENEW: 'Gia hạn gói',
+  PACKAGE_RENEWAL: 'Gia hạn gói tập',
+  FREEZE: 'Bảo lưu gói',
   FREEZE_FEE: 'Phí bảo lưu',
-  TRANSFER_FEE: 'Phí chuyển nhượng',
+  PACKAGE_FREEZE: 'Phí bảo lưu hợp đồng',
+  TRANSFER: 'Sang nhượng gói',
+  TRANSFER_FEE: 'Phí sang nhượng',
+  PACKAGE_TRANSFER: 'Phí sang nhượng hợp đồng',
+  CANCEL_FEE: 'Phí hủy hợp đồng',
+  PACKAGE_CANCELLATION: 'Phí hủy hợp đồng',
+  PT_SESSION: 'Gói PT',
+  DAY_TICKET: 'Vé ngày',
   OTHER: 'Khác',
 };
 
 function transactionTypeLabel(type: string): string {
-  return TRANSACTION_TYPE_LABELS[type] || type;
+  const key = (type || '').toUpperCase();
+  return TRANSACTION_TYPE_LABELS[key] || type;
 }
 
 export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) {
   const [page, setPage] = useState(1);
-  const pageSize = 15;
+  const [pageSize, setPageSize] = useState(10);
 
   const { data: res, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin-member-transactions', memberId, page],
+    queryKey: ['admin-member-transactions', memberId, page, pageSize],
     queryFn: () => adminMemberService.transactions(memberId, { page, pageSize }),
     enabled: !!memberId,
   });
@@ -41,16 +55,36 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
 
   if (isError) {
     return (
-      <div className="min-h-[200px] flex flex-col justify-center">
-        <ConnectionErrorState onRetry={() => refetch()} />
+      <div className="flex flex-col gap-3 min-[1680px]:gap-4">
+        <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+          <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+            LỊCH SỬ HÓA ĐƠN &amp; GIAO DỊCH
+          </h4>
+        </div>
+        <div className="min-h-[200px] flex flex-col justify-center">
+          <ConnectionErrorState onRetry={() => refetch()} />
+        </div>
       </div>
     );
   }
 
   if (!isLoading && transactions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[200px] gap-2">
-        <p className="text-[14px] text-[#64748B]">Chưa có giao dịch nào.</p>
+      <div className="flex-1 flex flex-col gap-3 min-[1680px]:gap-4">
+        <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+          <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+            LỊCH SỬ HÓA ĐƠN &amp; GIAO DỊCH
+          </h4>
+          <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
+            Tổng cộng <span className="font-semibold text-[#064343]">{total}</span> giao dịch
+          </div>
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center">
+          <TicketEmptyState
+            title="Chưa có hóa đơn giao dịch"
+            subtitle="Lịch sử hóa đơn thanh toán của hội viên sẽ hiển thị tại đây."
+          />
+        </div>
       </div>
     );
   }
@@ -64,22 +98,35 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
     },
     {
       key: 'invoiceCode',
-      header: 'Mã phiếu',
-      width: 'w-[15%]',
-      className: 'whitespace-nowrap',
+      header: 'Mã hóa đơn',
+      width: 'w-[16%]',
+      truncate: true,
       render: (tx) => (
-        <span className="text-[#064343] font-normal">{tx.invoiceCode}</span>
+        <Link
+          href={`/admin/finance?tab=receipts&search=${encodeURIComponent(tx.invoiceCode)}&status=ALL&open=1`}
+          className="text-[#064343] font-normal hover:underline truncate block"
+          title={tx.invoiceCode}
+        >
+          {tx.invoiceCode}
+        </Link>
       ),
     },
     {
       key: 'type',
-      header: 'Loại',
+      header: 'Loại giao dịch',
       width: 'w-[16%]',
-      render: (tx) => (
-        <span className="text-[12px] bg-white border border-[#E2E8F0] text-[#525252] px-2.5 py-1 rounded-[6px] whitespace-nowrap">
-          {transactionTypeLabel(tx.type)}
-        </span>
-      ),
+      truncate: true,
+      render: (tx) => {
+        const label = transactionTypeLabel(tx.type);
+        return (
+          <span
+            className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] truncate block"
+            title={label}
+          >
+            {label}
+          </span>
+        );
+      },
     },
     {
       key: 'amount',
@@ -87,7 +134,7 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
       width: 'w-[14%]',
       className: 'whitespace-nowrap',
       render: (tx) => (
-        <span className="font-medium text-[#064343]">
+        <span className="font-normal text-[#064343]">
           {formatSalaryNumber(tx.amount)} ₫
         </span>
       ),
@@ -114,47 +161,48 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
     {
       key: 'createdAt',
       header: 'Thời gian',
-      width: 'w-[18%]',
+      width: 'w-[17%]',
       className: 'whitespace-nowrap',
       render: (tx) => formatDateTime(tx.createdAt),
     },
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="text-[13px] text-[#64748B]">Tổng cộng {total} giao dịch</div>
-
-      <DataTable
-        columns={columns}
-        data={transactions}
-        isLoading={isLoading}
-        keyExtractor={(tx) => tx.id}
-        skeletonRowCount={5}
-      />
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="h-8 px-3 rounded-[6px] border border-[#E2E8F0] text-[13px] text-[#525252] disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
-          >
-            Trước
-          </button>
-          <span className="text-[13px] text-[#64748B]">
-            {page} / {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            className="h-8 px-3 rounded-[6px] border border-[#E2E8F0] text-[13px] text-[#525252] disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
-          >
-            Sau
-          </button>
+    <div className="flex-1 flex flex-col gap-3 min-[1680px]:gap-4">
+      <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+        <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          LỊCH SỬ HÓA ĐƠN &amp; GIAO DỊCH
+        </h4>
+        <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
+          Tổng cộng <span className="font-semibold text-[#064343]">{total}</span> giao dịch
         </div>
-      )}
+      </div>
+
+      <div className="flex-1 flex flex-col">
+        <DataTable
+          columns={columns}
+          data={transactions}
+          isLoading={isLoading}
+          keyExtractor={(tx) => tx.id}
+          skeletonRowCount={5}
+        />
+      </div>
+
+      <div className="mt-auto pt-2">
+        <MemberPagination
+          pageIndex={page}
+          pageSize={pageSize}
+          totalCount={total}
+          totalPages={Math.max(1, totalPages)}
+          hasPreviousPage={page > 1}
+          hasNextPage={page < totalPages}
+          onPageChange={(nextPage) => setPage(nextPage)}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
+      </div>
     </div>
   );
 }

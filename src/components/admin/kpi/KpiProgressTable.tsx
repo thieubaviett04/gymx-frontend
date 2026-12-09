@@ -51,7 +51,7 @@ export function KpiProgressTable({
       width: 'w-[7%]',
       className: 'whitespace-nowrap',
       render: (item: EmployeeKpiProgressSummary) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {item.employeeCode || '—'}
         </span>
       ),
@@ -85,7 +85,7 @@ export function KpiProgressTable({
       width: 'w-[10%]',
       className: 'whitespace-nowrap',
       render: (item: EmployeeKpiProgressSummary) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {item.position === 'TRAINER' ? 'Huấn luyện viên' : 'Lễ tân'}
         </span>
       ),
@@ -96,7 +96,7 @@ export function KpiProgressTable({
       width: 'w-[15%]',
       truncate: true,
       render: (item: EmployeeKpiProgressSummary) => (
-        <span className="text-[14px] text-[#202939]" title={item.templateName}>
+        <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]" title={item.templateName}>
           {item.templateName}
         </span>
       ),
@@ -109,10 +109,10 @@ export function KpiProgressTable({
       render: (item: EmployeeKpiProgressSummary) => {
         const m = item.month ?? month;
         const y = item.year ?? year;
-        if (!m || !y) return <span className="text-[14px] text-[#64748B]">—</span>;
+        if (!m || !y) return <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#64748B]">—</span>;
         const formattedMonth = m < 10 ? `0${m}` : `${m}`;
         return (
-          <span className="text-[14px] font-medium text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#202939]">
             {formattedMonth}/{y}
           </span>
         );
@@ -149,7 +149,7 @@ export function KpiProgressTable({
       width: 'w-[6%]',
       className: 'whitespace-nowrap',
       render: (item: EmployeeKpiProgressSummary) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {getKpiGrade(item.overallProgress)}
         </span>
       ),

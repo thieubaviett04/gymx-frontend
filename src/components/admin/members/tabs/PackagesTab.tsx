@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter, usePathname } from '@/i18n/routing';
+import { useRouter, usePathname, Link } from '@/i18n/routing';
 import {
   RefreshCw,
   SnowflakeIcon,
@@ -105,9 +105,15 @@ export function PackagesTab({
       key: 'packageCode',
       header: 'Mã gói',
       width: 'w-[10%]',
-      className: 'whitespace-nowrap',
+      truncate: true,
       render: (pkg) => (
-        <span className="text-[#064343] font-normal">{pkg.packageCode}</span>
+        <Link
+          href={`/admin/contracts?tab=list&contractId=${pkg.id}`}
+          className="text-[#064343] font-normal hover:underline truncate block"
+          title={pkg.packageCode}
+        >
+          {pkg.packageCode}
+        </Link>
       ),
     },
     {
@@ -174,10 +180,7 @@ export function PackagesTab({
       header: 'Trạng thái',
       width: 'w-[12%]',
       render: (pkg) => (
-        <Badge
-          variant={getMemberPackageStatusBadgeVariant(pkg.status)}
-          className="whitespace-nowrap"
-        >
+        <Badge variant={getMemberPackageStatusBadgeVariant(pkg.status)}>
           {MEMBER_PACKAGE_STATUS_LABELS[pkg.status as keyof typeof MEMBER_PACKAGE_STATUS_LABELS] || pkg.status}
         </Badge>
       ),

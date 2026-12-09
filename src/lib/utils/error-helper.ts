@@ -362,6 +362,7 @@ export function parsePackageBackendError(err: unknown): {
       const lowerKey = key.toLowerCase();
       if (lowerKey === 'name') fieldErrors.name = msg;
       else if (lowerKey === 'price') fieldErrors.price = msg;
+      else if (lowerKey === 'totalsessions') fieldErrors.totalSessions = msg;
       else if (lowerKey === 'durationmonths') fieldErrors.durationMonths = msg;
       else if (lowerKey === 'categoryid') fieldErrors.categoryId = msg;
       else if (lowerKey === 'status') fieldErrors.status = msg;
@@ -383,6 +384,9 @@ export function parsePackageBackendError(err: unknown): {
   const formattedMsg = formatErrorMessage(rawDesc);
   if (/chưa áp dụng|đang áp dụng|ngày tương lai|hiện tại|quá khứ|chờ áp dụng|ngày hiệu lực|ngày bắt đầu/i.test(rawDesc) || /effectivestartdate/i.test(rawDesc)) {
     fieldErrors.effectiveStartDate = rawDesc;
+  }
+  if (/số buổi/i.test(rawDesc) || /totalsessions/i.test(rawDesc)) {
+    fieldErrors.totalSessions = rawDesc;
   }
 
   return {

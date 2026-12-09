@@ -128,11 +128,11 @@ export function AssignKpiSlidePanel({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[600px] min-[1680px]:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5 min-w-0">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center h-[24px] min-[1680px]:h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               Giao chỉ tiêu KPI nhân viên
             </h2>
           </div>
@@ -151,17 +151,17 @@ export function AssignKpiSlidePanel({
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden">
-          <div className="p-6 overflow-y-auto space-y-7 flex-1">
+          <div className="p-4 sm:p-5 min-[1680px]:p-6 overflow-y-auto space-y-5 min-[1680px]:space-y-7 flex-1">
             <div className="bg-white">
-              <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   THÔNG TIN KỲ ÁP DỤNG
                 </h4>
               </div>
 
-              <div className="px-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
-                <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 min-[1680px]:gap-x-6 gap-y-3.5 min-[1680px]:gap-y-5">
+                <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Kỳ tháng <span className="text-[#EE0033]">*</span>
                   </label>
                   <Select
@@ -174,13 +174,13 @@ export function AssignKpiSlidePanel({
                   >
                     <SelectTrigger
                       onFocus={clearErrors}
-                      className="h-[42px] w-full rounded-[8px] bg-slate-50 px-3.5 py-2 text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
+                      className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
                     >
                       <SelectValue placeholder="Chọn" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[130px]">
                       {monthOptions.map((m) => (
-                        <SelectItem key={m} value={String(m)} className="text-[14px] py-2 cursor-pointer">
+                        <SelectItem key={m} value={String(m)} className="text-[13px] min-[1680px]:text-[14px] py-1.5 min-[1680px]:py-2 cursor-pointer">
                           Tháng {m}
                         </SelectItem>
                       ))}
@@ -188,8 +188,8 @@ export function AssignKpiSlidePanel({
                   </Select>
                 </div>
 
-                <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Năm áp dụng <span className="text-[#EE0033]">*</span>
                   </label>
                   <Select
@@ -202,13 +202,13 @@ export function AssignKpiSlidePanel({
                   >
                     <SelectTrigger
                       onFocus={clearErrors}
-                      className="h-[42px] w-full rounded-[8px] bg-slate-50 px-3.5 py-2 text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
+                      className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
                     >
                       <SelectValue placeholder="Chọn" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[110px]">
                       {yearOptions.map((y) => (
-                        <SelectItem key={y} value={String(y)} className="text-[14px] py-2 cursor-pointer">
+                        <SelectItem key={y} value={String(y)} className="text-[13px] min-[1680px]:text-[14px] py-1.5 min-[1680px]:py-2 cursor-pointer">
                           Năm {y}
                         </SelectItem>
                       ))}
@@ -219,19 +219,19 @@ export function AssignKpiSlidePanel({
             </div>
 
             <div className="bg-white">
-              <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   MẪU KPI VÀ NHÂN VIÊN ÁP DỤNG
                 </h4>
               </div>
 
-              <div className="px-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+              <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 min-[1680px]:gap-x-6 gap-y-3.5 min-[1680px]:gap-y-5">
                 <div
-                  className="flex flex-col gap-1.5 min-w-0"
+                  className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
                   onClick={clearErrors}
                   onPointerDown={clearErrors}
                 >
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Mẫu KPI áp dụng <span className="text-[#EE0033]">*</span>
                   </label>
                   <Select
@@ -247,7 +247,7 @@ export function AssignKpiSlidePanel({
                       onClick={clearErrors}
                       onPointerDown={clearErrors}
                       className={cn(
-                        'h-[42px] px-3.5 rounded-[8px] text-[14px] text-[#202939] cursor-pointer transition-colors',
+                        'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                         errors.templateId
                           ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
                           : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
@@ -257,25 +257,25 @@ export function AssignKpiSlidePanel({
                     </SelectTrigger>
                     <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50 max-h-[280px]">
                       {templates.map((tpl) => (
-                        <SelectItem key={tpl.id} value={tpl.id} className="text-[13px] cursor-pointer">
+                        <SelectItem key={tpl.id} value={tpl.id} className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                           {tpl.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   {errors.templateId && (
-                    <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1 animate-in fade-in duration-200">
                       {errors.templateId}
                     </p>
                   )}
                 </div>
 
                 <div
-                  className="flex flex-col gap-1.5 min-w-0"
+                  className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
                   onClick={clearErrors}
                   onPointerDown={clearErrors}
                 >
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Nhân viên áp dụng <span className="text-[#EE0033]">*</span>
                   </label>
 
@@ -295,7 +295,7 @@ export function AssignKpiSlidePanel({
                       onClick={clearErrors}
                       onPointerDown={clearErrors}
                       className={cn(
-                        'h-[42px] px-3.5 rounded-[8px] text-[14px] text-[#202939] cursor-pointer transition-colors',
+                        'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                         errors.employeeIds
                           ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
                           : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
@@ -306,19 +306,19 @@ export function AssignKpiSlidePanel({
                     </SelectTrigger>
                     <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50 max-h-[280px]">
                       {filteredEmployees.length > 0 && (
-                        <SelectItem value="ALL" className="text-[13px] cursor-pointer">
+                        <SelectItem value="ALL" className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                           Chọn tất cả ({filteredEmployees.length} nhân sự)
                         </SelectItem>
                       )}
                       {filteredEmployees.map((emp) => (
-                        <SelectItem key={emp.id} value={emp.id} className="text-[13px] cursor-pointer">
+                        <SelectItem key={emp.id} value={emp.id} className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                           {emp.fullName} ({emp.employeeCode})
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   {errors.employeeIds && (
-                    <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1 animate-in fade-in duration-200">
                       {errors.employeeIds}
                     </p>
                   )}
@@ -327,19 +327,19 @@ export function AssignKpiSlidePanel({
             </div>
 
             <div className="bg-white">
-              <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   GHI CHÚ GIAO CHỈ TIÊU
                 </h4>
               </div>
 
-              <div className="px-5 flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-                <label className="text-[13px] font-medium text-[#202939]">
+              <div className="px-2 sm:px-4 min-[1680px]:px-5 flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Ghi chú hoặc thông điệp gửi kèm
                 </label>
                 <div
                   className={cn(
-                    'p-3 bg-slate-50 border rounded-[8px] flex transition-all',
+                    'p-2.5 min-[1680px]:p-3 bg-slate-50 border rounded-[8px] flex transition-all',
                     'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
                   )}
                 >
@@ -354,19 +354,19 @@ export function AssignKpiSlidePanel({
                     }}
                     placeholder="Nhập"
                     disabled={isSubmitting}
-                    className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none disabled:cursor-not-allowed"
+                    className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0">
+          <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0 disabled:opacity-50"
             >
               <span>Hủy</span>
             </button>
@@ -374,7 +374,7 @@ export function AssignKpiSlidePanel({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-[40px] px-5 min-w-[140px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[130px] min-[1680px]:min-w-[140px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

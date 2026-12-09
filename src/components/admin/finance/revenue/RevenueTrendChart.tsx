@@ -10,15 +10,15 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { BarChart3, LineChart } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { formatVND } from '@/lib/utils/formatters';
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
+import { PopChartColumnIcon, PopChartLineIcon } from '@/components/ui/icons';
+import { cn } from '@/lib/utils';
+import { formatVND } from '@/lib/utils/formatters';
 import type { AnalyticsPeriod, ChartDisplayType, RevenueSlotDto } from '@/types/revenue';
 
 interface RevenueTrendChartProps {
@@ -68,10 +68,12 @@ export function RevenueTrendChart({
 
   if (isLoading) {
     return (
-      <div className="w-full h-full min-h-[480px] bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-6 shadow-xs relative overflow-hidden animate-pulse flex flex-col justify-between">
-        <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-        <div className="h-6 w-48 bg-slate-100 rounded" />
-        <div className="h-72 w-full bg-slate-50 rounded" />
+      <div className="w-full h-full min-h-[340px] min-[1680px]:min-h-[460px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden animate-pulse flex flex-col justify-between">
+        <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+          <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+          <div className="h-6 w-48 bg-slate-100 rounded" />
+        </div>
+        <div className="h-[240px] min-[1680px]:h-72 w-full bg-slate-50 rounded" />
         <div className="h-4 w-full bg-slate-100 rounded" />
       </div>
     );
@@ -85,17 +87,16 @@ export function RevenueTrendChart({
   const totalRevenue = slots.reduce((acc, s) => acc + s.revenue, 0);
 
   return (
-    <div className="w-full h-full min-h-[480px] bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
+    <div className="w-full h-full min-h-[340px] min-[1680px]:min-h-[460px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-[1680px]:gap-3 pb-2.5 min-[1680px]:pb-3">
         <div>
-          <div className="flex items-center">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               Xu hướng doanh thu
             </h2>
           </div>
-          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+          <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
             Tổng cộng: <span className="font-semibold text-[#064343]">{formatVND(totalRevenue)}</span> trong kỳ ghi nhận
           </p>
         </div>
@@ -105,33 +106,33 @@ export function RevenueTrendChart({
             type="button"
             onClick={() => setDisplayType('bar')}
             className={cn(
-              'h-[30px] px-2.5 rounded-[6px] text-[12px] font-medium transition-all flex items-center gap-1.5 cursor-pointer select-none',
+              'h-[28px] min-[1680px]:h-[30px] px-2.5 rounded-[6px] text-[11.5px] min-[1680px]:text-[12px] font-medium transition-all flex items-center gap-1.5 cursor-pointer select-none',
               displayType === 'bar'
-                ? 'bg-white text-[#064343] font-semibold shadow-xs'
+                ? 'bg-[#064343] text-white shadow-xs'
                 : 'text-[#64748B] hover:text-[#011010]'
             )}
           >
-            <BarChart3 className="w-3.5 h-3.5" />
+            <PopChartColumnIcon size={14} stroke="currentColor" strokeWidth={0.25} className="w-3.5 h-3.5 shrink-0" />
             <span>Cột</span>
           </button>
           <button
             type="button"
             onClick={() => setDisplayType('area')}
             className={cn(
-              'h-[30px] px-2.5 rounded-[6px] text-[12px] font-medium transition-all flex items-center gap-1.5 cursor-pointer select-none',
+              'h-[28px] min-[1680px]:h-[30px] px-2.5 rounded-[6px] text-[11.5px] min-[1680px]:text-[12px] font-medium transition-all flex items-center gap-1.5 cursor-pointer select-none',
               displayType === 'area'
-                ? 'bg-white text-[#064343] font-semibold shadow-xs'
+                ? 'bg-[#064343] text-white shadow-xs'
                 : 'text-[#64748B] hover:text-[#011010]'
             )}
           >
-            <LineChart className="w-3.5 h-3.5" />
+            <PopChartLineIcon size={14} stroke="currentColor" strokeWidth={0.25} className="w-3.5 h-3.5 shrink-0" />
             <span>Đường</span>
           </button>
         </div>
       </div>
 
-      <div className="w-full pt-4 flex-1 flex flex-col justify-end">
-        <ChartContainer config={chartConfig} className="w-full h-[340px]">
+      <div className="w-full pt-3 min-[1680px]:pt-4 flex-1 flex flex-col justify-end">
+        <ChartContainer config={chartConfig} className="w-full h-[250px] sm:h-[280px] min-[1680px]:h-[340px]">
           {displayType === 'bar' ? (
             <BarChart
               data={chartData}

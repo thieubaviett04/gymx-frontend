@@ -90,6 +90,7 @@ export function ContractRegisterForm({
   const [note, setNote] = useState<string>('');
 
   const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
+  const [createdPendingPackageId, setCreatedPendingPackageId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -213,6 +214,7 @@ export function ContractRegisterForm({
   const handleGatewayPaid = useCallback(
     (payload: PaymentNotificationPayload) => {
       setPendingPayment(null);
+      setCreatedPendingPackageId(null);
       setToastMessage({ type: 'success', text: 'Thanh toán thành công. Gói tập đã được kích hoạt!' });
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       queryClient.invalidateQueries({ queryKey: ['admin-members'] });
@@ -236,10 +238,15 @@ export function ContractRegisterForm({
       }
       setPendingPayment(null);
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      const msg =
+        payload?.status === 'EXPIRED'
+          ? 'Mã QR thanh toán đã hết hạn. Vui lòng tạo mã mới hoặc đổi phương thức.'
+          : 'Giao dịch QR chưa hoàn tất. Bạn có thể tạo mã mới hoặc đổi phương thức.';
       setToastMessage({
         type: 'error',
-        text: payload?.status === 'EXPIRED' ? 'Mã QR thanh toán đã hết hạn.' : 'Giao dịch thanh toán đã bị hủy.',
+        text: msg,
       });
+      window.dispatchEvent(new CustomEvent('gymx:flash-toast', { detail: { type: 'error', message: msg } }));
     },
     [pendingPayment, queryClient]
   );
@@ -289,11 +296,19 @@ export function ContractRegisterForm({
     };
 
     try {
-      const res = await adminMemberPackageService.registerPackage(selectedMemberId, payload);
+      const res = createdPendingPackageId
+        ? await adminMemberPackageService.payPackage(selectedMemberId, createdPendingPackageId, {
+            amount: selectedPackage.price,
+            paymentMethod,
+          })
+        : await adminMemberPackageService.registerPackage(selectedMemberId, payload);
       const created = res.data;
 
       // Nếu Backend trả về paymentInfo (PayOS VietQR)
       if (created?.paymentInfo) {
+        if (created.id) {
+          setCreatedPendingPackageId(created.id);
+        }
         setPendingPayment(created.paymentInfo);
         setToastMessage({
           type: 'success',
@@ -303,6 +318,7 @@ export function ContractRegisterForm({
       }
 
       // Nếu thanh toán CASH hoặc kích hoạt tức thì
+      setCreatedPendingPackageId(null);
       setToastMessage({ type: 'success', text: 'Đăng ký hợp đồng gói tập thành công!' });
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       queryClient.invalidateQueries({ queryKey: ['admin-members'] });
@@ -345,30 +361,32 @@ export function ContractRegisterForm({
       {/* Grid 2 cột: Form & Tổng kết thanh toán */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Cột Trái (8/12): Form thao tác */}
-        <div className="lg:col-span-7 xl:col-span-8 bg-white rounded-[12px] border border-[#EAEDF2] p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-3 pb-4 border-b border-[#F1F5F9]">
-            <div className="w-[4px] h-[22px] bg-[#064343] rounded-r-[10px]" />
-            <h3 className="text-[17px] font-bold text-[#0F172A] tracking-tight">
-              Thông tin đăng ký hợp đồng
-            </h3>
+        <div className="relative overflow-hidden lg:col-span-7 xl:col-span-8 bg-white rounded-[12px] border border-[#EAEDF2] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-5">
+          <div className="pb-3 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
+            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+              <h3 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                Thông tin đăng ký hợp đồng
+              </h3>
+            </div>
           </div>
 
           {/* Chọn Hội viên */}
           <div className="space-y-1.5 relative">
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Hội viên <span className="text-[#EE0033]">*</span>
             </label>
 
             {selectedMember ? (
-              <div className="h-[44px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 truncate">
-                  <div className="w-7 h-7 rounded-full bg-[#064343]/10 text-[#064343] flex items-center justify-center font-bold text-[12px]">
+              <div className="h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between gap-2 overflow-hidden min-w-0">
+                <div className="flex items-center gap-2 min-[1680px]:gap-2.5 min-w-0 flex-1 overflow-hidden">
+                  <div className="w-6 h-6 min-[1680px]:w-7 min-[1680px]:h-7 rounded-full bg-[#064343]/10 text-[#064343] shrink-0 flex items-center justify-center font-bold text-[11px] min-[1680px]:text-[12px]">
                     {selectedMember.fullName.charAt(0)}
                   </div>
-                  <span className="text-[14px] font-semibold text-[#0F172A]">
+                  <span className="text-[13px] min-[1680px]:text-[14px] font-semibold text-[#0F172A] truncate">
                     {selectedMember.fullName}
                   </span>
-                  <span className="text-[12px] text-[#64748B]">
+                  <span className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                     ({selectedMember.memberCode} {selectedMember.phoneNumber && `• ${selectedMember.phoneNumber}`})
                   </span>
                 </div>
@@ -383,7 +401,7 @@ export function ContractRegisterForm({
               </div>
             ) : (
               <div className="relative">
-                <div className="h-[44px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                <div className="h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                   <Search className="w-4 h-4 text-[#64748B] shrink-0" />
                   <input
                     type="text"
@@ -394,7 +412,7 @@ export function ContractRegisterForm({
                     }}
                     onFocus={() => setIsMemberDropdownOpen(true)}
                     placeholder="Tìm theo tên, số điện thoại hoặc mã hội viên..."
-                    className="w-full bg-transparent text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
+                    className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
                   />
                   {isLoadingMembers && <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />}
                 </div>
@@ -406,9 +424,9 @@ export function ContractRegisterForm({
                       className="fixed inset-0 z-20"
                       onClick={() => setIsMemberDropdownOpen(false)}
                     />
-                    <div className="absolute left-0 right-0 top-[48px] z-30 max-h-[220px] overflow-y-auto bg-white border border-[#E2E8F0] rounded-[8px] shadow-lg divide-y divide-slate-100">
+                    <div className="absolute left-0 right-0 top-[42px] min-[1680px]:top-[48px] z-30 max-h-[220px] overflow-y-auto bg-white border border-[#E2E8F0] rounded-[8px] shadow-lg divide-y divide-slate-100">
                       {memberList.length === 0 ? (
-                        <div className="p-3 text-center text-[12.5px] text-[#64748B]">
+                        <div className="p-3 text-center text-[12px] min-[1680px]:text-[12.5px] text-[#64748B]">
                           Không tìm thấy hội viên phù hợp.
                         </div>
                       ) : (
@@ -419,15 +437,15 @@ export function ContractRegisterForm({
                               setSelectedMemberId(m.id);
                               setIsMemberDropdownOpen(false);
                             }}
-                            className="p-2.5 px-3 hover:bg-[#F0F5F5] cursor-pointer flex items-center justify-between text-[13px] transition-colors"
+                            className="p-2 min-[1680px]:p-2.5 px-3 hover:bg-[#F0F5F5] cursor-pointer flex items-center justify-between text-[12.5px] min-[1680px]:text-[13px] transition-colors"
                           >
-                            <div>
-                              <p className="font-semibold text-[#0F172A]">{m.fullName}</p>
-                              <p className="text-[11.5px] text-[#64748B]">
+                            <div className="min-w-0">
+                              <p className="font-semibold text-[#0F172A] truncate">{m.fullName}</p>
+                              <p className="text-[11px] min-[1680px]:text-[11.5px] text-[#64748B] truncate">
                                 {m.memberCode} • {m.phoneNumber || 'Chưa có SĐT'}
                               </p>
                             </div>
-                            <span className="text-[11.5px] text-[#064343] font-medium">Chọn</span>
+                            <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#064343] font-medium shrink-0 ml-2">Chọn</span>
                           </div>
                         ))
                       )}
@@ -440,16 +458,16 @@ export function ContractRegisterForm({
 
           {/* Chọn Gói tập */}
           <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Gói tập áp dụng <span className="text-[#EE0033]">*</span>
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto p-1 border border-slate-100 rounded-[10px] bg-slate-50/50">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[240px] min-[1680px]:max-h-[260px] overflow-y-auto p-1 border border-slate-100 rounded-[10px] bg-slate-50/50">
               {isLoadingPackages ? (
-                <div className="col-span-2 py-6 text-center text-[13px] text-[#64748B]">
+                <div className="col-span-2 py-6 text-center text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
                   Đang tải danh sách gói tập...
                 </div>
               ) : packageList.length === 0 ? (
-                <div className="col-span-2 py-6 text-center text-[13px] text-[#64748B]">
+                <div className="col-span-2 py-6 text-center text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
                   Hiện chưa có gói tập nào đang áp dụng.
                 </div>
               ) : (
@@ -460,23 +478,23 @@ export function ContractRegisterForm({
                       key={pkg.id}
                       onClick={() => setSelectedPackage(pkg)}
                       className={cn(
-                        'p-3 rounded-[8px] border transition-all cursor-pointer flex flex-col justify-between text-left select-none',
+                        'p-2.5 min-[1680px]:p-3 rounded-[8px] border transition-all cursor-pointer flex flex-col justify-between text-left select-none',
                         isSelected
                           ? 'border-[#064343] bg-[#F0F5F5] ring-1 ring-[#064343]'
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-bold text-[13.5px] text-[#0F172A] leading-tight">
+                        <span className="font-bold text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] leading-tight">
                           {pkg.name}
                         </span>
                         {isSelected && <Check className="w-4 h-4 text-[#064343] shrink-0" />}
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-2 pt-1 border-t border-slate-100">
-                        <span className="text-[11.5px] text-[#64748B]">
+                        <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#64748B]">
                           {pkg.durationMonths ? `${pkg.durationMonths} tháng` : `${pkg.durationDays} ngày`}
                         </span>
-                        <span className="text-[13.5px] font-extrabold text-[#064343]">
+                        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-extrabold text-[#064343]">
                           {formatVND(pkg.price)}
                         </span>
                       </div>
@@ -489,23 +507,23 @@ export function ContractRegisterForm({
 
           {/* Chọn Huấn luyện viên (PT) phụ trách - Chỉ hiển thị khi chọn gói PT */}
           {isPt && (
-            <div className="space-y-2 p-4 bg-emerald-50/50 border border-emerald-200/80 rounded-[10px] animate-in fade-in duration-200">
+            <div className="space-y-2 p-3 min-[1680px]:p-4 bg-emerald-50/50 border border-emerald-200/80 rounded-[10px] animate-in fade-in duration-200">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-[13px] font-bold text-[#064343] flex items-center gap-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-bold text-[#064343] flex items-center gap-1.5">
                   <UserCheck className="w-4 h-4 text-[#064343]" />
                   <span>Huấn luyện viên (PT) phụ trách</span>
                   <span className="text-[#EE0033]">*</span>
                 </label>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                <span className="px-2 py-0.5 rounded-full text-[10.5px] min-[1680px]:text-[11px] font-bold bg-emerald-100 text-emerald-800">
                   Gói PT 1-1
                 </span>
               </div>
-              <p className="text-[12px] text-[#64748B]">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B]">
                 Gói tập này là gói huấn luyện cá nhân (PT). Vui lòng chọn huấn luyện viên phụ trách trực tiếp cho hội viên.
               </p>
 
               {isLoadingTrainers ? (
-                <div className="h-[42px] px-3.5 bg-white border border-slate-200 rounded-[8px] flex items-center gap-2 text-[13px] text-[#64748B]">
+                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-slate-200 rounded-[8px] flex items-center gap-2 text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                   <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
                   <span>Đang tải danh sách huấn luyện viên...</span>
                 </div>
@@ -513,7 +531,7 @@ export function ContractRegisterForm({
                 <select
                   value={selectedTrainerId}
                   onChange={(e) => setSelectedTrainerId(e.target.value)}
-                  className="w-full h-[42px] px-3.5 bg-white border border-slate-200 rounded-[8px] text-[13.5px] text-[#0F172A] font-semibold outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] font-semibold outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
                 >
                   <option value="">-- Chọn huấn luyện viên (PT) --</option>
                   {trainerList.map((tr) => (
@@ -527,9 +545,9 @@ export function ContractRegisterForm({
           )}
 
           {/* Ngày bắt đầu & Ngày kết thúc */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-[1680px]:gap-4">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                 Ngày bắt đầu hiệu lực <span className="text-[#EE0033]">*</span>
               </label>
               <DatePicker
@@ -537,15 +555,15 @@ export function ContractRegisterForm({
                 value={startDate}
                 minDate={new Date()}
                 onChange={(val) => setStartDate(val)}
-                className="h-[42px] w-full"
+                className="h-[38px] min-[1680px]:h-[42px] w-full text-[13px] min-[1680px]:text-[13.5px]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#202939]">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                 Ngày kết thúc dự kiến
               </label>
-              <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13.5px] font-semibold text-[#0F172A]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#0F172A]">
                 {calculatedEndDate ? formatDate(calculatedEndDate) : '—'}
               </div>
             </div>
@@ -595,7 +613,7 @@ export function ContractRegisterForm({
 
           {/* Ghi chú */}
           <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-[#202939]">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
               Ghi chú hợp đồng
             </label>
             <input
@@ -603,18 +621,20 @@ export function ContractRegisterForm({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Nhập ghi chú cho hợp đồng (nếu có)..."
-              className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors"
+              className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors"
             />
           </div>
         </div>
 
         {/* Cột Phải (5/12): Phương thức thanh toán & Xác nhận */}
-        <div className="lg:col-span-5 xl:col-span-4 bg-white rounded-[12px] border border-[#EAEDF2] p-5 shadow-xs space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-[#F1F5F9]">
-            <div className="w-[4px] h-[20px] bg-[#064343] rounded-r-[8px]" />
-            <h3 className="text-[16px] font-bold text-[#0F172A] tracking-tight">
-              Phương thức thanh toán
-            </h3>
+        <div className="relative overflow-hidden lg:col-span-5 xl:col-span-4 bg-white rounded-[12px] border border-[#EAEDF2] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-6 shadow-xs space-y-4">
+          <div className="pb-3 border-b border-[#F1F5F9]">
+            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+              <h3 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                Phương thức thanh toán
+              </h3>
+            </div>
           </div>
 
           {pendingPayment ? (
@@ -624,16 +644,34 @@ export function ContractRegisterForm({
                 onPaid={handleGatewayPaid}
                 onCancelled={handleGatewayCancelled}
               />
-              <button
-                type="button"
-                onClick={() => handleGatewayCancelled()}
-                className="w-full h-[40px] rounded-[8px] bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[13.5px] font-medium text-[#525252] transition-colors cursor-pointer"
-              >
-                Hủy giao dịch QR
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingPayment(null);
+                    setCreatedPendingPackageId(null);
+                    queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+                    queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
+                    const msg = 'Hợp đồng đã được lưu ở trạng thái Chờ thanh toán.';
+                    setToastMessage({ type: 'success', text: msg });
+                    window.dispatchEvent(new CustomEvent('gymx:flash-toast', { detail: { type: 'success', message: msg } }));
+                    onSuccess?.();
+                  }}
+                  className="w-full h-[36px] min-[1680px]:h-[40px] rounded-[8px] bg-white border border-[#CDD5DF] hover:bg-slate-50 text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#525252] transition-colors cursor-pointer"
+                >
+                  Đóng chờ thanh toán
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleGatewayCancelled()}
+                  className="w-full h-[36px] min-[1680px]:h-[40px] rounded-[8px] bg-[#064343] hover:bg-[#053737] text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-white transition-colors cursor-pointer"
+                >
+                  Đổi phương thức
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="space-y-3.5">
+            <div className="space-y-3 min-[1680px]:space-y-3.5">
               {/* Radio Phương thức */}
               <div className="space-y-2">
                 {[
@@ -657,7 +695,7 @@ export function ContractRegisterForm({
                       key={opt.value}
                       onClick={() => setPaymentMethod(opt.value as PaymentMethod)}
                       className={cn(
-                        'w-full p-3 rounded-[10px] border transition-all cursor-pointer flex items-center justify-between gap-3 text-left select-none',
+                        'w-full p-2.5 min-[1680px]:p-3 rounded-[10px] border transition-all cursor-pointer flex items-center justify-between gap-3 text-left select-none',
                         isSelected
                           ? 'bg-[#F0F5F5] border-[#064343]/40 shadow-2xs'
                           : 'bg-white border-slate-200 hover:border-slate-300'
@@ -666,17 +704,17 @@ export function ContractRegisterForm({
                       <div className="flex items-center gap-2.5">
                         <div
                           className={cn(
-                            'w-8 h-8 rounded-[7px] flex items-center justify-center shrink-0',
+                            'w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-[7px] flex items-center justify-center shrink-0',
                             isSelected ? 'bg-[#064343] text-white' : 'bg-slate-100 text-slate-500'
                           )}
                         >
                           <Icon className="w-4 h-4" />
                         </div>
                         <div>
-                          <p className="text-[13px] font-bold text-[#0F172A] leading-tight">
+                          <p className="text-[12.5px] min-[1680px]:text-[13px] font-bold text-[#0F172A] leading-tight">
                             {opt.title}
                           </p>
-                          <p className="text-[11px] text-[#64748B] mt-0.5">{opt.desc}</p>
+                          <p className="text-[10.5px] min-[1680px]:text-[11px] text-[#64748B] mt-0.5">{opt.desc}</p>
                         </div>
                       </div>
                       <span
@@ -696,10 +734,10 @@ export function ContractRegisterForm({
               {paymentMethod === 'CASH' && selectedPackage && (
                 <div className="space-y-3 pt-1 border-t border-slate-100">
                   <div className="space-y-1">
-                    <label className="text-[12.5px] font-medium text-[#202939]">
+                    <label className="text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939]">
                       Tiền khách đưa <span className="text-[#EE0033]">*</span>
                     </label>
-                    <div className="h-[40px] px-3 bg-white border border-slate-200 rounded-[8px] flex items-center">
+                    <div className="h-[38px] min-[1680px]:h-[40px] px-3 bg-white border border-slate-200 rounded-[8px] flex items-center">
                       <input
                         type="text"
                         inputMode="numeric"
@@ -710,14 +748,14 @@ export function ContractRegisterForm({
                           setCashError(null);
                         }}
                         placeholder="0"
-                        className="w-full bg-transparent text-[14px] font-bold text-[#064343] outline-none"
+                        className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] font-bold text-[#064343] outline-none"
                       />
-                      <span className="text-[12px] font-bold text-[#064343] ml-2 select-none">
+                      <span className="text-[11.5px] min-[1680px]:text-[12px] font-bold text-[#064343] ml-2 select-none">
                         VND
                       </span>
                     </div>
                     {cashError && (
-                      <p className="text-[11.5px] text-[#EE464C] leading-none mt-1">{cashError}</p>
+                      <p className="text-[11px] min-[1680px]:text-[11.5px] text-[#EE464C] leading-none mt-1">{cashError}</p>
                     )}
 
                     {/* Quick cash pills */}
@@ -732,7 +770,7 @@ export function ContractRegisterForm({
                               setCashError(null);
                             }}
                             className={cn(
-                              'h-[28px] px-2.5 rounded-[6px] text-[11.5px] font-medium leading-none transition-colors cursor-pointer inline-flex items-center justify-center',
+                              'h-[26px] min-[1680px]:h-[28px] px-2 min-[1680px]:px-2.5 rounded-[6px] text-[11px] min-[1680px]:text-[11.5px] font-medium leading-none transition-colors cursor-pointer inline-flex items-center justify-center',
                               cashGiven === amt
                                 ? 'bg-[#064343] text-white'
                                 : 'bg-[#F0F5F5] text-[#334155] hover:bg-[#E3EDED]'
@@ -746,16 +784,16 @@ export function ContractRegisterForm({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[12.5px] font-medium text-[#202939]">
+                    <label className="text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939]">
                       Tiền thừa trả khách
                     </label>
-                    <div className="h-[40px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center">
-                      <span className="text-[14px] font-bold text-[#064343]">
+                    <div className="h-[38px] min-[1680px]:h-[40px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center">
+                      <span className="text-[13px] min-[1680px]:text-[14px] font-bold text-[#064343]">
                         {cashGiven !== '' && Number(cashGiven) >= selectedPackage.price
                           ? formatSalaryNumber(changeAmount)
                           : '0'}
                       </span>
-                      <span className="text-[12px] font-bold text-[#064343] ml-auto select-none">
+                      <span className="text-[11.5px] min-[1680px]:text-[12px] font-bold text-[#064343] ml-auto select-none">
                         VND
                       </span>
                     </div>
@@ -765,19 +803,19 @@ export function ContractRegisterForm({
 
               {/* Tổng thanh toán */}
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[13.5px] font-semibold text-[#64748B]">Tổng tiền:</span>
-                <span className="text-[20px] font-bold text-[#064343]">
+                <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#64748B]">Tổng tiền:</span>
+                <span className="text-[18px] min-[1680px]:text-[20px] font-bold text-[#064343]">
                   {selectedPackage ? formatVND(selectedPackage.price) : '0 ₫'}
                 </span>
               </div>
 
               {/* Nút gửi */}
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSelectedPackage(null)}
                   disabled={isSubmitting}
-                  className="h-[44px] bg-white hover:bg-slate-50 border border-slate-200 text-[#202939] text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+                  className="h-[38px] min-[1680px]:h-[44px] bg-white hover:bg-slate-50 border border-slate-200 text-[#202939] text-[13px] min-[1680px]:text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
                 >
                   Hủy
                 </button>
@@ -785,7 +823,7 @@ export function ContractRegisterForm({
                   type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting || !selectedPackage || !selectedMemberId}
-                  className="h-[44px] bg-[#064343] hover:bg-[#053737] text-white text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-[38px] min-[1680px]:h-[44px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal rounded-[8px] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>

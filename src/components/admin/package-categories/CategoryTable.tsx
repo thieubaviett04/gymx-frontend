@@ -77,12 +77,12 @@ export function CategoryTable({
         cat.packagesCount > 0 ? (
           <span
             title={`Có ${cat.packagesCount} gói tập đang thuộc danh mục này`}
-            className="text-[14px] text-[#202939] font-normal"
+            className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939] font-normal"
           >
             {cat.packagesCount} gói
           </span>
         ) : (
-          <span className="text-[14px] text-[#202939] font-normal">0 gói</span>
+          <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939] font-normal">0 gói</span>
         ),
     },
     {
@@ -159,7 +159,7 @@ export function CategoryTable({
       isLoading={isLoading}
       keyExtractor={(cat) => cat.id}
       onClearFilter={onClearFilter}
-      rowHeightClass="h-[43px]"
+      rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
     />
   );
 }

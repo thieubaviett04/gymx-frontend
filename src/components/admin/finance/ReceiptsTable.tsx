@@ -22,6 +22,10 @@ export const REFERENCE_TYPE_LABELS: Record<string, string> = {
   PT_SESSION: 'Gói tập PT',
   DAY_TICKET: 'Vé tập theo ngày',
   GENERAL: 'Bán lẻ & Dịch vụ khác',
+  PACKAGE_RENEWAL: 'Gia hạn gói tập',
+  PACKAGE_FREEZE: 'Phí bảo lưu hợp đồng',
+  PACKAGE_TRANSFER: 'Phí sang nhượng hợp đồng',
+  PACKAGE_CANCELLATION: 'Phí hủy hợp đồng',
   // Tương thích ngược dữ liệu cũ
   PT_PACKAGE: 'Gói tập PT',
   RETAIL: 'Bán lẻ & Dịch vụ khác',
@@ -42,6 +46,36 @@ export function getCustomerDisplayName(item: InvoiceSummaryDto): string {
   return 'Khách vãng lai';
 }
 
+export function getReceiptDescription(item: InvoiceSummaryDto): string {
+  if (item.description && item.description.trim()) {
+    return item.description.trim();
+  }
+  switch ((item.referenceType || '').toUpperCase()) {
+    case 'PACKAGE':
+      return `Ghi nhận khoản thu tiền thanh toán gói tập hội viên theo phiếu thu ${item.invoiceNumber}.`;
+    case 'PT_SESSION':
+    case 'PT_PACKAGE':
+      return `Ghi nhận khoản thu tiền thanh toán gói tập PT theo phiếu thu ${item.invoiceNumber}.`;
+    case 'PACKAGE_RENEWAL':
+      return `Ghi nhận khoản thu gia hạn gói tập hội viên theo phiếu thu ${item.invoiceNumber}.`;
+    case 'PACKAGE_FREEZE':
+      return `Ghi nhận khoản thu phí bảo lưu hợp đồng theo phiếu thu ${item.invoiceNumber}.`;
+    case 'PACKAGE_TRANSFER':
+      return `Ghi nhận khoản thu phí sang nhượng hợp đồng theo phiếu thu ${item.invoiceNumber}.`;
+    case 'PACKAGE_CANCELLATION':
+      return `Ghi nhận khoản thu phí hủy hợp đồng theo phiếu thu ${item.invoiceNumber}.`;
+    case 'DAY_TICKET':
+      return `Ghi nhận khoản thu bán vé tập lượt trong ngày theo phiếu thu ${item.invoiceNumber}.`;
+    case 'SERVICE_FEE':
+      return `Ghi nhận khoản thu phí dịch vụ & tiện ích hội viên theo phiếu thu ${item.invoiceNumber}.`;
+    case 'RETAIL':
+    case 'POS_RETAIL':
+      return `Ghi nhận khoản thu từ bán lẻ quầy theo phiếu thu ${item.invoiceNumber}.`;
+    default:
+      return `Ghi nhận khoản thu theo phiếu thu ${item.invoiceNumber}.`;
+  }
+}
+
 export function ReceiptsTable({
   items,
   isLoading,
@@ -54,9 +88,9 @@ export function ReceiptsTable({
     {
       key: 'stt',
       header: 'STT',
-      width: 'w-[5%]',
+      width: 'w-[4%]',
       render: (_: unknown, idx: number) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block w-full">
           {(pageIndex - 1) * pageSize + idx + 1}
         </span>
       ),
@@ -64,13 +98,13 @@ export function ReceiptsTable({
     {
       key: 'invoiceNumber',
       header: 'Số phiếu thu',
-      width: 'w-[13%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[12%]',
       render: (item: InvoiceSummaryDto) => (
         <button
           type="button"
           onClick={() => onView?.(item)}
-          className="text-left font-normal text-[#064343] hover:underline cursor-pointer text-[14px]"
+          className="text-left font-normal text-[#064343] hover:underline cursor-pointer text-[12.5px] min-[1680px]:text-[14px] truncate block w-full"
+          title={item.invoiceNumber}
         >
           {item.invoiceNumber}
         </button>
@@ -79,10 +113,9 @@ export function ReceiptsTable({
     {
       key: 'date',
       header: 'Ngày thu',
-      width: 'w-[10%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[9%]',
       render: (item: InvoiceSummaryDto) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block w-full">
           {formatDate(item.paidAt || item.issuedAt)}
         </span>
       ),
@@ -90,14 +123,14 @@ export function ReceiptsTable({
     {
       key: 'customer',
       header: 'Đối tượng',
-      width: 'w-[17%]',
+      width: 'w-[13%]',
       truncate: true,
       pr: 'pr-3',
       render: (item: InvoiceSummaryDto) => {
         const displayName = getCustomerDisplayName(item);
         return (
-          <div className="flex items-center gap-[10px] min-w-0">
-            <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+          <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
+            <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
               <span className="font-normal text-xs text-[#064343]">
                 {displayName.charAt(0).toUpperCase()}
               </span>
@@ -105,7 +138,7 @@ export function ReceiptsTable({
             <button
               type="button"
               onClick={() => onView?.(item)}
-              className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[14px]"
+              className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[14px]"
               title={displayName}
             >
               {displayName}
@@ -117,12 +150,12 @@ export function ReceiptsTable({
     {
       key: 'referenceType',
       header: 'Nguồn thu',
-      width: 'w-[15%]',
+      width: 'w-[11%]',
       truncate: true,
       pr: 'pr-3',
       render: (item: InvoiceSummaryDto) => (
         <span
-          className="text-[14px] font-normal text-[#202939] truncate block"
+          className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block w-full"
           title={getReferenceTypeLabel(item.referenceType)}
         >
           {getReferenceTypeLabel(item.referenceType)}
@@ -130,12 +163,30 @@ export function ReceiptsTable({
       ),
     },
     {
+      key: 'description',
+      header: 'Nội dung thu',
+      width: 'w-[14%]',
+      truncate: true,
+      pr: 'pr-4',
+      render: (item: InvoiceSummaryDto) => {
+        const desc = getReceiptDescription(item);
+        return (
+          <span
+            className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#64748B] truncate block w-full"
+            title={desc}
+          >
+            {desc}
+          </span>
+        );
+      },
+    },
+    {
       key: 'amount',
       header: 'Số tiền thu',
-      width: 'w-[13%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[12%]',
+      pr: 'pr-3',
       render: (item: InvoiceSummaryDto) => (
-        <span className="font-medium text-[#064343] text-[14px]">
+        <span className="font-medium text-[#064343] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full" title={`+${formatVND(item.totalAmount)}`}>
           +{formatVND(item.totalAmount)}
         </span>
       ),
@@ -143,10 +194,10 @@ export function ReceiptsTable({
     {
       key: 'paymentMethod',
       header: 'Phương thức',
-      width: 'w-[11%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[10%]',
+      pr: 'pr-3',
       render: (item: InvoiceSummaryDto) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block w-full" title={formatPaymentMethodLabel(item.paymentMethod)}>
           {formatPaymentMethodLabel(item.paymentMethod)}
         </span>
       ),
@@ -154,8 +205,7 @@ export function ReceiptsTable({
     {
       key: 'status',
       header: 'Trạng thái',
-      width: 'w-[11%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[9%]',
       render: (item: InvoiceSummaryDto) => {
         if (item.status === 'PAID') {
           return (
@@ -181,10 +231,10 @@ export function ReceiptsTable({
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[5%]',
-      align: 'right',
+      width: 'w-[6%]',
+      headerClassName: 'text-left pl-[10px]',
       render: (item: InvoiceSummaryDto) => (
-        <div className="flex items-center justify-end">
+        <div className="flex items-center gap-[10px]">
           <button
             type="button"
             onClick={() => onView?.(item)}
@@ -206,7 +256,7 @@ export function ReceiptsTable({
         data={items}
         isLoading={isLoading}
         skeletonRowCount={pageSize}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
         keyExtractor={(item) => item.id}
         emptyState={
           <EmptySearchState

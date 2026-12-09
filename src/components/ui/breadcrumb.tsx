@@ -19,7 +19,7 @@ const BreadcrumbList = React.forwardRef<
   <ol
     ref={ref}
     className={cn(
-      "flex flex-wrap items-center gap-1.5 sm:gap-2 break-words text-sm text-[#525252]",
+      "flex flex-wrap items-center gap-0.5 break-words text-[14px] leading-[24px] font-normal text-[#525252]",
       className
     )}
     {...props}
@@ -85,10 +85,13 @@ const BreadcrumbSeparator = ({
   <li
     role="presentation"
     aria-hidden="true"
-    className={cn("[&>svg]:size-3.5 text-[#525252] flex items-center shrink-0", className)}
+    className={cn(
+      "flex h-7 w-7 items-center justify-center shrink-0 text-[#525252] [&>svg]:size-4",
+      className
+    )}
     {...props}
   >
-    {children ?? <ChevronRight className="w-3.5 h-3.5 text-[#525252]" />}
+    {children ?? <ChevronRight className="w-4 h-4 stroke-[1.6]" />}
   </li>
 )
 BreadcrumbSeparator.displayName = "BreadcrumbSeparator"
@@ -100,7 +103,7 @@ const BreadcrumbEllipsis = ({
   <span
     role="presentation"
     aria-hidden="true"
-    className={cn("flex h-6 w-6 items-center justify-center text-[#525252]", className)}
+    className={cn("flex h-7 w-7 items-center justify-center text-[#525252]", className)}
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />
@@ -116,28 +119,45 @@ export interface BreadcrumbItemData {
 
 export interface BreadcrumbsProps extends React.ComponentPropsWithoutRef<"nav"> {
   items: BreadcrumbItemData[]
+  maxItems?: number
 }
 
 /**
  * Reusable helper component to render a full breadcrumb list from an array of items.
  * Last item is automatically rendered as the active page.
  */
-export function Breadcrumbs({ items, className, ...props }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, maxItems, className, ...props }: BreadcrumbsProps) {
   if (!items || items.length === 0) return null
+
+  const shouldCollapse = Boolean(maxItems && maxItems >= 3 && items.length > maxItems)
+  const visibleItems: Array<BreadcrumbItemData | { isEllipsis: true }> = shouldCollapse
+    ? [items[0], { isEllipsis: true }, ...items.slice(-(maxItems! - 1))]
+    : items
 
   return (
     <Breadcrumb className={className} {...props}>
       <BreadcrumbList>
-        {items.map((item, index) => {
-          const isLast = index === items.length - 1
+        {visibleItems.map((entry, index) => {
+          const isLast = index === visibleItems.length - 1
+
+          if ("isEllipsis" in entry) {
+            return (
+              <React.Fragment key={`ellipsis-${index}`}>
+                <BreadcrumbItem>
+                  <BreadcrumbEllipsis />
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+              </React.Fragment>
+            )
+          }
 
           return (
-            <React.Fragment key={`${item.label}-${index}`}>
+            <React.Fragment key={`${entry.label}-${index}`}>
               <BreadcrumbItem>
-                {isLast || !item.href ? (
-                  <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                {isLast || !entry.href ? (
+                  <BreadcrumbPage>{entry.label}</BreadcrumbPage>
                 ) : (
-                  <BreadcrumbLink href={item.href}>{item.label}</BreadcrumbLink>
+                  <BreadcrumbLink href={entry.href}>{entry.label}</BreadcrumbLink>
                 )}
               </BreadcrumbItem>
               {!isLast && <BreadcrumbSeparator />}

@@ -31,9 +31,9 @@ export function ExpensesTable({
     {
       key: 'stt',
       header: 'STT',
-      width: 'w-[5%]',
+      width: 'w-[4%]',
       render: (_: unknown, idx: number) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block w-full">
           {(pageIndex - 1) * pageSize + idx + 1}
         </span>
       ),
@@ -41,13 +41,13 @@ export function ExpensesTable({
     {
       key: 'expenseCode',
       header: 'Số phiếu chi',
-      width: 'w-[13%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[12%]',
       render: (item: ExpenseSummaryDto) => (
         <button
           type="button"
           onClick={() => onView(item)}
-          className="text-left font-normal text-[#064343] hover:underline cursor-pointer text-[14px]"
+          className="text-left font-normal text-[#064343] hover:underline cursor-pointer text-[12.5px] min-[1680px]:text-[14px] truncate block w-full"
+          title={item.expenseCode}
         >
           {item.expenseCode}
         </button>
@@ -56,10 +56,9 @@ export function ExpensesTable({
     {
       key: 'expenseDate',
       header: 'Ngày chi',
-      width: 'w-[10%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[9%]',
       render: (item: ExpenseSummaryDto) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block w-full">
           {formatDate(item.expenseDate)}
         </span>
       ),
@@ -67,17 +66,17 @@ export function ExpensesTable({
     {
       key: 'recordedByName',
       header: 'Người lập',
-      width: 'w-[15%]',
+      width: 'w-[14%]',
       truncate: true,
       pr: 'pr-3',
       render: (item: ExpenseSummaryDto) => (
-        <div className="flex items-center gap-[10px] min-w-0">
-          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
+        <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
+          <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
             <span className="font-normal text-xs text-[#064343]">
               {item.recordedByName?.charAt(0)?.toUpperCase() || 'H'}
             </span>
           </div>
-          <span className="text-[14px] font-normal text-[#202939] truncate" title={item.recordedByName || 'Hệ thống'}>
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate min-w-0 flex-1" title={item.recordedByName || 'Hệ thống'}>
             {item.recordedByName || 'Hệ thống'}
           </span>
         </div>
@@ -86,10 +85,9 @@ export function ExpensesTable({
     {
       key: 'category',
       header: 'Danh mục chi',
-      width: 'w-[14%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[13%]',
       render: (item: ExpenseSummaryDto) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block w-full" title={EXPENSE_CATEGORY_LABELS[item.category] || item.category}>
           {EXPENSE_CATEGORY_LABELS[item.category] || item.category}
         </span>
       ),
@@ -102,7 +100,7 @@ export function ExpensesTable({
       pr: 'pr-3',
       render: (item: ExpenseSummaryDto) => (
         <span
-          className="text-[14px] font-normal text-[#64748B] truncate block"
+          className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#64748B] truncate block w-full"
           title={item.description}
         >
           {item.description}
@@ -113,9 +111,8 @@ export function ExpensesTable({
       key: 'amount',
       header: 'Số tiền chi',
       width: 'w-[12%]',
-      className: 'whitespace-nowrap',
       render: (item: ExpenseSummaryDto) => (
-        <span className="font-medium text-[#EE464C] text-[14px]">
+        <span className="font-medium text-[#EE464C] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full" title={`-${formatVND(item.amount)}`}>
           -{formatVND(item.amount)}
         </span>
       ),
@@ -123,8 +120,7 @@ export function ExpensesTable({
     {
       key: 'status',
       header: 'Trạng thái',
-      width: 'w-[8%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[10%]',
       render: (item: ExpenseSummaryDto) => {
         if (item.status === 'CONFIRMED') {
           return (
@@ -143,10 +139,10 @@ export function ExpensesTable({
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[5%]',
-      align: 'right',
+      width: 'w-[8%]',
+      headerClassName: 'text-left pl-[10px]',
       render: (item: ExpenseSummaryDto) => (
-        <div className="flex items-center justify-end gap-[10px]">
+        <div className="flex items-center gap-[10px]">
           <button
             type="button"
             onClick={() => onView(item)}
@@ -180,7 +176,7 @@ export function ExpensesTable({
         data={items}
         isLoading={isLoading}
         skeletonRowCount={pageSize}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
         keyExtractor={(item) => item.id}
         emptyState={
           <EmptySearchState

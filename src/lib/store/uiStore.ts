@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 
+interface ActiveTabBreadcrumb {
+  pathname: string;
+  label: string;
+}
+
 interface UiState {
   // Sidebar
   isSidebarOpen: boolean;
@@ -13,6 +18,10 @@ interface UiState {
   // Custom Header Right Content (replaces Avatar/Notification when set)
   headerRightContent: React.ReactNode | null;
   setHeaderRightContent: (content: React.ReactNode | null) => void;
+
+  // Active Top Tab Breadcrumb
+  activeTabBreadcrumb: ActiveTabBreadcrumb | null;
+  setActiveTabBreadcrumb: (breadcrumb: ActiveTabBreadcrumb | null) => void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -25,4 +34,7 @@ export const useUiStore = create<UiState>((set) => ({
 
   headerRightContent: null,
   setHeaderRightContent: (content) => set({ headerRightContent: content }),
+
+  activeTabBreadcrumb: null,
+  setActiveTabBreadcrumb: (activeTabBreadcrumb) => set({ activeTabBreadcrumb }),
 }));

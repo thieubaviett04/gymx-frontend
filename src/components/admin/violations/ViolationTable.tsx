@@ -89,7 +89,7 @@ export function ViolationTable({
       width: 'w-[11%]',
       className: 'whitespace-nowrap',
       render: (item) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {item.employeePosition === 'TRAINER'
             ? 'Huấn luyện viên'
             : item.employeePosition === 'RECEPTIONIST'
@@ -105,7 +105,7 @@ export function ViolationTable({
       truncate: true,
       pr: 'pr-4',
       render: (item) => (
-        <span className="text-[14px] font-normal text-[#202939] truncate block" title={item.ruleName}>
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block" title={item.ruleName}>
           {item.ruleName || item.ruleCode || '—'}
         </span>
       ),
@@ -194,7 +194,7 @@ export function ViolationTable({
         isLoading={isLoading}
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
       />
     </div>
   );

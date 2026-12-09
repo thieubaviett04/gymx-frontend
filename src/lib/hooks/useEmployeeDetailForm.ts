@@ -27,6 +27,9 @@ const INITIAL_FORM_DATA: EmployeeFormData = {
   email: '',
   baseSalaryRate: '',
   address: '',
+  province: '',
+  ward: '',
+  internalNote: '',
   nationalId: '',
   hiredAt: '',
   employmentStatus: 'ACTIVE',
@@ -79,6 +82,9 @@ export function useEmployeeDetailForm(employeeId: string, employee?: EmployeeDet
       gender: (emp.gender || 'NAM').toUpperCase(),
       dateOfBirth: emp.dateOfBirth ? emp.dateOfBirth.split('T')[0] : '',
       address: emp.address || '',
+      province: emp.province || '',
+      ward: emp.ward || '',
+      internalNote: emp.internalNote || '',
       nationalId: emp.nationalId || '',
       hiredAt: emp.hiredAt ? emp.hiredAt.split('T')[0] : '',
       baseSalaryRate:
@@ -179,6 +185,9 @@ export function useEmployeeDetailForm(employeeId: string, employee?: EmployeeDet
       gender: formData.gender || undefined,
       dateOfBirth: formData.dateOfBirth || undefined,
       address: formData.address.trim() || undefined,
+      province: formData.province.trim() || undefined,
+      ward: formData.ward.trim() || undefined,
+      internalNote: formData.internalNote.trim() || undefined,
     };
 
     if (formData.position === 'TRAINER') {
@@ -205,7 +214,7 @@ export function useEmployeeDetailForm(employeeId: string, employee?: EmployeeDet
       if (tab === 'trainer' && !isTrainer) {
         return;
       }
-      if ((tab === 'history' || tab === 'notes') && isEditing) {
+      if ((tab === 'history' || tab === 'biometrics') && isEditing) {
         cancelEdit();
       }
       setActiveTab(tab);

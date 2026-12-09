@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { formatVND } from '@/lib/utils/formatters';
+import { useAuthStore } from '@/lib/store/authStore';
 import type { AnalyticsPeriod, FinancialSummaryDto } from '@/types/revenue';
 
 interface RevenueKpiCardsProps {
@@ -40,20 +41,23 @@ function formatWeekDisplay(endDateStr?: string) {
 export function RevenueKpiCards({
   summary,
   period = 'this_month',
-  selectedDate = '2026-11-15',
-  selectedWeekEndDate = '2026-11-15',
-  selectedMonth = '11',
-  selectedYear = '2026',
+  selectedDate,
+  selectedWeekEndDate,
+  selectedMonth,
+  selectedYear,
   isLoading = false,
 }: RevenueKpiCardsProps) {
+  const userFullName = useAuthStore((s) => s.user?.fullName);
   if (isLoading) {
     return (
-      <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-6 shadow-xs relative overflow-hidden animate-pulse space-y-6">
-        <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
+      <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden animate-pulse space-y-5 min-[1680px]:space-y-6">
         <div className="flex items-center justify-between pb-2">
-          <div className="h-6 w-56 bg-slate-100 rounded" />
+          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+            <div className="h-6 w-56 bg-slate-100 rounded" />
+          </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 sm:gap-x-12 lg:gap-x-16 gap-y-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 sm:gap-x-10 lg:gap-x-16 gap-y-5 sm:gap-y-6">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="space-y-2">
               <div className="h-4 w-24 bg-slate-100 rounded" />
@@ -61,7 +65,7 @@ export function RevenueKpiCards({
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 sm:gap-x-12 lg:gap-x-16 gap-y-6 pt-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 sm:gap-x-10 lg:gap-x-16 gap-y-5 sm:gap-y-6 pt-2">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="space-y-2">
               <div className="h-4 w-24 bg-slate-100 rounded" />
@@ -92,92 +96,93 @@ export function RevenueKpiCards({
       : `Tháng ${selectedMonth}/${selectedYear}`;
 
   return (
-    <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-6 shadow-xs relative overflow-hidden space-y-6">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-
-      <div className="flex items-center justify-between pb-1">
-        <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-          Tổng quan tài chính & doanh thu
-        </h2>
+    <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden space-y-4 min-[1680px]:space-y-6">
+      <div className="flex items-center justify-between pb-0.5 min-[1680px]:pb-1">
+        <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+          <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+          <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+            Tổng quan tài chính & doanh thu
+          </h2>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 sm:gap-x-12 lg:gap-x-16 xl:gap-x-20 gap-y-6 w-full">
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[14px] font-medium text-[#697586] leading-[18px]">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 sm:gap-x-8 min-[1680px]:gap-x-16 gap-y-3.5 sm:gap-y-4 min-[1680px]:gap-y-6 w-full">
+        <div className="space-y-1 min-[1680px]:space-y-1.5 min-w-0">
+          <div className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#697586] leading-[17px] min-[1680px]:leading-[18px]">
             Kỳ ghi nhận
           </div>
-          <div className="text-[15px] font-medium text-[#202939] leading-[22px] truncate">
+          <div className="text-[13.5px] min-[1680px]:text-[15px] font-medium text-[#202939] leading-[20px] min-[1680px]:leading-[22px] truncate">
             {formattedPeriod}
           </div>
         </div>
 
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[14px] font-medium text-[#697586] leading-[18px]">
+        <div className="space-y-1 min-[1680px]:space-y-1.5 min-w-0">
+          <div className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#697586] leading-[17px] min-[1680px]:leading-[18px]">
             Người phụ trách
           </div>
-          <div className="text-[15px] font-medium text-[#202939] leading-[22px] truncate">
-            Admin GymFitness
+          <div className="text-[13.5px] min-[1680px]:text-[15px] font-medium text-[#202939] leading-[20px] min-[1680px]:leading-[22px] truncate">
+            {userFullName || 'Quản trị viên'}
           </div>
         </div>
 
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[14px] font-medium text-[#697586] leading-[18px]">
+        <div className="space-y-1 min-[1680px]:space-y-1.5 min-w-0">
+          <div className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#697586] leading-[17px] min-[1680px]:leading-[18px]">
             Tổng giao dịch
           </div>
-          <div className="text-[15px] font-medium text-[#202939] leading-[22px] truncate">
+          <div className="text-[13.5px] min-[1680px]:text-[15px] font-medium text-[#202939] leading-[20px] min-[1680px]:leading-[22px] truncate">
             {summary?.totalTransactions ?? 0} lượt
           </div>
         </div>
 
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[14px] font-medium text-[#697586] leading-[18px]">
+        <div className="space-y-1 min-[1680px]:space-y-1.5 min-w-0">
+          <div className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#697586] leading-[17px] min-[1680px]:leading-[18px]">
             Giá trị TB / đơn
           </div>
-          <div className="text-[15px] font-medium text-[#202939] leading-[22px] tabular-nums truncate">
+          <div className="text-[13.5px] min-[1680px]:text-[15px] font-medium text-[#202939] leading-[20px] min-[1680px]:leading-[22px] tabular-nums truncate">
             {formatVND(summary?.averageOrderValue)}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 sm:gap-x-12 lg:gap-x-16 xl:gap-x-20 gap-y-6 w-full pt-1">
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[14px] font-medium text-[#697586] leading-[18px]">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 sm:gap-x-8 min-[1680px]:gap-x-16 gap-y-3.5 sm:gap-y-4 min-[1680px]:gap-y-6 w-full pt-0.5 min-[1680px]:pt-1">
+        <div className="space-y-1 min-[1680px]:space-y-1.5 min-w-0">
+          <div className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#697586] leading-[17px] min-[1680px]:leading-[18px]">
             Tổng doanh thu
           </div>
-          <div className="text-[20px] sm:text-[22px] font-bold text-[#064343] leading-[26px] tracking-tight tabular-nums truncate">
+          <div className="text-[17px] sm:text-[18px] min-[1680px]:text-[22px] font-bold text-[#064343] leading-[22px] min-[1680px]:leading-[26px] tracking-tight tabular-nums truncate">
             {formatVND(summary?.totalRevenue)}
           </div>
         </div>
 
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[14px] font-medium text-[#697586] leading-[18px]">
+        <div className="space-y-1 min-[1680px]:space-y-1.5 min-w-0">
+          <div className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#697586] leading-[17px] min-[1680px]:leading-[18px]">
             Lợi nhuận ròng
           </div>
-          <div className="text-[20px] sm:text-[22px] font-bold text-[#064343] leading-[26px] tracking-tight tabular-nums truncate">
+          <div className="text-[17px] sm:text-[18px] min-[1680px]:text-[22px] font-bold text-[#064343] leading-[22px] min-[1680px]:leading-[26px] tracking-tight tabular-nums truncate">
             {formatVND(summary?.netProfit)}
           </div>
         </div>
 
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[14px] font-medium text-[#697586] leading-[18px]">
+        <div className="space-y-1 min-[1680px]:space-y-1.5 min-w-0">
+          <div className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#697586] leading-[17px] min-[1680px]:leading-[18px]">
             Chi phí vận hành
           </div>
-          <div className="text-[20px] sm:text-[22px] font-bold text-[#EF4444] leading-[26px] tracking-tight tabular-nums truncate">
+          <div className="text-[17px] sm:text-[18px] min-[1680px]:text-[22px] font-bold text-[#EF4444] leading-[22px] min-[1680px]:leading-[26px] tracking-tight tabular-nums truncate">
             {formatVND(summary?.totalExpense)}
           </div>
         </div>
 
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[14px] font-medium text-[#697586] leading-[18px]">
+        <div className="space-y-1 min-[1680px]:space-y-1.5 min-w-0">
+          <div className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#697586] leading-[17px] min-[1680px]:leading-[18px]">
             Biên lợi nhuận ròng
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[20px] sm:text-[22px] font-bold text-[#064343] leading-[26px] tracking-tight tabular-nums">
+            <span className="text-[17px] sm:text-[18px] min-[1680px]:text-[22px] font-bold text-[#064343] leading-[22px] min-[1680px]:leading-[26px] tracking-tight tabular-nums">
               {profitMargin}%
             </span>
             {!isZeroGrowth && (
               <span
-                className={`text-[12px] font-semibold px-2 py-0.5 rounded-[4px] tabular-nums ${
+                className={`text-[11px] min-[1680px]:text-[12px] font-semibold px-2 py-0.5 rounded-[4px] tabular-nums ${
                   isPositiveGrowth
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'bg-rose-50 text-rose-700'

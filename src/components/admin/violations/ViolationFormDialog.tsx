@@ -206,14 +206,14 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[640px] max-w-full bg-white h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[600px] min-[1680px]:w-[640px] max-w-full bg-white h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300"
       >
-        <div className="px-6 py-5 border-b border-[#E2E8F0] flex items-center justify-between bg-white shrink-0">
+        <div className="px-5 py-4 min-[1680px]:px-6 min-[1680px]:py-5 border-b border-[#E2E8F0] flex items-center justify-between bg-white shrink-0">
           <div className="border-l-[4px] border-[#064343] pl-3">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               Ghi nhận vi phạm nhân viên
             </h2>
-            <p className="text-[13px] text-[#64748B] mt-1.5">
+            <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1.5">
               Lập biên bản kỷ luật cho nhân viên phòng gym theo quy định
             </p>
           </div>
@@ -228,35 +228,35 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
           </button>
         </div>
 
-        <form id="violation-form" onSubmit={handleSubmit} noValidate className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+        <form id="violation-form" onSubmit={handleSubmit} noValidate className="flex-1 overflow-y-auto px-5 py-4 min-[1680px]:px-6 min-[1680px]:py-6 space-y-5 min-[1680px]:space-y-6">
           {serverError && (
-            <div className="p-4 rounded-[8px] bg-red-50 border border-red-200 text-red-700 text-[13px] flex items-start gap-2.5">
+            <div className="p-3 min-[1680px]:p-4 rounded-[8px] bg-red-50 border border-red-200 text-red-700 text-[12px] min-[1680px]:text-[13px] flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
               <span className="leading-relaxed">{serverError}</span>
             </div>
           )}
 
           <div>
-            <div className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2 mb-4">
+            <div className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
               THÔNG TIN BIÊN BẢN
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 min-[1680px]:space-y-4">
               <div>
-                <label className="text-[13px] font-medium text-[#202939] block mb-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Mã biên bản (Tự động)
                 </label>
-                <div className="bg-slate-100 border border-slate-200 rounded-[8px] h-[42px] px-3.5 flex items-center text-[13px] text-slate-500 font-mono select-none">
+                <div className="bg-slate-100 border border-slate-200 rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 flex items-center text-[12px] min-[1680px]:text-[13px] text-slate-500 font-mono select-none">
                   VP-YYYYMMDD-XXXX (Hệ thống tự động sinh khi lưu)
                 </div>
               </div>
 
               <div>
-                <label className="text-[13px] font-medium text-[#202939] block mb-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Nhân viên vi phạm <span className="text-[#EE0033]">*</span>
                 </label>
                 <div
-                  className={`border rounded-[8px] h-[42px] px-3 transition-colors ${
+                  className={`border rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 transition-colors ${
                     errors.employeeId
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                       : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -266,7 +266,7 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                     value={selectedEmployeeId}
                     onChange={(e) => handleEmployeeChange(e.target.value)}
                     disabled={isLoadingEmployees || createMutation.isPending}
-                    className="w-full h-full bg-transparent text-[14px] text-[#202939] outline-none cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full h-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none cursor-pointer disabled:cursor-not-allowed"
                   >
                     <option value="">-- Chọn nhân viên vi phạm --</option>
                     {employees.map((emp) => (
@@ -278,18 +278,18 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                   </select>
                 </div>
                 {errors.employeeId && (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5">
                     {errors.employeeId}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="text-[13px] font-medium text-[#202939] block mb-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Vi phạm (Quy định phạt) <span className="text-[#EE0033]">*</span>
                 </label>
                 <div
-                  className={`border rounded-[8px] h-[42px] px-3 transition-colors ${
+                  className={`border rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 transition-colors ${
                     !selectedEmployeeId
                       ? 'bg-slate-100 border-slate-200 cursor-not-allowed text-slate-400'
                       : errors.penaltyRuleId
@@ -301,7 +301,7 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                     value={selectedRuleId}
                     onChange={(e) => handleRuleChange(e.target.value)}
                     disabled={!selectedEmployeeId || isLoadingRules || createMutation.isPending}
-                    className="w-full h-full bg-transparent text-[14px] text-[#202939] outline-none cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full h-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none cursor-pointer disabled:cursor-not-allowed"
                   >
                     <option value="">
                       {!selectedEmployeeId
@@ -318,32 +318,32 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                   </select>
                 </div>
                 {errors.penaltyRuleId && (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5">
                     {errors.penaltyRuleId}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="text-[13px] font-medium text-[#202939] block mb-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Tiền phạt (VNĐ)
                 </label>
-                <div className="bg-slate-100 border border-slate-200 rounded-[8px] h-[42px] px-3.5 flex items-center justify-between text-[14px] text-[#064343] font-semibold select-none">
+                <div className="bg-slate-100 border border-slate-200 rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 flex items-center justify-between text-[13px] min-[1680px]:text-[14px] text-[#064343] font-semibold select-none">
                   <span>
                     {selectedRule ? formatVND(selectedRule.fineAmount) : '0 ₫'}
                   </span>
-                  <span className="text-[12px] text-[#64748B] font-normal">
+                  <span className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] font-normal">
                     (Khóa cứng, snapshot từ quy định)
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="text-[13px] font-medium text-[#202939] block mb-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Thời gian vi phạm <span className="text-[#EE0033]">*</span>
                 </label>
                 <div
-                  className={`border rounded-[8px] h-[42px] px-3.5 flex items-center transition-colors ${
+                  className={`border rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 flex items-center transition-colors ${
                     errors.occurredAt
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                       : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -355,11 +355,11 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                     onChange={(e) => handleOccurredAtChange(e.target.value)}
                     max={getLocalCurrentDateTimeString()}
                     disabled={createMutation.isPending}
-                    className="w-full bg-transparent text-[14px] text-[#202939] outline-none cursor-pointer"
+                    className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none cursor-pointer"
                   />
                 </div>
                 {errors.occurredAt && (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5">
                     {errors.occurredAt}
                   </p>
                 )}
@@ -368,29 +368,29 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
           </div>
 
           <div>
-            <div className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2 mb-4">
+            <div className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
               CHI TIẾT & BẰNG CHỨNG
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 min-[1680px]:space-y-4">
               <div>
-                <label className="text-[13px] font-medium text-[#202939] block mb-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Đường dẫn ảnh bằng chứng (Tùy chọn)
                 </label>
-                <div className="bg-slate-50 border border-slate-200 rounded-[8px] h-[42px] px-3.5 flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                <div className="bg-slate-50 border border-slate-200 rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                   <input
                     type="url"
                     value={evidenceUrl}
                     onChange={(e) => setEvidenceUrl(e.target.value)}
                     placeholder="https://res.cloudinary.com/..."
                     disabled={createMutation.isPending}
-                    className="w-full bg-transparent text-[14px] text-[#202939] outline-none placeholder:text-slate-400"
+                    className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none placeholder:text-slate-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[13px] font-medium text-[#202939] block mb-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Ghi chú / Diễn giải sự việc (Tùy chọn)
                 </label>
                 <div className="relative bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
@@ -401,9 +401,9 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Nhập mô tả chi tiết sự việc, vị trí hoặc nhân chứng..."
                     disabled={createMutation.isPending}
-                    className="w-full p-3.5 pb-8 bg-transparent text-[14px] text-[#202939] outline-none resize-none placeholder:text-slate-400"
+                    className="w-full p-3 min-[1680px]:p-3.5 pb-8 bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none resize-none placeholder:text-slate-400"
                   />
-                  <div className="absolute bottom-2.5 right-3 text-[12px] text-slate-400 select-none">
+                  <div className="absolute bottom-2.5 right-3 text-[11.5px] min-[1680px]:text-[12px] text-slate-400 select-none">
                     {note.length}/1000
                   </div>
                 </div>
@@ -412,12 +412,12 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
           </div>
         </form>
 
-        <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0">
+        <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
             disabled={createMutation.isPending}
-            className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
           >
             Hủy bỏ
           </button>
@@ -425,7 +425,7 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
             type="submit"
             form="violation-form"
             disabled={createMutation.isPending}
-            className="h-[40px] px-5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {createMutation.isPending ? (
               <>

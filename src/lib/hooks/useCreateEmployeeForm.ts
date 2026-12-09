@@ -15,13 +15,16 @@ import type { ToastState } from './useEmployeeDetailForm';
 
 const INITIAL_CREATE_FORM: EmployeeFormData = {
   fullName: '',
-  position: '',
+  position: 'RECEPTIONIST',
   gender: 'NAM',
   dateOfBirth: '',
   phoneNumber: '',
   email: '',
   baseSalaryRate: '',
   address: '',
+  province: '',
+  ward: '',
+  internalNote: '',
   nationalId: '',
   hiredAt: new Date().toISOString().split('T')[0],
   employmentStatus: 'ACTIVE',
@@ -155,6 +158,9 @@ export function useCreateEmployeeForm(options: CreateEmployeeFormProps = {}) {
         gender: formData.gender || undefined,
         dateOfBirth: formData.dateOfBirth || undefined,
         address: formData.address.trim() || undefined,
+        province: formData.province.trim() || undefined,
+        ward: formData.ward.trim() || undefined,
+        internalNote: formData.internalNote.trim() || undefined,
         hiredAt: formData.hiredAt || undefined,
       };
 

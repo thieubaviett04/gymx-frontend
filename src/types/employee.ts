@@ -6,10 +6,13 @@ export interface EmployeeSummary {
   email: string;
   phoneNumber?: string | null;
   nationalId?: string | null;
+  nickname?: string | null;
+  internalNote?: string | null;
   position: string;
   baseSalaryRate: number;
   hiredAt: string;
-  employmentStatus: 'ACTIVE' | 'INACTIVE' | string;
+  employmentStatus: 'ACTIVE' | 'ON_LEAVE' | 'INACTIVE' | string;
+  accountStatus?: string | null;
   avatarUrl?: string | null;
   trainerSpecialization?: string | null;
   trainerExperienceYears?: number | null;
@@ -38,14 +41,20 @@ export interface EmployeeDetail {
   email: string;
   phoneNumber?: string | null;
   nationalId?: string | null;
+  nickname?: string | null;
+  internalNote?: string | null;
   gender?: 'NAM' | 'NU' | 'KHAC' | string | null;
   dateOfBirth?: string | null;
   address?: string | null;
+  province?: string | null;
+  ward?: string | null;
   avatarUrl?: string | null;
   position: string;
   baseSalaryRate: number;
   hiredAt: string;
-  employmentStatus: 'ACTIVE' | 'INACTIVE' | string;
+  employmentStatus: 'ACTIVE' | 'ON_LEAVE' | 'INACTIVE' | string;
+  accountStatus?: string | null;
+  hasFaceEnrolled?: boolean;
   isDeleted: boolean;
   createdDate: string;
   trainerInfo?: TrainerDetailInfo | null;
@@ -61,7 +70,11 @@ export interface CreateEmployeePayload {
   gender?: string;
   dateOfBirth?: string;
   address?: string;
+  province?: string;
+  ward?: string;
   hiredAt?: string;
+  nickname?: string;
+  internalNote?: string;
 
   // HLV info (khi Position === 'TRAINER')
   specializationId?: string;
@@ -81,6 +94,10 @@ export interface UpdateEmployeePayload {
   gender?: string;
   dateOfBirth?: string;
   address?: string;
+  province?: string;
+  ward?: string;
+  nickname?: string;
+  internalNote?: string;
 
   // HLV info (khi Position === 'TRAINER')
   specializationId?: string;
@@ -94,6 +111,7 @@ export interface EmployeeQueryParams {
   search?: string;
   position?: string;
   status?: string;
+  hasFaceEnrolled?: boolean;
   pageIndex?: number;
   pageSize?: number;
 }
@@ -134,7 +152,72 @@ export const SPECIALIZATION_OPTIONS: SpecializationOption[] = [
   { id: '66666666-6666-6666-6666-666666666666', name: 'Phục hồi chức năng' },
 ];
 
-export type EmployeeDetailTab = 'general' | 'trainer' | 'history' | 'notes';
+export type EmployeeDetailTab = 'general' | 'trainer' | 'biometrics' | 'history';
+
+export interface EmployeeCheckinItem {
+  id: string;
+  workScheduleId?: string;
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  employeePhone?: string | null;
+  employeeEmail?: string | null;
+  employeeAvatarUrl?: string | null;
+  position: string;
+  workDate: string;
+  shiftId?: string;
+  shiftName: string;
+  shiftCode?: string | null;
+  shiftStartTime?: string | null;
+  shiftEndTime?: string | null;
+  shiftColor?: string | null;
+  scheduledMinutes?: number;
+  checkInAt?: string | null;
+  checkOutAt?: string | null;
+  checkInMethod?: string | null;
+  checkOutMethod?: string | null;
+  lateMinutes: number;
+  earlyLeaveMinutes: number;
+  actualWorkMinutes?: number | null;
+  overtimeMinutes?: number | null;
+  status: string;
+  rawStatus?: string;
+  scheduleStatus?: string;
+  note?: string | null;
+  scheduleNote?: string | null;
+  approvedByName?: string | null;
+  approvedAt?: string | null;
+  createdDate?: string;
+  lastModifiedDate?: string | null;
+}
+
+export interface EmployeeCheckinsQueryParams {
+  search?: string;
+  employeeId?: string;
+  position?: string;
+  status?: string;
+  fromDate?: string;
+  toDate?: string;
+  pageIndex?: number;
+  pageSize?: number;
+}
+
+export interface AttendanceCheckResult {
+  actionType: 'CHECK_IN' | 'CHECK_OUT';
+  confidence?: number | null;
+  message: string;
+  record: EmployeeCheckinItem;
+}
+
+export interface PagedEmployeeCheckinResult {
+  items: EmployeeCheckinItem[];
+  totalCount: number;
+  pageIndex: number;
+  pageSize: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
 
 export interface EmployeeFormData {
   fullName: string;
@@ -145,6 +228,9 @@ export interface EmployeeFormData {
   email: string;
   baseSalaryRate: number | string;
   address: string;
+  province: string;
+  ward: string;
+  internalNote: string;
   nationalId: string;
   hiredAt: string;
   employmentStatus: string;
@@ -193,5 +279,7 @@ export interface EmployeeFaceDetail {
   externalFaceId?: string;
   enrolledAt?: string;
   enrolledBy?: string;
+  enrolledByName?: string | null;
+  updatedAt?: string | null;
 }
 

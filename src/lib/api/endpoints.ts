@@ -84,6 +84,12 @@ export const ENDPOINTS = {
     me:             `${V1}/employees/me`,
     face:           (id: string) => `${V1}/admin/employees/${id}/face`,
     faceByCode:     (code: string) => `${V1}/admin/employees/code/${code}/face`,
+    checkins:            `${V1}/admin/employees/checkins`,
+    checkinById:         (attendanceId: string) => `${V1}/admin/employees/checkins/${attendanceId}`,
+    employeeCheckins:    (id: string) => `${V1}/admin/employees/${id}/checkins`,
+    faceCheckAttendance: `${V1}/admin/employees/attendance/face-scan`,
+    manualCheckAttendance: (id: string) => `${V1}/admin/employees/${id}/attendance/manual-check`,
+    manualCheckOutRecord: (attendanceId: string) => `${V1}/admin/employees/checkins/${attendanceId}/manual-checkout`,
   },
 
   adminPenaltyRules: {
@@ -146,6 +152,7 @@ export const ENDPOINTS = {
     },
     analytics: {
       revenue: `${V1}/admin/analytics/revenue`,
+      dashboard: `${V1}/admin/analytics/dashboard`,
       export: `${V1}/admin/analytics/export`,
     },
   },
@@ -190,6 +197,18 @@ export const ENDPOINTS = {
     activate:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/activate`,
     cancelPackage:(id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancel`,
     transfer:     (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/transfer`,
+    transferPreview: (id: string, pkgId: string, targetMemberId?: string, trainerId?: string) => {
+      const qs = new URLSearchParams();
+      if (targetMemberId) qs.set('targetMemberId', targetMemberId);
+      if (trainerId) qs.set('trainerId', trainerId);
+      const query = qs.toString();
+      return query
+        ? `${V1}/admin/members/${id}/packages/${pkgId}/transfer-preview?${query}`
+        : `${V1}/admin/members/${id}/packages/${pkgId}/transfer-preview`;
+    },
+    cancelPreview: (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancel-preview`,
+    cancellations: (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/cancellations`,
+    pay:          (id: string, pkgId: string) => `${V1}/admin/members/${id}/packages/${pkgId}/pay`,
     checkins:     (id: string) => `${V1}/admin/members/${id}/checkin-history`,
     transactions: (id: string) => `${V1}/admin/members/${id}/transactions`,
   },
@@ -199,26 +218,77 @@ export const ENDPOINTS = {
     byId:         (id: string) => `${V1}/admin/member-packages/${id}`,
   },
 
+  packageRenewals: {
+    list:         `${V1}/admin/package-renewals`,
+    byId:         (ticketId: string) => `${V1}/admin/package-renewals/${ticketId}`,
+    cancel:       (ticketId: string) => `${V1}/admin/package-renewals/${ticketId}/cancel`,
+    pay:          (ticketId: string) => `${V1}/admin/package-renewals/${ticketId}/pay`,
+  },
+
+  packageFreezes: {
+    list:         `${V1}/admin/package-freezes`,
+    byId:         (ticketId: string) => `${V1}/admin/package-freezes/${ticketId}`,
+    cancel:       (ticketId: string) => `${V1}/admin/package-freezes/${ticketId}/cancel`,
+    pay:          (ticketId: string) => `${V1}/admin/package-freezes/${ticketId}/pay`,
+  },
+
+  packageTransfers: {
+    list:         `${V1}/admin/package-transfers`,
+    byId:         (ticketId: string) => `${V1}/admin/package-transfers/${ticketId}`,
+    cancel:       (ticketId: string) => `${V1}/admin/package-transfers/${ticketId}/cancel`,
+    pay:          (ticketId: string) => `${V1}/admin/package-transfers/${ticketId}/pay`,
+  },
+
+  packageCancellations: {
+    list:         `${V1}/admin/package-cancellations`,
+    byId:         (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}`,
+    revoke:       (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}/revoke`,
+  },
+
   adminSchedules: {
-    weekly:      `${V1}/admin/schedules/weekly`,
-    pending:     `${V1}/admin/schedules/pending`,
-    approve:     (id: string) => `${V1}/admin/schedules/${id}/approve`,
-    reject:      (id: string) => `${V1}/admin/schedules/${id}/reject`,
+    weekly:             `${V1}/admin/schedules/weekly`,
+    registrations:      `${V1}/admin/schedules/registrations`,
+    weeklyRegistrations:`${V1}/admin/schedules/weekly-registrations`,
+    pending:            `${V1}/admin/schedules/pending`,
+    approve:       (id: string) => `${V1}/admin/schedules/${id}/approve`,
+    reject:        (id: string) => `${V1}/admin/schedules/${id}/reject`,
+    cancel:        (id: string) => `${V1}/admin/schedules/${id}/cancel`,
     bulkApprove: `${V1}/admin/schedules/bulk-approve`,
     assign:      `${V1}/admin/schedules/assign`,
+    replace:     (id: string) => `${V1}/admin/schedules/${id}/replace`,
     delete:      (id: string) => `${V1}/admin/schedules/${id}`,
   },
 
   pos: {
-    checkout:    `${V1}/admin/pos/checkout`,
-    catalog:     `${V1}/admin/pos/catalog`,
-    tickets:     `${V1}/admin/pos/tickets`,
-    useTicket:   (id: string) => `${V1}/admin/pos/tickets/${id}/use`,
+    checkout:     `${V1}/admin/pos/checkout`,
+    catalog:      `${V1}/admin/pos/catalog`,
+    tickets:      `${V1}/admin/pos/tickets`,
+    ticketById:   (id: string) => `${V1}/admin/pos/tickets/${id}`,
+    useTicket:    (id: string) => `${V1}/admin/pos/tickets/${id}/use`,
+    cancelTicket: (id: string) => `${V1}/admin/pos/tickets/${id}/cancel`,
+    payTicket:    (id: string) => `${V1}/admin/pos/tickets/${id}/pay`,
+    deleteTicket: (id: string) => `${V1}/admin/pos/tickets/${id}`,
   },
 
   payments: {
     create: `${V1}/payments`,
     status: (orderCode: number | string) => `${V1}/payments/${orderCode}/status`,
     cancel: (orderCode: number | string) => `${V1}/payments/${orderCode}/cancel`,
+  },
+
+  users: {
+    me:             `${V1}/users/me`,
+    updateMe:       `${V1}/users/me`,
+    uploadAvatar:   `${V1}/users/me/avatar`,
+    changePassword: `${V1}/users/me/change-password`,
+  },
+
+  notifications: {
+    list:        `${V1}/notifications`,
+    unreadCount: `${V1}/notifications/unread-count`,
+    testSend:    `${V1}/notifications/test-send`,
+    markRead:    (id: string) => `${V1}/notifications/${id}/read`,
+    markAllRead: `${V1}/notifications/read-all`,
+    delete:      (id: string) => `${V1}/notifications/${id}`,
   },
 } as const;

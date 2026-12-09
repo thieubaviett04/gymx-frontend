@@ -7,10 +7,17 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Plus } from 'lucide-react';
 import { adminMemberService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
-import { Alert, Badge } from '@/components/ui';
+import { Alert, Badge, DataTable, Skeleton, type ColumnDef } from '@/components/ui';
 import { EditPencilIcon, FolderOpenIcon } from '@/components/ui/icons';
 import { ConnectionErrorState } from '@/components/shared';
-import { formatDate } from '@/lib/utils';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import {
+  MemberPackagesTable,
+  MemberPackageDetailSlidePanel,
+} from '@/components/admin/member-packages';
+import { MemberFaceEnrollmentModal } from './modals/MemberFaceEnrollmentModal';
+import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
+import { formatDate, formatDateTime } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import {
   MEMBER_STATUS_LABELS,
@@ -35,13 +42,32 @@ import {
   TransferPackageModal,
 } from './modals';
 
-type TabKey = 'overview' | 'packages' | 'checkins' | 'transactions';
+type TabKey = 'overview' | 'packages' | 'biometrics' | 'checkins' | 'transactions' | 'violations';
 
 interface MemberDetailPageProps {
   id?: string;
+  initialEditing?: boolean;
 }
 
-export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
+function mapMemberToFormData(member: MemberDetail): UpdateMemberProfileRequest {
+  return {
+    fullName: member.fullName || '',
+    phoneNumber: member.phoneNumber || '',
+    dateOfBirth: member.dateOfBirth ? member.dateOfBirth.split('T')[0] : '',
+    gender: member.gender || '',
+    nationalId: member.nationalId || '',
+    province: member.province || '',
+    ward: member.ward || '',
+    address: member.address || '',
+    customerSource: member.customerSource || '',
+    emergencyContactName: member.emergencyContactName || '',
+    emergencyContactPhone: member.emergencyContactPhone || '',
+    emergencyContactRelation: member.emergencyContactRelation || '',
+    healthNote: member.healthNote || '',
+  };
+}
+
+export function MemberDetailPage({ id: propId, initialEditing = false }: MemberDetailPageProps) {
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname() || '';
@@ -49,13 +75,15 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
   const setHeaderRightContent = useUiStore((s) => s.setHeaderRightContent);
 
   const memberId = propId || (params?.id as string);
+  const isEditRoute = pathname.includes('/edit');
   const backPath = pathname.includes('/receptionist')
     ? '/receptionist/members'
     : '/admin/members';
 
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState<boolean>(Boolean(initialEditing || isEditRoute));
   const [formData, setFormData] = useState<UpdateMemberProfileRequest>({});
+  const [hasEditedForm, setHasEditedForm] = useState(false);
   const [errors, setErrors] = useState<MemberOverviewErrors>({});
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -67,6 +95,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     router.push(`${registerPackagePath}?memberId=${memberId}`);
   }, [router, registerPackagePath, memberId]);
   const [selectedPackage, setSelectedPackage] = useState<MemberPackageDetail | null>(null);
+  const [selectedContractId, setSelectedContractId] = useState<string | null>(null);
   const [isRenewModalOpen, setIsRenewModalOpen] = useState(false);
   const [isSuspendModalOpen, setIsSuspendModalOpen] = useState(false);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
@@ -83,6 +112,15 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
   });
 
   const member: MemberDetail | undefined = memberRes?.data;
+  const [isFaceModalOpen, setIsFaceModalOpen] = useState(false);
+
+  const { data: faceDetailRes, isLoading: isFaceLoading } = useQuery({
+    queryKey: ['admin-member-face', memberId],
+    queryFn: () => adminMemberService.getFaceDetail(memberId),
+    enabled: !!memberId && activeTab === 'biometrics',
+  });
+  const faceDetail = faceDetailRes?.data;
+  const hasFaceEnrolled = Boolean(faceDetail?.hasFaceEnrolled ?? member?.hasFaceEnrolled);
 
   const updateMutation = useMutation({
     mutationFn: (payload: UpdateMemberProfileRequest) =>
@@ -90,8 +128,16 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
       queryClient.invalidateQueries({ queryKey: ['admin-members'] });
-      setIsEditing(false);
       setErrors({});
+      setHasEditedForm(false);
+      if (isEditRoute) {
+        try {
+          sessionStorage.setItem('gymx_member_flash', 'Cập nhật thông tin hội viên thành công');
+        } catch {}
+        router.push(`${backPath}/${memberId}`);
+        return;
+      }
+      setIsEditing(false);
       setToast({ type: 'success', message: 'Cập nhật thông tin hội viên thành công' });
     },
     onError: (err: unknown) => {
@@ -180,38 +226,39 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     },
   });
 
+  const effectiveFormData: UpdateMemberProfileRequest =
+    isEditing && !hasEditedForm && member ? mapMemberToFormData(member) : formData;
+
   const startEdit = useCallback(() => {
     if (!member) return;
-    setFormData({
-      fullName: member.fullName || '',
-      phoneNumber: member.phoneNumber || '',
-      dateOfBirth: member.dateOfBirth ? member.dateOfBirth.split('T')[0] : '',
-      gender: member.gender || '',
-      address: member.address || '',
-      emergencyContactName: member.emergencyContactName || '',
-      emergencyContactPhone: member.emergencyContactPhone || '',
-      healthNote: member.healthNote || '',
-    });
+    setFormData(mapMemberToFormData(member));
+    setHasEditedForm(true);
     setErrors({});
     setIsEditing(true);
   }, [member]);
 
   const cancelEdit = useCallback(() => {
-    setIsEditing(false);
     setErrors({});
-  }, []);
+    setHasEditedForm(false);
+    if (isEditRoute) {
+      router.push(`${backPath}/${memberId}`);
+      return;
+    }
+    setIsEditing(false);
+  }, [backPath, isEditRoute, memberId, router]);
 
   const saveEdit = useCallback(() => {
+    const currentData = effectiveFormData;
     const newErrors: MemberOverviewErrors = {};
-    if (!formData.fullName?.trim()) {
+    if (!currentData.fullName?.trim()) {
       newErrors.fullName = 'Họ và tên hội viên không được để trống.';
     }
-    if (formData.phoneNumber?.trim() && !/^0\d{9}$/.test(formData.phoneNumber.trim())) {
+    if (currentData.phoneNumber?.trim() && !/^0\d{9}$/.test(currentData.phoneNumber.trim())) {
       newErrors.phoneNumber = 'Số điện thoại phải gồm 10 chữ số bắt đầu bằng 0.';
     }
     if (
-      formData.emergencyContactPhone?.trim() &&
-      !/^0\d{9}$/.test(formData.emergencyContactPhone.trim())
+      currentData.emergencyContactPhone?.trim() &&
+      !/^0\d{9}$/.test(currentData.emergencyContactPhone.trim())
     ) {
       newErrors.emergencyContactPhone = 'Số điện thoại liên hệ khẩn cấp không hợp lệ.';
     }
@@ -222,25 +269,31 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     }
 
     updateMutation.mutate({
-      fullName: formData.fullName?.trim(),
-      phoneNumber: formData.phoneNumber?.trim() || undefined,
-      dateOfBirth: formData.dateOfBirth || undefined,
-      gender: formData.gender || undefined,
-      address: formData.address?.trim() || undefined,
-      emergencyContactName: formData.emergencyContactName?.trim() || undefined,
-      emergencyContactPhone: formData.emergencyContactPhone?.trim() || undefined,
-      healthNote: formData.healthNote?.trim() || undefined,
+      fullName: currentData.fullName?.trim(),
+      phoneNumber: currentData.phoneNumber?.trim() || undefined,
+      dateOfBirth: currentData.dateOfBirth || undefined,
+      gender: currentData.gender || undefined,
+      nationalId: currentData.nationalId?.trim() || undefined,
+      province: currentData.province || undefined,
+      ward: currentData.ward || undefined,
+      address: currentData.address?.trim() || undefined,
+      customerSource: currentData.customerSource || undefined,
+      emergencyContactName: currentData.emergencyContactName?.trim() || undefined,
+      emergencyContactPhone: currentData.emergencyContactPhone?.trim() || undefined,
+      emergencyContactRelation: currentData.emergencyContactRelation || undefined,
+      healthNote: currentData.healthNote?.trim() || undefined,
     });
-  }, [formData, updateMutation]);
+  }, [effectiveFormData, updateMutation]);
 
   const startEditRef = useRef(startEdit);
-  startEditRef.current = startEdit;
-
   const cancelEditRef = useRef(cancelEdit);
-  cancelEditRef.current = cancelEdit;
-
   const saveEditRef = useRef(saveEdit);
-  saveEditRef.current = saveEdit;
+
+  useEffect(() => {
+    startEditRef.current = startEdit;
+    cancelEditRef.current = cancelEdit;
+    saveEditRef.current = saveEdit;
+  });
 
   useEffect(() => {
     if (activeTab === 'overview' && isEditing) {
@@ -250,7 +303,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
             type="button"
             onClick={() => cancelEditRef.current()}
             disabled={updateMutation.isPending}
-            className="h-[40px] 2xl:h-[44px] min-w-[84px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98] disabled:opacity-50"
+            className="h-[38px] min-[1680px]:h-[44px] min-w-[80px] min-[1680px]:min-w-[84px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98] disabled:opacity-50"
           >
             <span>Hủy</span>
           </button>
@@ -259,7 +312,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
             type="button"
             onClick={() => saveEditRef.current()}
             disabled={updateMutation.isPending}
-            className="h-[40px] 2xl:h-[44px] min-w-[120px] px-4 2xl:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="h-[38px] min-[1680px]:h-[44px] min-w-[110px] min-[1680px]:min-w-[120px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {updateMutation.isPending ? (
               <Loader2 className="w-[18px] h-[18px] animate-spin text-white" />
@@ -276,7 +329,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
           <button
             type="button"
             onClick={() => router.push(backPath)}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
           >
             <span>Quay lại</span>
           </button>
@@ -284,7 +337,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
           <button
             type="button"
             onClick={() => startEditRef.current()}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
           >
             <EditPencilIcon className="w-[18px] h-[18px]" color="#FFFFFF" />
             <span>Chỉnh sửa</span>
@@ -297,7 +350,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
           <button
             type="button"
             onClick={() => router.push(backPath)}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
           >
             <span>Quay lại</span>
           </button>
@@ -305,10 +358,40 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
           <button
             type="button"
             onClick={goToRegisterPackage}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
           >
             <Plus className="w-[18px] h-[18px] stroke-[2.5]" />
             <span>Đăng ký gói tập</span>
+          </button>
+        </div>
+      );
+    } else if (activeTab === 'biometrics') {
+      setHeaderRightContent(
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => router.push(backPath)}
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+          >
+            <span>Quay lại</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsFaceModalOpen(true)}
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] transition-all cursor-pointer inline-flex items-center gap-2 active:scale-[0.98]"
+          >
+            {member?.hasFaceEnrolled ? (
+              <>
+                <EditPencilIcon className="w-[18px] h-[18px]" color="#FFFFFF" />
+                <span>Cập nhật FaceID</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-[18px] h-[18px] stroke-[2.5]" />
+                <span>Thêm FaceID</span>
+              </>
+            )}
           </button>
         </div>
       );
@@ -318,7 +401,7 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
           <button
             type="button"
             onClick={() => router.push(backPath)}
-            className="h-[40px] 2xl:h-[44px] px-4 2xl:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] 2xl:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
+            className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[10px] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center active:scale-[0.98]"
           >
             <span>Quay lại</span>
           </button>
@@ -329,26 +412,37 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     return () => {
       setHeaderRightContent(null);
     };
-  }, [activeTab, isEditing, updateMutation.isPending, backPath, router, goToRegisterPackage, setHeaderRightContent]);
+  }, [activeTab, isEditing, updateMutation.isPending, backPath, router, goToRegisterPackage, setHeaderRightContent, member?.hasFaceEnrolled, member?.memberCode]);
 
   useEffect(() => {
+    let tabToSelect: TabKey | null = null;
+    let flashMsg: string | null = null;
     try {
       const sp = new URLSearchParams(window.location.search);
       const tabParam = sp.get('tab');
       if (
         tabParam === 'overview' ||
         tabParam === 'packages' ||
+        tabParam === 'biometrics' ||
         tabParam === 'checkins' ||
-        tabParam === 'transactions'
+        tabParam === 'transactions' ||
+        tabParam === 'violations'
       ) {
-        setActiveTab(tabParam);
+        tabToSelect = tabParam;
       }
-      const flashMsg = sessionStorage.getItem('gymx_member_flash');
+      flashMsg = sessionStorage.getItem('gymx_member_flash');
       if (flashMsg) {
         sessionStorage.removeItem('gymx_member_flash');
-        setToast({ type: 'success', message: flashMsg });
       }
     } catch {}
+
+    if (!tabToSelect && !flashMsg) return;
+
+    const timer = setTimeout(() => {
+      if (tabToSelect) setActiveTab(tabToSelect);
+      if (flashMsg) setToast({ type: 'success', message: flashMsg });
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -362,7 +456,11 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
     field: K,
     value: UpdateMemberProfileRequest[K]
   ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setHasEditedForm(true);
+    setFormData((prev) => {
+      const base = !hasEditedForm && member ? mapMemberToFormData(member) : prev;
+      return { ...base, [field]: value };
+    });
     setErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
@@ -381,9 +479,30 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
 
   if (isLoading) {
     return (
-      <div className="w-full bg-white rounded-[12px] p-8 border border-[#E2E8F0] shadow-xs flex flex-col items-center justify-center min-h-[460px] gap-4">
-        <Loader2 className="w-8 h-8 animate-spin text-[#064343]" />
-        <p className="text-[14px] text-[#64748B]">Đang tải thông tin chi tiết hội viên...</p>
+      <div className="w-full bg-white rounded-[12px] p-4 sm:p-6 min-[1680px]:p-8 border border-[#E2E8F0] shadow-xs min-[1680px]:min-h-[58vh] space-y-4 min-[1680px]:space-y-6">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-7 w-44" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-9 w-24" />
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} className="h-9 w-28 rounded-[8px]" />
+          ))}
+        </div>
+        <div className="space-y-3 min-[1680px]:space-y-4 pt-2">
+          <Skeleton className="h-4 w-40" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-[1680px]:gap-5">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px]" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -413,23 +532,26 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
         </div>
       )}
 
-      <div className="relative w-full flex-1 bg-white rounded-[12px] p-5 sm:p-6 2xl:p-[28px_32px] border border-[#E2E8F0] shadow-xs overflow-hidden flex flex-col min-h-[calc(100vh-140px)]">
-        <div className="absolute left-0 top-6 2xl:top-7 w-[4px] h-6 bg-[#064343] rounded-none" />
-
-        <div className="flex items-center">
-          <h2 className="text-[18px] 2xl:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+      <div
+        className={`relative w-full flex-1 min-h-[calc(100vh-140px)] min-[1680px]:min-h-[calc(100vh-150px)] bg-white rounded-[12px] px-4 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 border border-[#E2E8F0] shadow-xs overflow-visible flex flex-col ${
+          activeTab === 'overview' ? 'pb-12 min-[1680px]:pb-20' : 'pb-8 min-[1680px]:pb-10'
+        }`}
+      >
+        <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+          <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-8 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+          <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
             {isEditing ? 'Chỉnh sửa thông tin hội viên' : 'Chi tiết hội viên'}
           </h2>
         </div>
 
-        <div className="w-full flex flex-col xl:flex-row xl:items-center justify-between gap-4 my-6">
-          <div className="flex items-center gap-2 overflow-x-auto shrink-0">
+        <div className="w-full flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 my-3.5 min-[1680px]:my-5">
+          <div className="flex flex-wrap items-center gap-1.5 min-[1680px]:gap-2 min-w-0 max-w-full">
             <button
               type="button"
               onClick={() => handleTabChange('overview')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'overview'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
@@ -438,20 +560,20 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
             <button
               type="button"
               onClick={() => handleTabChange('packages')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'packages'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
-              Gói tập &amp; Thẻ
+              Hợp đồng gói tập
             </button>
             <button
               type="button"
               onClick={() => handleTabChange('checkins')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'checkins'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
@@ -459,33 +581,52 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
             </button>
             <button
               type="button"
+              onClick={() => handleTabChange('biometrics')}
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'biometrics'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
+                  : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
+              }`}
+            >
+              Sinh trắc &amp; Truy cập
+            </button>
+            <button
+              type="button"
               onClick={() => handleTabChange('transactions')}
-              className={`px-4 py-2 rounded-[8px] text-[13px] leading-5 font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'transactions'
-                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
                   : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
               }`}
             >
               Lịch sử Giao dịch
             </button>
+            <button
+              type="button"
+              onClick={() => handleTabChange('violations')}
+              className={`h-[32px] min-[1680px]:h-[36px] inline-flex items-center px-2.5 min-[1680px]:px-4 rounded-[7px] min-[1680px]:rounded-[8px] text-[12px] min-[1680px]:text-[13px] leading-4 min-[1680px]:leading-5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'violations'
+                  ? 'bg-[#064343] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] font-semibold'
+                  : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#202939] hover:bg-slate-100 font-medium'
+              }`}
+            >
+              Vi phạm
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] justify-start xl:justify-end shrink-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[#64748B] font-medium text-[14px]">Ngày tham gia:</span>
-              <span className="text-[#202939] font-medium text-[14px]">
+          <div className="min-h-[32px] min-[1680px]:min-h-[36px] flex flex-wrap items-center gap-x-3.5 min-[1680px]:gap-x-5 gap-y-1.5 text-[12.5px] min-[1680px]:text-[14px] shrink-0">
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
+              <span className="text-[#64748B] font-medium">Ngày tham gia:</span>
+              <span className="text-[#202939] font-medium tabular-nums">
                 {formatDate(member.joinedAt)}
               </span>
             </div>
 
-            <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
+            <div className="hidden sm:block w-[1px] h-3.5 min-[1680px]:h-4 bg-[#E2E8F0]" />
 
-            <div className="flex items-center gap-2">
-              <span className="text-[#64748B] font-medium text-[14px]">Trạng thái:</span>
-              <Badge
-                variant={getMemberStatusBadgeVariant(member.status)}
-                className="text-[13px] font-normal leading-[18px] px-3 py-[4px] rounded-[6px]"
-              >
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <span className="text-[#64748B] font-medium">Trạng thái:</span>
+              <Badge variant={getMemberStatusBadgeVariant(member.status)}>
                 {MEMBER_STATUS_LABELS[member.status] || member.status}
               </Badge>
             </div>
@@ -496,39 +637,202 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
           <OverviewTab
             member={member}
             isEditing={isEditing}
-            formData={formData}
+            formData={effectiveFormData}
             errors={errors}
             onChangeField={changeField}
           />
         )}
 
         {activeTab === 'packages' && (
-          <PackagesTab
-            memberId={member.id}
-            memberName={member.fullName}
-            memberCode={member.memberCode}
-            hideHeader
-            onRenew={(pkg) => {
-              setSelectedPackage(pkg);
-              setIsRenewModalOpen(true);
-            }}
-            onSuspend={(pkg) => {
-              setSelectedPackage(pkg);
-              setIsSuspendModalOpen(true);
-            }}
-            onReinstate={(pkg) => reinstateMutation.mutate(pkg.id)}
-            onTransfer={(pkg) => {
-              setSelectedPackage(pkg);
-              setIsTransferModalOpen(true);
-            }}
-            onRegister={goToRegisterPackage}
-          />
+          <div className="flex-1 flex flex-col space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                DANH SÁCH HỢP ĐỒNG GÓI TẬP
+              </h4>
+            </div>
+            <MemberPackagesTable
+              embedded
+              lockedSearch={member.memberCode}
+              onSelectPackage={(pkg: AdminMemberPackageSummaryDto) => setSelectedContractId(pkg.id)}
+              onQuickAction={(action, pkg) => {
+                const base = pathname.includes('/receptionist') ? '/receptionist' : '/admin';
+                const routeMap: Record<string, string> = {
+                  renew: `${base}/renewals?memberId=${member.id}&packageId=${pkg.id}`,
+                  freeze: `${base}/freezes?memberId=${member.id}&packageId=${pkg.id}`,
+                  transfer: `${base}/transfers?memberId=${member.id}&packageId=${pkg.id}`,
+                };
+                if (routeMap[action]) {
+                  router.push(routeMap[action]);
+                }
+              }}
+            />
+          </div>
         )}
 
-        {activeTab === 'checkins' && <CheckinHistoryTab memberId={member.id} />}
+        {activeTab === 'checkins' && (
+          <div className="flex-1 flex flex-col space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                LỊCH SỬ ĐI TẬP &amp; CHECK-IN
+              </h4>
+            </div>
+            <CheckinHistoryTab memberId={member.id} />
+          </div>
+        )}
 
         {activeTab === 'transactions' && <TransactionHistoryTab memberId={member.id} />}
+
+        {activeTab === 'biometrics' && (
+          <div className="flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                SINH TRẮC HỌC &amp; ĐỊNH DANH TRUY CẬP
+              </h4>
+            </div>
+            {!hasFaceEnrolled && !isFaceLoading ? (
+              <div className="flex-1 flex flex-col items-center justify-center">
+                <TicketEmptyState
+                  title="Chưa có dữ liệu sinh trắc học"
+                  subtitle="Hội viên chưa đăng ký khuôn mặt để check-in tự động."
+                />
+              </div>
+            ) : (
+              <DataTable
+                columns={[
+                  {
+                    key: 'stt',
+                    header: 'STT',
+                    width: 'w-[5%]',
+                    render: () => 1,
+                  },
+                  {
+                    key: 'type',
+                    header: 'Loại sinh trắc học',
+                    width: 'w-[18%]',
+                    truncate: true,
+                    render: () => <span>Khuôn mặt FaceID</span>,
+                  },
+                  {
+                    key: 'externalFaceId',
+                    header: 'Mã định danh',
+                    width: 'w-[15%]',
+                    truncate: true,
+                    render: () =>
+                      faceDetail?.externalFaceId ? (
+                        <span
+                          className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block"
+                          title={faceDetail.externalFaceId}
+                        >
+                          {faceDetail.externalFaceId}
+                        </span>
+                      ) : (
+                        <span className="text-[#9EA5C0]">—</span>
+                      ),
+                  },
+                  {
+                    key: 'provider',
+                    header: 'Hệ thống',
+                    width: 'w-[11%]',
+                    truncate: true,
+                    render: () =>
+                      faceDetail?.provider === 'FACE_PLUS_PLUS'
+                        ? 'Face++ AI'
+                        : faceDetail?.provider || 'Face++ AI',
+                  },
+                  {
+                    key: 'enrolledByName',
+                    header: 'Người đăng ký',
+                    width: 'w-[14%]',
+                    truncate: true,
+                    render: () => faceDetail?.enrolledByName || 'Hệ thống',
+                  },
+                  {
+                    key: 'enrolledAt',
+                    header: 'Ngày đăng ký',
+                    width: 'w-[13%]',
+                    className: 'whitespace-nowrap',
+                    render: () =>
+                      faceDetail?.enrolledAt ? formatDateTime(faceDetail.enrolledAt) : '—',
+                  },
+                  {
+                    key: 'updatedAt',
+                    header: 'Cập nhật gần nhất',
+                    width: 'w-[13%]',
+                    className: 'whitespace-nowrap',
+                    render: () =>
+                      faceDetail?.updatedAt
+                        ? formatDateTime(faceDetail.updatedAt)
+                        : faceDetail?.enrolledAt
+                        ? formatDateTime(faceDetail.enrolledAt)
+                        : '—',
+                  },
+                  {
+                    key: 'status',
+                    header: 'Tình trạng',
+                    width: 'w-[11%]',
+                    render: () => {
+                      const isActiveFace = (faceDetail?.status || 'ACTIVE').toUpperCase() === 'ACTIVE';
+                      return (
+                        <span
+                          className={`inline-flex items-center gap-1.5 min-[1680px]:gap-2 max-w-full overflow-hidden text-[12.5px] min-[1680px]:text-[13.5px] font-medium whitespace-nowrap ${
+                            isActiveFace ? 'text-[#064343]' : 'text-[#F97316]'
+                          }`}
+                          title={isActiveFace ? 'Đang hoạt động' : 'Ngưng hoạt động'}
+                        >
+                          <span
+                            className={`w-2 h-2 min-[1680px]:w-2.5 min-[1680px]:h-2.5 rounded-full shrink-0 ${
+                              isActiveFace ? 'bg-[#064343]' : 'bg-[#F97316]'
+                            }`}
+                          />
+                          <span className="truncate min-w-0 flex-1">{isActiveFace ? 'Đang hoạt động' : 'Ngưng hoạt động'}</span>
+                        </span>
+                      );
+                    },
+                  },
+                ] satisfies ColumnDef<{ id: string }>[]}
+                data={[{ id: member.id }]}
+                keyExtractor={(item) => item.id}
+                isLoading={isFaceLoading}
+              />
+            )}
+          </div>
+        )}
+
+        {activeTab === 'violations' && (
+          <div className="flex-1 flex flex-col space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                LỊCH SỬ VI PHẠM
+              </h4>
+            </div>
+            <div className="flex-1 flex flex-col items-center justify-center">
+              <TicketEmptyState
+                title="Chưa có ghi nhận vi phạm"
+                subtitle="Lịch sử vi phạm hoặc cảnh báo của hội viên sẽ hiển thị tại đây."
+              />
+            </div>
+          </div>
+        )}
       </div>
+
+      <MemberPackageDetailSlidePanel
+        packageId={selectedContractId}
+        isOpen={Boolean(selectedContractId)}
+        onClose={() => setSelectedContractId(null)}
+        onNavigateAction={(action, pkg) => {
+          const base = pathname.includes('/receptionist') ? '/receptionist' : '/admin';
+          const routeMap: Record<string, string> = {
+            renew: `${base}/renewals?memberId=${member.id}&packageId=${pkg.id}`,
+            freeze: `${base}/freezes?memberId=${member.id}&packageId=${pkg.id}`,
+            transfer: `${base}/transfers?memberId=${member.id}&packageId=${pkg.id}`,
+            cancel: `${base}/cancellations?memberId=${member.id}&packageId=${pkg.id}`,
+          };
+          setSelectedContractId(null);
+          if (routeMap[action]) {
+            router.push(routeMap[action]);
+          }
+        }}
+      />
 
       <RenewPackageModal
         open={isRenewModalOpen}
@@ -577,6 +881,33 @@ export function MemberDetailPage({ id: propId }: MemberDetailPageProps) {
           await transferMutation.mutateAsync(payload);
         }}
         isLoading={transferMutation.isPending}
+      />
+
+      <MemberFaceEnrollmentModal
+        isOpen={isFaceModalOpen}
+        onClose={() => setIsFaceModalOpen(false)}
+        isUpdate={Boolean(member?.hasFaceEnrolled)}
+        member={
+          member
+            ? {
+                id: member.id,
+                memberCode: member.memberCode,
+                fullName: member.fullName,
+                avatarUrl: member.avatarUrl,
+              }
+            : null
+        }
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['admin-member', memberId] });
+          queryClient.invalidateQueries({ queryKey: ['admin-member-face', memberId] });
+          queryClient.invalidateQueries({ queryKey: ['admin-members'] });
+          setToast({
+            type: 'success',
+            message: member?.hasFaceEnrolled
+              ? 'Cập nhật khuôn mặt (FaceID) thành công'
+              : 'Đăng ký khuôn mặt (FaceID) thành công',
+          });
+        }}
       />
     </div>
   );

@@ -1,11 +1,25 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Settings, LogOut, ChevronRight, Menu } from 'lucide-react';
-import { Link } from '@/i18n/routing';
+import {
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Settings,
+} from 'lucide-react';
+import {
+  LogoutSquareLineIcon,
+  ProfileOctagonIcon,
+  ShieldSecurityIcon,
+} from '@/components/ui/icons';
 import { NotificationBell } from '@/components/shared';
 import {
+  AdminSettingsModal,
+  type SettingsModalTab,
+} from './AdminSettingsModal';
+import {
   Breadcrumb,
+  BreadcrumbEllipsis,
   BreadcrumbList,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -34,9 +48,13 @@ export function AdminHeader({
   actions,
 }: AdminHeaderProps) {
   const { user } = useAuthStore();
-  const { headerRightContent } = useUiStore();
+  const { headerRightContent, isSidebarOpen, isMobileMenuOpen } = useUiStore();
   const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [settingsModal, setSettingsModal] = useState<{ open: boolean; tab: SettingsModalTab }>({
+    open: false,
+    tab: 'profile',
+  });
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -72,60 +90,117 @@ export function AdminHeader({
         .join('')
     : 'AD';
 
+  const displayBreadcrumbs = React.useMemo<BreadcrumbItemData[]>(() => {
+    if (!breadcrumbs || breadcrumbs.length === 0) return [];
+    return breadcrumbs;
+  }, [breadcrumbs]);
+
+  const collapsedBreadcrumbs = React.useMemo<Array<BreadcrumbItemData | { isEllipsis: true }>>(() => {
+    if (displayBreadcrumbs.length <= 3) return displayBreadcrumbs;
+    return [displayBreadcrumbs[0], { isEllipsis: true }, ...displayBreadcrumbs.slice(-2)];
+  }, [displayBreadcrumbs]);
+
   return (
     <>
-      <header className="sticky top-0 z-30 bg-transparent px-4 md:px-5 lg:px-6 2xl:px-8 pt-3 md:pt-3.5 pb-0 transition-all">
+      <header className="sticky top-0 z-30 bg-transparent px-3 sm:px-4 lg:px-5 min-[1680px]:px-8 pt-2.5 md:pt-3 min-[1680px]:pt-3.5 pb-0 transition-all">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             {onToggleSidebar && (
               <button
                 type="button"
                 onClick={onToggleSidebar}
-                className="lg:hidden p-2 -ml-2 text-white hover:bg-white/10 rounded-lg transition-colors shrink-0"
-                aria-label="Toggle navigation menu"
+                className="group/navtoggle w-8 h-8 rounded-[8px] bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.14] backdrop-blur-md text-white/85 hover:text-white active:scale-95 transition-all duration-200 shrink-0 cursor-pointer inline-flex items-center justify-center shadow-[0_2px_10px_rgba(0,0,0,0.16)]"
+                aria-label="Bật/tắt thanh điều hướng"
+                title="Bật/tắt thanh điều hướng"
               >
-                <Menu className="w-5 h-5 text-white" />
+                {/* Desktop sidebar state */}
+                <span className="hidden lg:inline-flex relative items-center justify-center w-4 h-4">
+                  <ChevronsLeft
+                    className={`w-4 h-4 stroke-[1.75] absolute transition-all duration-200 group-hover/navtoggle:-translate-x-0.5 ${
+                      isSidebarOpen
+                        ? 'opacity-100 scale-100 rotate-0'
+                        : 'opacity-0 scale-75 -rotate-12 pointer-events-none'
+                    }`}
+                  />
+                  <ChevronsRight
+                    className={`w-4 h-4 stroke-[1.75] absolute transition-all duration-200 group-hover/navtoggle:translate-x-0.5 ${
+                      !isSidebarOpen
+                        ? 'opacity-100 scale-100 rotate-0'
+                        : 'opacity-0 scale-75 rotate-12 pointer-events-none'
+                    }`}
+                  />
+                </span>
+
+                {/* Mobile drawer state */}
+                <span className="inline-flex lg:hidden relative items-center justify-center w-4 h-4">
+                  <ChevronsLeft
+                    className={`w-4 h-4 stroke-[1.75] absolute transition-all duration-200 ${
+                      isMobileMenuOpen
+                        ? 'opacity-100 scale-100 rotate-0'
+                        : 'opacity-0 scale-75 -rotate-12 pointer-events-none'
+                    }`}
+                  />
+                  <ChevronsRight
+                    className={`w-4 h-4 stroke-[1.75] absolute transition-all duration-200 ${
+                      !isMobileMenuOpen
+                        ? 'opacity-100 scale-100 rotate-0'
+                        : 'opacity-0 scale-75 rotate-12 pointer-events-none'
+                    }`}
+                  />
+                </span>
               </button>
             )}
 
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <h1 className="text-[18px] md:text-[20px] 2xl:text-[22px] font-semibold tracking-tight text-white font-heading truncate drop-shadow-xs leading-[24px] md:leading-[26px] 2xl:leading-[28px] pt-0.5 pb-0 flex items-center">
-                {title}
-              </h1>
-
-              {breadcrumbs && breadcrumbs.length > 0 && (
-                <Breadcrumb>
-                  <BreadcrumbList className="text-[12.5px] sm:text-[13px] font-normal !font-normal gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
-                    {breadcrumbs.map((crumb, index) => {
-                      const isLast = index === breadcrumbs.length - 1;
+            <Breadcrumb className="min-w-0">
+              <BreadcrumbList className="h-8 px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white/[0.07] border border-white/[0.12] backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.16)] font-heading text-[12.5px] min-[1680px]:text-[13.5px] leading-[18px] tracking-[-0.01em] gap-1 flex-nowrap overflow-x-auto scrollbar-none">
+                {collapsedBreadcrumbs.length > 0 ? (
+                  collapsedBreadcrumbs.map((entry, index) => {
+                    const isLast = index === collapsedBreadcrumbs.length - 1;
+                    if ('isEllipsis' in entry) {
                       return (
-                        <React.Fragment key={crumb.label}>
-                          {index > 0 && (
-                            <BreadcrumbSeparator className="text-white/40 [&>svg]:size-3.5">
-                              <ChevronRight className="w-3.5 h-3.5 text-white/40" />
-                            </BreadcrumbSeparator>
-                          )}
+                        <React.Fragment key={`ellipsis-${index}`}>
+                          <BreadcrumbSeparator className="text-white/35 w-4 h-4">
+                            <ChevronRight className="w-3.5 h-3.5 text-white/40 stroke-[1.75]" />
+                          </BreadcrumbSeparator>
                           <BreadcrumbItem>
-                            {crumb.href && !isLast ? (
-                              <BreadcrumbLink
-                                href={crumb.href}
-                                className="text-white hover:text-white/80 font-normal !font-normal transition-colors"
-                              >
-                                {crumb.label}
-                              </BreadcrumbLink>
-                            ) : (
-                              <BreadcrumbPage className="text-[#B1B5C3] font-normal !font-normal">
-                                {crumb.label}
-                              </BreadcrumbPage>
-                            )}
+                            <BreadcrumbEllipsis className="text-white/70 w-4 h-4" />
                           </BreadcrumbItem>
                         </React.Fragment>
                       );
-                    })}
-                  </BreadcrumbList>
-                </Breadcrumb>
-              )}
-            </div>
+                    }
+                    return (
+                      <React.Fragment key={`${entry.label}-${index}`}>
+                        {index > 0 && (
+                          <BreadcrumbSeparator className="text-white/35 w-4 h-4">
+                            <ChevronRight className="w-3.5 h-3.5 text-white/40 stroke-[1.75]" />
+                          </BreadcrumbSeparator>
+                        )}
+                        <BreadcrumbItem>
+                          {entry.href && !isLast ? (
+                            <BreadcrumbLink
+                              href={entry.href}
+                              className="text-white/70 hover:text-white font-normal transition-colors whitespace-nowrap"
+                            >
+                              {entry.label}
+                            </BreadcrumbLink>
+                          ) : (
+                            <BreadcrumbPage className="text-white font-medium whitespace-nowrap">
+                              {entry.label}
+                            </BreadcrumbPage>
+                          )}
+                        </BreadcrumbItem>
+                      </React.Fragment>
+                    );
+                  })
+                ) : (
+                  <BreadcrumbItem>
+                    <BreadcrumbPage className="text-white font-medium whitespace-nowrap">
+                      {title}
+                    </BreadcrumbPage>
+                  </BreadcrumbItem>
+                )}
+              </BreadcrumbList>
+            </Breadcrumb>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
@@ -148,9 +223,9 @@ export function AdminHeader({
                     aria-haspopup="true"
                     aria-label="Menu tài khoản quản trị"
                   >
-                    <div className="relative w-full h-full rounded-full overflow-hidden p-[2px] bg-gradient-to-tr from-[#064343] via-[#BAFD00] to-[#71E1E1] shadow-xs">
+                    <div className="relative w-full h-full rounded-full overflow-hidden p-[2px] bg-[#064343] ring-1 ring-[#14907C]/45 shadow-xs">
                       <div className="relative w-full h-full rounded-full overflow-hidden bg-[#064343] flex items-center justify-center">
-                        <span className="font-bold text-xs text-[#BAFD00]">
+                        <span className="font-bold text-xs text-white">
                           {initials}
                         </span>
                         <img
@@ -166,50 +241,90 @@ export function AdminHeader({
                   </button>
 
                   {isMenuOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#E2E8F0] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                      <div className="px-3 py-2.5 mb-1 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]/60">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-9 h-9 rounded-full bg-[#064343] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#BAFD00]/30 shadow-xs shrink-0">
-                            {initials}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-bold text-[#0F172A] truncate">
-                              {user?.fullName || 'Quản trị viên'}
-                            </p>
-                            <p className="text-[11px] text-[#64748B] truncate">
-                              {user?.email || 'admin@gymx.vn'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="mt-2 pt-2 border-t border-[#E2E8F0]/60 flex items-center justify-between">
-                          <span className="text-[10px] font-semibold text-[#64748B] uppercase tracking-wider">
-                            Vai trò
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#064343] text-white">
-                            {user?.roles?.[0] || 'ADMIN'}
-                          </span>
-                        </div>
-                      </div>
+                    <div className="absolute right-0 top-full mt-2 w-[224px] bg-[#FCFCFD] rounded-xl shadow-[0_12px_36px_-4px_rgba(15,23,42,0.22),0_4px_12px_-2px_rgba(15,23,42,0.12)] border border-[#E2E8F0] p-3.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      {/* Top right speech pointer */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-4 -top-1.5 w-2.5 h-2.5 rotate-45 bg-[#FCFCFD] border-l border-t border-[#E2E8F0]"
+                      />
 
-                      <div className="space-y-0.5">
-                        <Link
-                          href="/admin/settings"
-                          onClick={() => setIsMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
+                      <div className="flex flex-col gap-2.5">
+                        {/* Group 1: Thông tin cá nhân / Chi tiết tài khoản */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            setSettingsModal({ open: true, tab: 'profile' });
+                          }}
+                          className="group w-full text-left flex items-start gap-2 cursor-pointer"
                         >
-                          <Settings className="w-4 h-4 text-[#64748B]" />
-                          <span>Cài đặt</span>
-                        </Link>
+                          <ProfileOctagonIcon className="w-[18px] h-[18px] mt-0.5 text-[#777E90] group-hover:text-[#064343] transition-colors shrink-0" />
+                          <span className="flex flex-col">
+                            <span className="text-[13px] leading-[20px] font-semibold text-[#353945] group-hover:text-[#064343] transition-colors">
+                              Thông tin cá nhân
+                            </span>
+                            <span className="text-[11.5px] leading-[17px] text-[#777E90] group-hover:text-[#064343] transition-colors">
+                              Chi tiết tài khoản
+                            </span>
+                          </span>
+                        </button>
 
+                        <div className="h-px w-full bg-[#E6E8EC] scale-y-[0.6] origin-center shrink-0" />
+
+                        {/* Group 2: Đổi mật khẩu / Thay đổi mật khẩu */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            setSettingsModal({ open: true, tab: 'security' });
+                          }}
+                          className="group w-full text-left flex items-start gap-2 cursor-pointer"
+                        >
+                          <ShieldSecurityIcon className="w-[18px] h-[18px] mt-0.5 text-[#777E90] group-hover:text-[#064343] transition-colors shrink-0" />
+                          <span className="flex flex-col">
+                            <span className="text-[13px] leading-[20px] font-semibold text-[#353945] group-hover:text-[#064343] transition-colors">
+                              Đổi mật khẩu
+                            </span>
+                            <span className="text-[11.5px] leading-[17px] text-[#777E90] group-hover:text-[#064343] transition-colors">
+                              Thay đổi mật khẩu
+                            </span>
+                          </span>
+                        </button>
+
+                        <div className="h-px w-full bg-[#E6E8EC] scale-y-[0.6] origin-center shrink-0" />
+
+                        {/* Group 3: Cài đặt / Thông báo & hệ thống */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            setSettingsModal({ open: true, tab: 'notifications' });
+                          }}
+                          className="group w-full text-left flex items-start gap-2 cursor-pointer"
+                        >
+                          <Settings className="w-[18px] h-[18px] mt-0.5 text-[#777E90] group-hover:text-[#064343] transition-colors shrink-0 stroke-[1.6]" />
+                          <span className="flex flex-col">
+                            <span className="text-[13px] leading-[20px] font-semibold text-[#353945] group-hover:text-[#064343] transition-colors">
+                              Cài đặt
+                            </span>
+                            <span className="text-[11.5px] leading-[17px] text-[#777E90] group-hover:text-[#064343] transition-colors">
+                              Thông báo &amp; hệ thống
+                            </span>
+                          </span>
+                        </button>
+
+                        <div className="h-px w-full bg-[#E6E8EC] scale-y-[0.6] origin-center shrink-0" />
+
+                        {/* Group 4: Đăng xuất */}
                         <button
                           type="button"
                           onClick={() => {
                             setIsMenuOpen(false);
                             setIsLogoutOpen(true);
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer border-t border-[#F1F5F9]"
+                          className="group w-full flex items-center gap-2 text-[13px] leading-[20px] font-semibold text-[#353945] hover:text-[#EE464C] transition-colors cursor-pointer"
                         >
-                          <LogOut className="w-4 h-4 text-red-600" />
+                          <LogoutSquareLineIcon className="w-[18px] h-[18px] text-[#777E90] group-hover:text-[#EE464C] transition-colors shrink-0" />
                           <span>Đăng xuất</span>
                         </button>
                       </div>
@@ -221,6 +336,12 @@ export function AdminHeader({
           </div>
         </div>
       </header>
+
+      <AdminSettingsModal
+        open={settingsModal.open}
+        initialTab={settingsModal.tab}
+        onClose={() => setSettingsModal((prev) => ({ ...prev, open: false }))}
+      />
 
       <ConfirmDialog
         isOpen={isLogoutOpen}

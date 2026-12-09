@@ -205,32 +205,31 @@ export function ViolationConfigCard({
   };
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs space-y-5 relative overflow-hidden">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#F1F5F9]">
-        <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
-          <div className="flex items-center sm:-translate-y-[5px]">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-              Ghi nhận vi phạm
-            </h2>
-          </div>
-
-          {statsText && (
-            <div className="flex items-center gap-3 sm:gap-4 sm:-translate-y-[5px]">
-              <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
-              {statsText}
-            </div>
-          )}
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-8 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-[1680px]:gap-4 pb-2.5 min-[1680px]:pb-3 border-b border-[#F1F5F9]">
+        <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+          <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+          <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+            Ghi nhận vi phạm
+          </h2>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 ml-auto sm:ml-0 flex-wrap">
-          <div className="flex items-center gap-2.5 ml-auto sm:ml-0">
+          {statsText && (
+            <>
+              <div className="flex items-center gap-3 sm:gap-4">
+                {statsText}
+              </div>
+              <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
+            </>
+          )}
+
+          <div className="flex items-center gap-2 min-[1680px]:gap-2.5 ml-auto sm:ml-0">
             <button
               type="button"
               onClick={onReset}
               disabled={isSubmitting}
-              className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+              className="h-[34px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
             >
               <span>Đặt lại</span>
             </button>
@@ -239,7 +238,7 @@ export function ViolationConfigCard({
               type="button"
               onClick={onSubmit}
               disabled={isSubmitting}
-              className="h-[40px] px-5 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="h-[34px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -257,10 +256,10 @@ export function ViolationConfigCard({
         </div>
       </div>
 
-      <div className="space-y-5">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+      <div className="space-y-4 min-[1680px]:space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 min-[1680px]:gap-x-6 gap-y-4 min-[1680px]:gap-y-6">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Kỳ tính lương <span className="text-[#EE0033]">*</span>
             </label>
             <Select
@@ -275,7 +274,7 @@ export function ViolationConfigCard({
               <SelectTrigger
                 onFocus={clearErrors}
                 className={cn(
-                  'h-[42px] px-3.5 rounded-[8px] text-[14px] text-[#202939] cursor-pointer transition-colors',
+                  'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                   errors.periodId
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
                     : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
@@ -289,7 +288,7 @@ export function ViolationConfigCard({
                     key={p.id}
                     value={p.id}
                     disabled={p.isLocked}
-                    className="text-[13px] cursor-pointer"
+                    className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer"
                   >
                     {p.label}
                   </SelectItem>
@@ -297,12 +296,12 @@ export function ViolationConfigCard({
               </SelectContent>
             </Select>
             {errors.periodId && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.periodId}</p>
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.periodId}</p>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Quy định vi phạm <span className="text-[#EE0033]">*</span>
             </label>
             <Select
@@ -313,7 +312,7 @@ export function ViolationConfigCard({
               <SelectTrigger
                 onFocus={clearErrors}
                 className={cn(
-                  'h-[42px] px-3.5 rounded-[8px] text-[14px] text-[#202939] cursor-pointer transition-colors',
+                  'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                   errors.penaltyRuleId
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
                     : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
@@ -323,19 +322,19 @@ export function ViolationConfigCard({
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50 max-h-[300px]">
                 {filteredRules.map((rule) => (
-                  <SelectItem key={rule.id} value={rule.id} className="text-[13px] cursor-pointer">
+                  <SelectItem key={rule.id} value={rule.id} className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                     {rule.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             {errors.penaltyRuleId && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.penaltyRuleId}</p>
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.penaltyRuleId}</p>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Nhân viên vi phạm <span className="text-[#EE0033]">*</span>
             </label>
             <Select
@@ -346,7 +345,7 @@ export function ViolationConfigCard({
               <SelectTrigger
                 onFocus={clearErrors}
                 className={cn(
-                  'h-[42px] px-3.5 rounded-[8px] text-[14px] text-[#202939] cursor-pointer transition-colors',
+                  'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                   errors.employeeId
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
                     : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
@@ -358,7 +357,7 @@ export function ViolationConfigCard({
                 {filteredEmployees.map((emp) => {
                   const roleLabel = emp.position === 'TRAINER' ? 'Huấn luyện viên' : 'Lễ tân';
                   return (
-                    <SelectItem key={emp.id} value={emp.id} className="text-[13px] cursor-pointer">
+                    <SelectItem key={emp.id} value={emp.id} className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                       {emp.fullName} ({emp.employeeCode}) - {roleLabel}
                     </SelectItem>
                   );
@@ -366,17 +365,17 @@ export function ViolationConfigCard({
               </SelectContent>
             </Select>
             {errors.employeeId && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.employeeId}</p>
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.employeeId}</p>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Số tiền phạt <span className="text-[#EE0033]">*</span>
             </label>
             <div
               className={cn(
-                'h-[42px] px-3.5 bg-slate-50 border rounded-[8px] flex items-center transition-colors',
+                'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center transition-colors',
                 errors.fineAmount
                   ? 'border-[#EE464C] bg-[#FFF5F5]'
                   : 'border-slate-200'
@@ -386,16 +385,16 @@ export function ViolationConfigCard({
                 type="text"
                 readOnly
                 value={formData.fineAmount > 0 ? formatVND(formData.fineAmount) : '0 ₫'}
-                className="w-full bg-transparent text-[14px] text-[#064343] font-medium outline-none cursor-default"
+                className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#064343] font-medium outline-none cursor-default"
               />
             </div>
             {errors.fineAmount && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.fineAmount}</p>
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.fineAmount}</p>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Ngày vi phạm <span className="text-[#EE0033]">*</span>
             </label>
             <DatePicker
@@ -408,19 +407,20 @@ export function ViolationConfigCard({
               error={Boolean(errors.occurredAt)}
               onFocus={clearErrors}
               disabledDays={(date) => date > new Date()}
+              className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px]"
             />
             {errors.occurredAt && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.occurredAt}</p>
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.occurredAt}</p>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Bằng chứng vi phạm
             </label>
             <div
               className={cn(
-                'h-[42px] px-3.5 rounded-[8px] flex items-center justify-between gap-2 transition-colors border',
+                'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center justify-between gap-2 transition-colors border',
                 errors.evidenceUrl || uploadError
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                   : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -438,7 +438,7 @@ export function ViolationConfigCard({
                   onChangeField('evidenceUrl', e.target.value);
                 }}
                 placeholder={isUploadingEvidence ? 'Đang tải tệp lên...' : 'Chọn tệp hoặc nhập liên kết'}
-                className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none font-normal truncate disabled:opacity-60"
+                className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none font-normal truncate disabled:opacity-60"
               />
 
               <input
@@ -480,18 +480,18 @@ export function ViolationConfigCard({
               </button>
             </div>
             {(errors.evidenceUrl || uploadError) && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.evidenceUrl || uploadError}</p>
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.evidenceUrl || uploadError}</p>
             )}
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5 min-w-0" onClick={clearErrors}>
-          <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
             Ghi chú
           </label>
           <div
             className={cn(
-              'min-h-[76px] p-3 rounded-[8px] flex transition-colors border',
+              'min-h-[68px] min-[1680px]:min-h-[76px] p-2.5 min-[1680px]:p-3 rounded-[8px] flex transition-colors border',
               errors.note
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                 : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -508,11 +508,11 @@ export function ViolationConfigCard({
                 onChangeField('note', e.target.value);
               }}
               placeholder="Nhập"
-              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none leading-relaxed font-normal"
+              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none leading-relaxed font-normal"
             />
           </div>
           {errors.note && (
-            <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.note}</p>
+            <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.note}</p>
           )}
         </div>
       </div>

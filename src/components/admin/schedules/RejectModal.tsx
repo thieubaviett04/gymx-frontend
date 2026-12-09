@@ -1,17 +1,25 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
+import { Dialog, Textarea } from '@/components/ui';
+import { cn } from '@/lib/utils';
 
 interface RejectModalProps {
   open: boolean;
   onClose: () => void;
   onConfirm: (reason: string) => void;
   isLoading: boolean;
+  isRevoke?: boolean;
   employeeName?: string;
   shiftName?: string;
   workDate?: string;
+}
+
+function formatDdMmYyyy(dateStr?: string): string {
+  if (!dateStr || !dateStr.includes('-')) return dateStr || '—';
+  const [y, m, d] = dateStr.split('-');
+  return `${d}/${m}/${y}`;
 }
 
 export function RejectModal({
@@ -19,115 +27,118 @@ export function RejectModal({
   onClose,
   onConfirm,
   isLoading,
+  isRevoke = false,
   employeeName,
   shiftName,
   workDate,
 }: RejectModalProps) {
   const [reason, setReason] = useState('');
-  const [touched, setTouched] = useState(false);
+  const [reasonError, setReasonError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setReason('');
-      setTouched(false);
+      setReasonError(null);
     }
   }, [open]);
 
-  const isValid = reason.trim().length > 0;
-  const showError = touched && !isValid;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setTouched(true);
-    if (!isValid) return;
+    if (!reason.trim()) {
+      setReasonError('Vui lòng nhập lý do.');
+      return;
+    }
+    setReasonError(null);
     onConfirm(reason.trim());
   };
 
+  const subtitleParts = [
+    employeeName,
+    shiftName,
+    workDate ? formatDdMmYyyy(workDate) : undefined,
+  ].filter(Boolean);
+
   return (
-    <Dialog isOpen={open} onClose={onClose} size="sm">
+    <Dialog
+      isOpen={open}
+      onClose={() => !isLoading && onClose()}
+      size="md"
+      showCloseButton={false}
+      className="max-w-[460px] w-full p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
+    >
       <form onSubmit={handleSubmit} className="w-full">
-        <DialogHeader className="text-left px-6 pt-5 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-              <AlertCircle className="w-5 h-5 stroke-[2.2]" />
-            </div>
-            <div>
-              <DialogTitle className="text-[17px] font-bold text-[#0A0A0A]">
-                Từ chối đăng ký ca
-              </DialogTitle>
-              <p className="text-[12px] text-[#64748B] mt-0.5">
-                Nhân viên sẽ nhận thông báo kèm lý do từ chối.
-              </p>
-            </div>
+        <div className="flex items-start justify-between gap-4 px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-5 pb-3.5 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
+          <div>
+            <h3 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-tight">
+              {isRevoke ? 'Xác nhận hủy duyệt ca làm' : 'Xác nhận từ chối ca làm'}
+            </h3>
+            <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
+              {subtitleParts.length > 0
+                ? subtitleParts.join(' — ')
+                : 'Nhập lý do để lưu lịch sử phản hồi cho nhân viên.'}
+            </p>
           </div>
-        </DialogHeader>
-
-        <DialogContent className="px-6 py-3 w-full text-left items-stretch">
-          {(employeeName || shiftName || workDate) && (
-            <div className="p-3 rounded-[8px] bg-slate-50 border border-slate-200/80 mb-3 text-[12px] space-y-1">
-              {employeeName && (
-                <div className="flex justify-between">
-                  <span className="text-[#64748B]">Nhân viên:</span>
-                  <span className="font-bold text-[#0A0A0A]">{employeeName}</span>
-                </div>
-              )}
-              {shiftName && (
-                <div className="flex justify-between">
-                  <span className="text-[#64748B]">Ca làm:</span>
-                  <span className="font-semibold text-[#0A0A0A]">{shiftName}</span>
-                </div>
-              )}
-              {workDate && (
-                <div className="flex justify-between">
-                  <span className="text-[#64748B]">Ngày làm:</span>
-                  <span className="font-semibold text-[#0A0A0A]">{workDate}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="space-y-1.5 w-full">
-            <label className="text-[12px] font-semibold text-[#0A0A0A]">
-              Lý do từ chối <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              onBlur={() => setTouched(true)}
-              placeholder="Ví dụ: Ca này đã đủ người, vui lòng chọn ca khác..."
-              rows={3}
-              className={`w-full rounded-[8px] border px-3 py-2 text-[13px] text-[#0A0A0A] placeholder:text-slate-400 focus:outline-none transition-colors resize-none ${
-                showError
-                  ? 'border-red-400 focus:border-red-500 bg-red-50/20'
-                  : 'border-[#E2E8F0] focus:border-[#064343] bg-white'
-              }`}
-            />
-            {showError && (
-              <p className="text-[11px] font-medium text-red-600">
-                Vui lòng nhập lý do từ chối.
-              </p>
-            )}
-          </div>
-        </DialogContent>
-
-        <DialogFooter className="px-6 pt-3 pb-5 flex justify-end gap-2.5">
           <button
             type="button"
-            disabled={isLoading}
             onClick={onClose}
-            className="h-[38px] px-4 rounded-[8px] border border-[#E2E8F0] bg-white text-[#525252] hover:bg-slate-50 text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            disabled={isLoading}
+            className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+            aria-label="Đóng"
           >
-            Hủy bỏ
+            <X className="w-5 h-5 text-[#64748B]" />
+          </button>
+        </div>
+
+        <div className="p-5 min-[1680px]:p-6 space-y-1.5">
+          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+            {isRevoke ? 'Lý do hủy duyệt' : 'Lý do từ chối'}{' '}
+            <span className="text-[#EE0033]">*</span>
+          </label>
+          <Textarea
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value);
+              if (reasonError) setReasonError(null);
+            }}
+            placeholder={
+              isRevoke
+                ? 'Nhập lý do hủy duyệt ca làm...'
+                : 'Nhập lý do từ chối ca đăng ký...'
+            }
+            rows={3}
+            className={cn(
+              'transition-colors text-[13px] min-[1680px]:text-[14px]',
+              reasonError
+                ? 'bg-[#FFF5F5] border-[#EE464C] focus:border-[#EE464C]'
+                : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]'
+            )}
+          />
+          {reasonError && (
+            <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] leading-none pt-1">{reasonError}</p>
+          )}
+        </div>
+
+        <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isLoading}
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            Đóng
           </button>
           <button
             type="submit"
-            disabled={isLoading || (touched && !isValid)}
-            className="h-[38px] px-4 rounded-[8px] bg-red-600 hover:bg-red-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-[13px] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+            disabled={isLoading}
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#EE464C] hover:bg-[#dc353b] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
           >
-            {isLoading && <Loader2 className="w-4 h-4 animate-spin text-white" />}
-            <span>Xác nhận từ chối</span>
+            {isLoading
+              ? 'Đang xử lý...'
+              : isRevoke
+                ? 'Xác nhận hủy duyệt'
+                : 'Xác nhận từ chối'}
           </button>
-        </DialogFooter>
+        </div>
       </form>
     </Dialog>
   );

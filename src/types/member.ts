@@ -2,7 +2,36 @@ import { PaginationParams } from './api';
 import type { MemberPackageStatus } from './package';
 import type { PaymentGatewayInfo } from './payment';
 
-export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'PENDING';
+export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+
+export type CustomerSource =
+  | 'WALK_IN'
+  | 'FACEBOOK'
+  | 'ZALO'
+  | 'REFERRAL'
+  | 'HOTLINE'
+  | 'WEBSITE'
+  | 'OTHER';
+
+export const CUSTOMER_SOURCE_LABELS: Record<CustomerSource, string> = {
+  WALK_IN: 'Khách vãng lai',
+  FACEBOOK: 'Facebook',
+  ZALO: 'Zalo',
+  REFERRAL: 'Giới thiệu',
+  HOTLINE: 'Hotline',
+  WEBSITE: 'Website',
+  OTHER: 'Khác',
+};
+
+export const CUSTOMER_SOURCE_OPTIONS: { value: CustomerSource; label: string }[] = [
+  { value: 'WALK_IN', label: 'Khách vãng lai' },
+  { value: 'FACEBOOK', label: 'Facebook' },
+  { value: 'ZALO', label: 'Zalo' },
+  { value: 'REFERRAL', label: 'Giới thiệu' },
+  { value: 'HOTLINE', label: 'Hotline' },
+  { value: 'WEBSITE', label: 'Website' },
+  { value: 'OTHER', label: 'Khác' },
+];
 
 export interface MemberProfile {
   id: string;
@@ -16,7 +45,10 @@ export interface MemberProfile {
   address?: string | null;
   emergencyContactName?: string | null;
   emergencyContactPhone?: string | null;
+  emergencyContactRelation?: string | null;
   healthNote?: string | null;
+  province?: string | null;
+  ward?: string | null;
   status: MemberStatus;
   branchId?: string | null;
   joinedAt: string;
@@ -33,6 +65,13 @@ export interface MemberSummary {
   status: MemberStatus;
   activePackageName?: string | null;
   activePackageExpiry?: string | null;
+  nationalId?: string | null;
+  customerSource?: string | null;
+  assignedEmployeeId?: string | null;
+  assignedEmployeeName?: string | null;
+  remainingDebt?: number;
+  daysSinceLastCheckin?: number | null;
+  hasFaceEnrolled?: boolean;
   joinedAt: string;
 }
 
@@ -57,8 +96,18 @@ export interface MemberPackageDetail {
   trainerId?: string | null;
   trainerName?: string | null;
   contractNumber?: string | null;
-  lastTicketCode?: string | null;
+  contractDate?: string | null;
+  discountPercent?: number;
+  discountAmount?: number;
+  bonusMonths?: number;
+  bonusDays?: number;
+  bonusSessions?: number;
+  salesEmployeeId?: string | null;
   salesEmployeeName?: string | null;
+  customerSignedDate?: string | null;
+  terms?: string | null;
+  ticketId?: string | null;
+  lastTicketCode?: string | null;
   freezeFee?: number | null;
   transferFee?: number | null;
   feePayer?: string | null;
@@ -92,6 +141,16 @@ export interface MemberDetail extends MemberProfile {
   activePackage?: MemberPackageDetail | null;
   totalCheckins: number;
   lastCheckinAt?: string | null;
+  nationalId?: string | null;
+  customerSource?: string | null;
+  assignedEmployeeId?: string | null;
+  assignedEmployeeName?: string | null;
+  referredByMemberId?: string | null;
+  referredByMemberName?: string | null;
+  totalPaid?: number;
+  remainingDebt?: number;
+  daysSinceLastCheckin?: number | null;
+  hasFaceEnrolled?: boolean;
 }
 
 export interface MemberQuickInfo {
@@ -106,13 +165,22 @@ export interface MemberQuickInfo {
 
 export interface UpdateMemberProfileRequest {
   fullName?: string;
+  email?: string;
   phoneNumber?: string;
   dateOfBirth?: string;
   gender?: string;
   address?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
+  emergencyContactRelation?: string;
   healthNote?: string;
+  nationalId?: string;
+  province?: string;
+  ward?: string;
+  customerSource?: string;
+  assignedEmployeeId?: string;
+  referredByMemberId?: string;
+  memberStatus?: string;
 }
 
 export interface CreateMemberRequest {
@@ -124,7 +192,14 @@ export interface CreateMemberRequest {
   address?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
+  emergencyContactRelation?: string;
   healthNote?: string;
+  nationalId?: string;
+  province?: string;
+  ward?: string;
+  customerSource?: string;
+  assignedEmployeeId?: string;
+  referredByMemberId?: string;
 }
 
 export interface RegisterPackageRequest {
@@ -162,36 +237,72 @@ export interface RenewPackageRequest {
   renewalType?: 'FROM_OLD_EXPIRY' | 'FROM_TODAY' | string;
   extensionMonths?: number;
   extensionDate?: string;
+  newEndDate?: string;
   discountPercent?: number;
   discountAmount?: number;
+  applyVat?: boolean;
+  vatPercent?: number;
+  priceIncludesVat?: boolean;
+  paidAmount?: number;
+  activateImmediately?: boolean;
   salesEmployeeId?: string;
 }
 
 export interface FreezePackageRequest {
   freezeDays: number;
+  freezeMonths?: number;
   reason?: string;
   note?: string;
   ticketCode?: string;
   freezeStartDate?: string;
+  resumeDate?: string;
   freezeFee?: number;
   paymentMethod?: string;
+  applyVat?: boolean;
+  vatPercent?: number;
+  priceIncludesVat?: boolean;
+  paidAmount?: number;
+  activateImmediately?: boolean;
+  salesEmployeeId?: string;
 }
 
 export interface TransferPackageRequest {
   targetMemberId: string;
+  sequentialPackageId?: string;
   transferFee?: number;
   paymentMethod?: string;
-  note?: string;
   ticketCode?: string;
   newContractNumber?: string;
   transferDate?: string;
+  newStartDate?: string;
   feePayer?: 'RECIPIENT' | 'SENDER' | string;
+  applyVat?: boolean;
+  vatPercent?: number;
+  priceIncludesVat?: boolean;
+  paidAmount?: number;
+  activateImmediately?: boolean;
+  salesEmployeeId?: string;
+  trainerId?: string;
+}
+
+export interface CreateCancellationTicketRequest {
+  cancelDate?: string;
+  cancelFee?: number;
+  refundAmount?: number;
+  refundDate?: string;
+  refundPaymentMethod?: string;
+  reason: string;
+  note?: string;
+  ticketCode?: string;
 }
 
 export interface MemberQueryParams extends PaginationParams {
   pageIndex?: number;
   search?: string;
   status?: MemberStatus | '';
+  customerSource?: string;
+  attendanceLevel?: string;
+  debtStatus?: string;
   branchId?: string;
 }
 
@@ -199,7 +310,6 @@ export const MEMBER_STATUS_LABELS: Record<MemberStatus, string> = {
   ACTIVE: 'Đang hoạt động',
   INACTIVE: 'Không hoạt động',
   SUSPENDED: 'Tạm khóa',
-  PENDING: 'Chờ kích hoạt',
 };
 
 export const MEMBER_PACKAGE_STATUS_LABELS: Record<MemberPackageStatus, string> = {
@@ -207,25 +317,32 @@ export const MEMBER_PACKAGE_STATUS_LABELS: Record<MemberPackageStatus, string> =
   EXPIRED: 'Đã hết hạn',
   FROZEN: 'Đang bảo lưu',
   SUSPENDED: 'Đang bảo lưu',
-  PENDING: 'Chờ kích hoạt',
+  PENDING: 'Chưa kích hoạt',
   PENDING_PAYMENT: 'Chờ thanh toán',
-  TRANSFERRED: 'Đã chuyển nhượng',
-  TRANSFERRED_OUT: 'Đã chuyển nhượng',
+  TRANSFERRED: 'Đã sang nhượng',
+  TRANSFERRED_OUT: 'Đã sang nhượng',
   CANCELLED: 'Đã hủy',
 };
 
 export const MEMBER_GENDER_OPTIONS = [
-  { value: 'MALE', label: 'Nam' },
-  { value: 'FEMALE', label: 'Nữ' },
-  { value: 'OTHER', label: 'Khác' },
+  { value: 'NAM', label: 'Nam' },
+  { value: 'NU', label: 'Nữ' },
+  { value: 'KHAC', label: 'Khác' },
 ] as const;
 
 export function formatMemberGender(gender?: string | null): string {
   switch ((gender || '').toUpperCase()) {
-    case 'MALE': return 'Nam';
-    case 'FEMALE': return 'Nữ';
-    case 'OTHER': return 'Khác';
-    default: return '—';
+    case 'NAM':
+    case 'MALE':
+      return 'Nam';
+    case 'NU':
+    case 'FEMALE':
+      return 'Nữ';
+    case 'KHAC':
+    case 'OTHER':
+      return 'Khác';
+    default:
+      return '—';
   }
 }
 
@@ -234,7 +351,6 @@ export function getMemberStatusBadgeVariant(status: MemberStatus): 'active' | 'i
     case 'ACTIVE': return 'active';
     case 'INACTIVE': return 'discontinued';
     case 'SUSPENDED': return 'upcoming';
-    case 'PENDING': return 'inactive';
     default: return 'inactive';
   }
 }

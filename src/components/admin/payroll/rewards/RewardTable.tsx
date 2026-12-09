@@ -68,7 +68,7 @@ export function RewardTable({
       width: 'w-[13%]',
       className: 'whitespace-nowrap',
       render: (item) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {item.position === 'TRAINER'
             ? 'Huấn luyện viên'
             : item.position === 'RECEPTIONIST'
@@ -119,7 +119,7 @@ export function RewardTable({
       render: (item) => {
         const text = item.reason || item.note || '—';
         return (
-          <span className="text-[14px] font-normal text-[#475569] truncate block" title={text}>
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#475569] truncate block" title={text}>
             {text}
           </span>
         );
@@ -187,7 +187,7 @@ export function RewardTable({
         isLoading={isLoading}
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
       />
     </div>
   );

@@ -16,5 +16,7 @@ export { default as adminMemberPackageService } from './modules/adminMemberPacka
 export { default as adminPosService } from './modules/adminPosService';
 export { default as paymentService } from './modules/paymentService';
 export { default as workScheduleService } from './modules/workScheduleService';
+export { default as notificationService } from './modules/notificationService';
+export { default as userService } from './modules/userService';
 export { default as apiClient } from './core/client';
 export { ENDPOINTS } from './endpoints';
