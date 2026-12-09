@@ -250,7 +250,7 @@ export function SidebarGroupedNav({
                             active ? 'text-[#064343]' : 'text-[#1E293B]'
                           )}
                         />
-                        <span className="truncate flex-1">{item.label}</span>
+                        <span className="truncate flex-1 min-w-0">{item.label}</span>
                         {active && (
                           <span
                             className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0"
@@ -308,7 +308,7 @@ export function SidebarGroupedNav({
                             active ? 'text-[#064343]' : 'text-[#475569]'
                           )}
                         />
-                        <span className="truncate flex-1">{item.label}</span>
+                        <span className="truncate flex-1 min-w-0">{item.label}</span>
                         {renderActiveDot(active)}
                       </Link>
                     </SidebarMenuButton>
@@ -341,8 +341,9 @@ export function SidebarGroupedNav({
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton
                         variant="subtle"
+                        title={group.label}
                         className={cn(
-                          'group/trigger py-1.5 min-[1680px]:py-2 text-[12.5px] min-[1680px]:text-[13px] font-medium tracking-[0.005em]',
+                          'group/trigger min-w-0 py-1.5 min-[1680px]:py-2 text-[12.5px] min-[1680px]:text-[13px] font-medium tracking-[0.005em]',
                           hasActiveChild
                             ? 'text-[#064343] hover:bg-[#F8FAFC] hover:text-[#064343]'
                             : isOpen
@@ -359,22 +360,26 @@ export function SidebarGroupedNav({
                               : 'text-[#475569] group-hover/trigger:text-[#1E293B]'
                           )}
                         />
-                        <span className="truncate flex-1">{group.label}</span>
-                        {hasActiveChild && !isOpen && (
-                          <span
-                            className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0"
+                        <span className="truncate flex-1 min-w-0 pr-1 text-left">
+                          {group.label}
+                        </span>
+                        <span className="ml-auto flex items-center gap-1.5 shrink-0">
+                          {hasActiveChild && !isOpen && (
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <ChevronRight
+                            className={cn(
+                              'w-3.5 h-3.5 shrink-0 transition-transform duration-200 stroke-[1.8] group-data-[state=open]/collapsible:rotate-90',
+                              hasActiveChild
+                                ? 'text-[#064343]/75'
+                                : 'text-[#64748B] group-hover/trigger:text-[#334155]'
+                            )}
                             aria-hidden="true"
                           />
-                        )}
-                        <ChevronRight
-                          className={cn(
-                            'ml-auto w-3.5 h-3.5 shrink-0 transition-transform duration-200 stroke-[1.8] group-data-[state=open]/collapsible:rotate-90',
-                            hasActiveChild
-                              ? 'text-[#064343]/75'
-                              : 'text-[#64748B] group-hover/trigger:text-[#334155]'
-                          )}
-                          aria-hidden="true"
-                        />
+                        </span>
                       </SidebarMenuButton>
                     </CollapsibleTrigger>
 
@@ -409,7 +414,7 @@ export function SidebarGroupedNav({
                                         : 'text-[#1E293B]'
                                     )}
                                   />
-                                  <span className="truncate flex-1">
+                                  <span className="truncate flex-1 min-w-0" title={item.label}>
                                     {item.label}
                                   </span>
                                   {item.badge !== undefined && (

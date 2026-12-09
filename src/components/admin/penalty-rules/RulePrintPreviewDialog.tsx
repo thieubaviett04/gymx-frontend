@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import {
+  Dialog,
   Select,
   SelectContent,
   SelectItem,
@@ -27,8 +28,6 @@ export function RulePrintPreviewDialog({
 }: RulePrintPreviewDialogProps) {
   const [selectedScope, setSelectedScope] = useState<'ALL' | RuleTargetAudience>('ALL');
 
-  if (!isOpen) return null;
-
   const filteredRules = rules.filter((rule) => {
     if (selectedScope === 'ALL') return true;
     return normalizeAudience(rule.violationType ?? (rule as any).targetAudience) === selectedScope;
@@ -44,12 +43,12 @@ export function RulePrintPreviewDialog({
   const year = today.getFullYear();
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4 sm:p-6 overflow-y-auto animate-in fade-in duration-200"
+    <Dialog
+      isOpen={isOpen}
+      onClose={onClose}
+      showCloseButton={false}
+      className="max-w-[920px] max-h-[90vh] rounded-xl border-0 shadow-2xl"
     >
-      <div className="relative w-full max-w-[920px] bg-white rounded-xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         <div className="min-h-[58px] min-[1680px]:min-h-[64px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5 min-[1680px]:gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-[1680px]:gap-3 min-w-0">
             <div className="w-8 h-8 min-[1680px]:w-9 min-[1680px]:h-9 rounded-lg bg-[#064343]/10 flex items-center justify-center text-[#064343] shrink-0">
@@ -192,7 +191,6 @@ export function RulePrintPreviewDialog({
             </div>
           </div>
         </div>
-      </div>
 
       <style jsx global>{`
         @media print {
@@ -221,7 +219,7 @@ export function RulePrintPreviewDialog({
           }
         }
       `}</style>
-    </div>
+    </Dialog>
   );
 }
 

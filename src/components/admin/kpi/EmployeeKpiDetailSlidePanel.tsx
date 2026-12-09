@@ -3,7 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Loader2, Dumbbell, UserCheck } from 'lucide-react';
-import { Badge, RewardGiftIcon } from '@/components/ui';
+import { Badge, InfoItem, RewardGiftIcon } from '@/components/ui';
 import { useRouter } from '@/i18n/routing';
 import { formatVND, formatDate } from '@/lib/utils/formatters';
 import { kpiService } from '@/lib/api/modules/kpiService';
@@ -13,35 +13,6 @@ interface EmployeeKpiDetailSlidePanelProps {
   isOpen: boolean;
   onClose: () => void;
   kpiId: string | null;
-}
-
-function InfoItem({
-  label,
-  value,
-  isHighlight = false,
-  className = '',
-}: {
-  label: string;
-  value?: React.ReactNode;
-  isHighlight?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-        {label}
-      </span>
-      <div
-        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
-          isHighlight
-            ? 'font-semibold text-[#064343]'
-            : 'font-medium text-[#011010]'
-        }`}
-      >
-        {value !== undefined && value !== null && value !== '' ? value : '—'}
-      </div>
-    </div>
-  );
 }
 
 export function EmployeeKpiDetailSlidePanel({

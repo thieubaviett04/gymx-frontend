@@ -3,7 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Loader2 } from 'lucide-react';
-import { Badge, TrashBinIcon } from '@/components/ui';
+import { Badge, InfoItem, TrashBinIcon } from '@/components/ui';
 import { financeService } from '@/lib/api';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import { EXPENSE_CATEGORY_LABELS } from './ExpensesToolbar';
@@ -14,33 +14,6 @@ interface ExpenseDetailSlidePanelProps {
   onClose: () => void;
   expenseId: string | null;
   onCancelRequest?: (expense: ExpenseSummaryDto) => void;
-}
-
-function InfoItem({
-  label,
-  value,
-  isHighlight = false,
-  className = '',
-}: {
-  label: string;
-  value?: React.ReactNode;
-  isHighlight?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-        {label}
-      </span>
-      <div
-        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
-          isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
-        }`}
-      >
-        {value !== undefined && value !== null && value !== '' ? value : '—'}
-      </div>
-    </div>
-  );
 }
 
 export function ExpenseDetailSlidePanel({

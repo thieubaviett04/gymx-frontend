@@ -6,6 +6,7 @@ import { X, Loader2 } from 'lucide-react';
 import {
   Badge,
   FolderOpenIcon,
+  InfoItem,
   NumberStepper,
   Select,
   SelectContent,
@@ -26,27 +27,6 @@ interface KpiTemplateDetailSlidePanelProps {
   mode?: 'view' | 'edit';
   onSave?: (id: string, payload: UpdateKpiTemplatePayload) => Promise<void>;
   isSaving?: boolean;
-}
-
-function InfoItem({
-  label,
-  value,
-  className = '',
-}: {
-  label: string;
-  value?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-        {label}
-      </span>
-      <div className="text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words font-medium text-[#011010]">
-        {value !== undefined && value !== null && value !== '' ? value : '—'}
-      </div>
-    </div>
-  );
 }
 
 export function KpiTemplateDetailSlidePanel({

@@ -3,7 +3,7 @@
 import React from 'react';
 import { QrCode } from 'lucide-react';
 import type { EmployeeCheckinItem } from '@/types/employee';
-import { EditPencilIcon, type BadgeProps } from '@/components/ui';
+import { EditPencilIcon, InfoItem, type BadgeProps, type InfoItemProps } from '@/components/ui';
 
 export function FaceIdIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -210,29 +210,6 @@ export function formatScheduleStatusLabel(status?: string | null): string {
   }
 }
 
-export function AttendanceInfoItem({
-  label,
-  value,
-  isHighlight = false,
-  className = '',
-}: {
-  label: string;
-  value?: React.ReactNode;
-  isHighlight?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-        {label}
-      </span>
-      <div
-        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
-          isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
-        }`}
-      >
-        {value !== undefined && value !== null && value !== '' ? value : '—'}
-      </div>
-    </div>
-  );
+export function AttendanceInfoItem(props: InfoItemProps) {
+  return <InfoItem {...props} />;
 }

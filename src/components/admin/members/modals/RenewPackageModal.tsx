@@ -18,7 +18,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { paymentService } from '@/lib/api';
-import { NumberStepper } from '@/components/ui';
+import { Dialog, NumberStepper } from '@/components/ui';
 import { GatewayPaymentPanel } from '@/components/shared';
 import { VietQRIcon } from '@/components/ui';
 import { formatPaymentMethodLabel, showFlashToast } from '@/lib/payments';
@@ -366,11 +366,15 @@ export function RenewPackageModal({
     }
   };
 
-  if (!open || !pkg) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-[12px] shadow-2xl w-full max-w-[680px] min-[1680px]:max-w-[760px] max-h-[92vh] flex flex-col overflow-hidden border border-[#E2E8F0]">
+    <Dialog
+      isOpen={open && Boolean(pkg)}
+      onClose={onClose}
+      showCloseButton={false}
+      className="max-w-[680px] min-[1680px]:max-w-[760px] max-h-[92vh] border border-[#E2E8F0] shadow-2xl"
+    >
+      {pkg && (
+        <>
         <div className="flex items-center justify-between px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-4 border-b border-[#E2E8F0] bg-slate-50/70">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 min-[1680px]:w-10 min-[1680px]:h-10 rounded-[10px] bg-[#064343] text-white flex items-center justify-center shadow-xs">
@@ -906,8 +910,9 @@ export function RenewPackageModal({
             </>
           )}
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Dialog>
   );
 }
 

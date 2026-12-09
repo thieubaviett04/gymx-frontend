@@ -3,7 +3,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { Badge, TrashBinIcon } from '@/components/ui';
+import { Badge, InfoItem, TrashBinIcon } from '@/components/ui';
 import { formatDate, formatPhoneNumber, formatVND } from '@/lib/utils/formatters';
 import { formatPaymentMethodLabel } from '@/lib/payments';
 import type { InvoiceSummaryDto } from '@/types/finance';
@@ -14,33 +14,6 @@ interface ReceiptDetailSlidePanelProps {
   isOpen: boolean;
   onClose: () => void;
   onCancelInvoice?: (invoice: InvoiceSummaryDto) => void;
-}
-
-function InfoItem({
-  label,
-  value,
-  isHighlight = false,
-  className = '',
-}: {
-  label: string;
-  value?: React.ReactNode;
-  isHighlight?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-        {label}
-      </span>
-      <div
-        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
-          isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
-        }`}
-      >
-        {value !== undefined && value !== null && value !== '' ? value : '—'}
-      </div>
-    </div>
-  );
 }
 
 export function ReceiptDetailSlidePanel({

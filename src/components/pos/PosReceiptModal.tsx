@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { X, Printer, Receipt, Ticket } from 'lucide-react';
-import { Badge } from '@/components/ui';
+import { Badge, Dialog, InfoItem } from '@/components/ui';
 import { formatPaymentMethodLabel, generateQrDataUrl } from '@/lib/payments';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import type { DayTicket, PosCheckoutResponse } from '@/types/pos';
@@ -15,29 +15,6 @@ interface PosReceiptModalProps {
   cashGiven?: number;
   changeAmount?: number;
   cashierName?: string;
-}
-
-function ReceiptMetaItem({
-  label,
-  value,
-  highlight = false,
-}: {
-  label: string;
-  value?: React.ReactNode;
-  highlight?: boolean;
-}) {
-  return (
-    <div className="flex flex-col gap-1 min-w-0">
-      <span className="text-[12px] font-medium text-[#64748B] leading-none">{label}</span>
-      <span
-        className={`text-[13.5px] leading-snug break-words ${
-          highlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
-        }`}
-      >
-        {value || '—'}
-      </span>
-    </div>
-  );
 }
 
 export function PosReceiptModal({
@@ -76,17 +53,16 @@ export function PosReceiptModal({
     };
   }, [open, dayTickets]);
 
-  if (!open || !data) return null;
-
+  const isReady = Boolean(open && data);
   const firstTicket = dayTickets[0];
   const totalQuantity = dayTickets.reduce((acc, t) => acc + (t.quantity || 1), 0);
   const ticketTypeName = firstTicket?.ticketTypeName || 'Vé ngày';
   const unitPrice =
     firstTicket?.unitPrice ??
-    (totalQuantity > 0 ? Math.round(data.subtotal / totalQuantity) : data.subtotal);
+    (totalQuantity > 0 ? Math.round((data?.subtotal ?? 0) / totalQuantity) : (data?.subtotal ?? 0));
   const ticketDate = firstTicket?.ticketDate;
   const sellerName = firstTicket?.soldByName || cashierName || 'Nhân viên quầy';
-  const invoiceStatus = (data.invoiceStatus || 'PAID').toUpperCase();
+  const invoiceStatus = (data?.invoiceStatus || 'PAID').toUpperCase();
 
   const statusMeta =
     invoiceStatus === 'PENDING'
@@ -100,14 +76,14 @@ export function PosReceiptModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[1px] p-4 print:p-0 print:bg-white"
-      onClick={onClose}
+    <Dialog
+      isOpen={isReady}
+      onClose={onClose}
+      showCloseButton={false}
+      className="rounded-[14px] shadow-[0px_20px_50px_rgba(15,23,42,0.18)] border border-[#E2E8F0] max-w-[680px] min-[1680px]:max-w-[680px] max-h-[90vh] print:shadow-none print:border-none print:max-h-none"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-[14px] shadow-[0px_20px_50px_rgba(15,23,42,0.18)] border border-[#E2E8F0] w-full max-w-[680px] max-h-[90vh] flex flex-col overflow-hidden print:shadow-none print:border-none print:max-h-none"
-      >
+      {data && (
+        <>
         {/* Header */}
         <div className="pt-4 pb-3 min-[1680px]:pt-5 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between gap-4 shrink-0 bg-white border-b border-[#F1F5F9]">
           <div className="flex items-center border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
@@ -140,12 +116,12 @@ export function PosReceiptModal({
         <div className="flex-1 overflow-y-auto px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 space-y-5 min-[1680px]:space-y-6 print:p-4">
           {/* Meta Info */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] p-4">
-            <ReceiptMetaItem
+            <InfoItem
               label="Khách hàng"
               value={data.customerName || 'Khách vãng lai'}
             />
-            <ReceiptMetaItem label="Số điện thoại" value={data.customerPhone || '—'} />
-            <ReceiptMetaItem
+            <InfoItem label="Số điện thoại" value={data.customerPhone || '—'} />
+            <InfoItem
               label="Đối tượng"
               value={
                 firstTicket?.memberCode
@@ -153,16 +129,16 @@ export function PosReceiptModal({
                   : 'Khách vãng lai'
               }
             />
-            <ReceiptMetaItem
+            <InfoItem
               label="Phương thức thanh toán"
               value={formatPaymentMethodLabel(data.paymentMethod)}
             />
-            <ReceiptMetaItem
+            <InfoItem
               label="Ngày hiệu lực"
               value={ticketDate ? formatDate(ticketDate) : '—'}
-              highlight
+              isHighlight
             />
-            <ReceiptMetaItem label="Nhân viên lập" value={sellerName} />
+            <InfoItem label="Nhân viên lập" value={sellerName} />
           </div>
 
           {/* Line Item & Totals */}
@@ -330,8 +306,9 @@ export function PosReceiptModal({
             <span>In hóa đơn / vé</span>
           </button>
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Dialog>
   );
 }
 
