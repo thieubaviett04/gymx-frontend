@@ -52,6 +52,7 @@ export interface WeekDay {
 }
 
 export interface WeeklyScheduleGrid {
+  currentEmployeeId?: string | null;
   weekStart: string;
   weekEnd: string;
   days: WeekDay[];

@@ -59,6 +59,7 @@ const getPackageStatusBadgeVariant = (
       return 'inactive';
     case 'EXPIRED':
     case 'CANCELLED':
+    case 'LOCKED':
       return 'destructive';
     case 'TRANSFERRED_OUT':
     default:
@@ -126,7 +127,7 @@ export function ContractSearchCombobox({
   }
 
   const filteredItems = rawItems.filter(
-    (pkg) => pkg.status !== 'CANCELLED' && pkg.status !== 'TRANSFERRED_OUT'
+    (pkg) => pkg.status !== 'CANCELLED' && pkg.status !== 'TRANSFERRED_OUT' && pkg.status !== 'LOCKED'
   );
   const items = prioritizeExpiring
     ? [...filteredItems].sort((a, b) => {

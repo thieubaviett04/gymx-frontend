@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePathname, useRouter } from '@/i18n/routing';
 import {
   Bell,
   CheckCheck,
@@ -59,6 +60,8 @@ export function NotificationSlidePanel({
   unreadCount,
 }: NotificationSlidePanelProps) {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname() || '';
   const [readFilter, setReadFilter] = useState<'ALL' | 'UNREAD'>('ALL');
   const [pageIndex, setPageIndex] = useState(1);
   const pageSize = 10;
@@ -134,6 +137,20 @@ export function NotificationSlidePanel({
   const handleSelectItem = (item: NotificationItem) => {
     if (!item.isRead && !markAsReadMutation.isPending) {
       markAsReadMutation.mutate(item.id);
+    }
+
+    const titleLower = (item.title || '').toLowerCase();
+    const contentUpper = (item.content || '').toUpperCase();
+    const isMemberViolationNotification =
+      titleLower.includes('vi phạm hội viên') || contentUpper.includes('HVVP-');
+
+    if (isMemberViolationNotification) {
+      onClose();
+      if (pathname.includes('/receptionist')) {
+        router.push('/receptionist/member-violations');
+      } else if (pathname.includes('/admin')) {
+        router.push('/admin/violations?tab=member');
+      }
     }
   };
 

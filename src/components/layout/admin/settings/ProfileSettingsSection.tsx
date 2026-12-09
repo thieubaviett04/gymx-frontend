@@ -18,6 +18,7 @@ import {
 } from '@/components/ui';
 import { getMediaUrl } from '@/lib/utils/media-url';
 import { getErrorMessage } from '@/lib/utils/error-helper';
+import { formatDate } from '@/lib/utils/formatters';
 import { cn } from '@/lib/utils';
 
 export interface SettingsFeedback {
@@ -80,11 +81,13 @@ export function ProfileSettingsSection({
     profile?.dateOfBirth ? profile.dateOfBirth.slice(0, 10) : '',
   );
   const [address, setAddress] = useState(profile?.address || '');
+  const [nationalId, setNationalId] = useState(profile?.employeeInfo?.nationalId || '');
   const [errors, setErrors] = useState<{
     fullName?: string;
     phoneNumber?: string;
     dateOfBirth?: string;
     address?: string;
+    nationalId?: string;
   }>({});
 
   const clearAllErrors = () => {
@@ -92,7 +95,17 @@ export function ProfileSettingsSection({
   };
 
   const updateProfileMutation = useMutation({
-    mutationFn: userService.updateMyProfile,
+    mutationFn: async (vars: {
+      userPayload: Parameters<typeof userService.updateMyProfile>[0];
+      nationalIdPayload?: string | null;
+      shouldUpdateEmployee: boolean;
+    }) => {
+      const res = await userService.updateMyProfile(vars.userPayload);
+      if (vars.shouldUpdateEmployee) {
+        await userService.updateMyEmployeeProfile({ nationalId: vars.nationalIdPayload ?? null });
+      }
+      return res;
+    },
     onSuccess: (res) => {
       updateUser({ fullName: res.data.fullName, avatarUrl: res.data.avatarUrl });
       void queryClient.invalidateQueries({ queryKey: ['my-user-profile'] });
@@ -192,18 +205,31 @@ export function ProfileSettingsSection({
       nextErrors.address = 'Địa chỉ liên hệ không được vượt quá 255 ký tự.';
     }
 
+    const trimmedNationalId = nationalId.replace(/\s+/g, '').trim();
+    if (profile?.employeeInfo && trimmedNationalId && !/^\d{9,12}$/.test(trimmedNationalId)) {
+      nextErrors.nationalId = 'Số CCCD / CMND phải gồm 9 đến 12 chữ số.';
+    }
+
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
     }
 
+    const initialNationalId = (profile?.employeeInfo?.nationalId || '').trim();
+    const shouldUpdateEmployee =
+      Boolean(profile?.employeeInfo) && trimmedNationalId !== initialNationalId;
+
     setErrors({});
     updateProfileMutation.mutate({
-      fullName: trimmedName,
-      phoneNumber: cleanPhone || null,
-      gender: gender || null,
-      dateOfBirth: dateOfBirth || null,
-      address: trimmedAddress || null,
+      userPayload: {
+        fullName: trimmedName,
+        phoneNumber: cleanPhone || null,
+        gender: gender || null,
+        dateOfBirth: dateOfBirth || null,
+        address: trimmedAddress || null,
+      },
+      nationalIdPayload: trimmedNationalId || null,
+      shouldUpdateEmployee,
     });
   };
 
@@ -371,6 +397,52 @@ export function ProfileSettingsSection({
             labelClassName={SYSTEM_INPUT_LABEL_CLASS}
             className={cn('h-[38px] min-[1680px]:h-[42px]', errors.address ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS)}
           />
+
+          {profile?.employeeInfo && (
+            <>
+              <Input
+                id="profile-national-id"
+                label="Số CCCD / CMND"
+                value={nationalId}
+                error={errors.nationalId}
+                onFocus={clearAllErrors}
+                onPointerDown={clearAllErrors}
+                onChange={(e) => {
+                  setNationalId(e.target.value);
+                  if (errors.nationalId) setErrors((prev) => ({ ...prev, nationalId: undefined }));
+                }}
+                placeholder="Nhập 9–12 chữ số..."
+                containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
+                labelClassName={SYSTEM_INPUT_LABEL_CLASS}
+                className={cn(
+                  'h-[38px] min-[1680px]:h-[42px]',
+                  errors.nationalId ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS,
+                )}
+              />
+
+              <Input
+                id="profile-employee-code"
+                label="Mã nhân viên"
+                value={profile.employeeInfo.employeeCode || '—'}
+                readOnly
+                tabIndex={-1}
+                containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
+                labelClassName={SYSTEM_INPUT_LABEL_CLASS}
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 text-[#475569] cursor-not-allowed focus:bg-slate-50 focus:border-slate-200 focus:ring-0 hover:border-slate-200"
+              />
+
+              <Input
+                id="profile-hired-at"
+                label="Ngày vào làm"
+                value={profile.employeeInfo.hiredAt ? formatDate(profile.employeeInfo.hiredAt) : '—'}
+                readOnly
+                tabIndex={-1}
+                containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
+                labelClassName={SYSTEM_INPUT_LABEL_CLASS}
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 text-[#475569] cursor-not-allowed focus:bg-slate-50 focus:border-slate-200 focus:ring-0 hover:border-slate-200"
+              />
+            </>
+          )}
         </div>
       </div>
 

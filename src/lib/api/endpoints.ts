@@ -277,10 +277,11 @@ export const ENDPOINTS = {
   },
 
   users: {
-    me:             `${V1}/users/me`,
-    updateMe:       `${V1}/users/me`,
-    uploadAvatar:   `${V1}/users/me/avatar`,
-    changePassword: `${V1}/users/me/change-password`,
+    me:               `${V1}/users/me`,
+    updateMe:         `${V1}/users/me`,
+    updateMyEmployee: `${V1}/employees/me`,
+    uploadAvatar:     `${V1}/users/me/avatar`,
+    changePassword:   `${V1}/users/me/change-password`,
   },
 
   notifications: {
@@ -290,5 +291,42 @@ export const ENDPOINTS = {
     markRead:    (id: string) => `${V1}/notifications/${id}/read`,
     markAllRead: `${V1}/notifications/read-all`,
     delete:      (id: string) => `${V1}/notifications/${id}`,
+  },
+
+  staff: {
+    schedules: {
+      myWeekly: `${V1}/staff/schedules/my-weekly`,
+      register: `${V1}/staff/schedules/register`,
+      cancel:   (id: string) => `${V1}/staff/schedules/${id}/cancel`,
+    },
+    attendance: {
+      myCheckins:    `${V1}/staff/attendance/my-checkins`,
+      myCheckinById: (id: string) => `${V1}/staff/attendance/my-checkins/${id}`,
+    },
+    payroll: {
+      myPayslips:    `${V1}/staff/payroll/my-payslips`,
+      myPayslipById: (id: string) => `${V1}/staff/payroll/my-payslips/${id}`,
+    },
+    kpi: {
+      myKpi:      `${V1}/employees/my-kpi`,
+      myKpisList: `${V1}/employees/my-kpi/list`,
+      myKpiById:  (id: string) => `${V1}/employees/my-kpi/${id}`,
+    },
+    violations: {
+      myViolations:    `${V1}/staff/violations/my-violations`,
+      myViolationById: (id: string) => `${V1}/staff/violations/my-violations/${id}`,
+    },
+    penaltyRules: {
+      list: `${V1}/staff/penalty-rules`,
+      byId: (id: string) => `${V1}/staff/penalty-rules/${id}`,
+    },
+  },
+
+  memberViolations: {
+    list:               `${V1}/member-violations`,
+    byId:               (id: string) => `${V1}/member-violations/${id}`,
+    penaltyRulesLookup: `${V1}/member-violations/penalty-rules-lookup`,
+    uploadEvidence:     `${V1}/member-violations/upload-evidence`,
+    review:             (id: string) => `${V1}/member-violations/${id}/review`,
   },
 } as const;

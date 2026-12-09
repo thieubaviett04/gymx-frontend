@@ -17,8 +17,8 @@ const alertVariants = cva(
         info: "",
       },
       size: {
-        default: "min-h-[56px] p-1 pr-4 pl-1 gap-3 sm:gap-4",
-        sm: "min-h-[46px] p-1.5 pr-4 pl-1.5 gap-3",
+        default: "min-h-[48px] sm:min-h-[52px] min-[1680px]:min-h-[56px] p-1 pr-3 sm:pr-4 pl-1 gap-2.5 sm:gap-3.5",
+        sm: "min-h-[38px] min-[1680px]:min-h-[44px] p-1 min-[1680px]:p-1.5 pr-3 min-[1680px]:pr-4 pl-1 min-[1680px]:pl-1.5 gap-2.5 min-[1680px]:gap-3",
       },
     },
     defaultVariants: {
@@ -65,7 +65,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     const isSm = size === "sm"
 
     const defaultIcon = React.useMemo(() => {
-      const iconClass = isSm ? "w-4 h-4 text-white stroke-[2.5]" : "w-5 h-5 text-white stroke-[2.5]"
+      const iconClass = isSm
+        ? "w-3.5 h-3.5 min-[1680px]:w-4 min-[1680px]:h-4 text-white stroke-[2.5]"
+        : "w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white stroke-[2.5]"
       switch (currentVariant) {
         case "success":
           return <Check className={iconClass} />
@@ -92,8 +94,8 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         <div
           className={cn(
             isSm
-              ? "w-[38px] h-[38px] rounded-full flex items-center justify-center shrink-0 shadow-xs"
-              : "w-[48px] h-[48px] sm:w-[50px] sm:h-[50px] rounded-full flex items-center justify-center shrink-0 shadow-sm",
+              ? "w-[30px] h-[30px] min-[1680px]:w-[34px] min-[1680px]:h-[34px] rounded-full flex items-center justify-center shrink-0 shadow-xs"
+              : "w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] min-[1680px]:w-[50px] min-[1680px]:h-[50px] rounded-full flex items-center justify-center shrink-0 shadow-sm",
             iconBgVariants[currentVariant] || iconBgVariants.danger
           )}
         >
@@ -101,13 +103,13 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         </div>
 
         {/* Center Content / Message */}
-        <div className="flex-1 min-w-0 py-0.5 pr-2 flex flex-col justify-center">
+        <div className="flex-1 min-w-0 py-0.5 pr-1.5 sm:pr-2 flex flex-col justify-center">
           {title && (
-            <p className={cn("font-medium text-foreground leading-tight mb-0.5", isSm ? "text-xs" : "text-sm")}>
+            <p className={cn("font-medium text-foreground leading-tight mb-0.5", isSm ? "text-[11.5px] min-[1680px]:text-xs" : "text-xs sm:text-sm")}>
               {title}
             </p>
           )}
-          <div className={cn("font-normal text-foreground leading-snug break-words", isSm ? "text-[13px]" : "text-sm")}>
+          <div className={cn("font-normal text-foreground leading-snug break-words", isSm ? "text-[11.5px] sm:text-[12px] min-[1680px]:text-[13px]" : "text-xs sm:text-sm")}>
             {children}
           </div>
         </div>

@@ -26,6 +26,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  StatusDot,
   EyeViewIcon,
   TrashBinIcon,
 } from '@/components/ui';
@@ -55,6 +56,7 @@ const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string
   { value: 'EXPIRED', label: 'Đã hết hạn' },
   { value: 'TRANSFERRED_OUT', label: 'Đã sang nhượng' },
   { value: 'CANCELLED', label: 'Đã hủy' },
+  { value: 'LOCKED', label: 'Đã khóa' },
 ];
 
 export function MemberPackagesTable({
@@ -137,13 +139,6 @@ export function MemberPackagesTable({
     return target.getTime() > today.getTime();
   };
 
-  const renderStatusDot = (label: string, dotClass: string, textClass: string) => (
-    <span className={`inline-flex items-center gap-2 text-[13px] font-medium whitespace-nowrap ${textClass}`}>
-      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`} />
-      <span>{label}</span>
-    </span>
-  );
-
   const getStatusBadge = (statusValue: MemberPackageStatus, daysRemaining?: number | null, startDate?: string | null) => {
     const isUpcoming =
       statusValue === 'PENDING' ||
@@ -151,26 +146,32 @@ export function MemberPackagesTable({
 
     if (embedded) {
       if (isUpcoming) {
-        return renderStatusDot('Chưa kích hoạt', 'bg-[#F59E0B]', 'text-[#D97706]');
+        return <StatusDot variant="warning">Chưa kích hoạt</StatusDot>;
       }
       switch (statusValue) {
         case 'ACTIVE':
           if (daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0) {
-            return renderStatusDot(`Sắp hết hạn (${daysRemaining}d)`, 'bg-[#F97316]', 'text-[#F97316]');
+            return <StatusDot variant="upcoming">Sắp hết hạn còn {daysRemaining} ngày</StatusDot>;
           }
-          return renderStatusDot('Đang hiệu lực', 'bg-[#064343]', 'text-[#064343]');
+          return <StatusDot variant="active">Đang hiệu lực</StatusDot>;
         case 'PENDING_PAYMENT':
-          return renderStatusDot('Chờ thanh toán', 'bg-[#F97316]', 'text-[#F97316]');
+          return <StatusDot variant="upcoming">Chờ thanh toán</StatusDot>;
         case 'SUSPENDED':
-          return renderStatusDot('Đang bảo lưu', 'bg-[#0284C7]', 'text-[#0284C7]');
+          return <StatusDot variant="processing">Đang bảo lưu</StatusDot>;
         case 'EXPIRED':
-          return renderStatusDot('Đã hết hạn', 'bg-[#64748B]', 'text-[#64748B]');
+          return <StatusDot variant="muted">Đã hết hạn</StatusDot>;
         case 'TRANSFERRED_OUT':
-          return renderStatusDot('Đã sang nhượng', 'bg-[#7C3AED]', 'text-[#7C3AED]');
+          return <StatusDot variant="planning">Đã sang nhượng</StatusDot>;
         case 'CANCELLED':
-          return renderStatusDot('Đã hủy', 'bg-[#DC2626]', 'text-[#DC2626]');
+          return <StatusDot variant="destructive">Đã hủy</StatusDot>;
+        case 'LOCKED':
+          return <StatusDot variant="destructive">Đã khóa</StatusDot>;
         default:
-          return renderStatusDot(MEMBER_PACKAGE_STATUS_LABELS[statusValue] || statusValue, 'bg-[#64748B]', 'text-[#64748B]');
+          return (
+            <StatusDot variant="muted">
+              {MEMBER_PACKAGE_STATUS_LABELS[statusValue] || statusValue}
+            </StatusDot>
+          );
       }
     }
 
@@ -247,6 +248,15 @@ export function MemberPackagesTable({
             className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             Đã hủy
+          </Badge>
+        );
+      case 'LOCKED':
+        return (
+          <Badge
+            variant="destructive"
+            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+          >
+            Đã khóa
           </Badge>
         );
       default:
@@ -395,8 +405,9 @@ export function MemberPackagesTable({
     },
     {
       key: 'status',
-      header: 'Trạng thái',
+      header: embedded ? 'Tình trạng' : 'Trạng thái',
       width: 'w-[9%]',
+      pr: 'pr-2',
       render: (pkg) => getStatusBadge(pkg.status, pkg.daysRemaining, pkg.startDate),
     },
     {
@@ -418,7 +429,7 @@ export function MemberPackagesTable({
             </button>
           )}
 
-          {quickActionType === 'reinstate' && onQuickAction && pkg.status === 'SUSPENDED' && (
+          {quickActionType === 'reinstate' && onQuickAction && pkg.status === 'SUSPENDED' && !pkg.freezeReason?.startsWith('Tạm ngưng dịch vụ ') && (
             <button
               type="button"
               onClick={() => onQuickAction('reinstate', pkg)}

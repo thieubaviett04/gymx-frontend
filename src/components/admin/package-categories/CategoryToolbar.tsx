@@ -18,7 +18,7 @@ interface CategoryToolbarProps {
   onSearchChange: (value: string) => void;
   selectedStatus: string;
   onStatusChange: (status: string) => void;
-  onAddNew: () => void;
+  onAddNew?: () => void;
 }
 
 export function CategoryToolbar({
@@ -124,16 +124,18 @@ export function CategoryToolbar({
         )}
       </div>
 
-      <div className="shrink-0 self-end lg:self-auto">
-        <button
-          type="button"
-          onClick={onAddNew}
-          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-6 min-w-[148px] min-[1680px]:min-w-[165px] bg-[#064343] text-white font-normal text-[13px] min-[1680px]:text-[14px] leading-[20px] tracking-[0.01em] rounded-[10px] inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
-        >
-          <Plus className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white stroke-[2]" />
-          <span>Thêm danh mục</span>
-        </button>
-      </div>
+      {onAddNew && (
+        <div className="shrink-0 self-end lg:self-auto">
+          <button
+            type="button"
+            onClick={onAddNew}
+            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-6 min-w-[148px] min-[1680px]:min-w-[165px] bg-[#064343] text-white font-normal text-[13px] min-[1680px]:text-[14px] leading-[20px] tracking-[0.01em] rounded-[10px] inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
+          >
+            <Plus className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white stroke-[2]" />
+            <span>Thêm danh mục</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

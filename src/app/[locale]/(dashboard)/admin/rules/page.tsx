@@ -78,6 +78,10 @@ export default function AdminPenaltyRulesPage() {
     mutationFn: (payload: CreatePenaltyRulePayload) => penaltyRuleService.create(payload),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin-penalty-rules'] });
+      queryClient.invalidateQueries({ queryKey: ['member-violations-rules-lookup'] });
+      queryClient.invalidateQueries({ queryKey: ['penalty-rules-lookup-all'] });
+      queryClient.invalidateQueries({ queryKey: ['penalty-rules-lookup'] });
+      queryClient.invalidateQueries({ queryKey: ['staff-active-penalty-rules'] });
       showToast('success', res.message || 'Thêm quy định phạt thành công.');
       setIsFormOpen(false);
     },
@@ -91,6 +95,10 @@ export default function AdminPenaltyRulesPage() {
       penaltyRuleService.update(id, payload),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin-penalty-rules'] });
+      queryClient.invalidateQueries({ queryKey: ['member-violations-rules-lookup'] });
+      queryClient.invalidateQueries({ queryKey: ['penalty-rules-lookup-all'] });
+      queryClient.invalidateQueries({ queryKey: ['penalty-rules-lookup'] });
+      queryClient.invalidateQueries({ queryKey: ['staff-active-penalty-rules'] });
       showToast('success', res.message || 'Cập nhật quy định phạt thành công.');
       setIsFormOpen(false);
       setIsDetailOpen(false);
@@ -109,6 +117,10 @@ export default function AdminPenaltyRulesPage() {
         setPageIndex((prev) => prev - 1);
       }
       queryClient.invalidateQueries({ queryKey: ['admin-penalty-rules'] });
+      queryClient.invalidateQueries({ queryKey: ['member-violations-rules-lookup'] });
+      queryClient.invalidateQueries({ queryKey: ['penalty-rules-lookup-all'] });
+      queryClient.invalidateQueries({ queryKey: ['penalty-rules-lookup'] });
+      queryClient.invalidateQueries({ queryKey: ['staff-active-penalty-rules'] });
       showToast('success', res.message || 'Xóa quy định phạt thành công.');
       setIsDeleteOpen(false);
       setDeletingRule(null);

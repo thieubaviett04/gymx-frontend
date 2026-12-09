@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/routing';
+import { useRoleBasePath } from '@/lib/hooks';
 import { PopFileCheckIcon, PopFilePlusIcon } from '@/components/ui/icons';
 import {
   extractPagedTotal,
@@ -17,6 +18,7 @@ import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
 
 export default function ContractsPage() {
   const router = useRouter();
+  const { basePath } = useRoleBasePath();
   const searchParams = useSearchParams();
   const contractIdParam = searchParams.get('contractId');
   const initialTab = searchParams.get('tab') === 'list' || Boolean(contractIdParam) ? 'list' : 'form';
@@ -54,19 +56,19 @@ export default function ContractsPage() {
   ) => {
     switch (action) {
       case 'renew':
-        router.push(`/admin/renewals?memberId=${pkg.memberId}&packageId=${pkg.id}`);
+        router.push(`${basePath}/renewals?memberId=${pkg.memberId}&packageId=${pkg.id}`);
         break;
       case 'freeze':
-        router.push(`/admin/freezes?memberId=${pkg.memberId}&packageId=${pkg.id}`);
+        router.push(`${basePath}/freezes?memberId=${pkg.memberId}&packageId=${pkg.id}`);
         break;
       case 'transfer':
-        router.push(`/admin/transfers?memberId=${pkg.memberId}&packageId=${pkg.id}`);
+        router.push(`${basePath}/transfers?memberId=${pkg.memberId}&packageId=${pkg.id}`);
         break;
       case 'reinstate':
-        router.push(`/admin/freezes?tab=list`);
+        router.push(`${basePath}/freezes?tab=list`);
         break;
       case 'cancel':
-        router.push(`/admin/cancellations?memberId=${pkg.memberId}&packageId=${pkg.id}`);
+        router.push(`${basePath}/cancellations?memberId=${pkg.memberId}&packageId=${pkg.id}`);
         break;
       case 'edit':
         setActiveTab('form');

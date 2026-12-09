@@ -301,7 +301,7 @@ export function MemberPackageDetailSlidePanel({
             </>
           ) : (
             <>
-              {pkg && pkg.status !== 'CANCELLED' && pkg.status !== 'TRANSFERRED_OUT' && (
+              {pkg && pkg.status !== 'CANCELLED' && pkg.status !== 'TRANSFERRED_OUT' && pkg.status !== 'LOCKED' && (
                 <button
                   type="button"
                   onClick={() => navigateAndClose('cancel')}
@@ -372,7 +372,7 @@ export function MemberPackageDetailSlidePanel({
                 </button>
               )}
 
-              {pkg && pkg.status === 'SUSPENDED' && (
+              {pkg && pkg.status === 'SUSPENDED' && !pkg.freezeReason?.startsWith('Tạm ngưng dịch vụ ') && (
                 <button type="button" onClick={() => setReinstateModalOpen(true)} title="Mở bảo lưu" className={primaryBtnClass}>
                   <ContractReloadIcon className="w-4 h-4 text-white shrink-0" />
                   <span className="truncate">Mở bảo lưu</span>

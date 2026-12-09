@@ -26,8 +26,9 @@ interface RuleToolbarProps {
   onSeverityChange: (severity: string) => void;
   selectedStatus: string;
   onStatusChange: (status: string) => void;
-  onAddNew: () => void;
-  onPrintPreview: () => void;
+  onAddNew?: () => void;
+  onPrintPreview?: () => void;
+  hideStatusFilter?: boolean;
 }
 
 export function RuleToolbar({
@@ -41,6 +42,7 @@ export function RuleToolbar({
   onStatusChange,
   onAddNew,
   onPrintPreview,
+  hideStatusFilter = false,
 }: RuleToolbarProps) {
   const [localSearch, setLocalSearch] = useState(searchValue);
   const [isFocused, setIsFocused] = useState(false);
@@ -154,27 +156,29 @@ export function RuleToolbar({
           </Select>
         </div>
 
-        <div className="w-full sm:w-[180px]">
-          <Select value={selectedStatus} onValueChange={onStatusChange}>
-            <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-2 focus:ring-[#064343]/20 data-[state=open]:border-[#064343] data-[state=open]:ring-2 data-[state=open]:ring-[#064343]/20 cursor-pointer">
-              <SelectValue placeholder="Tất cả trạng thái" />
-            </SelectTrigger>
-            <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[195px]">
-              <SelectItem value="ALL" className="text-[14px] py-2.5 cursor-pointer">
-                Tất cả trạng thái
-              </SelectItem>
-              <SelectItem value="ACTIVE" className="text-[14px] py-2.5 cursor-pointer">
-                {PENALTY_RULE_STATUS_LABELS.ACTIVE}
-              </SelectItem>
-              <SelectItem value="PENDING" className="text-[14px] py-2.5 cursor-pointer">
-                {PENALTY_RULE_STATUS_LABELS.PENDING}
-              </SelectItem>
-              <SelectItem value="INACTIVE" className="text-[14px] py-2.5 cursor-pointer">
-                {PENALTY_RULE_STATUS_LABELS.INACTIVE}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        {!hideStatusFilter && (
+          <div className="w-full sm:w-[180px]">
+            <Select value={selectedStatus} onValueChange={onStatusChange}>
+              <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-2 focus:ring-[#064343]/20 data-[state=open]:border-[#064343] data-[state=open]:ring-2 data-[state=open]:ring-[#064343]/20 cursor-pointer">
+                <SelectValue placeholder="Tất cả trạng thái" />
+              </SelectTrigger>
+              <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[195px]">
+                <SelectItem value="ALL" className="text-[14px] py-2.5 cursor-pointer">
+                  Tất cả trạng thái
+                </SelectItem>
+                <SelectItem value="ACTIVE" className="text-[14px] py-2.5 cursor-pointer">
+                  {PENALTY_RULE_STATUS_LABELS.ACTIVE}
+                </SelectItem>
+                <SelectItem value="PENDING" className="text-[14px] py-2.5 cursor-pointer">
+                  {PENALTY_RULE_STATUS_LABELS.PENDING}
+                </SelectItem>
+                <SelectItem value="INACTIVE" className="text-[14px] py-2.5 cursor-pointer">
+                  {PENALTY_RULE_STATUS_LABELS.INACTIVE}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
         {hasFilter && (
           <button
@@ -188,25 +192,31 @@ export function RuleToolbar({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0 self-end xl:self-auto">
-        <button
-          type="button"
-          onClick={onPrintPreview}
-          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[130px] min-[1680px]:min-w-[145px] bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] font-medium text-[13px] min-[1680px]:text-[14px] leading-[20px] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
-        >
-          <PrinterIcon size={18} color="#064343" className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 shrink-0" />
-          <span>In nội quy</span>
-        </button>
+      {(onPrintPreview || onAddNew) && (
+        <div className="flex flex-wrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0 self-end xl:self-auto">
+          {onPrintPreview && (
+            <button
+              type="button"
+              onClick={onPrintPreview}
+              className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[130px] min-[1680px]:min-w-[145px] bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] font-medium text-[13px] min-[1680px]:text-[14px] leading-[20px] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
+            >
+              <PrinterIcon size={18} color="#064343" className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 shrink-0" />
+              <span>In nội quy</span>
+            </button>
+          )}
 
-        <button
-          type="button"
-          onClick={onAddNew}
-          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-6 min-w-[148px] min-[1680px]:min-w-[165px] bg-[#064343] hover:bg-[#053737] text-white font-medium text-[13px] min-[1680px]:text-[14px] leading-[20px] tracking-[0.01em] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
-        >
-          <Plus className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white" />
-          <span>Thêm quy định</span>
-        </button>
-      </div>
+          {onAddNew && (
+            <button
+              type="button"
+              onClick={onAddNew}
+              className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-6 min-w-[148px] min-[1680px]:min-w-[165px] bg-[#064343] hover:bg-[#053737] text-white font-medium text-[13px] min-[1680px]:text-[14px] leading-[20px] tracking-[0.01em] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
+            >
+              <Plus className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white" />
+              <span>Thêm quy định</span>
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

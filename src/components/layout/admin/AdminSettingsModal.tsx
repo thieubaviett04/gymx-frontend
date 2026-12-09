@@ -7,6 +7,7 @@ import { Loader2, X } from 'lucide-react';
 import userService from '@/lib/api/modules/userService';
 import notificationService from '@/lib/api/modules/notificationService';
 import { useUiStore } from '@/lib/store/uiStore';
+import { useRoleBasePath } from '@/lib/hooks';
 import {
   Alert,
   Dialog,
@@ -66,17 +67,28 @@ function AdminSettingsModalInner({
   onSuccessAlert,
   onConfigSaved,
 }: AdminSettingsModalInnerProps) {
-  const [activeCategory, setActiveCategory] = useState<CategoryId>(TAB_TO_CATEGORY[initialTab] ?? 'account');
+  const { isAdmin } = useRoleBasePath();
+  const visibleCategories = isAdmin
+    ? CATEGORIES
+    : CATEGORIES.filter((cat) => cat.id !== 'workspace');
+  const initialCat = TAB_TO_CATEGORY[initialTab] ?? 'account';
+  const [activeCategory, setActiveCategory] = useState<CategoryId>(
+    !isAdmin && initialCat === 'workspace' ? 'account' : initialCat,
+  );
   const [feedback, setFeedback] = useState<SettingsFeedback | null>(null);
+
+  const resolvedCategory: CategoryId =
+    !isAdmin && activeCategory === 'workspace' ? 'account' : activeCategory;
 
   const { data: profile, isLoading: isLoadingProfile } = useQuery({
     queryKey: ['my-user-profile'],
     queryFn: () => userService.getMyProfile(),
   });
 
-  const currentCategory = CATEGORIES.find((c) => c.id === activeCategory) ?? CATEGORIES[0];
+  const currentCategory =
+    visibleCategories.find((c) => c.id === resolvedCategory) ?? visibleCategories[0];
   const profileFormKey = profile
-    ? `${profile.id}-${profile.fullName}-${profile.phoneNumber ?? ''}-${profile.gender ?? ''}-${profile.dateOfBirth ?? ''}-${profile.address ?? ''}`
+    ? `${profile.id}-${profile.fullName}-${profile.phoneNumber ?? ''}-${profile.gender ?? ''}-${profile.dateOfBirth ?? ''}-${profile.address ?? ''}-${profile.employeeInfo?.nationalId ?? ''}`
     : 'loading';
 
   return (
@@ -97,9 +109,9 @@ function AdminSettingsModalInner({
         </div>
 
         <nav className="sm:flex-1 px-2.5 min-[1680px]:px-3 pb-2.5 sm:pb-3 min-[1680px]:pb-4 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-y-auto scrollbar-none">
-          {CATEGORIES.map((cat) => {
+          {visibleCategories.map((cat) => {
             const Icon = cat.icon;
-            const isSelected = activeCategory === cat.id;
+            const isSelected = resolvedCategory === cat.id;
             return (
               <button
                 key={cat.id}
@@ -165,7 +177,7 @@ function AdminSettingsModalInner({
             </Alert>
           )}
 
-          {activeCategory === 'account' &&
+          {resolvedCategory === 'account' &&
             (isLoadingProfile ? (
               <div className="h-60 flex flex-col items-center justify-center gap-2 text-[#64748B]">
                 <Loader2 className="w-6 h-6 animate-spin text-[#064343]" />
@@ -181,11 +193,11 @@ function AdminSettingsModalInner({
               />
             ))}
 
-          {activeCategory === 'security' && (
+          {resolvedCategory === 'security' && (
             <SecuritySettingsSection onFeedback={setFeedback} onSuccess={onSuccessAlert} onCancel={onClose} />
           )}
 
-          {activeCategory === 'notifications' && (
+          {resolvedCategory === 'notifications' && (
             <NotificationsSettingsSection
               onFeedback={setFeedback}
               onSuccessAlert={onSuccessAlert}
@@ -193,7 +205,7 @@ function AdminSettingsModalInner({
             />
           )}
 
-          {activeCategory === 'workspace' && (
+          {isAdmin && resolvedCategory === 'workspace' && (
             <WorkspaceSettingsSection onFeedback={setFeedback} onConfigSaved={onConfigSaved} />
           )}
         </div>

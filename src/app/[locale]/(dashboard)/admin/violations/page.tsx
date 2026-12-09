@@ -1,8 +1,16 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, ConfirmDialog } from '@/components/ui';
+import { PopTriangleExclamationIcon, PopUsersIcon } from '@/components/ui/icons';
+import {
+  extractPagedTotal,
+  MemberPackageTopTabs,
+} from '@/components/admin/member-packages/MemberPackageTopTabs';
+import { MemberViolationBoard } from '@/components/admin/member-violations/MemberViolationBoard';
+import { memberViolationService } from '@/lib/api';
 import {
   ViolationConfigCard,
   ViolationTable,
@@ -53,6 +61,19 @@ const getOccurredAtIso = (dateStr: string): string => {
 
 export default function AdminViolationsPage() {
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [violationTab, setViolationTab] = useState<'employee' | 'member'>(
+    tabParam === 'member' ? 'member' : 'employee'
+  );
+
+  useEffect(() => {
+    if (tabParam === 'member') {
+      setViolationTab('member');
+    } else if (tabParam === 'employee') {
+      setViolationTab('employee');
+    }
+  }, [tabParam]);
 
   const now = new Date();
   const currentMonth = now.getMonth() + 1;
@@ -441,8 +462,73 @@ export default function AdminViolationsPage() {
 
   const isSubmitting = createViolationMutation.isPending;
 
+  const { data: memberViolationStats } = useQuery({
+    queryKey: ['member-violations-pending-badge', 'top-stats'],
+    queryFn: async () => {
+      const [allRes, pendingRes, approvedRes] = await Promise.all([
+        memberViolationService.getMemberViolations({ pageIndex: 1, pageSize: 1 }),
+        memberViolationService.getMemberViolations({ status: 'PENDING', pageIndex: 1, pageSize: 1 }),
+        memberViolationService.getMemberViolations({ status: 'APPROVED', pageIndex: 1, pageSize: 1 }),
+      ]);
+      return {
+        total: extractPagedTotal(allRes),
+        pending: extractPagedTotal(pendingRes),
+        approved: extractPagedTotal(approvedRes),
+      };
+    },
+    staleTime: 30000,
+  });
+
+  const formatStatCount = (value: number) => (value < 10 ? `0${value}` : String(value));
+
   return (
-    <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-7">
+    <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6">
+      <MemberPackageTopTabs<'employee' | 'member'>
+        tabs={[
+          {
+            key: 'employee',
+            title: 'Vi phạm nhân viên',
+            icon: PopTriangleExclamationIcon,
+          },
+          {
+            key: 'member',
+            title: 'Vi phạm hội viên',
+            icon: PopUsersIcon,
+          },
+        ]}
+        activeTab={violationTab}
+        onTabChange={(tab) => setViolationTab(tab)}
+        stats={
+          violationTab === 'member'
+            ? [
+                {
+                  label: 'Chờ duyệt',
+                  value: memberViolationStats ? formatStatCount(memberViolationStats.pending) : '—',
+                  tone: 'default',
+                },
+                {
+                  label: 'Đã duyệt',
+                  value: memberViolationStats ? formatStatCount(memberViolationStats.approved) : '—',
+                  tone: 'default',
+                },
+                {
+                  label: 'Tổng biên bản',
+                  value: memberViolationStats ? formatStatCount(memberViolationStats.total) : '—',
+                  tone: 'default',
+                },
+              ]
+            : [
+                { label: 'Kỳ lương', value: periodLabel, tone: 'default' },
+                { label: 'Tổng tiền phạt', value: formatVND(totalFineAmount), tone: 'currency' },
+                { label: 'Đã ghi nhận', value: formatStatCount(totalCount), tone: 'default' },
+              ]
+        }
+      />
+
+      {violationTab === 'member' ? (
+        <MemberViolationBoard canCreate canReview showInlineStats={false} />
+      ) : (
+        <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-7">
       {toast && (
         <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[100] max-w-[90vw] md:max-w-[620px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
@@ -477,40 +563,6 @@ export default function AdminViolationsPage() {
         errors={formErrors}
         onClearError={handleClearFormError}
         onClearAllErrors={handleClearAllErrors}
-        statsText={
-          <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#64748B] leading-none">
-                Kỳ lương
-              </span>
-              <span className="text-[12px] sm:text-[13px] font-medium text-[#202939] leading-none">
-                {periodLabel}
-              </span>
-            </div>
-
-            <div className="w-[1px] h-4 bg-[#E2E8F0] shrink-0" />
-
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#64748B] leading-none">
-                Tổng tiền phạt
-              </span>
-              <span className="text-[13px] font-semibold text-[#064343] leading-none">
-                {formatVND(totalFineAmount)}
-              </span>
-            </div>
-
-            <div className="w-[1px] h-4 bg-[#E2E8F0] shrink-0" />
-
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#64748B] leading-none">
-                Đã ghi nhận
-              </span>
-              <span className="text-[12px] sm:text-[13px] font-medium text-[#202939] leading-none">
-                {totalCount < 10 ? `0${totalCount}` : totalCount}
-              </span>
-            </div>
-          </div>
-        }
         onSubmit={handleSubmitForm}
         onReset={handleResetForm}
         isSubmitting={isSubmitting}
@@ -624,6 +676,8 @@ export default function AdminViolationsPage() {
         type="danger"
         isLoading={cancelViolationMutation.isPending}
       />
+        </div>
+      )}
     </div>
   );
 }

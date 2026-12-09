@@ -193,7 +193,8 @@ export type MemberPackageStatus =
   | 'FROZEN'
   | 'TRANSFERRED'
   | 'TRANSFERRED_OUT'
-  | 'CANCELLED';
+  | 'CANCELLED'
+  | 'LOCKED';
 
 export interface MemberPackage {
   id: string;

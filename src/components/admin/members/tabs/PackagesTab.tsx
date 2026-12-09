@@ -3,6 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, usePathname, Link } from '@/i18n/routing';
+import { useRoleBasePath } from '@/lib/hooks';
 import {
   RefreshCw,
   SnowflakeIcon,
@@ -12,7 +13,7 @@ import {
   Package as PackageIcon,
 } from 'lucide-react';
 import { adminMemberService } from '@/lib/api';
-import { Badge, DataTable, type ColumnDef } from '@/components/ui';
+import { DataTable, StatusDot, type ColumnDef } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
 import {
   MEMBER_PACKAGE_STATUS_LABELS,
@@ -44,9 +45,8 @@ export function PackagesTab({
 }: PackagesTabProps) {
   const router = useRouter();
   const pathname = usePathname() || '';
-  const registerPackagePath = pathname.includes('/receptionist')
-    ? '/receptionist/register-package'
-    : '/admin/register-package';
+  const { basePath } = useRoleBasePath();
+  const registerPackagePath = `${basePath}/register-package`;
 
   const { data: res, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-member-packages', memberId],
@@ -108,7 +108,7 @@ export function PackagesTab({
       truncate: true,
       render: (pkg) => (
         <Link
-          href={`/admin/contracts?tab=list&contractId=${pkg.id}`}
+          href={`${basePath}/contracts?tab=list&contractId=${pkg.id}`}
           className="text-[#064343] font-normal hover:underline truncate block"
           title={pkg.packageCode}
         >
@@ -177,12 +177,13 @@ export function PackagesTab({
     },
     {
       key: 'status',
-      header: 'Trạng thái',
+      header: 'Tình trạng',
       width: 'w-[12%]',
+      pr: 'pr-2',
       render: (pkg) => (
-        <Badge variant={getMemberPackageStatusBadgeVariant(pkg.status)}>
+        <StatusDot variant={getMemberPackageStatusBadgeVariant(pkg.status)}>
           {MEMBER_PACKAGE_STATUS_LABELS[pkg.status as keyof typeof MEMBER_PACKAGE_STATUS_LABELS] || pkg.status}
-        </Badge>
+        </StatusDot>
       ),
     },
     {
@@ -222,7 +223,7 @@ export function PackagesTab({
               </button>
             )}
 
-            {isPaused && (
+            {isPaused && !pkg.freezeReason?.startsWith('Tạm ngưng dịch vụ ') && (
               <button
                 type="button"
                 onClick={() => onReinstate(pkg)}

@@ -111,11 +111,11 @@ export function NumberStepper({
           handleStep(1);
         }}
         aria-label="Tăng giá trị"
-        className="w-5 h-3.5 flex items-center justify-center rounded-[3px] text-[#64748B] hover:text-[#064343] hover:bg-[#064343]/10 active:scale-90 transition-all cursor-pointer"
+        className="w-5 h-3 flex items-center justify-center rounded-[3px] text-[#475569] hover:text-[#064343] hover:bg-[#064343]/10 active:scale-90 transition-all cursor-pointer"
       >
         <svg
           width="11"
-          height="7"
+          height="6"
           viewBox="0 0 12 6"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -138,11 +138,11 @@ export function NumberStepper({
           handleStep(-1);
         }}
         aria-label="Giảm giá trị"
-        className="w-5 h-3.5 flex items-center justify-center rounded-[3px] text-[#64748B] hover:text-[#064343] hover:bg-[#064343]/10 active:scale-90 transition-all cursor-pointer"
+        className="w-5 h-3 flex items-center justify-center rounded-[3px] text-[#475569] hover:text-[#064343] hover:bg-[#064343]/10 active:scale-90 transition-all cursor-pointer"
       >
         <svg
           width="11"
-          height="7"
+          height="6"
           viewBox="0 6 12 6"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"

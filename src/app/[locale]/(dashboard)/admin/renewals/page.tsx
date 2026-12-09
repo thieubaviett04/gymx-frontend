@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/routing';
+import { useRoleBasePath } from '@/lib/hooks';
 import { X } from 'lucide-react';
 import { ContractReloadIcon, PopClipboardTextIcon } from '@/components/ui/icons';
 import { Alert, Dialog, Textarea } from '@/components/ui';
@@ -24,6 +25,7 @@ import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
 
 export default function RenewalsPage() {
   const router = useRouter();
+  const { basePath } = useRoleBasePath();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
 
@@ -93,9 +95,9 @@ export default function RenewalsPage() {
       setPackageId(pkg.id);
       setActiveTab('form');
     } else if (action === 'freeze') {
-      router.push(`/admin/freezes?memberId=${pkg.memberId}&packageId=${pkg.id}`);
+      router.push(`${basePath}/freezes?memberId=${pkg.memberId}&packageId=${pkg.id}`);
     } else if (action === 'transfer') {
-      router.push(`/admin/transfers?memberId=${pkg.memberId}&packageId=${pkg.id}`);
+      router.push(`${basePath}/transfers?memberId=${pkg.memberId}&packageId=${pkg.id}`);
     }
   };
 

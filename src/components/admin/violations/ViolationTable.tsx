@@ -55,7 +55,7 @@ export function ViolationTable({
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (item) => (
-        <span className="font-semibold text-[13px] text-[#064343]">
+        <span className="text-[#064343] font-normal truncate block w-full" title={item.violationCode}>
           {item.violationCode}
         </span>
       ),
@@ -93,8 +93,8 @@ export function ViolationTable({
           {item.employeePosition === 'TRAINER'
             ? 'Huấn luyện viên'
             : item.employeePosition === 'RECEPTIONIST'
-            ? 'Lễ tân'
-            : item.employeePosition}
+              ? 'Lễ tân'
+              : item.employeePosition}
         </span>
       ),
     },
@@ -116,7 +116,7 @@ export function ViolationTable({
       width: 'w-[13%]',
       className: 'whitespace-nowrap',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#475569]">
+        <span className="font-normal text-[#475569] tabular-nums">
           {formatDateTime(item.occurredAt)}
         </span>
       ),
@@ -127,7 +127,7 @@ export function ViolationTable({
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (item) => (
-        <span className="font-medium text-[#EE0033]">
+        <span className="font-normal text-[#EE0033] tabular-nums">
           -{formatVND(item.fineAmount)}
         </span>
       ),
@@ -140,10 +140,7 @@ export function ViolationTable({
       render: (item) => {
         const isCancelled = item.status === 'CANCELLED';
         return (
-          <Badge
-            variant={isCancelled ? 'inactive' : 'active'}
-            className="text-[12px] font-medium leading-[16px] px-2.5 py-[3px] rounded-[6px]"
-          >
+          <Badge variant={isCancelled ? 'inactive' : 'active'}>
             {isCancelled ? 'Đã hủy' : 'Đang hiệu lực'}
           </Badge>
         );

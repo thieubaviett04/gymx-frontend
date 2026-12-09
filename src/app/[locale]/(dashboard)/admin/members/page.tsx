@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter, usePathname } from '@/i18n/routing';
+import { useRoleBasePath } from '@/lib/hooks';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, ConfirmDialog } from '@/components/ui';
 import { adminMemberService } from '@/lib/api';
@@ -20,6 +21,7 @@ import { ConnectionErrorState } from '@/components/shared';
 export default function AdminMembersPage() {
   const router = useRouter();
   const pathname = usePathname() || '';
+  const { isAdmin } = useRoleBasePath();
   const queryClient = useQueryClient();
 
   const baseMembersPath = pathname.includes('/receptionist')
@@ -161,7 +163,7 @@ export default function AdminMembersPage() {
                 pageSize={pageSize}
                 onView={handleOpenView}
                 onEdit={handleOpenEdit}
-                onDelete={handleOpenDelete}
+                onDelete={isAdmin ? handleOpenDelete : undefined}
                 onClearFilter={
                   search || status
                     ? () => {

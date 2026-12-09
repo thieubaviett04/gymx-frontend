@@ -20,6 +20,7 @@ interface CategoryDetailDialogProps {
   initialIsEditing?: boolean;
   onSave?: (payload: UpdatePackageCategoryPayload) => Promise<void> | void;
   isSubmitting?: boolean;
+  readOnly?: boolean;
 }
 
 export function CategoryDetailDialog({
@@ -29,6 +30,7 @@ export function CategoryDetailDialog({
   initialIsEditing = false,
   onSave,
   isSubmitting = false,
+  readOnly = false,
 }: CategoryDetailDialogProps) {
   const [isEditing, setIsEditing] = useState(initialIsEditing);
 
@@ -149,14 +151,16 @@ export function CategoryDetailDialog({
                 <span>Đóng</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
-                <span>Chỉnh sửa</span>
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
+                  <span>Chỉnh sửa</span>
+                </button>
+              )}
             </>
           ) : (
             <>
