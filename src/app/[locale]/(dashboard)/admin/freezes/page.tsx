@@ -3,10 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, PauseCircle, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { ContractPauseIcon, PopClipboardTextIcon } from '@/components/ui/icons';
 import { Alert, ConfirmDialog, DatePicker, Dialog, Textarea } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import {
+  extractPagedTotal,
   FreezeTicketsTable,
   MemberPackageTopTabs,
   PackageFreezeForm,
@@ -67,6 +69,22 @@ export default function FreezesPage() {
       return (res as any)?.data ?? res;
     },
     enabled: Boolean(selectedTicketId),
+  });
+
+  const { data: freezeStats } = useQuery({
+    queryKey: ['admin-freeze-tickets', 'top-stats'],
+    queryFn: async () => {
+      const [allRes, activeRes, pendingRes] = await Promise.all([
+        adminMemberPackageService.getFreezeTickets({ page: 1, pageSize: 1 }),
+        adminMemberPackageService.getFreezeTickets({ status: 'ACTIVE', page: 1, pageSize: 1 }),
+        adminMemberPackageService.getFreezeTickets({ status: 'PENDING_PAYMENT', page: 1, pageSize: 1 }),
+      ]);
+      return {
+        total: extractPagedTotal(allRes),
+        active: extractPagedTotal(activeRes),
+        pending: extractPagedTotal(pendingRes),
+      };
+    },
   });
 
   const handleReinstate = async (ticket: FreezeTicketSummaryDto): Promise<boolean> => {
@@ -161,16 +179,16 @@ export default function FreezesPage() {
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
+    <div className="w-full flex-1 flex flex-col min-[1680px]:min-h-[calc(100vh-140px)] space-y-3.5 min-[1680px]:space-y-5">
       {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
             size="sm"
             variant={toastMessage.type === 'success' ? 'success' : 'danger'}
             onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[280px] max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
-            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug whitespace-nowrap">
+            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
               {toastMessage.text}
             </p>
           </Alert>
@@ -181,8 +199,13 @@ export default function FreezesPage() {
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab as 'form' | 'list')}
         tabs={[
-          { key: 'form', title: 'Tạo phiếu bảo lưu', icon: PauseCircle },
-          { key: 'list', title: 'Danh sách phiếu bảo lưu', icon: FileText },
+          { key: 'form', title: 'Tạo phiếu bảo lưu', icon: ContractPauseIcon },
+          { key: 'list', title: 'Danh sách phiếu bảo lưu', icon: PopClipboardTextIcon },
+        ]}
+        stats={[
+          { label: 'Tổng phiếu', value: freezeStats?.total ?? '—', tone: 'primary' },
+          { label: 'Đang bảo lưu', value: freezeStats?.active ?? '—', tone: 'success' },
+          { label: 'Chờ thanh toán', value: freezeStats?.pending ?? '—', tone: 'warning' },
         ]}
       />
 
@@ -374,7 +397,7 @@ export default function FreezesPage() {
             )}
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3">
+          <div className="min-h-[72px] py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setCancelConfirmOpen(false)}
@@ -470,7 +493,7 @@ export default function FreezesPage() {
             </div>
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3">
+          <div className="min-h-[72px] py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setReinstateConfirmOpen(false)}

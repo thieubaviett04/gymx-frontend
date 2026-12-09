@@ -27,6 +27,7 @@ import {
   DatePicker,
   Dialog,
   FolderOpenIcon,
+  NumberStepper,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -90,18 +91,18 @@ function FormReadOnlyField({
 }) {
   const hasValue = Boolean(value && value.trim() !== '');
   return (
-    <div className={cn('flex flex-col gap-1.5 min-w-0', className)}>
+    <div className={cn('flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0', className)}>
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1 shrink-0">
+        <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1 shrink-0">
           <span>{label}</span>
           {required && <span className="text-[#EE0033]">*</span>}
         </label>
         {labelRight}
       </div>
-      <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors">
+      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors">
         <span
           className={cn(
-            'text-[14px] truncate',
+            'text-[13px] min-[1680px]:text-[14px] truncate',
             !hasValue
               ? 'text-slate-400 font-normal'
               : highlight
@@ -115,7 +116,7 @@ function FormReadOnlyField({
         {suffix && (
           <div className="flex items-center gap-2 pl-2 select-none shrink-0">
             <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-            <span className="text-[13px] font-semibold text-[#064343]">{suffix}</span>
+            <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">{suffix}</span>
           </div>
         )}
       </div>
@@ -1098,7 +1099,7 @@ export function RegisterMemberPackagePage({
   }
 
   return (
-    <div className="w-full flex-1 flex flex-col pb-6 sm:pb-8">
+    <div className="w-full flex-1 flex flex-col min-h-full">
       {typeof document !== 'undefined' && toast && createPortal(
         <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[200] max-w-[90vw] md:max-w-[560px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
@@ -1115,12 +1116,11 @@ export function RegisterMemberPackagePage({
         document.body
       )}
 
-      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 lg:px-8 pt-5 pb-12 sm:pb-16 lg:pb-20 shadow-xs space-y-6 relative overflow-hidden">
-        <div className="absolute left-0 top-[22px] sm:top-[27px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#F1F5F9]">
-          <div className="flex items-center">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-12 min-[1680px]:pb-16 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden flex-1 min-h-[calc(100vh-140px)] min-[1680px]:min-h-[calc(100vh-150px)] flex flex-col">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-[1680px]:gap-4 pb-3 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
+          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-8 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               {title}
             </h2>
           </div>
@@ -1129,7 +1129,7 @@ export function RegisterMemberPackagePage({
             <button
               type="button"
               onClick={handleResetForm}
-              className="h-[38px] px-5 min-w-[80px] bg-white border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
+              className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
             >
               Đặt lại
             </button>
@@ -1137,7 +1137,7 @@ export function RegisterMemberPackagePage({
             <button
               type="button"
               onClick={handleOpenPaymentPopup}
-              className="h-[38px] px-5 min-w-[100px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] shadow-2xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
+              className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 min-w-[92px] min-[1680px]:min-w-[100px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] shadow-2xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
             >
               <FolderOpenIcon className="w-4 h-4 text-white" />
               <span>Đăng ký</span>
@@ -1145,19 +1145,19 @@ export function RegisterMemberPackagePage({
           </div>
         </div>
 
-        <div className="space-y-8">
+        <div className="space-y-5 min-[1680px]:space-y-8">
           <section>
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-              <div className="flex flex-col gap-1.5 min-w-0">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                 <div className="flex items-center justify-between">
-                  <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                     Chọn hội viên <span className="text-[#EE0033]">*</span>
                   </label>
                   {member && (
                     <button
                       type="button"
                       onClick={() => router.push(`${baseMembersPath}/${member.id}`)}
-                      className="text-[12px] font-medium text-[#064343] hover:underline cursor-pointer"
+                      className="text-[11.5px] min-[1680px]:text-[12px] font-medium text-[#064343] hover:underline cursor-pointer"
                     >
                       Xem hồ sơ
                     </button>
@@ -1170,7 +1170,7 @@ export function RegisterMemberPackagePage({
                       role="combobox"
                       aria-expanded={memberComboboxOpen}
                       className={cn(
-                        'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
+                        'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                         fieldErrors.member
                           ? 'border-[#EE464C] bg-[#FFF5F5]'
                           : memberComboboxOpen
@@ -1202,26 +1202,26 @@ export function RegisterMemberPackagePage({
                     collisionPadding={12}
                     className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
                   >
-                    <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                    <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                       <Search className="w-4 h-4 text-[#697586] shrink-0" />
                       <input
                         type="text"
                         value={memberSearch}
                         onChange={(e) => setMemberSearch(e.target.value)}
                         placeholder="Tìm theo tên, SĐT hoặc mã hội viên..."
-                        className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                        className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
                         autoFocus
                       />
                     </div>
 
                     <div className="max-h-[240px] overflow-y-auto space-y-1">
                       {isLoadingMembers ? (
-                        <div className="py-6 flex items-center justify-center gap-2 text-[13px] text-[#64748B]">
+                        <div className="py-6 flex items-center justify-center gap-2 text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                           <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
                           <span>Đang tìm hội viên...</span>
                         </div>
                       ) : memberCandidates.length === 0 ? (
-                        <div className="py-6 text-center text-[13px] text-[#64748B]">
+                        <div className="py-6 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                           Không tìm thấy hội viên phù hợp.
                         </div>
                       ) : (
@@ -1240,10 +1240,10 @@ export function RegisterMemberPackagePage({
                               )}
                             >
                               <div className="min-w-0">
-                                <p className="text-[13.5px] font-medium truncate">
+                                <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">
                                   {m.fullName}
                                 </p>
-                                <p className="text-[12px] text-[#64748B] truncate">
+                                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                                   {m.memberCode} · {m.phoneNumber || 'Chưa chọn'}
                                 </p>
                               </div>
@@ -1257,7 +1257,7 @@ export function RegisterMemberPackagePage({
                 </Popover>
 
                 {fieldErrors.member && (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                     {fieldErrors.member}
                   </p>
                 )}
@@ -1307,15 +1307,15 @@ export function RegisterMemberPackagePage({
             </div>
           </section>
 
-          <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <section className="space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-1 sm:mr-3 min-[1680px]:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN GÓI TẬP &amp; THỜI HẠN
               </h3>
               <div className="flex items-center gap-2.5 select-none">
                 <label
                   htmlFor="headerActivateNow"
-                  className="text-[12.5px] font-medium text-[#202939] cursor-pointer"
+                  className="text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer"
                 >
                   Kích hoạt ngay
                 </label>
@@ -1334,9 +1334,9 @@ export function RegisterMemberPackagePage({
               </div>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                   Gói tập <span className="text-[#EE0033]">*</span>
                 </label>
                 <Popover open={packageComboboxOpen} onOpenChange={setPackageComboboxOpen}>
@@ -1346,7 +1346,7 @@ export function RegisterMemberPackagePage({
                       role="combobox"
                       aria-expanded={packageComboboxOpen}
                       className={cn(
-                        'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
+                        'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                         fieldErrors.package
                           ? 'border-[#EE464C] bg-[#FFF5F5]'
                           : packageComboboxOpen
@@ -1380,26 +1380,26 @@ export function RegisterMemberPackagePage({
                     collisionPadding={12}
                     className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
                   >
-                    <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                    <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                       <Search className="w-4 h-4 text-[#697586] shrink-0" />
                       <input
                         type="text"
                         value={packageSearch}
                         onChange={(e) => setPackageSearch(e.target.value)}
                         placeholder="Tìm theo tên hoặc mã gói..."
-                        className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                        className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
                         autoFocus
                       />
                     </div>
 
                     <div className="max-h-[240px] overflow-y-auto space-y-1">
                       {isLoadingPackages ? (
-                        <div className="py-6 flex items-center justify-center gap-2 text-[13px] text-[#64748B]">
+                        <div className="py-6 flex items-center justify-center gap-2 text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                           <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
                           <span>Đang tải danh sách gói...</span>
                         </div>
                       ) : filteredPackages.length === 0 ? (
-                        <div className="py-6 text-center text-[13px] text-[#64748B]">
+                        <div className="py-6 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                           Không tìm thấy gói tập phù hợp.
                         </div>
                       ) : (
@@ -1419,16 +1419,16 @@ export function RegisterMemberPackagePage({
                               )}
                             >
                               <div className="min-w-0">
-                                <p className="text-[13.5px] font-medium truncate">
+                                <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">
                                   {pkg.name}
                                 </p>
-                                <p className="text-[12px] text-[#64748B] truncate">
+                                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                                   {pkg.packageCode} · {pkg.totalSessions && pkg.totalSessions > 0 ? `${pkg.totalSessions} buổi · ` : ''}{pkgDays} ngày
                                   {pkg.categoryName ? ` · ${pkg.categoryName}` : ''}
                                 </p>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
-                                <span className="text-[13px] font-semibold text-[#064343]">
+                                <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                                   {isPtPackage(pkg) && pkg.totalSessions && pkg.totalSessions > 0 && pkg.price === 0
                                     ? 'Theo giá HLV'
                                     : `${formatSalaryNumber(pkg.price)}đ`}
@@ -1444,11 +1444,11 @@ export function RegisterMemberPackagePage({
                 </Popover>
 
                 {fieldErrors.package ? (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                     {fieldErrors.package}
                   </p>
                 ) : duplicateActivePackage ? (
-                  <p className="text-[12px] text-[#064343] font-normal leading-snug mt-1.5 animate-in fade-in duration-200">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#064343] font-normal leading-snug mt-1.5 animate-in fade-in duration-200">
                     Gói tập đang còn hiệu lực đến {formatDate(duplicateActivePackage.endDate)}. Vui lòng{' '}
                     <Link
                       href={`/admin/renewals?memberId=${activeMemberId}&packageId=${duplicateActivePackage.id}`}
@@ -1482,8 +1482,8 @@ export function RegisterMemberPackagePage({
                 }
               />
 
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label htmlFor="registerStartDate" className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                <label htmlFor="registerStartDate" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                   <span>Ngày bắt đầu hiệu lực</span>
                   <span className="text-[#EE0033]">*</span>
                 </label>
@@ -1500,10 +1500,10 @@ export function RegisterMemberPackagePage({
                   onFocus={() => setFieldErrors((prev) => ({ ...prev, startDate: undefined }))}
                   hasError={Boolean(fieldErrors.startDate)}
                   placeholder="Chọn ngày bắt đầu"
-                  className="h-[42px] w-full"
+                  className="h-[38px] min-[1680px]:h-[42px] w-full text-[13px] min-[1680px]:text-[13.5px]"
                 />
                 {fieldErrors.startDate && (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                     {fieldErrors.startDate}
                   </p>
                 )}
@@ -1516,12 +1516,12 @@ export function RegisterMemberPackagePage({
               />
 
               {isPt ? (
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <label htmlFor="registerBonusSessions" className="text-[13px] font-medium text-[#202939] flex items-center justify-between">
+                <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                  <label htmlFor="registerBonusSessions" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center justify-between">
                     <span>Tặng thêm buổi</span>
-                    <span className="text-[11.5px] text-[#064343] font-medium">Gói PT</span>
+                    <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#064343] font-medium">Gói PT</span>
                   </label>
-                  <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                  <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                     <input
                       id="registerBonusSessions"
                       type="number"
@@ -1532,20 +1532,21 @@ export function RegisterMemberPackagePage({
                         setBonusSessions(v === '' ? '' : Math.max(0, parseInt(v, 10) || 0));
                       }}
                       placeholder="0"
-                      className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
                     />
                     <div className="flex items-center gap-2 pl-2 select-none shrink-0">
+                      <NumberStepper />
                       <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                      <span className="text-[13px] font-semibold text-[#064343]">Buổi</span>
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Buổi</span>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <label htmlFor="registerBonusMonths" className="text-[13px] font-medium text-[#202939]">
+                <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                  <label htmlFor="registerBonusMonths" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                     Tặng thêm tháng
                   </label>
-                  <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                  <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                     <input
                       id="registerBonusMonths"
                       type="number"
@@ -1556,11 +1557,12 @@ export function RegisterMemberPackagePage({
                         setBonusMonths(v === '' ? '' : Math.max(0, parseInt(v, 10) || 0));
                       }}
                       placeholder="0"
-                      className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
                     />
                     <div className="flex items-center gap-2 pl-2 select-none shrink-0">
+                      <NumberStepper />
                       <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                      <span className="text-[13px] font-semibold text-[#064343]">Tháng</span>
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Tháng</span>
                     </div>
                   </div>
                 </div>
@@ -1586,16 +1588,16 @@ export function RegisterMemberPackagePage({
             </div>
           </section>
 
-          <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <section className="space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-1 sm:mr-3 min-[1680px]:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 NHÂN VIÊN PHỤ TRÁCH
               </h3>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-[13px] font-medium text-[#202939]">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Nhân viên tư vấn (Sales)
                 </label>
                 <Popover open={salesComboboxOpen} onOpenChange={setSalesComboboxOpen}>
@@ -1605,7 +1607,7 @@ export function RegisterMemberPackagePage({
                       role="combobox"
                       aria-expanded={salesComboboxOpen}
                       className={cn(
-                        'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
+                        'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                         salesComboboxOpen
                           ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
                           : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
@@ -1640,21 +1642,21 @@ export function RegisterMemberPackagePage({
                     collisionPadding={12}
                     className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
                   >
-                    <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                    <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                       <Search className="w-4 h-4 text-[#697586] shrink-0" />
                       <input
                         type="text"
                         value={salesSearch}
                         onChange={(e) => setSalesSearch(e.target.value)}
                         placeholder="Tìm theo tên hoặc mã nhân viên..."
-                        className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                        className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
                         autoFocus
                       />
                     </div>
 
                     <div className="max-h-[240px] overflow-y-auto space-y-1">
                       {filteredSalesEmployees.length === 0 ? (
-                        <div className="py-6 text-center text-[13px] text-[#64748B]">
+                        <div className="py-6 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                           Không tìm thấy nhân viên nào.
                         </div>
                       ) : (
@@ -1677,8 +1679,8 @@ export function RegisterMemberPackagePage({
                               )}
                             >
                               <div className="min-w-0">
-                                <p className="text-[13.5px] font-medium truncate">{emp.fullName}</p>
-                                <p className="text-[12px] text-[#64748B] truncate">
+                                <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">{emp.fullName}</p>
+                                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                                   {emp.employeeCode} {emp.position ? `· ${emp.position}` : ''}
                                 </p>
                               </div>
@@ -1692,14 +1694,14 @@ export function RegisterMemberPackagePage({
                 </Popover>
               </div>
 
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                   <span>Huấn luyện viên (PT)</span>
                   {isPt && <span className="text-[#EE0033]">*</span>}
                 </label>
 
                 {!isPt ? (
-                  <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] text-slate-400 select-none cursor-not-allowed">
+                  <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] text-slate-400 select-none cursor-not-allowed">
                     Không áp dụng gói thường
                   </div>
                 ) : (
@@ -1710,7 +1712,7 @@ export function RegisterMemberPackagePage({
                         role="combobox"
                         aria-expanded={trainerComboboxOpen}
                         className={cn(
-                          'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
+                          'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                           fieldErrors.trainer
                             ? 'border-[#EE464C] bg-[#FFF5F5]'
                             : trainerComboboxOpen
@@ -1747,21 +1749,21 @@ export function RegisterMemberPackagePage({
                       collisionPadding={12}
                       className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
                     >
-                      <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                      <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                         <Search className="w-4 h-4 text-[#697586] shrink-0" />
                         <input
                           type="text"
                           value={trainerSearch}
                           onChange={(e) => setTrainerSearch(e.target.value)}
                           placeholder="Tìm theo tên hoặc chuyên môn PT..."
-                          className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                          className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
                           autoFocus
                         />
                       </div>
 
                       <div className="max-h-[240px] overflow-y-auto space-y-1">
                         {filteredTrainers.length === 0 ? (
-                          <div className="py-6 text-center text-[13px] text-[#64748B]">
+                          <div className="py-6 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                             Không tìm thấy huấn luyện viên nào.
                           </div>
                         ) : (
@@ -1785,9 +1787,9 @@ export function RegisterMemberPackagePage({
                                 )}
                               >
                                 <div className="min-w-0">
-                                  <p className="text-[13.5px] font-medium truncate">{tr.fullName}</p>
+                                  <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">{tr.fullName}</p>
                                   {tr.specialties && tr.specialties.length > 0 && (
-                                    <p className="text-[12px] text-[#64748B] truncate">
+                                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                                       {tr.specialties.join(', ')}
                                     </p>
                                   )}
@@ -1795,7 +1797,7 @@ export function RegisterMemberPackagePage({
                                 <div className="flex items-center gap-2 shrink-0">
                                   <span
                                     className={cn(
-                                      'text-[12.5px] shrink-0',
+                                      'text-[12px] min-[1680px]:text-[12.5px] shrink-0',
                                       tr.pricePerSession > 0 ? 'font-semibold text-[#064343]' : 'text-[#94A3B8]'
                                     )}
                                   >
@@ -1814,14 +1816,14 @@ export function RegisterMemberPackagePage({
                   </Popover>
                 )}
                 {fieldErrors.trainer && (
-                  <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                     {fieldErrors.trainer}
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-[13px] font-medium text-[#202939]">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Ngày khách ký
                 </label>
                 <DatePicker
@@ -1829,12 +1831,12 @@ export function RegisterMemberPackagePage({
                   value={customerSignedDate}
                   onChange={(val) => setCustomerSignedDate(val)}
                   placeholder="Chọn ngày ký"
-                  className="h-[42px] w-full"
+                  className="h-[38px] min-[1680px]:h-[42px] w-full text-[13px] min-[1680px]:text-[13.5px]"
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-[13px] font-medium text-[#202939]">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Người tạo hợp đồng
                 </label>
                 <Popover open={creatorComboboxOpen} onOpenChange={setCreatorComboboxOpen}>
@@ -1844,7 +1846,7 @@ export function RegisterMemberPackagePage({
                       role="combobox"
                       aria-expanded={creatorComboboxOpen}
                       className={cn(
-                        'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
+                        'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                         creatorComboboxOpen
                           ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
                           : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
@@ -1879,21 +1881,21 @@ export function RegisterMemberPackagePage({
                     collisionPadding={12}
                     className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
                   >
-                    <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                    <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                       <Search className="w-4 h-4 text-[#697586] shrink-0" />
                       <input
                         type="text"
                         value={creatorSearch}
                         onChange={(e) => setCreatorSearch(e.target.value)}
                         placeholder="Tìm theo tên hoặc mã nhân viên..."
-                        className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                        className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
                         autoFocus
                       />
                     </div>
 
                     <div className="max-h-[240px] overflow-y-auto space-y-1">
                       {filteredCreatorEmployees.length === 0 ? (
-                        <div className="py-6 text-center text-[13px] text-[#64748B]">
+                        <div className="py-6 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                           Không tìm thấy nhân viên nào.
                         </div>
                       ) : (
@@ -1916,8 +1918,8 @@ export function RegisterMemberPackagePage({
                               )}
                             >
                               <div className="min-w-0">
-                                <p className="text-[13.5px] font-medium truncate">{emp.fullName}</p>
-                                <p className="text-[12px] text-[#64748B] truncate">
+                                <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">{emp.fullName}</p>
+                                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                                   {emp.employeeCode} {emp.position ? `· ${emp.position}` : ''}
                                 </p>
                               </div>
@@ -1933,15 +1935,15 @@ export function RegisterMemberPackagePage({
             </div>
           </section>
 
-          <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <section className="space-y-3 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-1 sm:mr-3 min-[1680px]:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 GIÁ &amp; THANH TOÁN
               </h3>
               <div className="flex items-center gap-2.5 select-none">
                 <label
                   htmlFor="headerApplyVat"
-                  className="text-[12.5px] font-medium text-[#202939] cursor-pointer"
+                  className="text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer"
                 >
                   Xuất hóa đơn VAT
                 </label>
@@ -1953,17 +1955,17 @@ export function RegisterMemberPackagePage({
               </div>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
               <FormReadOnlyField
                 label="Giá gói tập"
                 labelRight={
                   hasPtDynamicPricing && selectedTrainer ? (
                     selectedTrainer.pricePerSession > 0 ? (
-                      <span className="text-[11.5px] text-[#064343] font-medium truncate">
+                      <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#064343] font-medium truncate">
                         {selectedPackage!.totalSessions} buổi × {formatSalaryNumber(selectedTrainer.pricePerSession)} đ/buổi
                       </span>
                     ) : (
-                      <span className="text-[11.5px] text-amber-600 font-medium truncate">
+                      <span className="text-[11px] min-[1680px]:text-[11.5px] text-amber-600 font-medium truncate">
                         Chưa cài giá/buổi
                       </span>
                     )
@@ -1981,11 +1983,11 @@ export function RegisterMemberPackagePage({
                 highlight={Boolean(selectedPackage) && !(hasPtDynamicPricing && !selectedTrainer)}
               />
 
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label htmlFor="registerDiscountAmount" className="text-[13px] font-medium text-[#202939]">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                <label htmlFor="registerDiscountAmount" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Giảm giá
                 </label>
-                <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                   <input
                     id="registerDiscountAmount"
                     type="text"
@@ -1996,24 +1998,24 @@ export function RegisterMemberPackagePage({
                       setDiscountAmount(raw === '' ? '' : Number(raw));
                     }}
                     placeholder="0"
-                    className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none font-medium"
+                    className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none font-medium"
                   />
                   <div className="flex items-center gap-2 pl-2 select-none shrink-0">
                     <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                    <span className="text-[13px] font-semibold text-[#064343]">VND</span>
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5 min-w-0">
+              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                 <div className="flex items-center justify-between">
-                  <label className="text-[13px] font-medium text-[#202939]">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                     Chương trình khuyến mãi
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowAddPromoDialog(true)}
-                    className="text-[12px] font-medium text-[#064343] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11.5px] min-[1680px]:text-[12px] font-medium text-[#064343] hover:underline flex items-center gap-1 cursor-pointer"
                     title="Thêm khuyến mãi mới"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -2028,7 +2030,7 @@ export function RegisterMemberPackagePage({
                       role="combobox"
                       aria-expanded={promotionComboboxOpen}
                       className={cn(
-                        'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
+                        'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                         promotionComboboxOpen
                           ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
                           : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
@@ -2061,21 +2063,21 @@ export function RegisterMemberPackagePage({
                     collisionPadding={12}
                     className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
                   >
-                    <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                    <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                       <Search className="w-4 h-4 text-[#697586] shrink-0" />
                       <input
                         type="text"
                         value={promotionSearch}
                         onChange={(e) => setPromotionSearch(e.target.value)}
                         placeholder="Tìm chương trình khuyến mãi..."
-                        className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                        className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
                         autoFocus
                       />
                     </div>
 
                     <div className="max-h-[200px] overflow-y-auto space-y-1">
                       {filteredPromotions.length === 0 ? (
-                        <div className="py-4 text-center text-[13px] text-[#64748B]">
+                        <div className="py-4 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                           Không tìm thấy chương trình phù hợp.
                         </div>
                       ) : (
@@ -2097,7 +2099,7 @@ export function RegisterMemberPackagePage({
                                   : 'bg-white hover:bg-[#F0F5F5] text-[#202939]'
                               )}
                             >
-                              <span className="text-[13.5px] font-medium truncate">{promo}</span>
+                              <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">{promo}</span>
                               {isCurrent && <Check className="w-4 h-4 text-[#064343] shrink-0" />}
                             </button>
                           );
@@ -2112,7 +2114,7 @@ export function RegisterMemberPackagePage({
                           setPromotionComboboxOpen(false);
                           setShowAddPromoDialog(true);
                         }}
-                        className="w-full h-[34px] px-3 rounded-[6px] text-[13px] font-medium text-[#064343] hover:bg-[#F0F5F5] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="w-full h-[32px] min-[1680px]:h-[34px] px-3 rounded-[6px] text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343] hover:bg-[#F0F5F5] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Plus className="w-4 h-4" />
                         <span>Tạo thêm khuyến mãi mới</span>
@@ -2131,8 +2133,8 @@ export function RegisterMemberPackagePage({
               />
 
               {applyVat && (
-                <div className="flex flex-col gap-1.5 min-w-0 col-span-1">
-                  <label className="text-[13px] font-medium text-[#202939]">
+                <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 col-span-1">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                     Mức thuế VAT
                   </label>
                   <Popover open={vatComboboxOpen} onOpenChange={setVatComboboxOpen}>
@@ -2142,7 +2144,7 @@ export function RegisterMemberPackagePage({
                         role="combobox"
                         aria-expanded={vatComboboxOpen}
                         className={cn(
-                          'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
+                          'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                           vatComboboxOpen
                             ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
                             : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
@@ -2173,7 +2175,7 @@ export function RegisterMemberPackagePage({
                                 setVatComboboxOpen(false);
                               }}
                               className={cn(
-                                'w-full px-3 py-2 rounded-[6px] text-left transition-colors cursor-pointer flex items-center justify-between text-[13.5px]',
+                                'w-full px-3 py-2 rounded-[6px] text-left transition-colors cursor-pointer flex items-center justify-between text-[12.5px] min-[1680px]:text-[13.5px]',
                                 isCurrent
                                   ? 'bg-[#E3EDED] text-[#064343] font-semibold'
                                   : 'bg-white hover:bg-[#F0F5F5] text-[#202939] font-normal'
@@ -2202,11 +2204,11 @@ export function RegisterMemberPackagePage({
             setNewPromoInput('');
           }}
           size="sm"
-          className="max-w-[420px] p-6 bg-white rounded-[12px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5]"
+          className="max-w-[420px] p-5 min-[1680px]:p-6 bg-white rounded-[12px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5]"
         >
-          <div className="space-y-4">
+          <div className="space-y-3 min-[1680px]:space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#F1F5F9]">
-              <h4 className="text-[16px] font-semibold text-[#0A0A0A]">
+              <h4 className="text-[15px] min-[1680px]:text-[16px] font-semibold text-[#0A0A0A]">
                 Thêm chương trình khuyến mãi
               </h4>
               <button
@@ -2222,17 +2224,17 @@ export function RegisterMemberPackagePage({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="newPromoNameInput" className="text-[13px] font-medium text-[#202939]">
+              <label htmlFor="newPromoNameInput" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                 Tên chương trình khuyến mãi <span className="text-[#EE0033]">*</span>
               </label>
-              <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                 <input
                   id="newPromoNameInput"
                   type="text"
                   value={newPromoInput}
                   onChange={(e) => setNewPromoInput(e.target.value)}
                   placeholder="Ví dụ: Giảm giá hè 15%..."
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
                   autoFocus
                 />
               </div>
@@ -2245,7 +2247,7 @@ export function RegisterMemberPackagePage({
                   setShowAddPromoDialog(false);
                   setNewPromoInput('');
                 }}
-                className="h-[36px] px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
+                className="h-[34px] min-[1680px]:h-[36px] px-3.5 min-[1680px]:px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 Hủy
               </button>
@@ -2263,7 +2265,7 @@ export function RegisterMemberPackagePage({
                   }
                 }}
                 disabled={!newPromoInput.trim()}
-                className="h-[36px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal rounded-[8px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="h-[34px] min-[1680px]:h-[36px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 Thêm &amp; chọn
               </button>
@@ -2285,17 +2287,17 @@ export function RegisterMemberPackagePage({
           showCloseButton={false}
           className={cn(
             'max-w-[680px] w-full max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[12px] bg-white',
-            paymentStep === 'payment' && !pendingPayment && paymentMethod !== 'CASH' && 'min-h-[400px]'
+            paymentStep === 'payment' && !pendingPayment && paymentMethod !== 'CASH' && 'min-h-[360px] min-[1680px]:min-h-[400px]'
           )}
         >
           {paymentStep === 'invoice' ? (
             <>
-              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
+              <div className="flex items-start justify-between gap-4 px-5 py-3.5 min-[1680px]:px-6 min-[1680px]:pt-5 min-[1680px]:pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
                 <div>
-                  <h3 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-tight">
+                  <h3 className="text-[16px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight">
                     Chi tiết hóa đơn
                   </h3>
-                  <p className="text-[13px] text-[#64748B] mt-1">
+                  <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
                     Vui lòng kiểm tra lại thông tin hợp đồng trước khi thanh toán
                   </p>
                 </div>
@@ -2309,8 +2311,8 @@ export function RegisterMemberPackagePage({
                 </button>
               </div>
 
-              <div className="p-6 overflow-y-auto space-y-4 flex-1">
-                <div className="space-y-3.5 text-[13.5px]">
+              <div className="p-5 min-[1680px]:p-6 overflow-y-auto space-y-3 min-[1680px]:space-y-4 flex-1">
+                <div className="space-y-2.5 min-[1680px]:space-y-3.5 text-[12.5px] min-[1680px]:text-[13.5px]">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[#64748B]">Hội viên</span>
                     <span className="font-normal text-[#0A0A0A] text-right truncate max-w-[280px]">
@@ -2423,19 +2425,19 @@ export function RegisterMemberPackagePage({
                 </div>
               </div>
 
-              <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+              <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-5 min-[1680px]:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-                  <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
-                  <span className="text-[16px] font-semibold text-[#064343] leading-none">
+                  <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Tổng thanh toán:</span>
+                  <span className="text-[15px] min-[1680px]:text-[16px] font-semibold text-[#064343] leading-none">
                     {selectedPackage ? `${formatSalaryNumber(finalTotalAmount)} ₫` : '0 ₫'}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 ml-auto">
                   <button
                     type="button"
                     onClick={() => setShowPaymentModal(false)}
-                    className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                    className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
                   >
                     Đóng
                   </button>
@@ -2443,7 +2445,7 @@ export function RegisterMemberPackagePage({
                   <button
                     type="button"
                     onClick={() => setPaymentStep('payment')}
-                    className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]"
+                    className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 min-w-[120px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]"
                   >
                     <VietQRIcon className="w-4 h-4 text-white" />
                     <span>Thanh toán</span>
@@ -2453,12 +2455,12 @@ export function RegisterMemberPackagePage({
             </>
           ) : (
             <>
-              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
+              <div className="flex items-start justify-between gap-4 px-5 py-3.5 min-[1680px]:px-6 min-[1680px]:pt-5 min-[1680px]:pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
                 <div>
-                  <h3 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-tight">
+                  <h3 className="text-[16px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight">
                     Phương thức thanh toán
                   </h3>
-                  <p className="text-[13px] text-[#64748B] mt-1">
+                  <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
                     Chọn phương thức để hoàn tất đăng ký hợp đồng
                   </p>
                 </div>
@@ -2480,8 +2482,8 @@ export function RegisterMemberPackagePage({
 
               <div
                 className={cn(
-                  'p-6 overflow-y-auto space-y-4 flex-1',
-                  !pendingPayment && paymentMethod !== 'CASH' && 'min-h-[250px]'
+                  'p-5 min-[1680px]:p-6 overflow-y-auto space-y-3 min-[1680px]:space-y-4 flex-1',
+                  !pendingPayment && paymentMethod !== 'CASH' && 'min-h-[210px] min-[1680px]:min-h-[250px]'
                 )}
               >
                 {pendingPayment ? (
@@ -2502,7 +2504,7 @@ export function RegisterMemberPackagePage({
                 ) : (
                   <>
                     <div className="flex flex-col gap-1.5 w-full">
-                      <label className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
                         Phương thức thanh toán <span className="text-[#EE0033]">*</span>
                       </label>
                       <Select
@@ -2513,7 +2515,7 @@ export function RegisterMemberPackagePage({
                           setErrorMessage(null);
                         }}
                       >
-                        <SelectTrigger className="h-[42px] px-3.5 border-[#E2E8F0] rounded-[8px] text-[14px] text-[#0A0A0A]">
+                        <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A]">
                           <SelectValue placeholder="Chọn phương thức thanh toán" />
                         </SelectTrigger>
                         <SelectContent className="z-[200]">
@@ -2534,17 +2536,17 @@ export function RegisterMemberPackagePage({
                     </div>
 
                     {selectedPackage && paymentMethod === 'CASH' && (
-                      <div className="space-y-4 pt-1">
+                      <div className="space-y-3 min-[1680px]:space-y-4 pt-1">
                         <div className="flex flex-col gap-1.5 min-w-0">
                           <label
                             htmlFor="popupCashGiven"
-                            className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1"
+                            className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1"
                           >
                             Tiền khách đưa <span className="text-[#EE0033]">*</span>
                           </label>
                           <div
                             className={cn(
-                              'h-[42px] px-3.5 bg-white border rounded-[8px] flex items-center transition-colors',
+                              'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border rounded-[8px] flex items-center transition-colors',
                               cashError
                                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                                 : 'border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -2562,14 +2564,14 @@ export function RegisterMemberPackagePage({
                                 setErrorMessage(null);
                               }}
                               placeholder="0"
-                              className="w-full bg-transparent text-[14px] font-normal text-[#0A0A0A] placeholder:text-[#94A3B8] outline-none"
+                              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] font-normal text-[#0A0A0A] placeholder:text-[#94A3B8] outline-none"
                             />
-                            <span className="text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
+                            <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
                               VND
                             </span>
                           </div>
                           {cashError && (
-                            <p className="text-[12px] text-[#EE464C] leading-none mt-0.5">{cashError}</p>
+                            <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] leading-none mt-0.5">{cashError}</p>
                           )}
 
                           {quickCashOptions.length > 0 && (
@@ -2584,7 +2586,7 @@ export function RegisterMemberPackagePage({
                                     setErrorMessage(null);
                                   }}
                                   className={cn(
-                                    'h-[30px] px-3 rounded-[6px] text-[12px] leading-none font-medium transition-colors cursor-pointer select-none inline-flex items-center justify-center',
+                                    'h-[28px] min-[1680px]:h-[30px] px-2.5 min-[1680px]:px-3 rounded-[6px] text-[11.5px] min-[1680px]:text-[12px] leading-none font-medium transition-colors cursor-pointer select-none inline-flex items-center justify-center',
                                     cashGiven === amount
                                       ? 'bg-[#064343] text-white shadow-xs'
                                       : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0A0A]'
@@ -2600,11 +2602,11 @@ export function RegisterMemberPackagePage({
                         <div className="flex flex-col gap-1.5 min-w-0">
                           <label
                             htmlFor="popupChangeAmount"
-                            className="text-[13px] font-medium text-[#64748B]"
+                            className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B]"
                           >
                             Tiền thừa trả khách
                           </label>
-                          <div className="h-[42px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] flex items-center">
+                          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] flex items-center">
                             <input
                               id="popupChangeAmount"
                               type="text"
@@ -2615,9 +2617,9 @@ export function RegisterMemberPackagePage({
                                   ? formatSalaryNumber(changeAmount)
                                   : '0'
                               }
-                              className="w-full bg-transparent text-[14px] font-normal text-[#0A0A0A] outline-none cursor-default select-none"
+                              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] font-normal text-[#0A0A0A] outline-none cursor-default select-none"
                             />
-                            <span className="text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
+                            <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
                               VND
                             </span>
                           </div>
@@ -2628,21 +2630,21 @@ export function RegisterMemberPackagePage({
                 )}
               </div>
 
-              <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+              <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-5 min-[1680px]:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-                  <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
-                  <span className="text-[16px] font-semibold text-[#064343] leading-none">
+                  <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Tổng thanh toán:</span>
+                  <span className="text-[15px] min-[1680px]:text-[16px] font-semibold text-[#064343] leading-none">
                     {selectedPackage ? `${formatSalaryNumber(finalTotalAmount)} ₫` : '0 ₫'}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 ml-auto">
                   {pendingPayment ? (
                     <>
                       <button
                         type="button"
                         onClick={handleCloseDeferredPayment}
-                        className="h-[40px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                        className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
                       >
                         Đóng chờ thanh toán
                       </button>
@@ -2650,7 +2652,7 @@ export function RegisterMemberPackagePage({
                       <button
                         type="button"
                         onClick={() => handleGatewayCancelled()}
-                        className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                        className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
                       >
                         Đổi phương thức
                       </button>
@@ -2661,7 +2663,7 @@ export function RegisterMemberPackagePage({
                         type="button"
                         onClick={() => setPaymentStep('invoice')}
                         disabled={isSubmitting}
-                        className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
+                        className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
                       >
                         Quay lại
                       </button>
@@ -2670,7 +2672,7 @@ export function RegisterMemberPackagePage({
                         type="button"
                         onClick={handleSubmitPayment}
                         disabled={isSubmitting || !selectedPackage || !member || !paymentMethod}
-                        className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]"
+                        className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 min-w-[120px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]"
                       >
                         {isSubmitting ? (
                           <>

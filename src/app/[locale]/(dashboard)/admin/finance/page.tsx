@@ -318,7 +318,7 @@ export default function AdminFinancePage() {
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col space-y-6 sm:space-y-7">
+    <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-7">
       {toast && (
         <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[100] max-w-[90vw] md:max-w-[620px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
@@ -351,13 +351,13 @@ export default function AdminFinancePage() {
       />
 
       {activeTab === 'receipts' && (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-          <div className="flex-1 flex flex-col justify-between space-y-6">
-            <div className="space-y-6 flex-1 flex flex-col">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1 shrink-0">
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+          <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
+            <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1 shrink-0">
                 <div>
-                  <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                  <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                     Danh sách phiếu thu
                   </h2>
                   <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
@@ -433,13 +433,13 @@ export default function AdminFinancePage() {
       )}
 
       {activeTab === 'expenses' && (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-          <div className="flex-1 flex flex-col justify-between space-y-6">
-            <div className="space-y-6 flex-1 flex flex-col">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-1 shrink-0">
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+          <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
+            <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1 shrink-0">
                 <div>
-                  <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                  <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                     Danh sách phiếu chi
                   </h2>
                   <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">

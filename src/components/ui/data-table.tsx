@@ -41,9 +41,9 @@ export function DataTable<T>({
   onClearFilter,
   className,
   tableClassName,
-  maxHeightClassName = 'max-h-[54vh]',
+  maxHeightClassName = 'max-h-[68vh] min-[1680px]:max-h-[58vh]',
   skeletonRowCount = 6,
-  rowHeightClass = 'h-[43px]',
+  rowHeightClass = 'h-[37px] min-[1680px]:h-[43px]',
   onRowClick,
 }: DataTableProps<T>) {
   if (isLoading) {
@@ -102,7 +102,7 @@ export function DataTable<T>({
         className
       )}
     >
-      <table className={cn('w-full text-left border-separate border-spacing-y-[4px] table-fixed', tableClassName || 'min-w-[920px]')}>
+      <table className={cn('w-full text-left border-separate border-spacing-y-[3px] min-[1680px]:border-spacing-y-[4px] table-fixed', tableClassName || 'min-w-[780px] lg:min-w-full')}>
         <thead className="sticky top-0 z-10 bg-white">
           <tr className="bg-white">
             {columns.map((col, idx) => {
@@ -110,21 +110,24 @@ export function DataTable<T>({
               return (
                 <th
                   key={col.key || idx}
+                  title={typeof col.header === 'string' ? col.header : undefined}
                   className={cn(
-                    'sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] select-none whitespace-nowrap',
-                    !isLast && "relative after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF]",
+                    'sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2.5 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] select-none whitespace-nowrap overflow-hidden',
+                    !isLast && "relative after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF]",
                     col.width,
                     getAlignClass(col.align),
                     col.headerClassName
                   )}
                 >
-                  {col.header}
+                  <span className="truncate block w-full">
+                    {col.header}
+                  </span>
                 </th>
               );
             })}
           </tr>
         </thead>
-        <tbody className="text-[13px] 2xl:text-[14px] leading-[18px]">
+        <tbody className="text-[12.5px] min-[1680px]:text-[14px] leading-[17px] min-[1680px]:leading-[18px]">
           {data.map((item, itemIdx) => {
             const rowKey = keyExtractor ? keyExtractor(item, itemIdx) : itemIdx;
             return (
@@ -150,7 +153,7 @@ export function DataTable<T>({
                       key={col.key || colIdx}
                       className={cn(
                         rowHeightClass,
-                        'px-[10px] py-0 align-middle font-normal text-[#202939]',
+                        'px-2.5 min-[1680px]:px-[10px] py-0 align-middle font-normal text-[#202939] overflow-hidden',
                         isFirst && 'rounded-l-[6px]',
                         isLast && 'rounded-r-[6px]',
                         getAlignClass(col.align),
@@ -158,16 +161,18 @@ export function DataTable<T>({
                       )}
                     >
                       {col.truncate ? (
-                        <div className={cn('min-w-0', col.pr || 'pr-4')}>
+                        <div className={cn('min-w-0 w-full overflow-hidden', col.pr || 'pr-2 min-[1680px]:pr-3')}>
                           <span
-                            className="text-[13px] 2xl:text-[14px] leading-[18px] text-[#202939] truncate block w-full"
+                            className="text-[12.5px] min-[1680px]:text-[14px] leading-[17px] min-[1680px]:leading-[18px] text-[#202939] truncate block w-full"
                             title={typeof rawValue === 'string' ? rawValue : undefined}
                           >
                             {content}
                           </span>
                         </div>
                       ) : (
-                        content
+                        <div className="min-w-0 w-full overflow-hidden text-ellipsis">
+                          {content}
+                        </div>
                       )}
                     </td>
                   );

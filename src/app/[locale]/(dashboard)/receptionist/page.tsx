@@ -123,17 +123,17 @@ export default function ReceptionistDashboardPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-[12px] p-6 border border-[#E2E8F0] shadow-xs flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+      <div className="bg-white rounded-[12px] p-4 sm:p-6 border border-[#E2E8F0] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5 stroke-[2.2]" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h4 className="text-[15px] font-bold text-[#0A0A0A]">Trạng thái quầy dịch vụ</h4>
             <p className="text-[13px] text-[#64748B]">Hệ thống đang hoạt động ổn định và sẵn sàng tiếp đón khách hàng.</p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto shrink-0">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           Đang phục vụ
         </span>

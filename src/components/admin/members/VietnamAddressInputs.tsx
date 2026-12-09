@@ -189,7 +189,7 @@ export function SearchableAddressCombobox({
         id={id}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="w-full h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between gap-2 text-left text-[14px] hover:border-[#CBD5E1] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
+        className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] min-[1680px]:text-[14px] hover:border-[#CBD5E1] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
       >
         <span className={value ? 'text-[#202939] truncate' : 'text-[#697586] truncate'}>
           {value || placeholder}

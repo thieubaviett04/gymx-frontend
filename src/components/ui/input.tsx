@@ -3,9 +3,10 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Eye, EyeOff } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { NumberStepper } from "./number-stepper"
 
 const inputVariants = cva(
-  "w-full rounded-lg bg-transparent text-foreground placeholder:text-muted-foreground placeholder:font-normal font-normal text-sm transition-all duration-150 outline-none file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
+  "w-full rounded-lg bg-transparent text-foreground placeholder:text-muted-foreground placeholder:font-normal font-normal text-sm transition-all duration-150 outline-none truncate text-ellipsis file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
   {
     variants: {
       inputSize: {
@@ -35,6 +36,7 @@ export interface InputProps
   leftIcon?: React.ReactNode
   rightIcon?: React.ReactNode
   showPasswordToggle?: boolean
+  hideStepper?: boolean
   containerClassName?: string
   labelClassName?: string
 }
@@ -53,6 +55,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       leftIcon,
       rightIcon,
       showPasswordToggle = false,
+      hideStepper = false,
       required,
       id,
       disabled,
@@ -62,7 +65,20 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ) => {
     const generatedId = React.useId()
     const inputId = id || generatedId
+    const localInputRef = React.useRef<HTMLInputElement | null>(null)
+    const setRefs = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        localInputRef.current = node
+        if (typeof ref === "function") {
+          ref(node)
+        } else if (ref) {
+          ref.current = node
+        }
+      },
+      [ref]
+    )
     const isPassword = type === "password"
+    const isNumberStepper = type === "number" && !hideStepper && !rightIcon
     const [passwordVisible, setPasswordVisible] = React.useState(false)
 
     const actualType = isPassword ? (passwordVisible ? "text" : "password") : type
@@ -93,14 +109,14 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
           <input
             id={inputId}
-            ref={ref}
+            ref={setRefs}
             type={actualType}
             disabled={disabled}
             required={required}
             className={cn(
               inputVariants({ inputSize, hasError: Boolean(error) }),
               leftIcon && "pl-10",
-              (rightIcon || shouldShowToggle) && "pr-10",
+              (rightIcon || shouldShowToggle || isNumberStepper) && "pr-10",
               className
             )}
             {...props}
@@ -116,6 +132,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             >
               {passwordVisible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
+          ) : isNumberStepper ? (
+            <NumberStepper
+              targetRef={localInputRef}
+              disabled={disabled || props.readOnly}
+              className="absolute right-2.5"
+            />
           ) : (
             rightIcon && (
               <div className="absolute right-3.5 flex items-center text-[#525252] [&_svg]:size-4">

@@ -153,12 +153,12 @@ export function OperationPaymentDialog({
     >
       {step === 'summary' ? (
         <>
-          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
+          <div className="flex items-start justify-between gap-4 px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-5 pb-3.5 min-[1680px]:pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
             <div>
-              <h3 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-tight">
+              <h3 className="text-[16px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight">
                 {title}
               </h3>
-              {subtitle && <p className="text-[13px] text-[#64748B] mt-1">{subtitle}</p>}
+              {subtitle && <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">{subtitle}</p>}
             </div>
             <button
               type="button"
@@ -171,14 +171,14 @@ export function OperationPaymentDialog({
             </button>
           </div>
 
-          <div className="p-6 overflow-y-auto space-y-4 flex-1">
-            <div className="space-y-3.5 text-[13.5px]">
+          <div className="p-5 min-[1680px]:p-6 overflow-y-auto space-y-3.5 min-[1680px]:space-y-4 flex-1">
+            <div className="space-y-3 min-[1680px]:space-y-3.5 text-[12.5px] min-[1680px]:text-[13.5px]">
               {summaryItems.map((item, idx) => (
                 <div key={idx} className="flex items-center justify-between gap-3">
                   <span className="text-[#64748B]">{item.label}</span>
                   <span
                     className={cn(
-                      'text-right truncate max-w-[320px]',
+                      'text-right truncate max-w-[58%] sm:max-w-[320px]',
                       item.highlight ? 'font-semibold text-[#064343]' : 'font-normal text-[#0A0A0A]'
                     )}
                   >
@@ -189,20 +189,20 @@ export function OperationPaymentDialog({
             </div>
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+          <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-between gap-2.5 min-[1680px]:gap-3 shrink-0">
             <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-              <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
-              <span className="text-[16px] font-semibold text-[#064343] leading-none">
+              <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Tổng thanh toán:</span>
+              <span className="text-[14.5px] min-[1680px]:text-[16px] font-semibold text-[#064343] leading-none">
                 {`${formatSalaryNumber(totalAmount)} ₫`}
               </span>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-nowrap items-center justify-end gap-2 min-[1680px]:gap-3 ml-auto">
               <button
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isSubmitting}
-                className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
               >
                 Đóng
               </button>
@@ -211,7 +211,7 @@ export function OperationPaymentDialog({
                 type="button"
                 onClick={handlePrimaryAction}
                 disabled={isSubmitting}
-                className="h-[40px] px-6 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-6 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0 active:scale-[0.98] disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin text-white" />
@@ -225,12 +225,12 @@ export function OperationPaymentDialog({
         </>
       ) : (
         <>
-          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
+          <div className="flex items-start justify-between gap-4 px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-5 pb-3.5 min-[1680px]:pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
             <div>
-              <h3 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-tight">
+              <h3 className="text-[16px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight">
                 Phương thức thanh toán
               </h3>
-              <p className="text-[13px] text-[#64748B] mt-1">
+              <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
                 Chọn phương thức để hoàn tất giao dịch
               </p>
             </div>
@@ -247,8 +247,8 @@ export function OperationPaymentDialog({
 
           <div
             className={cn(
-              'p-6 overflow-y-auto space-y-4 flex-1',
-              !paymentData && paymentMethod !== 'CASH' && 'min-h-[220px]'
+              'p-5 min-[1680px]:p-6 overflow-y-auto space-y-3.5 min-[1680px]:space-y-4 flex-1',
+              !paymentData && paymentMethod !== 'CASH' && 'min-h-[200px] min-[1680px]:min-h-[220px]'
             )}
           >
             {paymentData && paymentMethod === 'VIETQR' ? (
@@ -274,8 +274,8 @@ export function OperationPaymentDialog({
               />
             ) : (
               <>
-                <div className="flex flex-col gap-1.5 w-full">
-                  <label className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
+                <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 w-full">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
                     Phương thức thanh toán <span className="text-[#EE0033]">*</span>
                   </label>
                   <Select
@@ -288,7 +288,7 @@ export function OperationPaymentDialog({
                   >
                     <SelectTrigger
                       className={cn(
-                        'h-[42px] px-3.5 rounded-[8px] text-[14px] text-[#0A0A0A]',
+                        'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A]',
                         methodError ? 'border-[#EE464C]' : 'border-[#E2E8F0]'
                       )}
                     >
@@ -310,22 +310,22 @@ export function OperationPaymentDialog({
                     </SelectContent>
                   </Select>
                   {methodError && (
-                    <p className="text-[12px] text-[#EE464C] leading-none mt-0.5">{methodError}</p>
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] leading-none mt-0.5">{methodError}</p>
                   )}
                 </div>
 
                 {paymentMethod === 'CASH' && (
-                  <div className="space-y-4 pt-1">
-                    <div className="flex flex-col gap-1.5 min-w-0">
+                  <div className="space-y-3.5 min-[1680px]:space-y-4 pt-1">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                       <label
                         htmlFor="operationPopupCashGiven"
-                        className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1"
+                        className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1"
                       >
                         Tiền khách đưa <span className="text-[#EE0033]">*</span>
                       </label>
                       <div
                         className={cn(
-                          'h-[42px] px-3.5 bg-white border rounded-[8px] flex items-center transition-colors',
+                          'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border rounded-[8px] flex items-center transition-colors',
                           cashError
                             ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                             : 'border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -342,14 +342,14 @@ export function OperationPaymentDialog({
                             setCashError(null);
                           }}
                           placeholder="0"
-                          className="w-full bg-transparent text-[14px] font-normal text-[#0A0A0A] placeholder:text-[#94A3B8] outline-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] font-normal text-[#0A0A0A] placeholder:text-[#94A3B8] outline-none"
                         />
-                        <span className="text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
+                        <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
                           VND
                         </span>
                       </div>
                       {cashError && (
-                        <p className="text-[12px] text-[#EE464C] leading-none mt-0.5">{cashError}</p>
+                        <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] leading-none mt-0.5">{cashError}</p>
                       )}
 
                       {quickCashOptions.length > 0 && (
@@ -363,7 +363,7 @@ export function OperationPaymentDialog({
                                 setCashError(null);
                               }}
                               className={cn(
-                                'h-[30px] px-3 rounded-[6px] text-[12px] leading-none font-medium transition-colors cursor-pointer select-none inline-flex items-center justify-center',
+                                'h-[28px] min-[1680px]:h-[30px] px-2.5 min-[1680px]:px-3 rounded-[6px] text-[11.5px] min-[1680px]:text-[12px] leading-none font-medium transition-colors cursor-pointer select-none inline-flex items-center justify-center',
                                 cashGiven === amount
                                   ? 'bg-[#064343] text-white shadow-xs'
                                   : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0A0A]'
@@ -376,14 +376,14 @@ export function OperationPaymentDialog({
                       )}
                     </div>
 
-                    <div className="flex flex-col gap-1.5 min-w-0">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                       <label
                         htmlFor="operationPopupChangeAmount"
-                        className="text-[13px] font-medium text-[#64748B]"
+                        className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B]"
                       >
                         Tiền thừa trả khách
                       </label>
-                      <div className="h-[42px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] flex items-center">
+                      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] flex items-center">
                         <input
                           id="operationPopupChangeAmount"
                           type="text"
@@ -394,9 +394,9 @@ export function OperationPaymentDialog({
                               ? formatSalaryNumber(changeAmount)
                               : '0'
                           }
-                          className="w-full bg-transparent text-[14px] font-normal text-[#0A0A0A] outline-none cursor-default select-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] font-normal text-[#0A0A0A] outline-none cursor-default select-none"
                         />
-                        <span className="text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
+                        <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
                           VND
                         </span>
                       </div>
@@ -408,18 +408,18 @@ export function OperationPaymentDialog({
           </div>
 
           {paymentData && paymentMethod === 'VIETQR' ? (
-            <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+            <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-between gap-2.5 min-[1680px]:gap-3 shrink-0">
               <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-                <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
-                <span className="text-[16px] font-semibold text-[#064343] leading-none">
+                <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Tổng thanh toán:</span>
+                <span className="text-[14.5px] min-[1680px]:text-[16px] font-semibold text-[#064343] leading-none">
                   {`${formatSalaryNumber(totalAmount)} ₫`}
                 </span>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-nowrap items-center justify-end gap-2 min-[1680px]:gap-3 ml-auto">
                 <button
                   type="button"
                   onClick={handleCloseDialog}
-                  className="h-[40px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
                   Đóng chờ thanh toán
                 </button>
@@ -429,27 +429,27 @@ export function OperationPaymentDialog({
                     onResetPaymentData?.();
                     setStep('payment');
                   }}
-                  className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
                   Đổi phương thức
                 </button>
               </div>
             </div>
           ) : (
-            <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
+            <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-between gap-2.5 min-[1680px]:gap-3 shrink-0">
               <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-                <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
-                <span className="text-[16px] font-semibold text-[#064343] leading-none">
+                <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Tổng thanh toán:</span>
+                <span className="text-[14.5px] min-[1680px]:text-[16px] font-semibold text-[#064343] leading-none">
                   {`${formatSalaryNumber(totalAmount)} ₫`}
                 </span>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-nowrap items-center justify-end gap-2 min-[1680px]:gap-3 ml-auto">
                 <button
                   type="button"
                   onClick={() => (initialStep === 'payment' ? handleCloseDialog() : setStep('summary'))}
                   disabled={isSubmitting}
-                  className="h-[40px] px-4 min-w-[90px] bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 min-w-[82px] min-[1680px]:min-w-[90px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
                   {initialStep === 'payment' ? 'Đóng chờ thanh toán' : 'Quay lại'}
                 </button>
@@ -458,7 +458,7 @@ export function OperationPaymentDialog({
                   type="button"
                   onClick={handlePrimaryAction}
                   disabled={isSubmitting || !paymentMethod}
-                  className="h-[40px] px-5 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] disabled:opacity-50"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0 active:scale-[0.98] disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-4 h-4 animate-spin text-white" />

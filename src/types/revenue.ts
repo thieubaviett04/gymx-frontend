@@ -52,3 +52,51 @@ export interface RevenueExportParams {
   branchId?: string;
 }
 
+export type DashboardChartPeriod = 'day' | 'week' | 'month' | 'year';
+
+export interface DashboardKpiStatsDto {
+  monthlyRevenue: number;
+  monthlyRevenueGrowthRate: number;
+  activeEmployeesCount: number;
+  activePackagesCount: number;
+  monthlyViolationsCount: number;
+  violationDeltaFromLastMonth: number;
+}
+
+export interface DashboardChartPointDto {
+  label: string;
+  fullLabel: string;
+  revenue: number;
+  isCurrent: boolean;
+}
+
+export interface DashboardTopPackageDto {
+  rank: number;
+  name: string;
+  count: number;
+  revenue: number;
+  percentage: number;
+  isSpecial: boolean;
+}
+
+export interface DashboardRecentTransactionDto {
+  id: string;
+  customerName: string;
+  code: string;
+  packageName: string;
+  time: string;
+  amount: number;
+  status: 'completed' | 'pending' | 'failed';
+  statusText: string;
+}
+
+export interface DashboardOverviewDto {
+  kpiStats: DashboardKpiStatsDto;
+  chartTotalRevenue: number;
+  chartSlots: DashboardChartPointDto[];
+  topPackages: DashboardTopPackageDto[];
+  recentTransactions: DashboardRecentTransactionDto[];
+  generatedAtUtc: string;
+}
+
+

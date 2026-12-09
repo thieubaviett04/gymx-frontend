@@ -14,7 +14,7 @@ export default function AdminAttendanceHistoryPage() {
   const [selectedId, setSelectedId] = useState<string | null>(checkinIdParam || null);
 
   return (
-    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
+    <div className="w-full flex-1 flex flex-col min-[1680px]:min-h-[calc(100vh-140px)] space-y-3.5 min-[1680px]:space-y-5">
       <EmployeeAttendanceTable
         onSelectRecord={(record) => {
           setSelectedRecord(record);

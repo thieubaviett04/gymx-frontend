@@ -121,12 +121,12 @@ function FormReadOnlyField({
 }) {
   const hasValue = Boolean(value && value.trim() !== '');
   return (
-    <div className="flex flex-col gap-1.5 min-w-0">
-      <label className="text-[13px] font-medium text-[#202939]">{label}</label>
-      <div className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center">
+    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">{label}</label>
+      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center">
         <span
           className={cn(
-            'text-[14px] truncate',
+            'text-[13px] min-[1680px]:text-[14px] truncate',
             hasValue ? 'text-[#202939] font-normal' : 'text-slate-400 font-normal'
           )}
         >
@@ -349,16 +349,16 @@ export function AssignScheduleForm({
       isSubmitting={isSubmitting}
     >
       {/* Section 1: Thông tin nhân viên (Contract Form + Figma 498:8652 Card 1 style) */}
-      <section className="space-y-4">
+      <section className="space-y-3.5 min-[1680px]:space-y-4">
         <div className="flex items-center gap-2 border-l-[4px] border-[#064343] pl-3">
-          <h3 className="text-[14px] font-semibold text-[#011010] uppercase tracking-tight">
+          <h3 className="text-[13px] min-[1680px]:text-[14px] font-semibold text-[#011010] uppercase tracking-tight">
             Thông tin nhân viên
           </h3>
         </div>
 
-        <div className="px-1 sm:px-4 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4">
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+        <div className="px-1 sm:px-3 min-[1680px]:px-4 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-6 gap-y-3.5 min-[1680px]:gap-y-4">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Chọn nhân viên <span className="text-[#EE0033]">*</span>
             </label>
             <Popover open={empComboboxOpen} onOpenChange={setEmpComboboxOpen}>
@@ -368,7 +368,7 @@ export function AssignScheduleForm({
                   role="combobox"
                   aria-expanded={empComboboxOpen}
                   className={cn(
-                    'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] transition-colors outline-none cursor-pointer',
+                    'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] transition-colors outline-none cursor-pointer',
                     empError
                       ? 'border-[#EE464C] bg-[#FFF5F5]'
                       : empComboboxOpen
@@ -448,10 +448,10 @@ export function AssignScheduleForm({
       </section>
 
       {/* Section 2: Chọn tuần làm việc (Figma 498:8652 Card 2 style) */}
-      <section className="space-y-4">
+      <section className="space-y-3.5 min-[1680px]:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 border-l-[4px] border-[#064343] pl-3">
-            <h3 className="text-[14px] font-semibold text-[#011010] uppercase tracking-tight">
+            <h3 className="text-[13px] min-[1680px]:text-[14px] font-semibold text-[#011010] uppercase tracking-tight">
               Chọn tuần làm việc
             </h3>
           </div>
@@ -500,7 +500,7 @@ export function AssignScheduleForm({
                 <div className="min-w-0">
                   <p
                     className={cn(
-                      'text-[14px] font-semibold leading-tight',
+                      'text-[13px] min-[1680px]:text-[14px] font-semibold leading-tight',
                       week.isPastWeek
                         ? 'text-slate-400'
                         : isSelected
@@ -510,7 +510,7 @@ export function AssignScheduleForm({
                   >
                     {week.label}
                   </p>
-                  <p className="text-[12px] text-[#64748B] mt-1">{week.rangeLabel}</p>
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1">{week.rangeLabel}</p>
                 </div>
                 {isSelected && !week.isPastWeek && (
                   <CheckCircle2 className="w-4 h-4 text-[#064343] shrink-0 mt-0.5" />
@@ -522,10 +522,10 @@ export function AssignScheduleForm({
       </section>
 
       {/* Section 3: Chọn ca làm việc (Figma 498:8652 Matrix style) */}
-      <section className="space-y-4">
+      <section className="space-y-3.5 min-[1680px]:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 border-l-[4px] border-[#064343] pl-3">
-            <h3 className="text-[14px] font-semibold text-[#011010] uppercase tracking-tight">
+            <h3 className="text-[13px] min-[1680px]:text-[14px] font-semibold text-[#011010] uppercase tracking-tight">
               Chọn ca làm việc
             </h3>
           </div>
@@ -547,10 +547,10 @@ export function AssignScheduleForm({
                 Chưa có định nghĩa ca làm việc đang hoạt động.
               </div>
             ) : (
-              <table className="w-full min-w-[920px] border-collapse">
+              <table className="w-full min-w-[760px] lg:min-w-full border-collapse">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
-                    <th className="w-[180px] py-3.5 px-4 text-left text-[13px] font-semibold text-[#202939] border-r border-[#E2E8F0]">
+                    <th className="w-[150px] min-[1680px]:w-[180px] py-2.5 min-[1680px]:py-3.5 px-3 min-[1680px]:px-4 text-left text-[12.5px] min-[1680px]:text-[13px] font-semibold text-[#202939] border-r border-[#E2E8F0]">
                       Ca làm
                     </th>
                     {grid.days.map((day, idx) => {

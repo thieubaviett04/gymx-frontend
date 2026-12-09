@@ -278,20 +278,20 @@ export function GatewayPaymentPanel({
         </div>
       </div>
 
-      <div className="space-y-3 pt-3 border-t border-dashed border-[#E2E8F0]">
+      <div className="space-y-2.5 min-[1680px]:space-y-3 pt-3 border-t border-dashed border-[#E2E8F0]">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] text-[#64748B]">Số tiền thanh toán</span>
-          <span className="text-[14px] font-medium text-[#202939]">
+          <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Số tiền thanh toán</span>
+          <span className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#202939]">
             {formatSalaryNumber(paymentInfo.amount)} ₫
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] text-[#64748B]">Mã đơn hàng</span>
+          <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Mã đơn hàng</span>
           <button
             type="button"
             onClick={() => handleCopy(String(paymentInfo.orderCode), 'orderCode')}
-            className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#202939] hover:text-[#064343] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[13px] min-[1680px]:text-[14px] font-medium text-[#202939] hover:text-[#064343] cursor-pointer"
             title="Sao chép mã đơn"
           >
             <span>#{paymentInfo.orderCode}</span>
@@ -304,8 +304,8 @@ export function GatewayPaymentPanel({
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] text-[#64748B]">Mã hóa đơn</span>
-          <span className="text-[14px] font-medium text-[#202939]">
+          <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Mã hóa đơn</span>
+          <span className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#202939]">
             {paymentInfo.invoiceNumber}
           </span>
         </div>

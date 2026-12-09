@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileX2, History } from 'lucide-react';
+import { PopClipboardTextIcon, PopFileMinusIcon } from '@/components/ui/icons';
 import { Alert, ConfirmDialog } from '@/components/ui';
-import { MemberPackageTopTabs } from '@/components/admin/member-packages';
+import { extractPagedTotal, MemberPackageTopTabs } from '@/components/admin/member-packages';
 import { PackageCancellationForm } from '@/components/admin/member-packages/PackageCancellationForm';
 import { CancellationTicketsTable } from '@/components/admin/member-packages/CancellationTicketsTable';
 import { TicketDetailSlidePanel, type TicketInfoItem } from '@/components/admin/member-packages/shared/TicketDetailSlidePanel';
@@ -40,6 +40,22 @@ export default function CancellationsPage() {
       return (res as any)?.data ?? res ?? null;
     },
     enabled: Boolean(selectedTicketId),
+  });
+
+  const { data: cancellationStats } = useQuery({
+    queryKey: ['cancellation-tickets', 'top-stats'],
+    queryFn: async () => {
+      const [allRes, activeRes, revokedRes] = await Promise.all([
+        adminMemberPackageService.getCancellationTickets({ page: 1, pageSize: 1 }),
+        adminMemberPackageService.getCancellationTickets({ status: 'ACTIVE', page: 1, pageSize: 1 }),
+        adminMemberPackageService.getCancellationTickets({ status: 'REVOKED', page: 1, pageSize: 1 }),
+      ]);
+      return {
+        total: extractPagedTotal(allRes),
+        active: extractPagedTotal(activeRes),
+        revoked: extractPagedTotal(revokedRes),
+      };
+    },
   });
 
   const handleRevokeTicket = async () => {
@@ -103,16 +119,16 @@ export default function CancellationsPage() {
     : [];
 
   return (
-    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
+    <div className="w-full flex-1 flex flex-col min-[1680px]:min-h-[calc(100vh-140px)] space-y-3.5 min-[1680px]:space-y-5">
       {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
             size="sm"
             variant={toastMessage.type === 'success' ? 'success' : 'danger'}
             onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[280px] max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
-            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug whitespace-nowrap">
+            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
               {toastMessage.text}
             </p>
           </Alert>
@@ -123,8 +139,13 @@ export default function CancellationsPage() {
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab as 'form' | 'list')}
         tabs={[
-          { key: 'form', title: 'Tạo phiếu hủy hợp đồng', icon: FileX2 },
-          { key: 'list', title: 'Danh sách phiếu hủy hợp đồng', icon: History },
+          { key: 'form', title: 'Tạo phiếu hủy gói', icon: PopFileMinusIcon },
+          { key: 'list', title: 'Danh sách phiếu hủy gói', icon: PopClipboardTextIcon },
+        ]}
+        stats={[
+          { label: 'Tổng phiếu hủy', value: cancellationStats?.total ?? '—', tone: 'primary' },
+          { label: 'Còn hiệu lực', value: cancellationStats?.active ?? '—', tone: 'danger' },
+          { label: 'Đã thu hồi', value: cancellationStats?.revoked ?? '—', tone: 'default' },
         ]}
       />
 

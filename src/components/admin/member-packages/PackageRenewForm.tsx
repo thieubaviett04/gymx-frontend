@@ -321,14 +321,14 @@ export function PackageRenewForm({
   return (
     <div className="space-y-4">
       {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
             size="sm"
             variant={toastMessage.type === 'success' ? 'success' : 'danger'}
             onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[280px] max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
-            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug whitespace-nowrap">
+            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
               {toastMessage.text}
             </p>
           </Alert>
@@ -342,9 +342,9 @@ export function PackageRenewForm({
         onReset={handleReset}
         isSubmitting={isSubmitting}
       >
-        <div className="space-y-8">
+        <div className="space-y-5 min-[1680px]:space-y-8">
           <section>
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
               <div className="sm:col-span-2 lg:col-span-1 space-y-1">
                 <ContractSearchCombobox
                   value={selectedContract}
@@ -391,12 +391,12 @@ export function PackageRenewForm({
             </div>
           </section>
 
-          <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <section className="space-y-3.5 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 THÔNG TIN GIA HẠN &amp; VÒNG ĐỜI
               </h3>
-              <label className="flex items-center gap-2.5 text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
+              <label className="flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
                 <span>Kích hoạt ngay</span>
                 <Switch
                   checked={activateImmediately}
@@ -410,9 +410,9 @@ export function PackageRenewForm({
               </label>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Ngày gia hạn <span className="text-red-500">*</span>
                 </label>
                 <DatePicker
@@ -424,7 +424,7 @@ export function PackageRenewForm({
                     setFieldErrors((prev) => ({ ...prev, extensionDate: undefined }));
                   }}
                   disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
-                  className="h-[42px]"
+                  className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px]"
                 />
                 {fieldErrors.extensionDate && (
                   <p className="text-xs text-[#E53E3E]">{fieldErrors.extensionDate}</p>
@@ -432,11 +432,11 @@ export function PackageRenewForm({
               </div>
 
               {isSessionPackage ? (
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Số buổi gia hạn thêm <span className="text-red-500">*</span>
                   </label>
-                  <div className={`flex items-center h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
+                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -447,11 +447,11 @@ export function PackageRenewForm({
                         setFieldErrors((prev) => ({ ...prev, duration: undefined }));
                       }}
                       placeholder="0"
-                      className="w-full h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                      className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                     />
-                    <div className="flex items-center gap-2.5 pr-3.5 shrink-0">
+                    <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
                       <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                      <span className="text-[13px] font-semibold text-[#064343]">Buổi</span>
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Buổi</span>
                     </div>
                   </div>
                   {fieldErrors.duration && (
@@ -459,11 +459,11 @@ export function PackageRenewForm({
                   )}
                 </div>
               ) : (
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Số tháng gia hạn <span className="text-red-500">*</span>
                   </label>
-                  <div className={`flex items-center h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
+                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -474,11 +474,11 @@ export function PackageRenewForm({
                         setFieldErrors((prev) => ({ ...prev, duration: undefined }));
                       }}
                       placeholder="0"
-                      className="w-full h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                      className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                     />
-                    <div className="flex items-center gap-2.5 pr-3.5 shrink-0">
+                    <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
                       <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                      <span className="text-[13px] font-semibold text-[#064343]">Tháng</span>
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Tháng</span>
                     </div>
                   </div>
                   {fieldErrors.duration && (
@@ -487,8 +487,8 @@ export function PackageRenewForm({
                 </div>
               )}
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Ngày bắt đầu mới <span className="text-red-500">*</span>
                 </label>
                 <DatePicker
@@ -499,7 +499,7 @@ export function PackageRenewForm({
                     setFieldErrors((prev) => ({ ...prev, newStartDate: undefined }));
                   }}
                   disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
-                  className={`h-[42px] ${fieldErrors.newStartDate ? 'border-[#E53E3E]' : ''}`}
+                  className={`h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] ${fieldErrors.newStartDate ? 'border-[#E53E3E]' : ''}`}
                 />
                 {fieldErrors.newStartDate && (
                   <p className="text-xs text-[#E53E3E]">{fieldErrors.newStartDate}</p>
@@ -513,23 +513,23 @@ export function PackageRenewForm({
             </div>
           </section>
 
-          <section className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <section className="space-y-3.5 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 GIÁ &amp; THANH TOÁN
               </h3>
-              <label className="flex items-center gap-2.5 text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
+              <label className="flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
                 <span>Xuất hóa đơn VAT</span>
                 <Switch checked={applyVat} onCheckedChange={setApplyVat} />
               </label>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Giá gia hạn <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -539,18 +539,18 @@ export function PackageRenewForm({
                       setRenewPrice(raw ? Number(raw) : 0);
                     }}
                     placeholder="0"
-                    className="w-full h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                   />
-                  <div className="flex items-center gap-2.5 pr-3.5 shrink-0">
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
                     <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                    <span className="text-[13px] font-semibold text-[#064343]">VND</span>
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">Giảm giá</label>
-                <div className="flex items-center h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Giảm giá</label>
+                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -560,23 +560,23 @@ export function PackageRenewForm({
                       setDiscountAmount(raw ? Number(raw) : 0);
                     }}
                     placeholder="0"
-                    className="w-full h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                   />
-                  <div className="flex items-center gap-2.5 pr-3.5 shrink-0">
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
                     <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                    <span className="text-[13px] font-semibold text-[#064343]">VND</span>
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
                 <input
                   type="text"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Ghi chú thêm cho phiếu gia hạn..."
-                  className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
                 />
               </div>
 
@@ -589,13 +589,13 @@ export function PackageRenewForm({
 
               {applyVat && (
                 <>
-                  <div className="space-y-1.5">
-                    <label className="text-[13px] font-medium text-[#2F3D50] block">Mức thuế VAT</label>
+                  <div className="space-y-1 min-[1680px]:space-y-1.5">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Mức thuế VAT</label>
                     <Select
                       value={String(vatPercent)}
                       onValueChange={(val) => setVatPercent(Number(val))}
                     >
-                      <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px]">
+                      <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

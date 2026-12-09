@@ -54,9 +54,9 @@ export function MemberToolbar({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3.5 mb-5">
-      <div className="flex flex-wrap items-center gap-3 flex-1">
-        <div className="relative w-full sm:w-[380px] lg:w-[420px] h-[48px]">
+    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 min-[1680px]:gap-3.5 mb-3.5 min-[1680px]:mb-5">
+      <div className="flex flex-wrap items-center gap-2.5 min-[1680px]:gap-3 flex-1">
+        <div className="relative w-full sm:w-[320px] min-[1680px]:w-[420px] h-[40px] min-[1680px]:h-[48px]">
           <Search
             className={cn(
               'absolute left-[14px] top-1/2 -translate-y-1/2 w-5 h-5 transition-colors pointer-events-none stroke-[2.2]',
@@ -71,7 +71,7 @@ export function MemberToolbar({
             onChange={(e) => setLocalSearch(e.target.value)}
             placeholder="Tìm theo tên, SĐT, mã hội viên..."
             className={cn(
-              'w-full h-[48px] pl-[44px] pr-9 rounded-[8px] bg-white text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
+              'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
               isFocused || localSearch
                 ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
@@ -91,12 +91,12 @@ export function MemberToolbar({
           )}
         </div>
 
-        <div className="min-w-[190px] sm:w-[210px]">
+        <div className="w-full sm:w-[210px]">
           <Select
             value={selectedStatus || 'ALL'}
             onValueChange={(v) => onStatusChange(v === 'ALL' ? '' : v)}
           >
-            <SelectTrigger className="w-full h-[48px] px-3.5 rounded-[8px] border-[#E2E8F0] text-[14px] text-[#2F3D50]">
+            <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 rounded-[8px] border-[#E2E8F0] text-[13px] min-[1680px]:text-[14px] text-[#2F3D50]">
               <SelectValue placeholder="Tất cả trạng thái" />
             </SelectTrigger>
             <SelectContent className="min-w-[210px]">
@@ -113,22 +113,22 @@ export function MemberToolbar({
           <button
             type="button"
             onClick={handleResetFilter}
-            className="h-[48px] px-5 min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
             title="Xóa bộ lọc"
           >
-            <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+            <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
             <span>Xóa bộ lọc</span>
           </button>
         )}
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex flex-wrap items-center gap-3 shrink-0 self-end lg:self-auto">
         <button
           type="button"
           onClick={onAddNew}
-          className="h-[48px] px-6 min-w-[165px] bg-[#064343] text-white font-normal text-[14px] leading-[20px] tracking-[0.01em] rounded-[10px] inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
+          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-6 min-w-[148px] min-[1680px]:min-w-[165px] bg-[#064343] text-white font-normal text-[13px] min-[1680px]:text-[14px] leading-[20px] tracking-[0.01em] rounded-[10px] inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
         >
-          <Plus className="w-5 h-5 text-white stroke-[2]" />
+          <Plus className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white stroke-[2]" />
           <span>Thêm hội viên</span>
         </button>
       </div>

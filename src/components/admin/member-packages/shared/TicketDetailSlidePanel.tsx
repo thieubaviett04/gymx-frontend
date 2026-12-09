@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 export interface TicketInfoItem {
   label: string;
   value: React.ReactNode;
+  isHighlight?: boolean;
 }
 
 function calculateDurationDays(startStr?: string, endStr?: string): number | null {
@@ -158,22 +159,23 @@ export function TicketDetailSlidePanel({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[760px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[680px] min-[1680px]:w-[760px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="relative pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-4 sm:pr-5 min-[1680px]:pr-6 pl-4 sm:pl-5 min-[1680px]:pl-6 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[28px] min-w-0">
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] pointer-events-none"
+            />
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-snug tracking-[-0.025em]">
               {title}
             </h2>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 ml-auto">
             <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
-              <Badge
-                variant={statusVariant === 'danger' ? 'destructive' : statusVariant}
-                className="text-[13px] font-normal leading-[16px] px-2.5 py-[3px] rounded-[6px]"
-              >
+              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
+              <Badge variant={statusVariant === 'danger' ? 'destructive' : statusVariant}>
                 {statusLabel}
               </Badge>
             </div>
@@ -183,7 +185,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#525252] flex items-center justify-center transition-colors cursor-pointer ml-1"
+              className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#525252] flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Đóng"
             >
               <X className="w-4 h-4" />
@@ -191,7 +193,7 @@ export function TicketDetailSlidePanel({
           </div>
         </div>
 
-        <div className="px-6 py-5 shrink-0 bg-white">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 pb-2.5 min-[1680px]:pt-4 min-[1680px]:pb-3 shrink-0 bg-white">
           <Tabs
             tabs={[
               { id: 'info', label: 'Thông tin phiếu' },
@@ -200,24 +202,31 @@ export function TicketDetailSlidePanel({
             ]}
             activeTab={activeTab}
             onChange={(tab) => setActiveTab(tab as 'info' | 'impact' | 'invoices')}
-            tabClassName="px-3.5 py-2 text-[13px] whitespace-nowrap"
+            tabClassName="px-3.5 min-[1680px]:px-4 py-1.5 min-[1680px]:py-2 text-[12.5px] min-[1680px]:text-[13px] font-medium whitespace-nowrap"
             className="gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 pt-1 pb-8 space-y-8">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-2 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-6">
           {activeTab === 'info' && (
-            <div>
-              <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                <h3 className="text-[13px] font-semibold uppercase tracking-wide text-[#202939]">
+            <div className="bg-white">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   THÔNG TIN PHIẾU
-                </h3>
+                </h4>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-5 pl-4">
+              <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
                 {infoItems.map((item, idx) => (
-                  <div key={idx} className="space-y-1">
-                    <div className="text-[12px] text-[#64748B]">{item.label}</div>
-                    <div className="text-[13.5px] font-medium text-[#0A0A0A] break-words">
+                  <div key={idx} className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                      {item.label}
+                    </span>
+                    <div
+                      className={cn(
+                        'text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words',
+                        item.isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
+                      )}
+                    >
                       {item.value || '—'}
                     </div>
                   </div>
@@ -227,11 +236,11 @@ export function TicketDetailSlidePanel({
           )}
 
           {activeTab === 'impact' && (
-            <div>
-              <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                <h3 className="text-[13px] font-semibold uppercase tracking-wide text-[#202939]">
+            <div className="bg-white">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   TÁC ĐỘNG LÊN HỢP ĐỒNG
-                </h3>
+                </h4>
               </div>
               {!impact ? (
                 <div className="w-full flex flex-col items-center justify-center py-12 sm:py-16">
@@ -240,10 +249,10 @@ export function TicketDetailSlidePanel({
                     alt="Chưa có dữ liệu tác động lên hợp đồng"
                     className="w-[104px] h-[121px] object-contain mb-4"
                   />
-                  <p className="text-[15px] text-[#202939] font-medium text-center">
+                  <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
                     Chưa có dữ liệu tác động lên hợp đồng
                   </p>
-                  <p className="text-[13px] text-[#64748B] text-center mt-1">
+                  <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
                     Chưa có thông tin đối chiếu thay đổi trước và sau khi lập phiếu.
                   </p>
                 </div>
@@ -334,8 +343,8 @@ export function TicketDetailSlidePanel({
                       },
                     ];
                   })()}
-                  rowHeightClass="h-[43px]"
-                  tableClassName="w-full"
+                  rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                  tableClassName="w-full min-w-[520px] sm:min-w-full"
                   maxHeightClassName="max-h-none"
                 />
               )}
@@ -343,11 +352,11 @@ export function TicketDetailSlidePanel({
           )}
 
           {activeTab === 'invoices' && (
-            <div>
-              <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                <h3 className="text-[13px] font-semibold uppercase tracking-wide text-[#202939]">
+            <div className="bg-white">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   LỊCH SỬ BIÊN LAI THANH TOÁN ({invoices.length})
-                </h3>
+                </h4>
               </div>
               {invoices.length === 0 ? (
                 <div className="w-full flex flex-col items-center justify-center py-12 sm:py-16">
@@ -356,10 +365,10 @@ export function TicketDetailSlidePanel({
                     alt="Chưa có hóa đơn thanh toán"
                     className="w-[104px] h-[121px] object-contain mb-4"
                   />
-                  <p className="text-[15px] text-[#202939] font-medium text-center">
+                  <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
                     Chưa có hóa đơn thanh toán
                   </p>
-                  <p className="text-[13px] text-[#64748B] text-center mt-1">
+                  <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
                     Chưa có biên lai thanh toán nào được ghi nhận cho phiếu này.
                   </p>
                 </div>
@@ -367,8 +376,8 @@ export function TicketDetailSlidePanel({
                 <DataTable
                   columns={invoiceColumns}
                   data={invoices}
-                  rowHeightClass="h-[43px]"
-                  tableClassName="w-full"
+                  rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                  tableClassName="w-full min-w-[520px] sm:min-w-full"
                   maxHeightClassName="max-h-none"
                 />
               )}
@@ -376,12 +385,12 @@ export function TicketDetailSlidePanel({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-slate-200 bg-[#F8FAFC] flex flex-wrap items-center justify-end gap-2.5">
+        <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0">
           {onPrint && (
             <button
               type="button"
               onClick={onPrint}
-              className="h-[38px] px-3.5 rounded-[8px] border border-slate-200 bg-white hover:bg-slate-50 text-[#2F3D50] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <Printer className="w-4 h-4" />
               <span>In phiếu</span>
@@ -391,7 +400,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onEdit}
-              className="h-[38px] px-3.5 rounded-[8px] border border-slate-200 bg-white hover:bg-slate-50 text-[#2F3D50] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <Edit3 className="w-4 h-4" />
               <span>Sửa phiếu</span>
@@ -401,7 +410,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onDelete}
-              className="h-[40px] px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <TrashBinIcon className="w-4 h-4" color="#EE464C" />
               <span>Xóa phiếu</span>
@@ -411,7 +420,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onCancel}
-              className="h-[40px] px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <TrashBinIcon className="w-4 h-4" color="#EE464C" />
               <span>Hủy phiếu</span>
@@ -421,7 +430,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onRevoke}
-              className="h-[40px] px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Thu hồi phiếu hủy</span>
@@ -431,10 +440,10 @@ export function TicketDetailSlidePanel({
             type="button"
             onClick={onClose}
             className={cn(
-              'h-[40px] rounded-[10px] text-[13px] leading-[20px] transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap',
+              'h-[36px] min-[1680px]:h-[40px] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] leading-[20px] font-medium transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap',
               hasPrimaryAction
-                ? 'px-4 min-w-[72px] bg-white border border-[#E2E8F0] font-medium text-[#202939] hover:bg-slate-50'
-                : 'px-5 min-w-[80px] bg-[#064343] hover:bg-[#053737] font-normal text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)]'
+                ? 'px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] text-[#202939] hover:bg-slate-50'
+                : 'px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-[#064343] hover:bg-[#053737] text-white shadow-xs'
             )}
           >
             Đóng
@@ -443,7 +452,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onPayRemaining}
-              className="h-[40px] px-4 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal flex items-center gap-1.5 cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
             >
               <VietQRIcon className="w-4 h-4 text-white" />
               <span>{payButtonLabel}</span>
@@ -453,7 +462,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onReinstate}
-              className="h-[40px] px-4 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal flex items-center gap-1.5 cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
             >
               <PlayCircle className="w-4 h-4" />
               <span>Mở bảo lưu</span>

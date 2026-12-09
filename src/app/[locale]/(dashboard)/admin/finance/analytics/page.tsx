@@ -18,7 +18,7 @@ export default function AdminFinanceAnalyticsPage() {
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col space-y-6 sm:space-y-7">
+    <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-7">
       {toast && (
         <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[100] max-w-[90vw] md:max-w-[620px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert

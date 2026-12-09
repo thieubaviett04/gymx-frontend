@@ -151,8 +151,12 @@ export function AttendanceMethodBadge({
   const upper = (effectiveMethod || '').toUpperCase();
   const isFace = upper.includes('FACE');
   const isQr = upper === 'QR';
+  const label = formatAttendanceMethod(effectiveMethod);
   return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] font-normal text-[#202939] whitespace-nowrap">
+    <span
+      title={label}
+      className="inline-flex items-center gap-1.5 max-w-full overflow-hidden text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] whitespace-nowrap"
+    >
       {isFace ? (
         <FaceIdIcon className="w-4 h-4 text-[#064343] shrink-0" />
       ) : isQr ? (
@@ -160,7 +164,7 @@ export function AttendanceMethodBadge({
       ) : (
         <EditPencilIcon className="w-[15px] h-[15px] shrink-0" color="#064343" />
       )}
-      <span>{formatAttendanceMethod(effectiveMethod)}</span>
+      <span className="truncate min-w-0 flex-1">{label}</span>
     </span>
   );
 }
@@ -218,12 +222,12 @@ export function AttendanceInfoItem({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[13px] font-medium text-[#64748B] leading-none">
+    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
+      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
         {label}
       </span>
       <div
-        className={`text-[14px] leading-relaxed break-words ${
+        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
           isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
         }`}
       >

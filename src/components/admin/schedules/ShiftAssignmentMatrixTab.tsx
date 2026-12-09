@@ -149,24 +149,24 @@ export function ShiftAssignmentMatrixTab({
   }
 
   return (
-    <div className="overflow-auto max-h-[calc(100vh-425px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
-      <div className="min-w-[1320px]">
+    <div className="overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
+      <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
         {/* Header 7 ngày */}
-        <div className="grid grid-cols-[200px_repeat(7,minmax(160px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
-          <div className="h-[68px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-4 flex items-center justify-center gap-2 text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
-            <FigmaCalendarIcon className="w-[18px] h-[18px] text-[#064343] shrink-0" />
+        <div className="grid grid-cols-[170px_repeat(7,minmax(112px,1fr))] min-[1680px]:grid-cols-[200px_repeat(7,minmax(160px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
+          <div className="h-[54px] min-[1680px]:h-[68px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
+            <FigmaCalendarIcon className="w-[16px] min-[1680px]:w-[18px] h-[16px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
             <span>Ca làm việc</span>
           </div>
 
           {dayColumns.map((day) => (
             <div
               key={day.date}
-              className="h-[68px] border-r last:border-r-0 border-[#E2E8F0] flex flex-col items-center justify-center bg-white"
+              className="h-[54px] min-[1680px]:h-[68px] border-r last:border-r-0 border-[#E2E8F0] flex flex-col items-center justify-center bg-white"
             >
-              <span className="text-[12px] leading-none text-[#94A3B8]">
+              <span className="text-[11.5px] min-[1680px]:text-[12px] leading-none text-[#94A3B8]">
                 {day.dayLabel}
               </span>
-              <span className="text-[14.5px] font-semibold leading-none mt-1.5 tabular-nums text-[#064343]">
+              <span className="text-[13.5px] min-[1680px]:text-[14.5px] font-semibold leading-none mt-1.5 tabular-nums text-[#064343]">
                 {formatShortDate(day.date)}
               </span>
             </div>
@@ -178,13 +178,13 @@ export function ShiftAssignmentMatrixTab({
           {shiftRows.map((shiftRow) => (
             <div
               key={shiftRow.shiftId}
-              className="grid grid-cols-[200px_repeat(7,minmax(160px,1fr))] items-stretch"
+              className="grid grid-cols-[170px_repeat(7,minmax(112px,1fr))] min-[1680px]:grid-cols-[200px_repeat(7,minmax(160px,1fr))] items-stretch"
             >
-              <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-4 py-4 flex flex-col items-center justify-center text-center sticky left-0 z-10">
-                <span className="text-[13.5px] font-semibold text-[#011010]">
+              <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 py-3 min-[1680px]:py-4 flex flex-col items-center justify-center text-center sticky left-0 z-10">
+                <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010]">
                   {shiftRow.shiftName}
                 </span>
-                <span className="text-[12px] text-[#64748B] tabular-nums mt-0.5">
+                <span className="text-[11px] min-[1680px]:text-[12px] text-[#64748B] tabular-nums mt-0.5">
                   {shiftRow.startTime.slice(0, 5)} – {shiftRow.endTime.slice(0, 5)}
                 </span>
               </div>
@@ -219,19 +219,19 @@ export function ShiftAssignmentMatrixTab({
                   <div
                     key={`${shiftRow.shiftId}-${day.date}`}
                     className={cn(
-                      'border-r last:border-r-0 border-[#E2E8F0] p-3.5 min-h-[270px] flex flex-col justify-between gap-2 transition-colors',
+                      'border-r last:border-r-0 border-[#E2E8F0] p-2.5 min-[1680px]:p-3.5 min-h-[195px] min-[1680px]:min-h-[270px] flex flex-col justify-between gap-1.5 min-[1680px]:gap-2 transition-colors',
                       getShiftCellFill()
                     )}
                   >
                     {activeStaff.length === 0 && pendingStaff.length === 0 ? (
                       <div className="flex-1 flex items-center justify-center">
-                        <span className="text-[13px] font-semibold text-[#64748B]">
+                        <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#64748B]">
                           Trống
                         </span>
                       </div>
                     ) : (
                       <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1 space-y-2">
+                        <div className="min-w-0 flex-1 space-y-1.5 min-[1680px]:space-y-2">
                           {activeStaff.slice(0, 4).map((s) => {
                             const roleText =
                               (s.position || '').toUpperCase() === 'TRAINER'
@@ -239,10 +239,10 @@ export function ShiftAssignmentMatrixTab({
                                 : formatEmployeePosition(s.position);
                             return (
                               <div key={s.scheduleId} className="min-w-0 leading-tight">
-                                <p className="text-[12.5px] font-medium text-[#202939] truncate">
+                                <p className="text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] truncate">
                                   {s.employeeName}
                                 </p>
-                                <p className="text-[11px] text-[#64748B] truncate">
+                                <p className="text-[10.5px] min-[1680px]:text-[11px] text-[#64748B] truncate">
                                   {roleText}
                                 </p>
                               </div>
@@ -256,17 +256,17 @@ export function ShiftAssignmentMatrixTab({
                                   : formatEmployeePosition(s.position);
                               return (
                                 <div key={s.scheduleId} className="min-w-0 leading-tight">
-                                  <p className="text-[12.5px] font-medium truncate text-[#B45309]">
+                                  <p className="text-[12px] min-[1680px]:text-[12.5px] font-medium truncate text-[#B45309]">
                                     {s.employeeName} (chờ)
                                   </p>
-                                  <p className="text-[11px] text-[#64748B] truncate">
+                                  <p className="text-[10.5px] min-[1680px]:text-[11px] text-[#64748B] truncate">
                                     {roleText}
                                   </p>
                                 </div>
                               );
                             })}
                           {activeStaff.length + pendingStaff.length > 4 && (
-                            <p className="text-[11.5px] text-[#64748B]">
+                            <p className="text-[11px] min-[1680px]:text-[11.5px] text-[#64748B]">
                               +{activeStaff.length + pendingStaff.length - 4} nhân sự khác
                             </p>
                           )}
@@ -275,7 +275,7 @@ export function ShiftAssignmentMatrixTab({
                         <div className="shrink-0 flex flex-col items-end gap-1">
                           <span
                             className={cn(
-                              'text-[12px] font-semibold tabular-nums leading-tight whitespace-nowrap',
+                              'text-[11px] min-[1680px]:text-[12px] font-semibold tabular-nums leading-tight whitespace-nowrap',
                               isFull ? 'text-[#047857]' : 'text-[#D97706]'
                             )}
                           >
@@ -302,7 +302,7 @@ export function ShiftAssignmentMatrixTab({
                                 maxEmployees: maxEmp,
                               })
                             }
-                            className="w-7 h-7 rounded-[6px] border border-[#CBD5E1] bg-white hover:bg-[#064343] hover:text-white hover:border-[#064343] text-[#064343] flex items-center justify-center cursor-pointer transition-colors"
+                            className="w-6 h-6 min-[1680px]:w-7 min-[1680px]:h-7 rounded-[6px] border border-[#CBD5E1] bg-white hover:bg-[#064343] hover:text-white hover:border-[#064343] text-[#064343] flex items-center justify-center cursor-pointer transition-colors"
                             title={`Phân công thêm nhân viên vào ${shiftRow.shiftName}`}
                           >
                             <Plus className="w-3.5 h-3.5" />
@@ -321,7 +321,7 @@ export function ShiftAssignmentMatrixTab({
                                 maxEmployees: maxEmp,
                               })
                             }
-                            className="group/edit w-7 h-7 rounded-[6px] border border-[#CBD5E1] bg-white hover:bg-[#064343] hover:border-[#064343] text-[#064343] hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                            className="group/edit w-6 h-6 min-[1680px]:w-7 min-[1680px]:h-7 rounded-[6px] border border-[#CBD5E1] bg-white hover:bg-[#064343] hover:border-[#064343] text-[#064343] hover:text-white flex items-center justify-center cursor-pointer transition-colors"
                             title="Sửa / Đổi nhân sự trong ca (khi có người nghỉ đột xuất)"
                           >
                             <EditPencilIcon

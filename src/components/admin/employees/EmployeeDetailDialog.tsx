@@ -23,6 +23,7 @@ import {
   SelectValue,
   Alert,
   Badge,
+  NumberStepper,
   Tabs,
 } from "@/components/ui";
 import type { EmployeeDetail, UpdateEmployeePayload } from "@/types/employee";
@@ -99,12 +100,12 @@ function InfoItem({
   isHighlight?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 min-w-0">
-      <span className="text-[13px] font-medium text-[#64748B] leading-none">
+    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
         {label}
       </span>
       <span
-        className={`text-[14px] leading-relaxed break-words ${
+        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${
           isHighlight
             ? "font-semibold text-[#064343]"
             : "font-medium text-[#011010]"
@@ -357,7 +358,7 @@ export function EmployeeDetailDialog({
       {}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[880px] max-w-full bg-white h-full shadow-[-12px_0px_40px_0px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[780px] min-[1680px]:w-[880px] max-w-full bg-white h-full shadow-[-12px_0px_40px_0px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
         {}
         {toast && (
@@ -368,7 +369,7 @@ export function EmployeeDetailDialog({
               onClose={() => setToast(null)}
               className="shadow-md border border-[#E5E5E5] bg-white py-2 px-3.5"
             >
-              <p className="text-[13px] font-normal text-[#202939] leading-snug">
+              <p className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] leading-snug">
                 {toast.message}
               </p>
             </Alert>
@@ -376,10 +377,10 @@ export function EmployeeDetailDialog({
         )}
 
         {}
-        <div className="pt-6 pb-2 pr-6 pl-0 flex items-center justify-between shrink-0">
+        <div className="pt-4 pb-2 min-[1680px]:pt-6 pr-4 min-[1680px]:pr-6 pl-0 flex items-center justify-between gap-3 shrink-0">
           {}
-          <div className="flex items-center h-[26px] border-l-[4px] border-[#064343] pl-5">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+          <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[26px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-snug tracking-[-0.025em]">
               {isEditing ? "Chỉnh sửa thông tin nhân viên" : "Chi tiết nhân viên"}
             </h2>
           </div>
@@ -400,12 +401,12 @@ export function EmployeeDetailDialog({
         </div>
 
         {}
-        <div className="px-6 mt-3.5 mb-2 flex items-center flex-wrap gap-x-5 gap-y-2 shrink-0 bg-white">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 mt-2.5 min-[1680px]:mt-3.5 mb-1.5 min-[1680px]:mb-2 flex items-center flex-wrap gap-x-4 min-[1680px]:gap-x-5 gap-y-2 shrink-0 bg-white">
           <div className="flex items-center gap-1.5">
-            <span className="text-[14px] font-medium text-[#64748B]">
+            <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#64748B]">
               Mã nhân viên:
             </span>
-            <span className="font-semibold text-[14px] text-[#064343]">
+            <span className="font-semibold text-[12.5px] min-[1680px]:text-[14px] text-[#064343]">
               {employee.employeeCode}
             </span>
           </div>
@@ -413,10 +414,10 @@ export function EmployeeDetailDialog({
           <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
 
           <div className="flex items-center gap-1.5">
-            <span className="text-[14px] font-medium text-[#64748B]">
+            <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#64748B]">
               Ngày tạo:
             </span>
-            <span className="text-[14px] font-medium text-[#202939]">
+            <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#202939]">
               {formatDateTime(employee.createdDate)}
             </span>
           </div>
@@ -424,10 +425,10 @@ export function EmployeeDetailDialog({
           <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
 
           <div className="flex items-center gap-1.5">
-            <span className="text-[14px] font-medium text-[#64748B]">
+            <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#64748B]">
               Chức danh:
             </span>
-            <span className="text-[14px] font-semibold text-[#064343]">
+            <span className="text-[12.5px] min-[1680px]:text-[14px] font-semibold text-[#064343]">
               {formatPosition(isEditing ? position : employee.position)}
             </span>
           </div>
@@ -435,7 +436,7 @@ export function EmployeeDetailDialog({
           <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
 
           <div className="flex items-center gap-2">
-            <span className="text-[14px] font-medium text-[#64748B]">
+            <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#64748B]">
               Trạng thái:
             </span>
             <Badge
@@ -445,7 +446,6 @@ export function EmployeeDetailDialog({
                   ? "active"
                   : "discontinued"
               }
-              className="text-[13px] font-normal leading-[18px] px-3 py-[4px] rounded-[6px]"
             >
               {(isEditing ? employmentStatus : employee.employmentStatus)?.toUpperCase() ===
               "ACTIVE"
@@ -456,9 +456,9 @@ export function EmployeeDetailDialog({
 
         </div>
 
-        <div className="mx-6 h-[1px] bg-[#E2E8F0] my-4" />
+        <div className="mx-4 sm:mx-5 min-[1680px]:mx-6 h-[1px] bg-[#E2E8F0] my-3 min-[1680px]:my-4" />
 
-        <div className="px-6 pb-5 shrink-0 bg-white">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 pb-3.5 min-[1680px]:pb-5 shrink-0 bg-white">
           <Tabs
             tabs={[
               { id: "general", label: "Thông tin chung" },
@@ -475,20 +475,20 @@ export function EmployeeDetailDialog({
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 pt-5 pb-8 space-y-8">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
           {activeTab === "general" && (
             <>
               {}
               <div className="bg-white">
-                <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     THÔNG TIN CƠ BẢN
                   </h4>
                 </div>
 
                 {!isEditing ? (
 
-                  <div className="pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+                  <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
                     <InfoItem
                       label="Họ và tên nhân viên"
                       value={employee.fullName}
@@ -528,14 +528,14 @@ export function EmployeeDetailDialog({
                   </div>
                 ) : (
 
-                  <div className="pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+                  <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                         Họ và tên nhân viên <span className="text-[#EE0033]">*</span>
                       </label>
                       <div
-                        className={`h-[42px] px-3.5 py-2 bg-white border rounded-[8px] flex items-center transition-all ${
+                        className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border rounded-[8px] flex items-center transition-all ${
                           errors.fullName
                             ? "border-red-400 bg-red-50/20"
                             : "border-[#CDD5DF] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]"
@@ -549,31 +549,31 @@ export function EmployeeDetailDialog({
                             setErrors((p) => ({ ...p, fullName: "" }));
                           }}
                           placeholder="Nhập họ và tên"
-                          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                         />
                       </div>
                       {errors.fullName && (
-                        <p className="text-xs text-red-500 mt-0.5">{errors.fullName}</p>
+                        <p className="text-[11.5px] min-[1680px]:text-[12px] text-red-500 mt-0.5">{errors.fullName}</p>
                       )}
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Mã nhân viên (Hệ thống)
                       </label>
-                      <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] text-[#202939] cursor-not-allowed">
+                      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-not-allowed">
                         {employee.employeeCode}
                       </div>
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Giới tính
                       </label>
                       <Select value={gender} onValueChange={setGender}>
-                        <SelectTrigger className="h-[42px] w-full rounded-[8px] border-[#CDD5DF] bg-white px-3.5 py-2 text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                        <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-[#CDD5DF] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
                           <SelectValue placeholder="Chọn giới tính" />
                         </SelectTrigger>
                         <SelectContent>
@@ -585,8 +585,8 @@ export function EmployeeDetailDialog({
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Ngày sinh
                       </label>
                       <DatePicker
@@ -597,15 +597,15 @@ export function EmployeeDetailDialog({
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                         Trạng thái <span className="text-[#EE0033]">*</span>
                       </label>
                       <Select
                         value={employmentStatus}
                         onValueChange={setEmploymentStatus}
                       >
-                        <SelectTrigger className="h-[42px] w-full rounded-[8px] border-[#CDD5DF] bg-white px-3.5 py-2 text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                        <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-[#CDD5DF] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
                           <SelectValue placeholder="Chọn trạng thái" />
                         </SelectTrigger>
                         <SelectContent>
@@ -616,8 +616,8 @@ export function EmployeeDetailDialog({
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                         Vai trò <span className="text-[#EE0033]">*</span>
                       </label>
                       <Select
@@ -628,7 +628,7 @@ export function EmployeeDetailDialog({
                         }}
                       >
                         <SelectTrigger
-                          className={`h-[42px] w-full rounded-[8px] bg-white px-3.5 py-2 text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] ${
+                          className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] ${
                             errors.position ? "border-red-400 bg-red-50/20" : "border-[#CDD5DF]"
                           }`}
                         >
@@ -640,7 +640,7 @@ export function EmployeeDetailDialog({
                         </SelectContent>
                       </Select>
                       {errors.position && (
-                        <p className="text-xs text-red-500 mt-0.5">{errors.position}</p>
+                        <p className="text-[11.5px] min-[1680px]:text-[12px] text-red-500 mt-0.5">{errors.position}</p>
                       )}
                     </div>
                   </div>
@@ -649,15 +649,15 @@ export function EmployeeDetailDialog({
 
               {}
               <div className="bg-white">
-                <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     THÔNG TIN LIÊN LẠC & LƯƠNG
                   </h4>
                 </div>
 
                 {!isEditing ? (
 
-                  <div className="pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+                  <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
                     <InfoItem
                       label="Số điện thoại di động"
                       value={employee.phoneNumber || "—"}
@@ -682,30 +682,30 @@ export function EmployeeDetailDialog({
                   </div>
                 ) : (
 
-                  <div className="pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+                  <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Số điện thoại di động
                       </label>
-                      <div className="h-[42px] px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                         <input
                           type="tel"
                           value={phoneNumber}
                           onChange={(e) => setPhoneNumber(e.target.value)}
                           placeholder="Nhập số điện thoại"
-                          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                         />
                       </div>
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                         Email công vụ <span className="text-[#EE0033]">*</span>
                       </label>
                       <div
-                        className={`h-[42px] px-3.5 py-2 bg-white border rounded-[8px] flex items-center transition-all ${
+                        className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border rounded-[8px] flex items-center transition-all ${
                           errors.email
                             ? "border-red-400 bg-red-50/20"
                             : "border-[#CDD5DF] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]"
@@ -719,47 +719,47 @@ export function EmployeeDetailDialog({
                             setErrors((p) => ({ ...p, email: "" }));
                           }}
                           placeholder="Nhập email"
-                          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                         />
                       </div>
                       {errors.email && (
-                        <p className="text-xs text-red-500 mt-0.5">{errors.email}</p>
+                        <p className="text-[11.5px] min-[1680px]:text-[12px] text-red-500 mt-0.5">{errors.email}</p>
                       )}
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Địa chỉ thường trú
                       </label>
-                      <div className="h-[42px] px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                         <input
                           type="text"
                           value={address}
                           onChange={(e) => setAddress(e.target.value)}
                           placeholder="Nhập địa chỉ"
-                          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                         />
                       </div>
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Số CCCD (Cố định)
                       </label>
-                      <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] text-[#202939] cursor-not-allowed">
+                      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-not-allowed">
                         {employee.nationalId || "—"}
                       </div>
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                         Mức lương cơ bản <span className="text-[#EE0033]">*</span>
                       </label>
                       <div
-                        className={`h-[42px] px-3.5 py-2 bg-white border rounded-[8px] flex items-center justify-between ${
+                        className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border rounded-[8px] flex items-center justify-between ${
                           errors.baseSalaryRate
                             ? "border-red-400 bg-red-50/20"
                             : "border-[#CDD5DF] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]"
@@ -775,17 +775,17 @@ export function EmployeeDetailDialog({
                             setErrors((p) => ({ ...p, baseSalaryRate: "" }));
                           }}
                           placeholder="Nhập mức lương"
-                          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                         />
                         <div className="flex items-center gap-2 pl-2 select-none shrink-0">
                           <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                          <span className="text-[13px] text-[#064343] font-semibold">
+                          <span className="text-[12px] min-[1680px]:text-[13px] text-[#064343] font-semibold">
                             VND
                           </span>
                         </div>
                       </div>
                       {errors.baseSalaryRate && (
-                        <p className="text-xs text-red-500 mt-0.5">{errors.baseSalaryRate}</p>
+                        <p className="text-[11.5px] min-[1680px]:text-[12px] text-red-500 mt-0.5">{errors.baseSalaryRate}</p>
                       )}
                     </div>
                   </div>
@@ -794,13 +794,13 @@ export function EmployeeDetailDialog({
 
               {}
               <div className="bg-white pb-2">
-                <div className="border-b border-[#F1F5F9] pb-2.5 mb-5">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     THÔNG TIN KHÁC
                   </h4>
                 </div>
 
-                <div className="pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+                <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
                   <InfoItem
                     label="Ngày vào làm chính thức"
                     value={formatDate(employee.hiredAt)}
@@ -824,13 +824,13 @@ export function EmployeeDetailDialog({
 
           {activeTab === "trainer" && isTrainer && (
             <div className="bg-white pb-4">
-              <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 flex items-center justify-between">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase flex items-center gap-2">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5 flex items-center justify-between">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase flex items-center gap-2">
                   <Award className="w-4 h-4 text-[#064343]" />
                   HỒ SƠ CHUYÊN MÔN HUẤN LUYỆN VIÊN
                 </h4>
                 {isTrainer && (
-                  <span className="text-[12px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="text-[11.5px] min-[1680px]:text-[12px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                     HLV Đủ điều kiện
                   </span>
                 )}
@@ -839,8 +839,8 @@ export function EmployeeDetailDialog({
               {!isEditing ? (
 
                 isTrainer ? (
-                  <div className="pl-5 space-y-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+                  <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 space-y-5 min-[1680px]:space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
                       <InfoItem
                         label="Chuyên môn huấn luyện"
                         value={
@@ -888,15 +888,15 @@ export function EmployeeDetailDialog({
                     )}
                   </div>
                 ) : (
-                  <div className="pl-5 py-8 text-center text-[#64748B]">
-                    <p className="text-[14px]">
+                  <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 py-8 text-center text-[#64748B]">
+                    <p className="text-[13px] min-[1680px]:text-[14px]">
                       Nhân viên thuộc bộ phận{" "}
                       <strong className="text-[#011010]">
                         {formatPosition(employee.position)}
                       </strong>
                       .
                     </p>
-                    <p className="text-[13px] mt-1 text-[#94A3B8]">
+                    <p className="text-[12px] min-[1680px]:text-[13px] mt-1 text-[#94A3B8]">
                       Hồ sơ chuyên môn chỉ áp dụng cho nhóm Huấn luyện viên
                       (Trainer).
                     </p>
@@ -905,11 +905,11 @@ export function EmployeeDetailDialog({
               ) : (
 
                 isTrainer ? (
-                  <div className="pl-5 space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-5">
+                  <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 space-y-4 min-[1680px]:space-y-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
                       {}
-                      <div className="flex flex-col gap-1.5 min-w-0">
-                        <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                        <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                           Chuyên môn HLV <span className="text-[#EE0033]">*</span>
                         </label>
                         <Select
@@ -920,7 +920,7 @@ export function EmployeeDetailDialog({
                           }}
                         >
                           <SelectTrigger
-                            className={`h-[42px] w-full rounded-[8px] bg-white px-3.5 py-2 text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] ${
+                            className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] ${
                               errors.specializationId
                                 ? "border-red-400 bg-red-50/20"
                                 : "border-[#CDD5DF]"
@@ -937,19 +937,19 @@ export function EmployeeDetailDialog({
                           </SelectContent>
                         </Select>
                         {errors.specializationId && (
-                          <p className="text-xs text-red-500 mt-0.5">
+                          <p className="text-[11.5px] min-[1680px]:text-[12px] text-red-500 mt-0.5">
                             {errors.specializationId}
                           </p>
                         )}
                       </div>
 
                       {}
-                      <div className="flex flex-col gap-1.5 min-w-0">
-                        <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                        <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                           Số năm kinh nghiệm <span className="text-[#EE0033]">*</span>
                         </label>
                         <div
-                          className={`h-[42px] px-3.5 py-2 bg-white border rounded-[8px] flex items-center ${
+                          className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border rounded-[8px] flex items-center ${
                             errors.experienceYears
                               ? "border-red-400 bg-red-50/20"
                               : "border-[#CDD5DF] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]"
@@ -964,22 +964,23 @@ export function EmployeeDetailDialog({
                               setErrors((p) => ({ ...p, experienceYears: "" }));
                             }}
                             placeholder="Nhập số năm kinh nghiệm"
-                            className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                            className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                           />
+                          <NumberStepper className="ml-1.5" />
                         </div>
                         {errors.experienceYears && (
-                          <p className="text-xs text-red-500 mt-0.5">
+                          <p className="text-[11.5px] min-[1680px]:text-[12px] text-red-500 mt-0.5">
                             {errors.experienceYears}
                           </p>
                         )}
                       </div>
 
                       {}
-                      <div className="flex flex-col gap-1.5 min-w-0">
-                        <label className="text-[13px] font-medium text-[#202939]">
+                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                        <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                           Giá buổi tập
                         </label>
-                        <div className="h-[42px] px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center justify-between focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                        <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center justify-between focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                           <input
                             type="number"
                             min="0"
@@ -987,19 +988,19 @@ export function EmployeeDetailDialog({
                             value={pricePerSession}
                             onChange={(e) => setPricePerSession(e.target.value)}
                             placeholder="Nhập giá buổi tập"
-                            className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                            className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                           />
                           <div className="flex items-center gap-2 pl-2 select-none">
                             <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                            <span className="text-[13px] font-semibold text-[#064343]">VND</span>
+                            <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
                           </div>
                         </div>
                       </div>
                     </div>
 
                     {}
-                    <div className="flex flex-col gap-1.5 min-w-0 pt-2">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 pt-1 min-[1680px]:pt-2">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Mô tả giới thiệu chuyên môn & Thành tích
                       </label>
                       <textarea
@@ -1007,20 +1008,20 @@ export function EmployeeDetailDialog({
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Nhập thông tin giới thiệu, chứng chỉ, giải thưởng của HLV..."
-                        className="w-full p-3 bg-white border border-[#CDD5DF] rounded-[8px] text-[14px] text-[#202939] placeholder:text-[#697586] outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] resize-none"
+                        className="w-full p-2.5 min-[1680px]:p-3 bg-white border border-[#CDD5DF] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] resize-none"
                       />
                     </div>
                   </div>
                 ) : (
-                  <div className="pl-5 py-8 text-center text-[#64748B]">
-                    <p className="text-[14px]">
+                  <div className="pl-2 sm:pl-4 min-[1680px]:pl-5 py-8 text-center text-[#64748B]">
+                    <p className="text-[13px] min-[1680px]:text-[14px]">
                       Nhân viên thuộc bộ phận{" "}
                       <strong className="text-[#011010]">
                         {formatPosition(position)}
                       </strong>
                       .
                     </p>
-                    <p className="text-[13px] mt-1 text-[#94A3B8]">
+                    <p className="text-[12px] min-[1680px]:text-[13px] mt-1 text-[#94A3B8]">
                       Chọn vai trò Huấn luyện viên ở Tab Thông tin chung để mở hồ sơ này.
                     </p>
                   </div>
@@ -1030,12 +1031,12 @@ export function EmployeeDetailDialog({
           )}
 
           {!isEditing && activeTab === "schedule" && (
-            <div className="bg-white py-12 text-center">
-              <Calendar className="w-10 h-10 text-[#94A3B8] mx-auto mb-2" />
-              <h5 className="text-[15px] font-semibold text-[#011010]">
+            <div className="bg-white py-10 min-[1680px]:py-12 text-center">
+              <Calendar className="w-9 h-9 min-[1680px]:w-10 min-[1680px]:h-10 text-[#94A3B8] mx-auto mb-2" />
+              <h5 className="text-[14px] min-[1680px]:text-[15px] font-semibold text-[#011010]">
                 Lịch sử ca làm & Chấm công
               </h5>
-              <p className="text-[13px] text-[#64748B] mt-1 max-w-[420px] mx-auto">
+              <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1 max-w-[420px] mx-auto">
                 Chưa có dữ liệu chấm công hoặc ca làm việc được ghi nhận trong
                 kỳ hiện tại cho nhân viên này.
               </p>
@@ -1043,12 +1044,12 @@ export function EmployeeDetailDialog({
           )}
 
           {!isEditing && activeTab === "notes" && (
-            <div className="bg-white py-12 text-center">
-              <FileText className="w-10 h-10 text-[#94A3B8] mx-auto mb-2" />
-              <h5 className="text-[15px] font-semibold text-[#011010]">
+            <div className="bg-white py-10 min-[1680px]:py-12 text-center">
+              <FileText className="w-9 h-9 min-[1680px]:w-10 min-[1680px]:h-10 text-[#94A3B8] mx-auto mb-2" />
+              <h5 className="text-[14px] min-[1680px]:text-[15px] font-semibold text-[#011010]">
                 Ghi chú nội bộ
               </h5>
-              <p className="text-[13px] text-[#64748B] mt-1 max-w-[420px] mx-auto">
+              <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1 max-w-[420px] mx-auto">
                 Chưa có ghi chú nội bộ nào được quản trị viên lưu lại cho nhân
                 viên này.
               </p>
@@ -1057,14 +1058,14 @@ export function EmployeeDetailDialog({
         </div>
 
         {}
-        <div className="h-[70px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end shrink-0">
+        <div className="min-h-[64px] min-[1680px]:h-[70px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end shrink-0">
           {!isEditing ? (
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 min-[1680px]:gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[40px] px-5 min-w-[84px] bg-white border border-[#E2E8F0] rounded-[10px] text-[14px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[78px] min-[1680px]:min-w-[84px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0"
               >
                 <span>Đóng</span>
               </button>
@@ -1072,20 +1073,20 @@ export function EmployeeDetailDialog({
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
-                className="h-[40px] px-5 min-w-[124px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[14px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[112px] min-[1680px]:min-w-[124px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[14px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 min-[1680px]:gap-2 shrink-0"
               >
-                <EditPencilIcon className="w-5 h-5" color="#FFFFFF" />
+                <EditPencilIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#FFFFFF" />
                 <span>Chỉnh sửa</span>
               </button>
             </div>
           ) : (
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 min-[1680px]:gap-3">
               <button
                 type="button"
                 onClick={handleCancelEdit}
                 disabled={updateMutation.isPending}
-                className="h-[40px] px-5 min-w-[84px] bg-white border border-[#E2E8F0] rounded-[10px] text-[14px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[78px] min-[1680px]:min-w-[84px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0 disabled:opacity-50"
               >
                 <span>Hủy bỏ</span>
               </button>
@@ -1094,7 +1095,7 @@ export function EmployeeDetailDialog({
                 type="button"
                 onClick={handleSaveEdit}
                 disabled={updateMutation.isPending}
-                className="h-[40px] px-5 min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[14px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[14px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 min-[1680px]:gap-2 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {updateMutation.isPending ? (
                   <>

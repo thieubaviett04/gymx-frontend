@@ -1,4 +1,4 @@
-/* Google Fonts: Plus Jakarta Sans & Inter are loaded via next/font in layout */
+/* Google Fonts: Plus Jakarta Sans (headings) & Inter (UI/body) are loaded via next/font in layout */
 
 :root {
   /* =========================================================
@@ -15,10 +15,10 @@
   --font-family-h4: 'Plus Jakarta Sans', 'Inter', sans-serif;
 
   /* Body & UI */
-  --font-family-p: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-family-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-family-subtle: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-family-detail: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-p: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  --font-family-body: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  --font-family-subtle: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  --font-family-detail: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
 
   /* Backward Compatibility Variables for Existing Templates */
   --font-sf-pro: var(--font-family-h1);

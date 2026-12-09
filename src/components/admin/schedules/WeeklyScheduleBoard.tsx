@@ -97,8 +97,8 @@ export function WeeklyScheduleBoard({
   if (isLoading) {
     return (
       <div className="overflow-x-auto">
-        <div className="min-w-[1080px]">
-          <div className="grid grid-cols-[140px_repeat(7,1fr)] border-b border-[#E2E8F0]">
+        <div className="min-w-[920px] xl:min-w-full">
+          <div className="grid grid-cols-[128px_repeat(7,1fr)] min-[1680px]:grid-cols-[140px_repeat(7,1fr)] border-b border-[#E2E8F0]">
             <div className="h-[64px] bg-[#F8FAFC]/60 border-r border-[#E2E8F0]" />
             {[...Array(7)].map((_, i) => (
               <div
@@ -149,9 +149,9 @@ export function WeeklyScheduleBoard({
 
   return (
     <div className="overflow-x-auto bg-white">
-      <div className="min-w-[1080px]">
+      <div className="min-w-[920px] xl:min-w-full">
         {/* Figma 1557:12402 Day Header Row */}
-        <div className="grid grid-cols-[140px_repeat(7,1fr)] border-b border-[#E2E8F0]">
+        <div className="grid grid-cols-[128px_repeat(7,1fr)] min-[1680px]:grid-cols-[140px_repeat(7,1fr)] border-b border-[#E2E8F0]">
           <div className="h-[64px] bg-[#F8FAFC]/60 border-r border-[#E2E8F0] flex items-center justify-center text-[13px] font-medium text-[#94A3B8]">
             Ca làm
           </div>

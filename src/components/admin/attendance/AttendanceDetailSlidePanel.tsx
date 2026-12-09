@@ -99,6 +99,16 @@ export function AttendanceDetailSlidePanel({
     actualWorkMinutes !== null && scheduledMinutes > 0
       ? Math.min(100, Math.max(0, Math.round((actualWorkMinutes / scheduledMinutes) * 100)))
       : 0;
+  const actualWorkHoursLabel =
+    actualWorkMinutes !== null && actualWorkMinutes > 0
+      ? (() => {
+          const hours = actualWorkMinutes / 60;
+          if (Number.isInteger(hours)) return `${hours}h`;
+          if (actualWorkMinutes < 6) return `${actualWorkMinutes}p`;
+          return `${Number(hours.toFixed(1))}h`;
+        })()
+      : '0h';
+  const completionLabel = `${coveragePercent}% - ${actualWorkHoursLabel}`;
 
   const handleOpenManualModal = () => {
     if (!item) return;
@@ -172,25 +182,26 @@ export function AttendanceDetailSlidePanel({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="w-full sm:w-[700px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+          className="w-full sm:w-[620px] min-[1680px]:w-[700px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
         >
-          <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-            <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5">
-              <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+          <div className="relative pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-4 sm:pr-5 min-[1680px]:pr-6 pl-4 sm:pl-5 min-[1680px]:pl-6 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+            <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[28px] min-w-0">
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] pointer-events-none"
+              />
+              <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-snug tracking-[-0.025em]">
                 Chi tiết phiên chấm công
               </h2>
             </div>
 
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 ml-auto">
               {statusMeta && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[13px] font-medium text-[#64748B] hidden sm:inline">
+                  <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] hidden sm:inline">
                     Trạng thái:
                   </span>
-                  <Badge
-                    variant={statusMeta.variant}
-                    className="text-[13px] font-normal leading-[16px] px-2.5 py-[3px] rounded-[6px]"
-                  >
+                  <Badge variant={statusMeta.variant}>
                     {statusMeta.label}
                   </Badge>
                 </div>
@@ -201,7 +212,7 @@ export function AttendanceDetailSlidePanel({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#525252] flex items-center justify-center transition-colors cursor-pointer ml-1"
+                className="w-8 h-8 rounded-full bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#525252] flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Đóng"
               >
                 <X className="w-4 h-4" />
@@ -209,21 +220,21 @@ export function AttendanceDetailSlidePanel({
             </div>
           </div>
 
-          <div className="px-6 py-5 shrink-0 bg-white">
+          <div className="px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 pb-2.5 min-[1680px]:pt-4 min-[1680px]:pb-3 shrink-0 bg-white">
             <Tabs
               tabs={DETAIL_TABS}
               activeTab={activeTab}
               onChange={(tab) => setActiveTab(tab as DetailTabKey)}
-              tabClassName="px-3.5 py-2 text-[13px] font-medium whitespace-nowrap"
+              tabClassName="px-3.5 min-[1680px]:px-4 py-1.5 min-[1680px]:py-2 text-[12.5px] min-[1680px]:text-[13px] font-medium whitespace-nowrap"
               className="gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             />
           </div>
 
-          <div className="flex-1 overflow-y-auto px-6 pt-1 pb-8 space-y-8 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-2 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {isLoading && !item ? (
-              <div className="flex flex-col items-center justify-center py-20 text-[#64748B]">
-                <Loader2 className="w-8 h-8 animate-spin text-[#064343] mb-3" />
-                <p className="text-[14px]">Đang tải chi tiết phiên chấm công...</p>
+              <div className="flex flex-col items-center justify-center py-16 min-[1680px]:py-20 text-[#64748B]">
+                <Loader2 className="w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 animate-spin text-[#064343] mb-3" />
+                <p className="text-[13px] min-[1680px]:text-[14px]">Đang tải chi tiết phiên chấm công...</p>
               </div>
             ) : !item ? (
               <TicketEmptyState
@@ -232,13 +243,13 @@ export function AttendanceDetailSlidePanel({
               />
             ) : activeTab === 'overview' ? (
               <>
-                <div className="bg-white rounded-xl">
-                  <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                    <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="bg-white">
+                  <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                       THÔNG TIN NHÂN VIÊN
                     </h4>
                   </div>
-                  <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-6">
+                  <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
                     <AttendanceInfoItem
                       label="Họ và tên"
                       value={item.employeeName || '—'}
@@ -267,14 +278,14 @@ export function AttendanceDetailSlidePanel({
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl">
-                  <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                    <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="bg-white">
+                  <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                       CA LÀM VIỆC &amp; PHÂN CA
                     </h4>
                   </div>
-                  <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-6">
-                    <AttendanceInfoItem label="Ngày làm việc" value={formatDate(item.workDate)} isHighlight />
+                  <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
+                    <AttendanceInfoItem label="Ngày làm việc" value={formatDate(item.workDate)} />
                     <AttendanceInfoItem
                       label="Ca làm việc"
                       value={
@@ -303,17 +314,16 @@ export function AttendanceDetailSlidePanel({
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl">
-                  <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                    <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="bg-white">
+                  <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                       THỜI GIAN CHECK-IN / CHECK-OUT
                     </h4>
                   </div>
-                  <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-6">
+                  <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
                     <AttendanceInfoItem
                       label="Giờ check-in thực tế"
                       value={item.checkInAt ? formatDateTime(item.checkInAt) : 'Chưa check-in'}
-                      isHighlight={Boolean(item.checkInAt)}
                     />
                     <AttendanceInfoItem
                       label="Giờ check-out thực tế"
@@ -358,28 +368,26 @@ export function AttendanceDetailSlidePanel({
                 </div>
               </>
             ) : (
-              <div className="bg-white rounded-xl">
-                <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+              <div className="bg-white">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     ĐỐI SOÁT CÔNG &amp; PHÊ DUYỆT CA
                   </h4>
                 </div>
-                <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-6">
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <span className="text-[13px] font-medium text-[#64748B] leading-none">
+                <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-[auto_auto_auto] sm:justify-between gap-x-6 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
                       Mức độ hoàn thành ca
                     </span>
-                    <div className="flex items-center gap-2.5 pt-0.5">
-                      <div className="w-[70px] bg-[#E2E8F0] h-2 rounded-full overflow-hidden shrink-0">
+                    <div className="flex items-center gap-2 min-h-[21px] min-[1680px]:min-h-[23px] min-w-0">
+                      <div className="w-[56px] min-[1680px]:w-[68px] bg-[#E2E8F0] h-2 rounded-full overflow-hidden shrink-0">
                         <div
                           className="h-full rounded-full bg-[#00a676] transition-all duration-300"
                           style={{ width: `${coveragePercent}%` }}
                         />
                       </div>
-                      <span className="text-[13.5px] font-semibold text-[#011010] whitespace-nowrap">
-                        {actualWorkMinutes !== null && scheduledMinutes > 0
-                          ? `${coveragePercent}% (${formatDurationMinutes(actualWorkMinutes)})`
-                          : 'Chưa đủ dữ liệu'}
+                      <span className="text-[13px] min-[1680px]:text-[14px] leading-relaxed font-semibold text-[#011010] tabular-nums whitespace-nowrap">
+                        {completionLabel}
                       </span>
                     </div>
                   </div>
@@ -393,25 +401,16 @@ export function AttendanceDetailSlidePanel({
                     label="Thời điểm duyệt lịch"
                     value={item.approvedAt ? formatDateTime(item.approvedAt) : '—'}
                   />
-
-                  {(item.note || item.scheduleNote) && (
-                    <div className="sm:col-span-3 pt-3 border-t border-[#F1F5F9]">
-                      <AttendanceInfoItem
-                        label="Ghi chú"
-                        value={item.note || item.scheduleNote}
-                      />
-                    </div>
-                  )}
                 </div>
               </div>
             )}
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 shrink-0">
+          <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0"
             >
               <span>Đóng</span>
             </button>
@@ -420,7 +419,7 @@ export function AttendanceDetailSlidePanel({
               <button
                 type="button"
                 onClick={handleOpenManualModal}
-                className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 min-[1680px]:gap-2 shrink-0"
               >
                 <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
                 <span>Chấm công tay</span>
@@ -440,12 +439,12 @@ export function AttendanceDetailSlidePanel({
           className="max-w-[480px] w-full p-0 overflow-visible shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
         >
           <form onSubmit={handleSubmitManualCheckOut}>
-            <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9]">
+            <div className="flex items-start justify-between gap-4 px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-5 pb-3.5 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
               <div>
-                <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
+                <h3 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-tight">
                   Xác nhận chấm công tay
                 </h3>
-                <p className="text-[13px] text-[#64748B] mt-1">
+                <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
                   Chọn ngày và giờ check-out cho nhân viên {item.employeeName}
                 </p>
               </div>
@@ -460,10 +459,10 @@ export function AttendanceDetailSlidePanel({
               </button>
             </div>
 
-            <div className="p-6 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="p-5 min-[1680px]:p-6 space-y-3.5 min-[1680px]:space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-[1680px]:gap-4">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Ngày check-out <span className="text-red-500">*</span>
                   </label>
                   <DatePicker
@@ -476,8 +475,8 @@ export function AttendanceDetailSlidePanel({
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Giờ check-out <span className="text-red-500">*</span>
                   </label>
                   {(() => {
@@ -491,7 +490,7 @@ export function AttendanceDetailSlidePanel({
                             if (manualError) setManualError(null);
                           }}
                         >
-                          <SelectTrigger className="h-[42px] bg-slate-50 border-[#E2E8F0] rounded-[8px] px-2.5 text-[14px] text-[#2F3D50] tabular-nums hover:border-[#064343] focus:bg-white">
+                          <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border-[#E2E8F0] rounded-[8px] px-2.5 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] tabular-nums hover:border-[#064343] focus:bg-white">
                             <SelectValue placeholder="Giờ" />
                           </SelectTrigger>
                           <SelectContent className="z-[200] max-h-[240px] min-w-[82px]">
@@ -512,7 +511,7 @@ export function AttendanceDetailSlidePanel({
                             if (manualError) setManualError(null);
                           }}
                         >
-                          <SelectTrigger className="h-[42px] bg-slate-50 border-[#E2E8F0] rounded-[8px] px-2.5 text-[14px] text-[#2F3D50] tabular-nums hover:border-[#064343] focus:bg-white">
+                          <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border-[#E2E8F0] rounded-[8px] px-2.5 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] tabular-nums hover:border-[#064343] focus:bg-white">
                             <SelectValue placeholder="Phút" />
                           </SelectTrigger>
                           <SelectContent className="z-[200] max-h-[240px] min-w-[82px]">
@@ -530,23 +529,23 @@ export function AttendanceDetailSlidePanel({
               </div>
 
               {manualError && (
-                <p className="text-[12px] text-[#EE464C] leading-none pt-1">{manualError}</p>
+                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] leading-none pt-1">{manualError}</p>
               )}
             </div>
 
-            <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 rounded-b-[16px]">
+            <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 rounded-b-[16px]">
               <button
                 type="button"
                 onClick={() => setIsManualModalOpen(false)}
                 disabled={isSubmittingManual}
-                className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
               >
                 Đóng
               </button>
               <button
                 type="submit"
                 disabled={isSubmittingManual}
-                className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal text-white transition-colors cursor-pointer disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
               >
                 {isSubmittingManual ? 'Đang xử lý...' : 'Xác nhận check-out'}
               </button>

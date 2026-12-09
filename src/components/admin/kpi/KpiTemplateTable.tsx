@@ -54,7 +54,7 @@ export function KpiTemplateTable({
       width: 'w-[14%]',
       className: 'whitespace-nowrap',
       render: (template: KpiTemplateSummary) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {template.targetRole === 'TRAINER' ? 'Huấn luyện viên' : 'Lễ tân'}
         </span>
       ),
@@ -76,7 +76,7 @@ export function KpiTemplateTable({
       width: 'w-[16%]',
       className: 'whitespace-nowrap',
       render: (template: KpiTemplateSummary) => (
-        <span className="text-[14px] text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
           {template.targetRole === 'TRAINER'
             ? `${template.targetPtSessions ?? 0} buổi dạy PT`
             : `${template.targetNewMembers ?? 0} hội viên mới`}

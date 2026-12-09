@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeftRight, History, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { ContractLoopIcon, PopClipboardTextIcon } from '@/components/ui/icons';
 import { Alert, Dialog, Textarea } from '@/components/ui';
 import {
+  extractPagedTotal,
   MemberPackageTopTabs,
   PackageTransferForm,
 } from '@/components/admin/member-packages';
@@ -56,6 +58,23 @@ export default function TransfersPage() {
       return (res as any)?.data ?? res ?? null;
     },
     enabled: Boolean(selectedTicketId),
+  });
+
+  const { data: transferStats } = useQuery({
+    queryKey: ['transfer-tickets', 'top-stats'],
+    queryFn: async () => {
+      const [allRes, approvedRes, autoApprovedRes, pendingRes] = await Promise.all([
+        adminMemberPackageService.getTransferTickets({ page: 1, pageSize: 1 }),
+        adminMemberPackageService.getTransferTickets({ status: 'APPROVED', page: 1, pageSize: 1 }),
+        adminMemberPackageService.getTransferTickets({ status: 'AUTO_APPROVED', page: 1, pageSize: 1 }),
+        adminMemberPackageService.getTransferTickets({ status: 'PENDING_PAYMENT', page: 1, pageSize: 1 }),
+      ]);
+      return {
+        total: extractPagedTotal(allRes),
+        approved: extractPagedTotal(approvedRes) + extractPagedTotal(autoApprovedRes),
+        pending: extractPagedTotal(pendingRes),
+      };
+    },
   });
 
   const handleCancelTicket = async () => {
@@ -109,16 +128,16 @@ export default function TransfersPage() {
     : [];
 
   return (
-    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
+    <div className="w-full flex-1 flex flex-col min-[1680px]:min-h-[calc(100vh-140px)] space-y-3.5 min-[1680px]:space-y-5">
       {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
             size="sm"
             variant={toastMessage.type === 'success' ? 'success' : 'danger'}
             onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[280px] max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
-            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug whitespace-nowrap">
+            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
               {toastMessage.text}
             </p>
           </Alert>
@@ -129,8 +148,13 @@ export default function TransfersPage() {
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab as 'form' | 'list')}
         tabs={[
-          { key: 'form', title: 'Tạo phiếu sang nhượng', icon: ArrowLeftRight },
-          { key: 'list', title: 'Danh sách phiếu sang nhượng', icon: History },
+          { key: 'form', title: 'Tạo phiếu sang nhượng', icon: ContractLoopIcon },
+          { key: 'list', title: 'Danh sách phiếu sang nhượng', icon: PopClipboardTextIcon },
+        ]}
+        stats={[
+          { label: 'Tổng phiếu', value: transferStats?.total ?? '—', tone: 'primary' },
+          { label: 'Đã duyệt', value: transferStats?.approved ?? '—', tone: 'success' },
+          { label: 'Chờ thanh toán', value: transferStats?.pending ?? '—', tone: 'warning' },
         ]}
       />
 
@@ -246,7 +270,7 @@ export default function TransfersPage() {
             )}
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3">
+          <div className="min-h-[72px] py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setCancelConfirmOpen(false)}

@@ -59,15 +59,15 @@ export function FormulaToolbar({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 w-full sm:w-auto">
-      <div className="relative w-full sm:w-[260px] md:w-[300px] lg:w-[340px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
-        <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
+    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full xl:w-auto">
+      <div className="relative w-full sm:w-[230px] min-[1680px]:w-[340px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+        <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
         <input
           type="text"
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
           placeholder="Tìm theo tên chính sách"
-          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
         />
         {localSearch && (
           <button
@@ -88,7 +88,7 @@ export function FormulaToolbar({
           value={selectedRole}
           onValueChange={(val) => onRoleChange(val as TargetRole | 'ALL')}
         >
-          <SelectTrigger className="h-[48px] w-full rounded-[8px] bg-slate-50 px-3.5 text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
             <SelectValue placeholder="Chọn" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[200px]">
@@ -110,7 +110,7 @@ export function FormulaToolbar({
           value={selectedStatus}
           onValueChange={(val) => onStatusChange(val as FormulaStatus | 'ALL')}
         >
-          <SelectTrigger className="h-[48px] w-full rounded-[8px] bg-slate-50 px-3.5 text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
             <SelectValue placeholder="Chọn" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[180px]">
@@ -131,10 +131,10 @@ export function FormulaToolbar({
         <button
           type="button"
           onClick={handleResetFilters}
-          className="h-[48px] px-5 min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
           title="Xóa bộ lọc"
         >
-          <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+          <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
           <span>Xóa bộ lọc</span>
         </button>
       )}

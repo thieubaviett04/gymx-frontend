@@ -237,21 +237,18 @@ export function SubstituteEmployeeModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[600px] min-[1680px]:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
         {/* Header matching SlidePanels */}
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center h-[24px] min-[1680px]:h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               Chọn nhân viên trực thay ca
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Badge
-              variant="upcoming"
-              className="text-[12.5px] font-normal px-2.5 py-[3px] rounded-[6px]"
-            >
+          <div className="flex items-center gap-3 shrink-0">
+            <Badge variant="upcoming">
               Ngày {formatDdMmYyyy(workDate)}
             </Badge>
 
@@ -271,25 +268,25 @@ export function SubstituteEmployeeModal({
 
         {/* Body matching clean form layout */}
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-6 space-y-5 min-[1680px]:space-y-6">
             {isLoadingGrid || isLoadingEmps ? (
-              <div className="py-12 flex items-center justify-center gap-2 text-[13px] text-[#64748B]">
+              <div className="py-10 min-[1680px]:py-12 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
                 <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
                 <span>Đang kiểm tra định biên &amp; nhân sự rảnh trong ngày...</span>
               </div>
             ) : (
               <>
                 {/* Section 1: Thông tin phân công */}
-                <div className="space-y-4">
-                  <div className="pb-2 border-b border-[#F1F5F9]">
-                    <h4 className="text-[12.5px] font-semibold text-[#011010] uppercase tracking-[0.02em]">
+                <div className="space-y-3.5 min-[1680px]:space-y-4">
+                  <div className="pb-1.5 min-[1680px]:pb-2 border-b border-[#F1F5F9]">
+                    <h4 className="text-[12px] min-[1680px]:text-[12.5px] font-semibold text-[#011010] uppercase tracking-[0.02em]">
                       THÔNG TIN PHÂN CÔNG THAY CA
                     </h4>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-[13px] font-medium text-[#202939] block">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-[1680px]:gap-4">
+                    <div className="space-y-1 min-[1680px]:space-y-1.5">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">
                         Ca làm việc cần bổ sung <span className="text-[#EE464C]">*</span>
                       </label>
                       <Select
@@ -300,7 +297,7 @@ export function SubstituteEmployeeModal({
                           setFormError(null);
                         }}
                       >
-                        <SelectTrigger className="h-[42px] bg-[#F8FAFC] border-[#E2E8F0] text-[13.5px] rounded-[8px]">
+                        <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] bg-[#F8FAFC] border-[#E2E8F0] text-[13px] min-[1680px]:text-[13.5px] rounded-[8px]">
                           <SelectValue placeholder="Chọn ca làm việc" />
                         </SelectTrigger>
                         <SelectContent>
@@ -308,7 +305,7 @@ export function SubstituteEmployeeModal({
                             <SelectItem
                               key={shift.shiftId}
                               value={shift.shiftId}
-                              className="text-[13px]"
+                              className="text-[12.5px] min-[1680px]:text-[13px]"
                             >
                               {shift.shiftName} ({shift.startTime.slice(0, 5)}–
                               {shift.endTime.slice(0, 5)}) · {shift.approvedCount}/
@@ -322,8 +319,8 @@ export function SubstituteEmployeeModal({
                       </Select>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <label className="text-[13px] font-medium text-[#202939] block">
+                    <div className="space-y-1 min-[1680px]:space-y-1.5">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">
                         Nhân viên thay thế <span className="text-[#EE464C]">*</span>
                       </label>
                       <Select
@@ -334,7 +331,7 @@ export function SubstituteEmployeeModal({
                         }}
                         disabled={!selectedShiftId || Boolean(activeShift?.isFull)}
                       >
-                        <SelectTrigger className="h-[42px] bg-[#F8FAFC] border-[#E2E8F0] text-[13.5px] rounded-[8px]">
+                        <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] bg-[#F8FAFC] border-[#E2E8F0] text-[13px] min-[1680px]:text-[13.5px] rounded-[8px]">
                           <SelectValue placeholder="Chọn nhân viên còn trống ca..." />
                         </SelectTrigger>
                         <SelectContent>
@@ -348,7 +345,7 @@ export function SubstituteEmployeeModal({
                                 key={emp.id}
                                 value={emp.id}
                                 disabled={disabled}
-                                className="text-[13px]"
+                                className="text-[12.5px] min-[1680px]:text-[13px]"
                               >
                                 {emp.fullName} ({emp.employeeCode} · {roleLabel}) —{' '}
                                 {availabilityText}
@@ -362,9 +359,9 @@ export function SubstituteEmployeeModal({
                 </div>
 
                 {/* Section 2: Ghi chú */}
-                <div className="space-y-3">
-                  <div className="pb-2 border-b border-[#F1F5F9]">
-                    <h4 className="text-[12.5px] font-semibold text-[#011010] uppercase tracking-[0.02em]">
+                <div className="space-y-2.5 min-[1680px]:space-y-3">
+                  <div className="pb-1.5 min-[1680px]:pb-2 border-b border-[#F1F5F9]">
+                    <h4 className="text-[12px] min-[1680px]:text-[12.5px] font-semibold text-[#011010] uppercase tracking-[0.02em]">
                       GHI CHÚ PHÂN CÔNG
                     </h4>
                   </div>
@@ -373,24 +370,24 @@ export function SubstituteEmployeeModal({
                     onChange={(e) => setNote(e.target.value)}
                     rows={4}
                     placeholder="Ví dụ: Trực thay do nhân viên báo bận đột xuất..."
-                    className="min-h-[110px] bg-white border-[#E2E8F0] focus:border-[#064343] text-[13.5px] rounded-[8px]"
+                    className="min-h-[96px] min-[1680px]:min-h-[110px] bg-white border-[#E2E8F0] focus:border-[#064343] text-[13px] min-[1680px]:text-[13.5px] rounded-[8px]"
                   />
                 </div>
 
                 {formError && (
-                  <p className="text-[12.5px] font-medium text-[#EE464C]">{formError}</p>
+                  <p className="text-[11.5px] min-[1680px]:text-[12.5px] font-medium text-[#EE464C]">{formError}</p>
                 )}
               </>
             )}
           </div>
 
           {/* Sticky Footer */}
-          <div className="h-[76px] px-6 bg-white border-t border-[#F1F5F9] flex items-center justify-end gap-2.5 shrink-0">
+          <div className="min-h-[64px] min-[1680px]:min-h-[76px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-white border-t border-[#F1F5F9] flex flex-nowrap items-center justify-end gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onClose}
               disabled={assignMutation.isPending}
-              className="h-[40px] px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[13px] font-medium rounded-[8px] transition-colors cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] transition-colors cursor-pointer shrink-0"
             >
               Hủy
             </button>
@@ -404,7 +401,7 @@ export function SubstituteEmployeeModal({
                 !selectedEmployeeId ||
                 Boolean(activeShift?.isFull)
               }
-              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] disabled:bg-slate-200 disabled:text-slate-400 text-white text-[13px] font-normal rounded-[8px] transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] disabled:bg-slate-200 disabled:text-slate-400 text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:cursor-not-allowed"
             >
               {assignMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

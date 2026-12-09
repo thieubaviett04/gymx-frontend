@@ -3,8 +3,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   ChevronRight,
-  FileText,
-  Menu,
+  ChevronsLeft,
+  ChevronsRight,
   Settings,
 } from 'lucide-react';
 import {
@@ -19,6 +19,7 @@ import {
 } from './AdminSettingsModal';
 import {
   Breadcrumb,
+  BreadcrumbEllipsis,
   BreadcrumbList,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -47,7 +48,7 @@ export function AdminHeader({
   actions,
 }: AdminHeaderProps) {
   const { user } = useAuthStore();
-  const { headerRightContent } = useUiStore();
+  const { headerRightContent, isSidebarOpen, isMobileMenuOpen } = useUiStore();
   const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [settingsModal, setSettingsModal] = useState<{ open: boolean; tab: SettingsModalTab }>({
@@ -89,63 +90,117 @@ export function AdminHeader({
         .join('')
     : 'AD';
 
+  const displayBreadcrumbs = React.useMemo<BreadcrumbItemData[]>(() => {
+    if (!breadcrumbs || breadcrumbs.length === 0) return [];
+    return breadcrumbs;
+  }, [breadcrumbs]);
+
+  const collapsedBreadcrumbs = React.useMemo<Array<BreadcrumbItemData | { isEllipsis: true }>>(() => {
+    if (displayBreadcrumbs.length <= 3) return displayBreadcrumbs;
+    return [displayBreadcrumbs[0], { isEllipsis: true }, ...displayBreadcrumbs.slice(-2)];
+  }, [displayBreadcrumbs]);
+
   return (
     <>
-      <header className="sticky top-0 z-30 bg-transparent px-4 md:px-5 lg:px-6 2xl:px-8 pt-3 md:pt-3.5 pb-0 transition-all">
+      <header className="sticky top-0 z-30 bg-transparent px-3 sm:px-4 lg:px-5 min-[1680px]:px-8 pt-2.5 md:pt-3 min-[1680px]:pt-3.5 pb-0 transition-all">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex flex-col gap-2 min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              {onToggleSidebar && (
-                <button
-                  type="button"
-                  onClick={onToggleSidebar}
-                  className="p-1 -ml-1 text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 cursor-pointer"
-                  aria-label="Toggle navigation menu"
-                >
-                  <Menu className="w-6 h-6 text-white" />
-                </button>
-              )}
+          <div className="flex items-center gap-2 min-w-0">
+            {onToggleSidebar && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                className="group/navtoggle w-8 h-8 rounded-[8px] bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.14] backdrop-blur-md text-white/85 hover:text-white active:scale-95 transition-all duration-200 shrink-0 cursor-pointer inline-flex items-center justify-center shadow-[0_2px_10px_rgba(0,0,0,0.16)]"
+                aria-label="Bật/tắt thanh điều hướng"
+                title="Bật/tắt thanh điều hướng"
+              >
+                {/* Desktop sidebar state */}
+                <span className="hidden lg:inline-flex relative items-center justify-center w-4 h-4">
+                  <ChevronsLeft
+                    className={`w-4 h-4 stroke-[1.75] absolute transition-all duration-200 group-hover/navtoggle:-translate-x-0.5 ${
+                      isSidebarOpen
+                        ? 'opacity-100 scale-100 rotate-0'
+                        : 'opacity-0 scale-75 -rotate-12 pointer-events-none'
+                    }`}
+                  />
+                  <ChevronsRight
+                    className={`w-4 h-4 stroke-[1.75] absolute transition-all duration-200 group-hover/navtoggle:translate-x-0.5 ${
+                      !isSidebarOpen
+                        ? 'opacity-100 scale-100 rotate-0'
+                        : 'opacity-0 scale-75 rotate-12 pointer-events-none'
+                    }`}
+                  />
+                </span>
 
-              <h1 className="text-[18px] md:text-[20px] font-bold tracking-tight text-white font-heading truncate drop-shadow-xs leading-[24px] flex items-center">
-                {title}
-              </h1>
-            </div>
+                {/* Mobile drawer state */}
+                <span className="inline-flex lg:hidden relative items-center justify-center w-4 h-4">
+                  <ChevronsLeft
+                    className={`w-4 h-4 stroke-[1.75] absolute transition-all duration-200 ${
+                      isMobileMenuOpen
+                        ? 'opacity-100 scale-100 rotate-0'
+                        : 'opacity-0 scale-75 -rotate-12 pointer-events-none'
+                    }`}
+                  />
+                  <ChevronsRight
+                    className={`w-4 h-4 stroke-[1.75] absolute transition-all duration-200 ${
+                      !isMobileMenuOpen
+                        ? 'opacity-100 scale-100 rotate-0'
+                        : 'opacity-0 scale-75 rotate-12 pointer-events-none'
+                    }`}
+                  />
+                </span>
+              </button>
+            )}
 
-            {breadcrumbs && breadcrumbs.length > 0 && (
-              <div className="flex items-center gap-2 min-w-0">
-                <FileText className="w-[18px] h-[18px] text-white/85 shrink-0" />
-                <Breadcrumb>
-                  <BreadcrumbList className="text-[13px] sm:text-[14px] font-normal !font-normal gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
-                    {breadcrumbs.map((crumb, index) => {
-                      const isLast = index === breadcrumbs.length - 1;
+            <Breadcrumb className="min-w-0">
+              <BreadcrumbList className="h-8 px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white/[0.07] border border-white/[0.12] backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.16)] font-heading text-[12.5px] min-[1680px]:text-[13.5px] leading-[18px] tracking-[-0.01em] gap-1 flex-nowrap overflow-x-auto scrollbar-none">
+                {collapsedBreadcrumbs.length > 0 ? (
+                  collapsedBreadcrumbs.map((entry, index) => {
+                    const isLast = index === collapsedBreadcrumbs.length - 1;
+                    if ('isEllipsis' in entry) {
                       return (
-                        <React.Fragment key={crumb.label}>
-                          {index > 0 && (
-                            <BreadcrumbSeparator className="text-white/50 [&>svg]:size-3.5">
-                              <ChevronRight className="w-3.5 h-3.5 text-white/50" />
-                            </BreadcrumbSeparator>
-                          )}
+                        <React.Fragment key={`ellipsis-${index}`}>
+                          <BreadcrumbSeparator className="text-white/35 w-4 h-4">
+                            <ChevronRight className="w-3.5 h-3.5 text-white/40 stroke-[1.75]" />
+                          </BreadcrumbSeparator>
                           <BreadcrumbItem>
-                            {crumb.href && !isLast ? (
-                              <BreadcrumbLink
-                                href={crumb.href}
-                                className="text-white hover:text-white/80 font-normal !font-normal transition-colors"
-                              >
-                                {crumb.label}
-                              </BreadcrumbLink>
-                            ) : (
-                              <BreadcrumbPage className="text-[#B1B5C3] font-normal !font-normal">
-                                {crumb.label}
-                              </BreadcrumbPage>
-                            )}
+                            <BreadcrumbEllipsis className="text-white/70 w-4 h-4" />
                           </BreadcrumbItem>
                         </React.Fragment>
                       );
-                    })}
-                  </BreadcrumbList>
-                </Breadcrumb>
-              </div>
-            )}
+                    }
+                    return (
+                      <React.Fragment key={`${entry.label}-${index}`}>
+                        {index > 0 && (
+                          <BreadcrumbSeparator className="text-white/35 w-4 h-4">
+                            <ChevronRight className="w-3.5 h-3.5 text-white/40 stroke-[1.75]" />
+                          </BreadcrumbSeparator>
+                        )}
+                        <BreadcrumbItem>
+                          {entry.href && !isLast ? (
+                            <BreadcrumbLink
+                              href={entry.href}
+                              className="text-white/70 hover:text-white font-normal transition-colors whitespace-nowrap"
+                            >
+                              {entry.label}
+                            </BreadcrumbLink>
+                          ) : (
+                            <BreadcrumbPage className="text-white font-medium whitespace-nowrap">
+                              {entry.label}
+                            </BreadcrumbPage>
+                          )}
+                        </BreadcrumbItem>
+                      </React.Fragment>
+                    );
+                  })
+                ) : (
+                  <BreadcrumbItem>
+                    <BreadcrumbPage className="text-white font-medium whitespace-nowrap">
+                      {title}
+                    </BreadcrumbPage>
+                  </BreadcrumbItem>
+                )}
+              </BreadcrumbList>
+            </Breadcrumb>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
@@ -168,9 +223,9 @@ export function AdminHeader({
                     aria-haspopup="true"
                     aria-label="Menu tài khoản quản trị"
                   >
-                    <div className="relative w-full h-full rounded-full overflow-hidden p-[1.5px] bg-gradient-to-tr from-[#064343] via-[#BAFD00] to-[#71E1E1] shadow-xs">
+                    <div className="relative w-full h-full rounded-full overflow-hidden p-[2px] bg-[#064343] ring-1 ring-[#14907C]/45 shadow-xs">
                       <div className="relative w-full h-full rounded-full overflow-hidden bg-[#064343] flex items-center justify-center">
-                        <span className="font-bold text-xs text-[#BAFD00]">
+                        <span className="font-bold text-xs text-white">
                           {initials}
                         </span>
                         <img

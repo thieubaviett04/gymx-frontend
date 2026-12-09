@@ -55,9 +55,9 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
 
   if (isError) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
-          <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+      <div className="flex flex-col gap-3 min-[1680px]:gap-4">
+        <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+          <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             LỊCH SỬ HÓA ĐƠN &amp; GIAO DỊCH
           </h4>
         </div>
@@ -70,12 +70,12 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
 
   if (!isLoading && transactions.length === 0) {
     return (
-      <div className="flex-1 flex flex-col gap-4">
-        <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
-          <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+      <div className="flex-1 flex flex-col gap-3 min-[1680px]:gap-4">
+        <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+          <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             LỊCH SỬ HÓA ĐƠN &amp; GIAO DỊCH
           </h4>
-          <div className="text-[13px] text-[#64748B]">
+          <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
             Tổng cộng <span className="font-semibold text-[#064343]">{total}</span> giao dịch
           </div>
         </div>
@@ -100,11 +100,12 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
       key: 'invoiceCode',
       header: 'Mã hóa đơn',
       width: 'w-[16%]',
-      className: 'whitespace-nowrap',
+      truncate: true,
       render: (tx) => (
         <Link
           href={`/admin/finance?tab=receipts&search=${encodeURIComponent(tx.invoiceCode)}&status=ALL&open=1`}
-          className="text-[#064343] font-normal hover:underline"
+          className="text-[#064343] font-normal hover:underline truncate block"
+          title={tx.invoiceCode}
         >
           {tx.invoiceCode}
         </Link>
@@ -114,11 +115,18 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
       key: 'type',
       header: 'Loại giao dịch',
       width: 'w-[16%]',
-      render: (tx) => (
-        <span className="text-[13px] font-normal text-[#202939] whitespace-nowrap">
-          {transactionTypeLabel(tx.type)}
-        </span>
-      ),
+      truncate: true,
+      render: (tx) => {
+        const label = transactionTypeLabel(tx.type);
+        return (
+          <span
+            className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] truncate block"
+            title={label}
+          >
+            {label}
+          </span>
+        );
+      },
     },
     {
       key: 'amount',
@@ -153,19 +161,19 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
     {
       key: 'createdAt',
       header: 'Thời gian',
-      width: 'w-[18%]',
+      width: 'w-[17%]',
       className: 'whitespace-nowrap',
       render: (tx) => formatDateTime(tx.createdAt),
     },
   ];
 
   return (
-    <div className="flex-1 flex flex-col gap-4">
-      <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
-        <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+    <div className="flex-1 flex flex-col gap-3 min-[1680px]:gap-4">
+      <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5">
+        <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
           LỊCH SỬ HÓA ĐƠN &amp; GIAO DỊCH
         </h4>
-        <div className="text-[13px] text-[#64748B]">
+        <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
           Tổng cộng <span className="font-semibold text-[#064343]">{total}</span> giao dịch
         </div>
       </div>

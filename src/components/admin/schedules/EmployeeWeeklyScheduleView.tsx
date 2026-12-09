@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Check, Loader2, Plus, Users, X } from 'lucide-react';
+import { Check, Loader2, Users, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { employeeService } from '@/lib/api/modules/employeeService';
 import { ConnectionErrorState } from '@/components/shared';
@@ -250,24 +250,24 @@ export function EmployeeWeeklyScheduleView({
   }
 
   return (
-    <div className="overflow-auto max-h-[calc(100vh-425px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
-      <div className="min-w-[1320px]">
+    <div className="overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
+      <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
         {/* Day Header */}
-        <div className="grid grid-cols-[220px_repeat(7,minmax(158px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
-          <div className="h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-4 flex items-center justify-center gap-2 text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
-            <Users className="w-[18px] h-[18px] text-[#064343] shrink-0" />
+        <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
+          <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
+            <Users className="w-[16px] min-[1680px]:w-[18px] h-[16px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
             <span>Nhân sự ({roster.length})</span>
           </div>
 
           {grid.days.map((day, idx) => (
             <div
               key={day.date}
-              className="h-[64px] border-r last:border-r-0 border-[#E2E8F0] flex flex-col items-center justify-center bg-white"
+              className="h-[52px] min-[1680px]:h-[64px] border-r last:border-r-0 border-[#E2E8F0] flex flex-col items-center justify-center bg-white"
             >
-              <span className="text-[12.5px] leading-none text-[#94A3B8]">
+              <span className="text-[11.5px] min-[1680px]:text-[12.5px] leading-none text-[#94A3B8]">
                 {DAY_NAMES_VI[idx % 7]}
               </span>
-              <span className="text-[15px] font-semibold leading-none mt-1.5 tabular-nums text-[#064343]">
+              <span className="text-[14px] min-[1680px]:text-[15px] font-semibold leading-none mt-1.5 tabular-nums text-[#064343]">
                 {getDayNumber(day.date)}
               </span>
             </div>
@@ -285,13 +285,13 @@ export function EmployeeWeeklyScheduleView({
               return (
                 <div
                   key={emp.employeeId}
-                  className="grid grid-cols-[220px_repeat(7,minmax(158px,1fr))] items-stretch"
+                  className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] items-stretch"
                 >
                   {/* Employee Column */}
-                  <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 py-4 flex items-center justify-center gap-2.5 sticky left-0 z-10">
+                  <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-2.5 min-[1680px]:px-3 py-3 min-[1680px]:py-4 flex items-center justify-center gap-2 min-[1680px]:gap-2.5 sticky left-0 z-10">
                     <div
                       className={cn(
-                        'w-8 h-8 rounded-full text-[11px] font-semibold flex items-center justify-center shrink-0',
+                        'w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
                         isTrainer
                           ? 'bg-[#064343] text-white'
                           : 'bg-[#064343]/12 text-[#064343]'
@@ -301,12 +301,12 @@ export function EmployeeWeeklyScheduleView({
                     </div>
                     <div className="min-w-0">
                       <p
-                        className="text-[13px] font-semibold text-[#011010] truncate leading-tight"
+                        className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] truncate leading-tight"
                         title={emp.employeeName}
                       >
                         {emp.employeeName}
                       </p>
-                      <p className="text-[11px] text-[#64748B] truncate mt-0.5">
+                      <p className="text-[10.5px] min-[1680px]:text-[11px] text-[#64748B] truncate mt-0.5">
                         {emp.employeeCode ? `${emp.employeeCode} · ` : ''}
                         {isTrainer ? 'PT' : formatEmployeePosition(emp.position)}
                       </p>
@@ -337,7 +337,6 @@ export function EmployeeWeeklyScheduleView({
 
                   {/* Day Slots */}
                   {grid.days.map((day) => {
-                    const isPastDay = day.date < todayIso;
                     const rawSlots = emp.byDate[day.date] || [];
                     const pendingSlots = rawSlots.filter((s) => s.reg.status === 'REGISTERED');
                     const slots =
@@ -346,9 +345,6 @@ export function EmployeeWeeklyScheduleView({
                             (s) => s.reg.status === 'APPROVED' || s.reg.status === 'COMPLETED'
                           )
                         : rawSlots.filter((s) => s.reg.status === statusFilter);
-
-                    const showPlusEmptyButton =
-                      statusFilter === 'ALL' && slots.length === 0;
 
                     const getDayCellFill = () => {
                       if (slots.length > 0) {
@@ -363,70 +359,46 @@ export function EmployeeWeeklyScheduleView({
                       return 'bg-[#F8FAFC] hover:bg-[#F1F5F9]';
                     };
 
-                    const isMultiShift = !showPlusEmptyButton && slots.length >= 2;
+                    const isMultiShift = slots.length >= 2;
 
                     return (
                       <div
                         key={`${emp.employeeId}-${day.date}`}
                         className={cn(
-                          'border-r last:border-r-0 border-[#E2E8F0] min-h-[180px] transition-colors',
-                          showPlusEmptyButton || slots.length === 0
-                            ? 'p-3 flex flex-col justify-between gap-1.5'
+                          'border-r last:border-r-0 border-[#E2E8F0] min-h-[136px] min-[1680px]:min-h-[180px] transition-colors',
+                          slots.length === 0
+                            ? 'p-2.5 min-[1680px]:p-3 flex flex-col justify-center items-center'
                             : isMultiShift
                             ? 'grid grid-rows-2 divide-y divide-[#E2E8F0]'
                             : 'flex flex-col',
                           getDayCellFill()
                         )}
                       >
-                        {showPlusEmptyButton ? (
-                          <>
-                            {pendingSlots.length > 0 ? (
-                              <div className="flex items-start justify-between gap-1">
-                                <span className="text-[12.5px] leading-tight text-[#B45309] font-medium">
-                                  {pendingSlots.length} ca chờ duyệt
-                                </span>
-                              </div>
-                            ) : (
-                              <div className="flex-1 flex items-center justify-center">
-                                <span className="text-[13px] font-semibold text-[#64748B]">
-                                  Trống
-                                </span>
-                              </div>
-                            )}
-
-                            {(!isPastDay || pendingSlots.length > 0) && (
-                              <div className="flex justify-end pt-1">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    onInspectUnapprovedSlot(
-                                      {
-                                        employeeId: emp.employeeId,
-                                        employeeName: emp.employeeName,
-                                        employeeCode: emp.employeeCode,
-                                      },
-                                      day.date,
-                                      pendingSlots.length > 0 || emp.pendingShifts > 0
-                                    )
-                                  }
-                                  className="w-7 h-7 rounded-[6px] border border-[#CBD5E1] bg-white hover:bg-[#064343] hover:text-white hover:border-[#064343] text-[#064343] flex items-center justify-center cursor-pointer transition-colors"
-                                  title={
-                                    pendingSlots.length > 0
-                                      ? `${emp.employeeName} có ${pendingSlots.length} ca chờ duyệt — bấm để kiểm tra`
-                                      : `${emp.employeeName} chưa có lịch duyệt ngày này — bấm để phân công hoặc kiểm tra`
-                                  }
-                                >
-                                  <Plus className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            )}
-                          </>
-                        ) : slots.length === 0 ? (
-                          <div className="flex items-center justify-center flex-1">
-                            <span className="text-[13px] font-semibold text-[#64748B]">
-                              {rawSlots.length > 0 ? 'Đã lọc' : 'Trống'}
+                        {slots.length === 0 ? (
+                          statusFilter === 'ALL' && pendingSlots.length > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onInspectUnapprovedSlot(
+                                  {
+                                    employeeId: emp.employeeId,
+                                    employeeName: emp.employeeName,
+                                    employeeCode: emp.employeeCode,
+                                  },
+                                  day.date,
+                                  true
+                                )
+                              }
+                              className="px-2.5 py-1 rounded-[6px] bg-[#FEF9C3] border border-[#FDE68A] hover:bg-[#FEF08A] text-[#B45309] text-[11.5px] min-[1680px]:text-[12.5px] font-medium cursor-pointer transition-colors"
+                              title={`${emp.employeeName} có ${pendingSlots.length} ca chờ duyệt — bấm để kiểm tra`}
+                            >
+                              {pendingSlots.length} ca chờ duyệt
+                            </button>
+                          ) : (
+                            <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#64748B]">
+                              {rawSlots.length > 0 && statusFilter !== 'ALL' ? 'Đã lọc' : 'Trống'}
                             </span>
-                          </div>
+                          )
                         ) : (
                           <>
                             {slots.map((slot) => {
@@ -450,21 +422,21 @@ export function EmployeeWeeklyScheduleView({
                                       approvedCount: slot.approvedCount,
                                     })
                                   }
-                                  className="p-3 flex-1 flex flex-col justify-between gap-1 cursor-pointer"
+                                  className="p-2.5 min-[1680px]:p-3 flex-1 flex flex-col justify-between gap-1 cursor-pointer"
                                 >
                                   <div className="flex items-start justify-between gap-1.5">
                                     <div className="min-w-0">
-                                      <p className="text-[13px] font-medium text-[#202939] truncate leading-tight">
+                                      <p className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] truncate leading-tight">
                                         {slot.shiftName}
                                       </p>
-                                      <p className="text-[12px] text-[#64748B] tabular-nums leading-tight mt-0.5">
+                                      <p className="text-[11px] min-[1680px]:text-[12px] text-[#64748B] tabular-nums leading-tight mt-0.5">
                                         {slot.startTime.slice(0, 5)}–{slot.endTime.slice(0, 5)}
                                       </p>
                                     </div>
 
                                     <span
                                       className={cn(
-                                        'text-[11.5px] font-semibold leading-tight whitespace-nowrap shrink-0',
+                                        'text-[10.5px] min-[1680px]:text-[11.5px] font-semibold leading-tight whitespace-nowrap shrink-0',
                                         reg.status === 'REGISTERED'
                                           ? 'text-[#B45309]'
                                           : reg.status === 'REJECTED' || reg.status === 'CANCELLED'
@@ -528,9 +500,8 @@ export function EmployeeWeeklyScheduleView({
                                     true
                                   )
                                 }
-                                className="mt-1 px-2 py-0.5 rounded-[5px] border border-[#D97706]/40 bg-[#FEF9C3]/70 hover:bg-[#FEF08A] text-[#92400E] text-[10.5px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer transition-colors self-end"
+                                className="mt-1 px-2 py-0.5 rounded-[5px] border border-[#D97706]/40 bg-[#FEF9C3]/70 hover:bg-[#FEF08A] text-[#92400E] text-[10.5px] font-medium inline-flex items-center justify-center cursor-pointer transition-colors self-end"
                               >
-                                <Plus className="w-3 h-3" />
                                 <span>{pendingSlots.length} chờ duyệt</span>
                               </button>
                             )}

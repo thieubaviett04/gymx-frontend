@@ -142,7 +142,7 @@ export function DatePicker({
             onFocus?.();
           }}
           className={cn(
-            'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:border-[#E2E8F0] disabled:text-[#94A3B8] disabled:opacity-60 disabled:select-none',
+            'flex h-[42px] w-full min-w-0 overflow-hidden items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:border-[#E2E8F0] disabled:text-[#94A3B8] disabled:opacity-60 disabled:select-none',
             isError
               ? 'border-[#EE464C] bg-[#FFF5F5] hover:border-[#EE464C] focus:border-[#EE464C]'
               : 'border-[#E2E8F0] bg-slate-50 hover:border-[#064343] focus:border-[#064343] focus:bg-white',
@@ -151,7 +151,7 @@ export function DatePicker({
             className
           )}
         >
-          <span className={cn('truncate', !displayValue && 'text-[#697586] font-normal')}>
+          <span className={cn('truncate min-w-0 text-left', !displayValue && 'text-[#697586] font-normal')}>
             {displayValue || placeholder}
           </span>
           <div className="flex items-center gap-1.5 shrink-0 ml-2">

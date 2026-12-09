@@ -2,14 +2,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/routing';
-import { FileText, PlusCircle } from 'lucide-react';
+import { PopFileCheckIcon, PopFilePlusIcon } from '@/components/ui/icons';
 import {
+  extractPagedTotal,
   MemberPackageDetailSlidePanel,
   MemberPackagesTable,
   MemberPackageTopTabs,
 } from '@/components/admin/member-packages';
 import { RegisterMemberPackagePage } from '@/components/admin/members/RegisterMemberPackagePage';
+import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
 
 export default function ContractsPage() {
@@ -21,6 +24,22 @@ export default function ContractsPage() {
 
   const [activeTab, setActiveTab] = useState<'form' | 'list'>(initialTab);
   const [selectedDetailPackageId, setSelectedDetailPackageId] = useState<string | null>(contractIdParam || null);
+
+  const { data: contractStats } = useQuery({
+    queryKey: ['admin-member-packages', 'top-stats'],
+    queryFn: async () => {
+      const [allRes, activeRes, pendingRes] = await Promise.all([
+        adminMemberPackageService.getMemberPackages({ page: 1, pageSize: 1 }),
+        adminMemberPackageService.getMemberPackages({ status: 'ACTIVE', page: 1, pageSize: 1 }),
+        adminMemberPackageService.getMemberPackages({ status: 'PENDING_PAYMENT', page: 1, pageSize: 1 }),
+      ]);
+      return {
+        total: extractPagedTotal(allRes),
+        active: extractPagedTotal(activeRes),
+        pending: extractPagedTotal(pendingRes),
+      };
+    },
+  });
 
   useEffect(() => {
     if (contractIdParam) {
@@ -61,14 +80,19 @@ export default function ContractsPage() {
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col min-h-[calc(100vh-140px)] space-y-5">
+    <div className="w-full flex-1 flex flex-col min-[1680px]:min-h-[calc(100vh-140px)] space-y-3.5 min-[1680px]:space-y-5">
       <MemberPackageTopTabs
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab)}
-        tab1Title="Hợp đồng gói tập"
+        tab1Title="Tạo hợp đồng mới"
         tab2Title="Danh sách hợp đồng"
-        tab1Icon={PlusCircle}
-        tab2Icon={FileText}
+        tab1Icon={PopFilePlusIcon}
+        tab2Icon={PopFileCheckIcon}
+        stats={[
+          { label: 'Tổng hợp đồng', value: contractStats?.total ?? '—', tone: 'primary' },
+          { label: 'Đang hiệu lực', value: contractStats?.active ?? '—', tone: 'success' },
+          { label: 'Chờ thanh toán', value: contractStats?.pending ?? '—', tone: 'warning' },
+        ]}
       />
 
       <div className="w-full flex-1 flex flex-col">

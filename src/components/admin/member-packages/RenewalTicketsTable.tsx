@@ -83,7 +83,7 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
       header: 'STT',
       width: 'w-[4%]',
       render: (_item, idx) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
           {(page - 1) * pageSize + idx + 1}
         </span>
       ),
@@ -91,30 +91,31 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
     {
       key: 'ticketCode',
       header: 'Mã phiếu',
-      width: 'w-[12%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[11%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">{item.ticketCode}</span>
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full" title={item.ticketCode}>
+          {item.ticketCode}
+        </span>
       ),
     },
     {
       key: 'contractNumber',
       header: 'Mã HĐ',
-      width: 'w-[12%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[11%]',
       pr: 'pr-3',
       render: (item) =>
         item.memberPackageId ? (
           <Link
             href={`/admin/contracts?tab=list&contractId=${item.memberPackageId}`}
             onClick={(e) => e.stopPropagation()}
-            className="text-[13px] font-normal text-[#064343] hover:underline whitespace-nowrap"
+            className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] hover:underline truncate block w-full"
+            title={item.contractNumber || item.memberPackageId}
           >
             {item.contractNumber || item.memberPackageId.slice(0, 8)}
           </Link>
         ) : (
-          <span className="text-[13px] font-normal text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
             {item.contractNumber || '—'}
           </span>
         ),
@@ -122,11 +123,11 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
     {
       key: 'memberName',
       header: 'Hội viên',
-      width: 'w-[13%]',
+      width: 'w-[12%]',
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939] truncate block" title={item.memberName}>
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full" title={item.memberName}>
           {item.memberName}
         </span>
       ),
@@ -134,11 +135,11 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
     {
       key: 'content',
       header: 'Gói tập / Gia hạn',
-      width: 'w-[15%]',
+      width: 'w-[14%]',
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939] truncate block" title={item.packageName}>
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full" title={item.packageName}>
           {item.packageName}
         </span>
       ),
@@ -146,45 +147,41 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
     {
       key: 'newEndDate',
       header: 'Hạn mới',
-      width: 'w-[9%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[8%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">{formatDate(item.newEndDate)}</span>
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">{formatDate(item.newEndDate)}</span>
       ),
     },
     {
       key: 'extensionDate',
       header: 'Ngày gia hạn',
-      width: 'w-[9%]',
-      className: 'whitespace-nowrap',
+      width: 'w-[8%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-normal text-[#202939]">{formatDate(item.extensionDate)}</span>
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">{formatDate(item.extensionDate)}</span>
       ),
     },
     {
       key: 'totalAmount',
       header: 'Phí gia hạn',
       width: 'w-[9%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[13px] font-medium text-[#202939]">{formatVND(item.totalAmount)}</span>
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#202939] truncate block w-full">{formatVND(item.totalAmount)}</span>
       ),
     },
     {
       key: 'remainingDebt',
       header: 'Còn nợ',
       width: 'w-[8%]',
-      className: 'whitespace-nowrap',
       pr: 'pr-3',
       render: (item) => (
         <span
           className={
             item.remainingDebt > 0
-              ? 'text-[13px] font-medium text-[#EE464C]'
-              : 'text-[13px] font-normal text-[#202939]'
+              ? 'text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#EE464C] truncate block w-full'
+              : 'text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full'
           }
         >
           {formatVND(item.remainingDebt)}
@@ -195,13 +192,12 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
       key: 'status',
       header: 'Trạng thái',
       width: 'w-[9%]',
-      className: 'whitespace-nowrap',
       render: (item) => {
         const cfg = STATUS_BADGE[item.status] || { label: item.status, variant: 'default' as const };
         return (
           <Badge
             variant={cfg.variant}
-            className="text-[12.5px] 2xl:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 py-0.5 rounded-[6px] whitespace-nowrap"
           >
             {cfg.label}
           </Badge>
@@ -211,7 +207,7 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[5%]',
+      width: 'w-[6%]',
       headerClassName: 'text-left pl-[10px]',
       render: (item) => (
         <button
@@ -228,28 +224,29 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-5 sm:p-6 shadow-xs min-h-[58vh] flex flex-col space-y-5 relative overflow-hidden">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none pointer-events-none" />
-
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-5 relative overflow-hidden">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4">
         <div>
-          <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-            Danh sách phiếu gia hạn
-          </h2>
-          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+              Danh sách phiếu gia hạn
+            </h2>
+          </div>
+          <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
             Theo dõi toàn bộ lịch sử phiếu gia hạn hợp đồng
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-3 w-full lg:w-auto">
-          <div className="relative w-full sm:w-[240px] md:w-[260px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
-            <Search className="w-5 h-5 text-[#697586] mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full lg:w-auto">
+          <div className="relative w-full sm:w-[215px] min-[1680px]:w-[260px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Tìm mã phiếu, mã HĐ, hội viên..."
-              className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
             />
           </div>
 
@@ -260,7 +257,7 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-[180px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+            <SelectTrigger className="w-full sm:w-[165px] min-[1680px]:w-[180px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
               <SelectValue placeholder="Trạng thái" />
             </SelectTrigger>
             <SelectContent>
@@ -276,10 +273,10 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
             <button
               type="button"
               onClick={handleResetFilters}
-              className="w-full sm:w-auto h-[48px] px-5 min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="w-full sm:w-auto h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
               title="Xóa bộ lọc"
             >
-              <TrashBinIcon className="w-5 h-5" color="#EE464C" />
+              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
               <span>Xóa bộ lọc</span>
             </button>
           )}
@@ -292,8 +289,8 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
           data={items}
           isLoading={isLoading}
           onClearFilter={handleResetFilters}
-          rowHeightClass="h-[43px]"
-          tableClassName="w-full min-w-[820px]"
+          rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+          tableClassName="w-full min-w-[760px] lg:min-w-full"
           emptyState={
             <TicketEmptyState
               title={hasFilters ? 'Không tìm thấy phiếu gia hạn phù hợp' : 'Chưa có phiếu gia hạn nào'}

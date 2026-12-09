@@ -59,7 +59,7 @@ export function PeriodDetailTable({
       width: 'w-[11%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className="text-[14px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
           {item.position === 'TRAINER' ? 'Huấn luyện viên' : 'Lễ tân'}
         </span>
       ),
@@ -71,11 +71,11 @@ export function PeriodDetailTable({
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => {
         if (!item.workedShifts || item.workedShifts <= 0) {
-          return <span className="text-[14px] text-[#64748B]">—</span>;
+          return <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#64748B]">—</span>;
         }
         const isTrainer = item.position === 'TRAINER';
         return (
-          <span className="text-[14px] text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
             {isTrainer ? `${item.workedShifts} công` : `${item.workedShifts} giờ`}
           </span>
         );
@@ -87,7 +87,7 @@ export function PeriodDetailTable({
       width: 'w-[11%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className="text-[14px] text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
           {item.baseSalary && item.baseSalary > 0 ? formatVND(item.baseSalary) : '—'}
         </span>
       ),
@@ -102,7 +102,7 @@ export function PeriodDetailTable({
         const comm = item.commissionAmount ?? 0;
         const total = pt + comm;
         return (
-          <span className="text-[14px] text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
             {total > 0 ? formatVND(total) : '—'}
           </span>
         );
@@ -120,7 +120,7 @@ export function PeriodDetailTable({
         const diff = Math.max(0, (item.bonusAmount ?? 0) - (pt + comm));
         const bonus = kpi > 0 ? kpi : diff;
         return (
-          <span className={`text-[14px] ${bonus > 0 ? 'text-[#064343] font-medium' : 'text-[#64748B]'}`}>
+          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${bonus > 0 ? 'text-[#064343] font-medium' : 'text-[#64748B]'}`}>
             {bonus > 0 ? `+${formatVND(bonus)}` : '—'}
           </span>
         );
@@ -132,7 +132,7 @@ export function PeriodDetailTable({
       width: 'w-[10%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className={`text-[14px] ${item.penaltyAmount && item.penaltyAmount > 0 ? 'text-[#EE0033] font-medium' : 'text-[#64748B]'}`}>
+        <span className={`text-[12.5px] min-[1680px]:text-[14px] ${item.penaltyAmount && item.penaltyAmount > 0 ? 'text-[#EE0033] font-medium' : 'text-[#64748B]'}`}>
           {item.penaltyAmount && item.penaltyAmount > 0 ? `-${formatVND(item.penaltyAmount)}` : '—'}
         </span>
       ),
@@ -143,7 +143,7 @@ export function PeriodDetailTable({
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className="font-semibold text-[#064343] text-[14px]">
+        <span className="font-semibold text-[#064343] text-[12.5px] min-[1680px]:text-[14px]">
           {item.totalSalary && item.totalSalary > 0 ? formatVND(item.totalSalary) : '—'}
         </span>
       ),
@@ -178,7 +178,7 @@ export function PeriodDetailTable({
         isLoading={isLoading}
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
-        rowHeightClass="h-[43px]"
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
       />
     </div>
   );

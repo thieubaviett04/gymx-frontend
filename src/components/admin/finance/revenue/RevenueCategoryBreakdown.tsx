@@ -35,11 +35,13 @@ export function RevenueCategoryBreakdown({
 }: RevenueCategoryBreakdownProps) {
   if (isLoading) {
     return (
-      <div className="w-full h-full min-h-[480px] bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-6 shadow-xs relative overflow-hidden animate-pulse flex flex-col justify-between">
-        <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-        <div className="h-6 w-40 bg-slate-100 rounded" />
-        <div className="w-40 h-40 rounded-full bg-slate-100 mx-auto" />
-        <div className="space-y-3 pt-4">
+      <div className="w-full h-full min-h-[340px] min-[1680px]:min-h-[460px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden animate-pulse flex flex-col justify-between">
+        <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+          <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+          <div className="h-6 w-40 bg-slate-100 rounded" />
+        </div>
+        <div className="w-36 h-36 min-[1680px]:w-40 min-[1680px]:h-40 rounded-full bg-slate-100 mx-auto" />
+        <div className="space-y-2.5 min-[1680px]:space-y-3 pt-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-4 w-full bg-slate-50 rounded" />
           ))}
@@ -72,29 +74,28 @@ export function RevenueCategoryBreakdown({
   });
 
   return (
-    <div className="w-full h-full min-h-[480px] bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
-      <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-
+    <div className="w-full h-full min-h-[340px] min-[1680px]:min-h-[460px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
       <div>
-        <div className="pb-3">
-          <div className="flex items-center">
-            <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pb-2.5 min-[1680px]:pb-3">
+          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
               Cơ cấu nguồn thu
             </h2>
           </div>
-          <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+          <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
             Phân bổ doanh thu theo danh mục sản phẩm & dịch vụ
           </p>
         </div>
 
         {validCategories.length === 0 ? (
-          <div className="py-16 text-center text-[13px] text-[#64748B]">
+          <div className="py-12 min-[1680px]:py-16 text-center text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
             Chưa có dữ liệu phân bổ nguồn thu
           </div>
         ) : (
-          <div className="pt-2 flex flex-col items-center">
-            <div className="w-full h-[180px] flex items-center justify-center">
-              <ChartContainer config={chartConfig} className="w-[180px] h-[180px]">
+          <div className="pt-1 min-[1680px]:pt-2 flex flex-col items-center">
+            <div className="w-full h-[155px] min-[1680px]:h-[180px] flex items-center justify-center">
+              <ChartContainer config={chartConfig} className="w-[155px] h-[155px] min-[1680px]:w-[180px] min-[1680px]:h-[180px]">
                 <PieChart>
                   <ChartTooltip
                     content={
@@ -115,8 +116,8 @@ export function RevenueCategoryBreakdown({
                     data={chartData}
                     dataKey="value"
                     nameKey="name"
-                    innerRadius={50}
-                    outerRadius={75}
+                    innerRadius={44}
+                    outerRadius={68}
                     paddingAngle={0}
                     stroke="none"
                   >
@@ -128,13 +129,13 @@ export function RevenueCategoryBreakdown({
               </ChartContainer>
             </div>
 
-            <div className="w-full pt-3 space-y-2">
+            <div className="w-full pt-2.5 min-[1680px]:pt-3 space-y-1.5 min-[1680px]:space-y-2">
               {chartData.map((item) => (
                 <div
                   key={item.name}
-                  className="flex items-center justify-between text-[13px] px-2 py-1 rounded-[6px] hover:bg-slate-50 transition-colors"
+                  className="flex items-center justify-between text-[12.5px] min-[1680px]:text-[13px] px-2 py-1 rounded-[6px] hover:bg-slate-50 transition-colors"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 min-w-0 pr-2">
                     <div
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: item.fill }}
@@ -144,7 +145,7 @@ export function RevenueCategoryBreakdown({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 shrink-0">
                     <span className="font-semibold text-[#011010] tabular-nums">
                       {formatVND(item.value)}
                     </span>
@@ -159,11 +160,11 @@ export function RevenueCategoryBreakdown({
         )}
       </div>
 
-      <div className="pt-3 mt-3 border-t border-[#F1F5F9] flex items-center justify-between">
-        <span className="text-[13px] font-medium text-[#64748B]">
+      <div className="pt-2.5 min-[1680px]:pt-3 mt-2.5 min-[1680px]:mt-3 border-t border-[#F1F5F9] flex items-center justify-between">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B]">
           Tổng cộng:
         </span>
-        <span className="text-[16px] font-bold text-[#064343] tabular-nums">
+        <span className="text-[15px] min-[1680px]:text-[16px] font-bold text-[#064343] tabular-nums">
           {formatVND(totalRevenue)}
         </span>
       </div>

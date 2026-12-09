@@ -20,7 +20,7 @@ import {
   Search,
   ChevronDown,
 } from 'lucide-react';
-import { Progress } from '@/components/ui';
+import { NumberStepper, Progress } from '@/components/ui';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import { formatSalaryNumber, cn } from '@/lib/utils';
@@ -167,12 +167,12 @@ function InfoItem({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[13px] font-medium text-[#64748B] leading-none">
+    <div className={`flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 ${className}`}>
+      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
         {label}
       </span>
       <div
-        className={`text-[14px] leading-relaxed break-words ${isHighlight
+        className={`text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words ${isHighlight
           ? 'font-semibold text-[#064343]'
           : 'font-medium text-[#011010]'
           }`}
@@ -197,11 +197,11 @@ function TabEmptyState({
         alt={title}
         className="w-[104px] h-[121px] object-contain mb-4"
       />
-      <p className="text-[15px] text-[#202939] font-medium text-center">
+      <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
         {title}
       </p>
       {subtitle && (
-        <p className="text-[13px] text-[#64748B] text-center mt-1">
+        <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
           {subtitle}
         </p>
       )}
@@ -712,7 +712,7 @@ export function MemberPackageDetailSlidePanel({
         <Link
           href={`/admin/finance?tab=receipts&search=${encodeURIComponent(inv.invoiceNumber)}&status=ALL&open=1`}
           onClick={onClose}
-          className="text-[13px] font-normal text-[#064343] hover:underline whitespace-nowrap"
+          className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#064343] hover:underline whitespace-nowrap"
         >
           {inv.invoiceNumber}
         </Link>
@@ -724,7 +724,7 @@ export function MemberPackageDetailSlidePanel({
       width: 'w-[22%]',
       pr: 'pr-2',
       render: (inv) => (
-        <span className="text-[13px] font-normal text-[#202939] truncate block" title={inv.referenceType || 'Gói tập'}>
+        <span className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] truncate block" title={inv.referenceType || 'Gói tập'}>
           {inv.referenceType === 'PACKAGE'
             ? 'Đăng ký gói tập'
             : inv.referenceType === 'PT_SESSION'
@@ -748,7 +748,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-2',
       className: 'whitespace-nowrap',
       render: (inv) => (
-        <span className="font-semibold text-[13px] text-[#202939]">
+        <span className="font-semibold text-[12.5px] min-[1680px]:text-[13px] text-[#202939]">
           {formatVND(inv.amount)}
         </span>
       ),
@@ -760,7 +760,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-4',
       className: 'whitespace-nowrap',
       render: (inv) => (
-        <span className="text-[13px] font-normal text-[#202939]">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939]">
           {formatPaymentMethodLabel(inv.paymentMethod)}
         </span>
       ),
@@ -771,7 +771,7 @@ export function MemberPackageDetailSlidePanel({
       width: 'w-[22%]',
       className: 'whitespace-nowrap',
       render: (inv) => (
-        <span className="text-[13px] text-[#64748B]">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
           {inv.paidAt ? formatDateTime(inv.paidAt) : formatDateTime(inv.issuedAt)}
         </span>
       ),
@@ -789,7 +789,7 @@ export function MemberPackageDetailSlidePanel({
         <Link
           href={`/admin/renewals?tab=list&ticketId=${r.id}`}
           onClick={onClose}
-          className="font-normal text-[13px] text-[#064343] hover:underline whitespace-nowrap"
+          className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#064343] hover:underline whitespace-nowrap"
         >
           {r.ticketCode || `#${r.renewalNumber}`}
         </Link>
@@ -802,7 +802,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (r) => (
-        <span className="font-normal text-[13px] text-[#64748B] whitespace-nowrap">
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] whitespace-nowrap">
           {formatDate(r.previousEndDate)}
         </span>
       ),
@@ -814,7 +814,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (r) => (
-        <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {formatDate(r.newEndDate)}
         </span>
       ),
@@ -826,7 +826,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (r) => (
-        <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {r.addedMonths > 0
             ? `${r.addedMonths} tháng${r.addedDays > 0 ? ` ${r.addedDays} ngày` : ''}`
             : r.addedSessions > 0
@@ -844,7 +844,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (r) => (
-        <span className="font-normal text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {formatVND(r.renewalFee)}
         </span>
       ),
@@ -855,7 +855,7 @@ export function MemberPackageDetailSlidePanel({
       width: 'w-[15%]',
       className: 'whitespace-nowrap',
       render: (r) => (
-        <span className="font-normal text-[13px] text-[#64748B] whitespace-nowrap">
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] whitespace-nowrap">
           {formatDate(r.createdAt)}
         </span>
       ),
@@ -873,7 +873,7 @@ export function MemberPackageDetailSlidePanel({
         <Link
           href={`/admin/freezes?tab=list&ticketId=${f.id}`}
           onClick={onClose}
-          className="font-normal text-[13px] text-[#064343] hover:underline whitespace-nowrap"
+          className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#064343] hover:underline whitespace-nowrap"
         >
           {f.ticketCode || `#${f.freezeNumber}`}
         </Link>
@@ -886,7 +886,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {formatDate(f.freezeStartDate)}
         </span>
       ),
@@ -898,7 +898,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {formatDate(f.resumeDate)}
         </span>
       ),
@@ -910,7 +910,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="text-[13px] text-[#64748B] whitespace-nowrap">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] whitespace-nowrap">
           {f.actualResumeDate ? formatDate(f.actualResumeDate) : '—'}
         </span>
       ),
@@ -923,7 +923,7 @@ export function MemberPackageDetailSlidePanel({
       align: 'center',
       className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="font-medium text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="font-medium text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {f.freezeDays} ngày
         </span>
       ),
@@ -934,7 +934,7 @@ export function MemberPackageDetailSlidePanel({
       width: 'w-[17%]',
       className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {f.freezeFee > 0 ? formatVND(f.freezeFee) : 'Miễn phí'}
         </span>
       ),
@@ -952,7 +952,7 @@ export function MemberPackageDetailSlidePanel({
         <Link
           href={`/admin/transfers?tab=list&ticketId=${t.id}`}
           onClick={onClose}
-          className="font-normal text-[13px] text-[#064343] hover:underline whitespace-nowrap"
+          className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#064343] hover:underline whitespace-nowrap"
         >
           {t.ticketCode}
         </Link>
@@ -965,7 +965,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (t) => (
-        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {formatDate(t.transferDate)}
         </span>
       ),
@@ -977,7 +977,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       truncate: true,
       render: (t) => (
-        <span className="text-[13px] text-[#011010] truncate block" title={t.sourceMemberName}>
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] truncate block" title={t.sourceMemberName}>
           {t.sourceMemberName}
         </span>
       ),
@@ -989,7 +989,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       truncate: true,
       render: (t) => (
-        <span className="text-[13px] text-[#011010] truncate block" title={t.targetMemberName}>
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] truncate block" title={t.targetMemberName}>
           {t.targetMemberName}
         </span>
       ),
@@ -1001,7 +1001,7 @@ export function MemberPackageDetailSlidePanel({
       pr: 'pr-3',
       className: 'whitespace-nowrap',
       render: (t) => (
-        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {t.remainingDays} ngày
         </span>
       ),
@@ -1012,7 +1012,7 @@ export function MemberPackageDetailSlidePanel({
       width: 'w-[14%]',
       className: 'whitespace-nowrap',
       render: (t) => (
-        <span className="text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {t.totalAmount > 0 ? formatVND(t.totalAmount) : 'Miễn phí'}
         </span>
       ),
@@ -1029,23 +1029,20 @@ export function MemberPackageDetailSlidePanel({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[950px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[820px] min-[1680px]:w-[950px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-6 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex items-center h-[28px] border-l-[4px] border-[#064343] pl-5">
-            <h2 className="text-[20px] sm:text-[22px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-4 sm:pr-6 pl-0 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[22px] font-bold text-[#011010] leading-snug tracking-[-0.025em]">
               {isEditing ? 'Chỉnh sửa hợp đồng' : 'Chi tiết hợp đồng'}
             </h2>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0 ml-auto">
             {statusBadge && (
               <div className="flex items-center gap-2">
-                <span className="text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
-                <Badge
-                  variant={statusBadge.variant}
-                  className="text-[13px] font-normal leading-[16px] px-2.5 py-[3px] rounded-[6px]"
-                >
+                <span className="text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] hidden sm:inline">Trạng thái:</span>
+                <Badge variant={statusBadge.variant}>
                   {statusBadge.label}
                 </Badge>
               </div>
@@ -1065,22 +1062,21 @@ export function MemberPackageDetailSlidePanel({
         </div>
 
         {!isEditing && (
-          <div className="px-6 py-5 shrink-0 bg-white">
+          <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
             <Tabs
               tabs={DETAIL_TABS as unknown as { id: DetailTabKey; label: string }[]}
               activeTab={activeTab}
               onChange={(tab) => setActiveTab(tab as DetailTabKey)}
-              tabClassName="px-3.5 py-2 text-[13px] font-medium whitespace-nowrap"
-              className="gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              className="gap-1.5 min-[1680px]:gap-2"
             />
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-6 pt-1 pb-8 space-y-8">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 text-[#64748B]">
               <Loader2 className="w-8 h-8 animate-spin text-[#064343] mb-3" />
-              <p className="text-[14px]">Đang tải dữ liệu chi tiết hợp đồng...</p>
+              <p className="text-[13px] min-[1680px]:text-[14px]">Đang tải dữ liệu chi tiết hợp đồng...</p>
             </div>
           ) : !pkg ? (
             <TabEmptyState
@@ -1088,35 +1084,36 @@ export function MemberPackageDetailSlidePanel({
               subtitle="Dữ liệu gói tập không tồn tại hoặc đã bị xóa khỏi hệ thống."
             />
           ) : isEditing ? (
-            <div className="space-y-6 pt-3">
+            <div className="space-y-5 min-[1680px]:space-y-6 pt-2 min-[1680px]:pt-3">
               <div className="bg-white">
-                <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     ĐIỀU CHỈNH THỜI HẠN &amp; HỢP ĐỒNG
                   </h4>
                 </div>
 
-                <div className="px-5 grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-5">
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-3 gap-x-4 min-[1680px]:gap-x-6 gap-y-3.5 min-[1680px]:gap-y-5">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                       Ngày bắt đầu áp dụng <span className="text-[#EE0033]">*</span>
                     </label>
                     <DatePicker
                       value={editForm.startDate}
                       onChange={(val) => setEditForm((prev) => ({ ...prev, startDate: val }))}
                       placeholder="Chọn ngày bắt đầu"
+                      className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px]"
                     />
                   </div>
 
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                       Nhân viên bán hàng
                     </label>
                     <Select
                       value={editForm.salesEmployeeId || 'NONE'}
                       onValueChange={(val) => setEditForm((prev) => ({ ...prev, salesEmployeeId: val === 'NONE' ? '' : val }))}
                     >
-                      <SelectTrigger className="h-[42px] w-full rounded-[8px] px-3.5 py-2 text-[14px] text-[#2F3D50] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                      <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
                         <SelectValue placeholder="Chọn nhân viên bán" />
                       </SelectTrigger>
                       <SelectContent className="z-[200]">
@@ -1131,15 +1128,15 @@ export function MemberPackageDetailSlidePanel({
                   </div>
 
                   {detailData?.packageType === 'PT' && (
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         PT phụ trách
                       </label>
                       <Select
                         value={editForm.trainerId || 'NONE'}
                         onValueChange={(val) => setEditForm((prev) => ({ ...prev, trainerId: val === 'NONE' ? '' : val }))}
                       >
-                        <SelectTrigger className="h-[42px] w-full rounded-[8px] px-3.5 py-2 text-[14px] text-[#2F3D50] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                        <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
                           <SelectValue placeholder="Chọn huấn luyện viên" />
                         </SelectTrigger>
                         <SelectContent className="z-[200]">
@@ -1155,44 +1152,46 @@ export function MemberPackageDetailSlidePanel({
                   )}
 
                   {detailData?.packageType !== 'PT' ? (
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Tặng thêm tháng (Gói tháng)
                       </label>
-                      <div className="h-[42px] px-3.5 py-2 rounded-[8px] flex items-center justify-between transition-colors border bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 rounded-[8px] flex items-center justify-between transition-colors border bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                         <input
                           type="number"
                           min="0"
                           value={editForm.bonusMonths || ''}
                           onChange={(e) => setEditForm((prev) => ({ ...prev, bonusMonths: Number(e.target.value) || 0 }))}
                           placeholder="0"
-                          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                         />
                         <div className="flex items-center gap-2 pl-2 select-none shrink-0">
+                          <NumberStepper />
                           <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                          <span className="text-[13px] font-semibold text-[#064343]">
+                          <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                             tháng
                           </span>
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <div className="flex flex-col gap-1.5 min-w-0">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Tặng thêm buổi (Gói PT)
                       </label>
-                      <div className="h-[42px] px-3.5 py-2 rounded-[8px] flex items-center justify-between transition-colors border bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                      <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 rounded-[8px] flex items-center justify-between transition-colors border bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                         <input
                           type="number"
                           min="0"
                           value={editForm.bonusSessions || ''}
                           onChange={(e) => setEditForm((prev) => ({ ...prev, bonusSessions: Number(e.target.value) || 0 }))}
                           placeholder="0"
-                          className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                         />
                         <div className="flex items-center gap-2 pl-2 select-none shrink-0">
+                          <NumberStepper />
                           <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                          <span className="text-[13px] font-semibold text-[#064343]">
+                          <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                             buổi
                           </span>
                         </div>
@@ -1200,32 +1199,34 @@ export function MemberPackageDetailSlidePanel({
                     </div>
                   )}
 
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                       Ngày hợp đồng
                     </label>
                     <DatePicker
                       value={editForm.contractDate}
                       onChange={(val) => setEditForm((prev) => ({ ...prev, contractDate: val }))}
                       placeholder="Chọn ngày hợp đồng"
+                      className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px]"
                     />
                   </div>
 
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-[#202939]">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                       Ngày khách ký hợp đồng
                     </label>
                     <DatePicker
                       value={editForm.customerSignedDate}
                       onChange={(val) => setEditForm((prev) => ({ ...prev, customerSignedDate: val }))}
                       placeholder="Chọn ngày ký"
+                      className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px]"
                     />
                   </div>
 
                   {!isPaid && (
                     <>
-                      <div className="flex flex-col gap-1.5 min-w-0">
-                        <label className="text-[13px] font-medium text-[#202939]">
+                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                        <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                           Chương trình khuyến mãi
                         </label>
 
@@ -1236,7 +1237,7 @@ export function MemberPackageDetailSlidePanel({
                               role="combobox"
                               aria-expanded={promotionComboboxOpen}
                               className={cn(
-                                'flex h-[42px] w-full items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
+                                'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                                 promotionComboboxOpen
                                   ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
                                   : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
@@ -1269,21 +1270,21 @@ export function MemberPackageDetailSlidePanel({
                             collisionPadding={12}
                             className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-[250]"
                           >
-                            <div className="h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                            <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
                               <Search className="w-4 h-4 text-[#697586] shrink-0" />
                               <input
                                 type="text"
                                 value={promotionSearch}
                                 onChange={(e) => setPromotionSearch(e.target.value)}
                                 placeholder="Tìm chương trình khuyến mãi..."
-                                className="w-full bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                                className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
                                 autoFocus
                               />
                             </div>
 
                             <div className="max-h-[200px] overflow-y-auto space-y-1">
                               {filteredPromotions.length === 0 ? (
-                                <div className="py-4 text-center text-[13px] text-[#64748B]">
+                                <div className="py-4 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                                   Không tìm thấy chương trình phù hợp.
                                 </div>
                               ) : (
@@ -1305,7 +1306,7 @@ export function MemberPackageDetailSlidePanel({
                                           : 'bg-white hover:bg-[#F0F5F5] text-[#202939]'
                                       )}
                                     >
-                                      <span className="text-[13.5px] font-medium truncate">{promo}</span>
+                                      <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">{promo}</span>
                                       {isCurrent && <Check className="w-4 h-4 text-[#064343] shrink-0" />}
                                     </button>
                                   );
@@ -1316,11 +1317,11 @@ export function MemberPackageDetailSlidePanel({
                         </Popover>
                       </div>
 
-                      <div className="flex flex-col gap-1.5 min-w-0">
-                        <label className="text-[13px] font-medium text-[#202939]">
+                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                        <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                           Số tiền giảm trực tiếp (VND)
                         </label>
-                        <div className="h-[42px] px-3.5 py-2 rounded-[8px] flex items-center justify-between transition-colors border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                        <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center justify-between transition-colors border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                           <input
                             type="text"
                             value={editForm.discountAmount ? formatSalaryNumber(editForm.discountAmount) : ''}
@@ -1329,20 +1330,20 @@ export function MemberPackageDetailSlidePanel({
                               setEditForm((prev) => ({ ...prev, discountAmount: raw ? Number(raw) : 0 }));
                             }}
                             placeholder="0"
-                            className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                            className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                           />
                           <div className="flex items-center gap-2 pl-2 select-none shrink-0">
                             <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                            <span className="text-[13px] font-semibold text-[#064343]">
+                            <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                               VND
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-col gap-1.5 min-w-0">
+                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                         <div className="flex items-center justify-between">
-                          <label htmlFor="editApplyVat" className="text-[13px] font-medium text-[#202939] cursor-pointer">
+                          <label htmlFor="editApplyVat" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] cursor-pointer">
                             Xuất hóa đơn VAT
                           </label>
                           <Switch
@@ -1357,7 +1358,7 @@ export function MemberPackageDetailSlidePanel({
                           onValueChange={(val) => setEditForm((prev) => ({ ...prev, vatPercent: Number(val) }))}
                           disabled={!editForm.applyVat}
                         >
-                          <SelectTrigger className="h-[42px] w-full rounded-[8px] px-3.5 py-2 text-[14px] text-[#2F3D50] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] disabled:opacity-50 disabled:cursor-not-allowed">
+                          <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] disabled:opacity-50 disabled:cursor-not-allowed">
                             <SelectValue placeholder="Chọn mức thuế VAT" />
                           </SelectTrigger>
                           <SelectContent className="z-[200]">
@@ -1375,12 +1376,12 @@ export function MemberPackageDetailSlidePanel({
           ) : activeTab === 'general' ? (
             <>
               <div className="bg-white rounded-xl">
-                <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     THÔNG TIN HỘI VIÊN
                   </h4>
                 </div>
-                <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-7 sm:gap-y-8">
+                <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
                   <InfoItem label="Họ và tên" value={pkg.memberName} />
                   <InfoItem label="Mã hội viên" value={pkg.memberCode} isHighlight />
                   <InfoItem label="Số điện thoại" value={pkg.memberPhone || '—'} />
@@ -1391,12 +1392,12 @@ export function MemberPackageDetailSlidePanel({
               </div>
 
               <div className="bg-white rounded-xl">
-                <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     GÓI TẬP &amp; THỜI HẠN
                   </h4>
                 </div>
-                <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-7 sm:gap-y-8">
+                <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
                   <InfoItem label="Tên gói tập" value={pkg.packageName} isHighlight />
                   <InfoItem label="Mã gói tập" value={pkg.packageCode} isHighlight />
                   <InfoItem
@@ -1424,8 +1425,8 @@ export function MemberPackageDetailSlidePanel({
                     label="Buổi tập tặng thêm"
                     value={bonusSessionsText}
                   />
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <span className="text-[13px] font-medium text-[#64748B] leading-none">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
                       Tiến độ sử dụng
                     </span>
                     <div className="flex items-center gap-2.5 pt-0.5">
@@ -1435,7 +1436,7 @@ export function MemberPackageDetailSlidePanel({
                           style={{ width: `${progressPercent}%` }}
                         />
                       </div>
-                      <span className="text-[13.5px] font-semibold text-[#011010] whitespace-nowrap">
+                      <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010] whitespace-nowrap">
                         {progressRatioText}
                       </span>
                     </div>
@@ -1471,11 +1472,11 @@ export function MemberPackageDetailSlidePanel({
                   />
 
                   {assistantTrainers.length > 0 && (
-                    <div className="sm:col-span-3 pt-3 border-t border-[#F1F5F9] flex flex-col gap-1.5">
-                      <span className="text-[13px] font-medium text-[#64748B] leading-none">
+                    <div className="sm:col-span-3 pt-3 border-t border-[#F1F5F9] flex flex-col gap-1 min-[1680px]:gap-1.5">
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
                         Trợ giảng / HLV kèm
                       </span>
-                      <span className="text-[14px] leading-relaxed font-medium text-[#011010]">
+                      <span className="text-[13px] min-[1680px]:text-[14px] leading-relaxed font-medium text-[#011010]">
                         {assistantTrainers.map((t) => t.trainerName).join(', ')}
                       </span>
                     </div>
@@ -1485,12 +1486,12 @@ export function MemberPackageDetailSlidePanel({
 
               {pkg.transferredToMemberId && (
                 <div className="bg-white rounded-xl">
-                  <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                    <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                  <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                       THÔNG TIN CHUYỂN NHƯỢNG
                     </h4>
                   </div>
-                  <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-7 sm:gap-y-8">
+                  <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
                     <InfoItem
                       label="Chuyển nhượng sang"
                       value={`${pkg.transferredToMemberName || 'Hội viên'} (${pkg.transferredToMemberCode || ''})`}
@@ -1512,12 +1513,12 @@ export function MemberPackageDetailSlidePanel({
             <>
               {usageBenefits && (
                 <div className="bg-white rounded-xl">
-                  <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                    <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                  <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                       QUYỀN LỢI &amp; PHẠM VI SỬ DỤNG
                     </h4>
                   </div>
-                  <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-7 sm:gap-y-8">
+                  <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
                     <InfoItem label="Hình thức gói" value={usageBenefits.packageMode} />
                     <InfoItem label="Đơn vị tính" value={usageBenefits.packageUnit} />
                     <InfoItem label="Khung giờ áp dụng" value={usageBenefits.applicableTimeSlots} />
@@ -1529,12 +1530,12 @@ export function MemberPackageDetailSlidePanel({
               )}
 
               <div className="bg-white rounded-xl">
-                <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     HỢP ĐỒNG &amp; KÝ KẾT
                   </h4>
                 </div>
-                <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-7 sm:gap-y-8">
+                <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
                   <InfoItem
                     label="Số hợp đồng"
                     value={pkg.contractNumber || '—'}
@@ -1598,12 +1599,12 @@ export function MemberPackageDetailSlidePanel({
 
               {companyInvoice && (companyInvoice.taxCode || companyInvoice.companyName) && (
                 <div className="bg-white rounded-xl">
-                  <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                    <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                  <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                       THÔNG TIN XUẤT HÓA ĐƠN CÔNG TY
                     </h4>
                   </div>
-                  <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-7 sm:gap-y-8">
+                  <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
                     <InfoItem label="Mã số thuế" value={companyInvoice.taxCode} isHighlight />
                     <InfoItem label="Tên công ty" value={companyInvoice.companyName} />
                     <InfoItem label="Email nhận hóa đơn" value={companyInvoice.email} />
@@ -1613,15 +1614,15 @@ export function MemberPackageDetailSlidePanel({
               )}
             </>
           ) : activeTab === 'payment' ? (
-            <div className="space-y-6">
+            <div className="space-y-5 min-[1680px]:space-y-6">
               {pkg?.status === 'PENDING_PAYMENT' && (
                 <div className="bg-white rounded-xl">
-                  <div className="border-b border-[#F1F5F9] pb-2 mb-4">
-                    <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                  <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                       THÔNG TIN HÓA ĐƠN CHỜ THANH TOÁN
                     </h4>
                   </div>
-                  <div className="px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-7 sm:gap-y-8">
+                  <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
                     <InfoItem
                       label="Mã hóa đơn"
                       value={invoices.find((i) => i.status !== 'PAID')?.invoiceNumber || invoices[0]?.invoiceNumber || pkg?.contractNumber}
@@ -1642,7 +1643,7 @@ export function MemberPackageDetailSlidePanel({
 
               <div className="space-y-3">
                 <div className="border-b border-[#F1F5F9] pb-2">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     LỊCH SỬ BIÊN LAI THANH TOÁN ({invoices.filter((inv) => inv.status === 'PAID').length})
                   </h4>
                 </div>
@@ -1651,8 +1652,8 @@ export function MemberPackageDetailSlidePanel({
                   columns={invoiceColumns}
                   data={invoices.filter((inv) => inv.status === 'PAID')}
                   keyExtractor={(inv, idx) => inv.id || inv.invoiceId || inv.invoiceNumber || String(idx)}
-                  rowHeightClass="h-[43px]"
-                  tableClassName="min-w-full"
+                  rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                  tableClassName="w-full min-w-[540px] sm:min-w-full"
                   emptyState={
                     <TabEmptyState
                       title="Chưa có lịch sử biên lai hóa đơn"
@@ -1663,9 +1664,9 @@ export function MemberPackageDetailSlidePanel({
               </div>
             </div>
           ) : activeTab === 'renewal' ? (
-            <div className="space-y-4">
+            <div className="space-y-3.5 min-[1680px]:space-y-4">
               <div className="border-b border-[#F1F5F9] pb-2">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   LỊCH SỬ GIA HẠN HỢP ĐỒNG ({renewalHistory.length})
                 </h4>
               </div>
@@ -1674,8 +1675,8 @@ export function MemberPackageDetailSlidePanel({
                 columns={renewalColumns}
                 data={renewalHistory}
                 keyExtractor={(r) => r.id}
-                rowHeightClass="h-[43px]"
-                tableClassName="min-w-full"
+                rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                tableClassName="w-full min-w-[540px] sm:min-w-full"
                 emptyState={
                   <TabEmptyState
                     title="Chưa có lịch sử gia hạn"
@@ -1685,9 +1686,9 @@ export function MemberPackageDetailSlidePanel({
               />
             </div>
           ) : activeTab === 'freeze' ? (
-            <div className="space-y-4">
+            <div className="space-y-3.5 min-[1680px]:space-y-4">
               <div className="border-b border-[#F1F5F9] pb-2">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   DANH SÁCH CÁC LẦN BẢO LƯU ({freezeHistory.length})
                 </h4>
               </div>
@@ -1696,8 +1697,8 @@ export function MemberPackageDetailSlidePanel({
                 columns={freezeColumns}
                 data={freezeHistory}
                 keyExtractor={(f) => f.id}
-                rowHeightClass="h-[43px]"
-                tableClassName="min-w-full"
+                rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                tableClassName="w-full min-w-[540px] sm:min-w-full"
                 emptyState={
                   <TabEmptyState
                     title="Chưa có lịch sử bảo lưu"
@@ -1707,15 +1708,15 @@ export function MemberPackageDetailSlidePanel({
               />
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3.5 min-[1680px]:space-y-4">
               <div className="border-b border-[#F1F5F9] pb-2">
-                <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                   LỊCH SỬ SANG NHƯỢNG ({transferHistory.length})
                 </h4>
               </div>
 
               {isLoadingTransfers ? (
-                <div className="py-10 flex items-center justify-center gap-2 text-[#64748B] text-[13px]">
+                <div className="py-10 flex items-center justify-center gap-2 text-[#64748B] text-[12.5px] min-[1680px]:text-[13px]">
                   <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
                   <span>Đang tải lịch sử sang nhượng...</span>
                 </div>
@@ -1724,8 +1725,8 @@ export function MemberPackageDetailSlidePanel({
                   columns={transferColumns}
                   data={transferHistory}
                   keyExtractor={(t) => t.id}
-                  rowHeightClass="h-[43px]"
-                  tableClassName="min-w-full"
+                  rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                  tableClassName="w-full min-w-[540px] sm:min-w-full"
                   emptyState={
                     <TabEmptyState
                       title="Chưa có lịch sử sang nhượng"
@@ -1738,33 +1739,34 @@ export function MemberPackageDetailSlidePanel({
           )}
         </div>
 
-        <div className="h-[80px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-2 sm:gap-2.5 shrink-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="min-h-[64px] min-[1680px]:min-h-[76px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-nowrap items-center justify-end gap-1.5 min-[1680px]:gap-2.5 shrink-0 overflow-hidden">
           {isEditing ? (
             <>
               <button
                 type="button"
                 onClick={handleCancelEdit}
                 disabled={isSavingEdit}
-                className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap disabled:opacity-50"
               >
-                Hủy bỏ
+                <span className="truncate">Hủy bỏ</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleSaveEdit}
                 disabled={isSavingEdit}
-                className="h-[40px] px-5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+                title="Lưu thay đổi"
+                className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-5 min-w-0 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isSavingEdit ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    <span>Đang lưu...</span>
+                    <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
+                    <span className="truncate">Đang lưu...</span>
                   </>
                 ) : (
                   <>
-                    <FolderOpenIcon className="w-4 h-4 text-white" />
-                    <span>Lưu thay đổi</span>
+                    <FolderOpenIcon className="w-4 h-4 text-white shrink-0" />
+                    <span className="truncate">Lưu thay đổi</span>
                   </>
                 )}
               </button>
@@ -1778,10 +1780,11 @@ export function MemberPackageDetailSlidePanel({
                     onClose();
                     onNavigateAction?.('cancel', pkg);
                   }}
-                  className="h-[40px] px-3.5 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+                  title="Hủy hợp đồng"
+                  className="h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                  <TrashBinIcon className="w-4 h-4 text-rose-600" color="currentColor" />
-                  <span>Hủy hợp đồng</span>
+                  <TrashBinIcon className="w-4 h-4 text-rose-600 shrink-0" color="currentColor" />
+                  <span className="truncate">Hủy hợp đồng</span>
                 </button>
               )}
 
@@ -1789,10 +1792,11 @@ export function MemberPackageDetailSlidePanel({
                 <button
                   type="button"
                   onClick={handlePrintContract}
-                  className="h-[40px] px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+                  title="In hợp đồng"
+                  className="h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                  <ContractDocumentIcon className="w-4 h-4 text-[#202939]" />
-                  <span>In hợp đồng</span>
+                  <ContractDocumentIcon className="w-4 h-4 text-[#202939] shrink-0" />
+                  <span className="truncate">In hợp đồng</span>
                 </button>
               )}
 
@@ -1803,10 +1807,11 @@ export function MemberPackageDetailSlidePanel({
                     onClose();
                     onNavigateAction?.('transfer', pkg);
                   }}
-                  className="h-[40px] px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+                  title="Chuyển nhượng"
+                  className="h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                  <ContractLoopIcon className="w-4 h-4 text-[#202939]" />
-                  <span>Chuyển nhượng</span>
+                  <ContractLoopIcon className="w-4 h-4 text-[#202939] shrink-0" />
+                  <span className="truncate">Chuyển nhượng</span>
                 </button>
               )}
 
@@ -1817,10 +1822,11 @@ export function MemberPackageDetailSlidePanel({
                     onClose();
                     onNavigateAction?.('freeze', pkg);
                   }}
-                  className="h-[40px] px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+                  title="Bảo lưu"
+                  className="h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                  <ContractPauseIcon className="w-4 h-4 text-[#202939]" />
-                  <span>Bảo lưu</span>
+                  <ContractPauseIcon className="w-4 h-4 text-[#202939] shrink-0" />
+                  <span className="truncate">Bảo lưu</span>
                 </button>
               )}
 
@@ -1831,10 +1837,11 @@ export function MemberPackageDetailSlidePanel({
                     onClose();
                     onNavigateAction?.('renew', pkg);
                   }}
-                  className="h-[40px] px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+                  title="Gia hạn"
+                  className="h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                  <ContractReloadIcon className="w-4 h-4 text-[#202939]" />
-                  <span>Gia hạn</span>
+                  <ContractReloadIcon className="w-4 h-4 text-[#202939] shrink-0" />
+                  <span className="truncate">Gia hạn</span>
                 </button>
               )}
 
@@ -1842,17 +1849,18 @@ export function MemberPackageDetailSlidePanel({
                 <button
                   type="button"
                   onClick={handleStartEdit}
-                  className="h-[40px] px-3.5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+                  title="Chỉnh sửa"
+                  className="h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                  <EditPencilIcon className="w-4 h-4" color="#202939" />
-                  <span>Chỉnh sửa</span>
+                  <EditPencilIcon className="w-4 h-4 shrink-0" color="#202939" />
+                  <span className="truncate">Chỉnh sửa</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[40px] px-4 min-w-[72px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap"
+                className="h-[36px] min-[1680px]:h-[40px] px-3 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap"
               >
                 <span>Đóng</span>
               </button>
@@ -1866,10 +1874,11 @@ export function MemberPackageDetailSlidePanel({
                     setCashError(null);
                     setShowPaymentModal(true);
                   }}
-                  className="h-[40px] px-4.5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  title="Thanh toán"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3 min-[1680px]:px-4.5 min-w-0 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
                 >
-                  <VietQRIcon className="w-4 h-4 text-white" />
-                  <span>Thanh toán</span>
+                  <VietQRIcon className="w-4 h-4 text-white shrink-0" />
+                  <span className="truncate">Thanh toán</span>
                 </button>
               )}
 
@@ -1878,10 +1887,11 @@ export function MemberPackageDetailSlidePanel({
                   type="button"
                   disabled={isActivating}
                   onClick={handleOpenActivateModal}
-                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
+                  title="Kích hoạt"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3 min-[1680px]:px-4.5 min-w-0 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 active:scale-[0.98]"
                 >
-                  {isActivating ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <Power className="w-4 h-4 text-white stroke-[2.2]" />}
-                  <span>Kích hoạt</span>
+                  {isActivating ? <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" /> : <Power className="w-4 h-4 text-white stroke-[2.2] shrink-0" />}
+                  <span className="truncate">Kích hoạt</span>
                 </button>
               )}
 
@@ -1889,10 +1899,11 @@ export function MemberPackageDetailSlidePanel({
                 <button
                   type="button"
                   onClick={handleOpenReinstateModal}
-                  className="h-[40px] px-4.5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  title="Mở bảo lưu"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3 min-[1680px]:px-4.5 min-w-0 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
                 >
-                  <ContractReloadIcon className="w-4 h-4 text-white" />
-                  <span>Mở bảo lưu</span>
+                  <ContractReloadIcon className="w-4 h-4 text-white shrink-0" />
+                  <span className="truncate">Mở bảo lưu</span>
                 </button>
               )}
 
@@ -1903,10 +1914,11 @@ export function MemberPackageDetailSlidePanel({
                     onClose();
                     onNavigateAction?.('renew', pkg);
                   }}
-                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  title="Gia hạn"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3 min-[1680px]:px-4.5 min-w-0 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
                 >
-                  <ContractReloadIcon className="w-4 h-4 text-white" />
-                  <span>Gia hạn</span>
+                  <ContractReloadIcon className="w-4 h-4 text-white shrink-0" />
+                  <span className="truncate">Gia hạn</span>
                 </button>
               )}
 
@@ -1914,10 +1926,11 @@ export function MemberPackageDetailSlidePanel({
                 <button
                   type="button"
                   onClick={handleStartEdit}
-                  className="h-[40px] px-4.5 min-w-[110px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap active:scale-[0.98]"
+                  title="Chỉnh sửa"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3 min-[1680px]:px-4.5 min-w-0 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
                 >
-                  <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
-                  <span>Chỉnh sửa</span>
+                  <EditPencilIcon className="w-4 h-4 shrink-0" color="#FFFFFF" />
+                  <span className="truncate">Chỉnh sửa</span>
                 </button>
               )}
             </>
@@ -1941,12 +1954,12 @@ export function MemberPackageDetailSlidePanel({
           showCloseButton={false}
           className="max-w-[680px] w-full rounded-[12px] p-0 overflow-visible"
         >
-          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9] bg-white rounded-t-[12px]">
+          <div className="flex items-start justify-between gap-4 px-5 py-3.5 min-[1680px]:px-6 min-[1680px]:pt-5 min-[1680px]:pb-4 border-b border-[#F1F5F9] bg-white rounded-t-[12px]">
             <div>
-              <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
+              <h3 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-tight">
                 Phương thức thanh toán
               </h3>
-              <p className="text-[13px] text-[#64748B] mt-1">
+              <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
                 Chọn phương thức để hoàn tất thanh toán hợp đồng
               </p>
             </div>
@@ -1968,10 +1981,10 @@ export function MemberPackageDetailSlidePanel({
             </button>
           </div>
 
-          <div className={cn('p-6 space-y-4', !gatewayPaymentInfo && paymentMethod === 'VIETQR' && 'min-h-[175px]')}>
+          <div className={cn('p-5 min-[1680px]:p-6 space-y-3 min-[1680px]:space-y-4', !gatewayPaymentInfo && paymentMethod === 'VIETQR' && 'min-h-[160px] min-[1680px]:min-h-[175px]')}>
             {!gatewayPaymentInfo && (
               <div className="flex flex-col gap-1.5 w-full">
-                <label className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
                   Phương thức thanh toán <span className="text-[#EE0033]">*</span>
                 </label>
                 <Select
@@ -1982,7 +1995,7 @@ export function MemberPackageDetailSlidePanel({
                     setPaymentError(null);
                   }}
                 >
-                  <SelectTrigger className="h-[42px] px-3.5 bg-white border-[#E2E8F0] rounded-[8px] text-[14px] text-[#0A0A0A]">
+                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A]">
                     <SelectValue placeholder="Chọn phương thức thanh toán" />
                   </SelectTrigger>
                   <SelectContent className="z-[200]">
@@ -2004,7 +2017,7 @@ export function MemberPackageDetailSlidePanel({
             )}
 
             {paymentError && (
-              <p className="text-[12.5px] text-[#EE464C]">{paymentError}</p>
+              <p className="text-[12px] min-[1680px]:text-[12.5px] text-[#EE464C]">{paymentError}</p>
             )}
 
             {paymentMethod === 'VIETQR' ? (
@@ -2024,28 +2037,28 @@ export function MemberPackageDetailSlidePanel({
                 />
               ) : null
             ) : (
-              <div className="space-y-4 pt-1">
+              <div className="space-y-3 min-[1680px]:space-y-4 pt-1">
                 <div className="flex flex-col gap-1.5 min-w-0">
-                  <label className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1">
                     Ngày thanh toán <span className="text-[#EE0033]">*</span>
                   </label>
                   <DatePicker
                     value={paymentDate}
                     onChange={(val) => setPaymentDate(val || getTodayLocalStr())}
-                    className="bg-white"
+                    className="bg-white h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px]"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5 min-w-0">
                   <label
                     htmlFor="popupCashGiven"
-                    className="text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1"
+                    className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#0A0A0A] flex items-center gap-1"
                   >
                     Tiền khách đưa <span className="text-[#EE0033]">*</span>
                   </label>
                   <div
                     className={cn(
-                      'h-[42px] px-3.5 bg-white border rounded-[8px] flex items-center transition-colors',
+                      'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border rounded-[8px] flex items-center transition-colors',
                       cashError
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                         : 'border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -2062,14 +2075,14 @@ export function MemberPackageDetailSlidePanel({
                         setCashError(null);
                       }}
                       placeholder="0"
-                      className="w-full bg-transparent text-[14px] font-normal text-[#0A0A0A] placeholder:text-[#94A3B8] outline-none"
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] font-normal text-[#0A0A0A] placeholder:text-[#94A3B8] outline-none"
                     />
-                    <span className="text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
                       VND
                     </span>
                   </div>
                   {cashError && (
-                    <p className="text-[12px] text-[#EE464C] leading-none mt-0.5">{cashError}</p>
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] leading-none mt-0.5">{cashError}</p>
                   )}
 
                   {quickCashOptions.length > 0 && (
@@ -2083,7 +2096,7 @@ export function MemberPackageDetailSlidePanel({
                             setCashError(null);
                           }}
                           className={cn(
-                            'h-[30px] px-3 rounded-[6px] text-[12px] leading-none font-medium transition-colors cursor-pointer select-none inline-flex items-center justify-center',
+                            'h-[28px] min-[1680px]:h-[30px] px-2.5 min-[1680px]:px-3 rounded-[6px] text-[11.5px] min-[1680px]:text-[12px] leading-none font-medium transition-colors cursor-pointer select-none inline-flex items-center justify-center',
                             cashGiven === amount
                               ? 'bg-[#064343] text-white shadow-xs'
                               : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0A0A0A]'
@@ -2099,11 +2112,11 @@ export function MemberPackageDetailSlidePanel({
                 <div className="flex flex-col gap-1.5 min-w-0">
                   <label
                     htmlFor="popupChangeAmount"
-                    className="text-[13px] font-medium text-[#64748B]"
+                    className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B]"
                   >
                     Tiền thừa trả khách
                   </label>
-                  <div className="h-[42px] px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] flex items-center">
+                  <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] flex items-center">
                     <input
                       id="popupChangeAmount"
                       type="text"
@@ -2114,9 +2127,9 @@ export function MemberPackageDetailSlidePanel({
                           ? formatSalaryNumber(changeAmount)
                           : '0'
                       }
-                      className="w-full bg-transparent text-[14px] font-normal text-[#0A0A0A] outline-none cursor-default select-none"
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] font-normal text-[#0A0A0A] outline-none cursor-default select-none"
                     />
-                    <span className="text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] ml-2 shrink-0 select-none">
                       VND
                     </span>
                   </div>
@@ -2126,20 +2139,20 @@ export function MemberPackageDetailSlidePanel({
 
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between gap-4 rounded-b-[12px]">
+          <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-5 min-[1680px]:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 rounded-b-[12px]">
             <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-              <span className="text-[13px] text-[#64748B]">Tổng thanh toán:</span>
-              <span className="text-[16px] font-semibold text-[#064343] leading-none">
+              <span className="text-[12px] min-[1680px]:text-[13px] text-[#64748B]">Tổng thanh toán:</span>
+              <span className="text-[15px] min-[1680px]:text-[16px] font-semibold text-[#064343] leading-none">
                 {formatVND(remainingDebtAmount)}
               </span>
             </div>
 
             {gatewayPaymentInfo ? (
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 ml-auto">
                 <button
                   type="button"
                   onClick={() => void handleDeferPaymentClose()}
-                  className="h-[40px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Đóng chờ thanh toán
                 </button>
@@ -2149,7 +2162,7 @@ export function MemberPackageDetailSlidePanel({
                     setGatewayPaymentInfo(null);
                     setPaymentError(null);
                   }}
-                  className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Đổi phương thức
                 </button>
@@ -2164,7 +2177,7 @@ export function MemberPackageDetailSlidePanel({
                     setShowPaymentModal(false);
                   }}
                   disabled={isSubmittingPayment}
-                  className="h-[40px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                 >
                   Đóng chờ thanh toán
                 </button>
@@ -2172,7 +2185,7 @@ export function MemberPackageDetailSlidePanel({
                   type="button"
                   onClick={handleSubmitPayment}
                   disabled={isSubmittingPayment}
-                  className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60"
                 >
                   {isSubmittingPayment ? (
                     <>
@@ -2200,12 +2213,12 @@ export function MemberPackageDetailSlidePanel({
           showCloseButton={false}
           className="max-w-[460px] w-full p-0 overflow-visible shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
         >
-          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9]">
+          <div className="flex items-start justify-between gap-4 px-5 py-3.5 min-[1680px]:px-6 min-[1680px]:pt-5 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
             <div>
-              <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
+              <h3 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-tight">
                 Xác nhận kích hoạt hợp đồng
               </h3>
-              <p className="text-[13px] text-[#64748B] mt-1">
+              <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
                 Chọn ngày bắt đầu kích hoạt gói tập cho hội viên {pkg.memberName}
               </p>
             </div>
@@ -2219,9 +2232,9 @@ export function MemberPackageDetailSlidePanel({
             </button>
           </div>
 
-          <div className="p-6 space-y-4">
+          <div className="p-5 min-[1680px]:p-6 space-y-3 min-[1680px]:space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Ngày kích hoạt <span className="text-red-500">*</span>
               </label>
               <DatePicker
@@ -2230,6 +2243,7 @@ export function MemberPackageDetailSlidePanel({
                   setActivateDate(val || getTodayLocalStr());
                   if (activateDateError) setActivateDateError(null);
                 }}
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px]"
                 disabledDays={(date) => {
                   const y = date.getFullYear();
                   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -2243,17 +2257,17 @@ export function MemberPackageDetailSlidePanel({
                 }}
               />
               {activateDateError && (
-                <p className="text-[12px] text-[#EE464C] leading-none pt-1">{activateDateError}</p>
+                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] leading-none pt-1">{activateDateError}</p>
               )}
             </div>
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 rounded-b-[16px]">
+          <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-5 min-[1680px]:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 rounded-b-[16px]">
             <button
               type="button"
               onClick={() => setActivateModalOpen(false)}
               disabled={isActivating}
-              className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
             >
               Đóng
             </button>
@@ -2261,7 +2275,7 @@ export function MemberPackageDetailSlidePanel({
               type="button"
               disabled={isActivating}
               onClick={handleConfirmActivate}
-              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal text-white transition-colors cursor-pointer disabled:opacity-50"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white transition-colors cursor-pointer disabled:opacity-50"
             >
               {isActivating ? 'Đang xử lý...' : 'Xác nhận kích hoạt'}
             </button>
@@ -2277,12 +2291,12 @@ export function MemberPackageDetailSlidePanel({
           showCloseButton={false}
           className="max-w-[460px] w-full p-0 overflow-visible shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
         >
-          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9]">
+          <div className="flex items-start justify-between gap-4 px-5 py-3.5 min-[1680px]:px-6 min-[1680px]:pt-5 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
             <div>
-              <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
+              <h3 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-tight">
                 Xác nhận mở bảo lưu
               </h3>
-              <p className="text-[13px] text-[#64748B] mt-1">
+              <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
                 Chọn ngày mở lại gói tập cho hội viên {pkg.memberName}
               </p>
             </div>
@@ -2296,9 +2310,9 @@ export function MemberPackageDetailSlidePanel({
             </button>
           </div>
 
-          <div className="p-6 space-y-4">
+          <div className="p-5 min-[1680px]:p-6 space-y-3 min-[1680px]:space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Ngày mở bảo lưu <span className="text-red-500">*</span>
               </label>
               <DatePicker
@@ -2307,6 +2321,7 @@ export function MemberPackageDetailSlidePanel({
                   setReinstateDate(val || getTodayLocalStr());
                   if (reinstateDateError) setReinstateDateError(null);
                 }}
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px]"
                 disabledDays={(date) => {
                   const y = date.getFullYear();
                   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -2320,17 +2335,17 @@ export function MemberPackageDetailSlidePanel({
                 }}
               />
               {reinstateDateError && (
-                <p className="text-[12px] text-[#EE464C] leading-none pt-1">{reinstateDateError}</p>
+                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] leading-none pt-1">{reinstateDateError}</p>
               )}
             </div>
           </div>
 
-          <div className="h-[72px] px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-3 rounded-b-[16px]">
+          <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-5 min-[1680px]:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 rounded-b-[16px]">
             <button
               type="button"
               onClick={() => setReinstateModalOpen(false)}
               disabled={isReinstating}
-              className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
             >
               Đóng
             </button>
@@ -2338,7 +2353,7 @@ export function MemberPackageDetailSlidePanel({
               type="button"
               disabled={isReinstating}
               onClick={handleConfirmReinstate}
-              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-normal text-white transition-colors cursor-pointer disabled:opacity-50"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white transition-colors cursor-pointer disabled:opacity-50"
             >
               {isReinstating ? 'Đang xử lý...' : 'Xác nhận mở bảo lưu'}
             </button>

@@ -91,40 +91,40 @@ export function EmployeeTable({
   }
 
   return (
-    <div className="w-full max-h-[54vh] overflow-auto [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400">
-      <table className="w-full min-w-[960px] text-left border-separate border-spacing-y-[4px] table-fixed">
+    <div className="w-full max-h-[68vh] min-[1680px]:max-h-[58vh] overflow-auto [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400">
+      <table className="w-full min-w-[780px] lg:min-w-full text-left border-separate border-spacing-y-[3px] min-[1680px]:border-spacing-y-[4px] table-fixed">
         <thead className="sticky top-0 z-10 bg-white">
           <tr className="bg-white">
-            <th className="sticky top-0 z-10 bg-white py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[5%]">
-              STT
+            <th title="STT" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[5%]">
+              <span className="truncate block w-full">STT</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
-              Mã NV
+            <th title="Mã NV" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
+              <span className="truncate block w-full">Mã NV</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[22%]">
-              Họ & Tên
+            <th title="Họ & Tên" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[22%]">
+              <span className="truncate block w-full">Họ &amp; Tên</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[11%]">
-              Vai trò
+            <th title="Vai trò" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[11%]">
+              <span className="truncate block w-full">Vai trò</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[13%]">
-              Số điện thoại
+            <th title="Số điện thoại" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[13%]">
+              <span className="truncate block w-full">Số điện thoại</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[18%]">
-              Email
+            <th title="Email" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[18%]">
+              <span className="truncate block w-full">Email</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
-              Face ID
+            <th title="Face ID" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
+              <span className="truncate block w-full">Face ID</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2 px-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
-              Trạng thái
+            <th title="Trạng thái" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
+              <span className="truncate block w-full">Trạng thái</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2 pl-[15px] pr-2.5 text-[13px] font-medium leading-[17px] text-[#0A0A0A] text-left select-none whitespace-nowrap w-[11%]">
-              Hành động
+            <th title="Hành động" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 pl-3 min-[1680px]:pl-[15px] pr-2.5 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] text-left select-none whitespace-nowrap overflow-hidden w-[11%]">
+              <span className="truncate block w-full">Hành động</span>
             </th>
           </tr>
         </thead>
-        <tbody className="text-[14px] leading-[18px]">
+        <tbody className="text-[12.5px] min-[1680px]:text-[14px] leading-[17px] min-[1680px]:leading-[18px]">
           {items.map((emp, idx) => {
             const stt = (pageIndex - 1) * pageSize + idx + 1;
             const isActive =
@@ -134,18 +134,18 @@ export function EmployeeTable({
             return (
               <tr
                 key={emp.id}
-                className={`${rowBg} transition-colors hover:bg-[#E3EDED] group h-[43px]`}
+                className={`${rowBg} transition-colors hover:bg-[#E3EDED] group h-[37px] min-[1680px]:h-[43px]`}
               >
-                <td className="h-[43px] px-[10px] py-0 align-middle rounded-l-[6px] text-[#202939] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle rounded-l-[6px] text-[#202939] font-normal overflow-hidden truncate">
                   {stt}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#064343] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#064343] font-normal overflow-hidden truncate" title={emp.employeeCode}>
                   {emp.employeeCode}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle">
-                  <div className="flex items-center gap-[10px]">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle overflow-hidden">
+                  <div className="flex items-center gap-[10px] min-w-0">
                     <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
                       <span className="font-semibold text-xs text-[#064343]">
                         {emp.fullName?.charAt(0)?.toUpperCase() || 'U'}
@@ -161,31 +161,31 @@ export function EmployeeTable({
                         />
                       )}
                     </div>
-                    <span className="text-[#202939] font-normal truncate">
+                    <span className="text-[#202939] font-normal truncate min-w-0 flex-1" title={emp.fullName}>
                       {emp.fullName}
                     </span>
                   </div>
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#202939] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#202939] font-normal overflow-hidden truncate" title={formatPosition(emp.position)}>
                   {formatPosition(emp.position)}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#202939] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#202939] font-normal overflow-hidden truncate" title={emp.phoneNumber || ''}>
                   {emp.phoneNumber || '—'}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#353945] font-normal truncate max-w-[220px]">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#353945] font-normal overflow-hidden truncate" title={emp.email || ''}>
                   {emp.email}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle">
-                  <span className="text-[#202939] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle overflow-hidden">
+                  <span className="text-[#202939] font-normal truncate block w-full">
                     {emp.hasFaceEnrolled ? 'Đã đăng ký' : 'Chưa có'}
                   </span>
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle overflow-hidden">
                   {isActive ? (
                     <Badge variant="active">
                       Đang làm
@@ -201,7 +201,7 @@ export function EmployeeTable({
                   )}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle rounded-r-[6px]">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle rounded-r-[6px]">
                   <div className="flex items-center gap-[10px]">
                     <button
                       type="button"

@@ -49,8 +49,8 @@ export function RuleInUseConflictDialog({
         </div>
       </DialogHeader>
 
-      <DialogContent className="space-y-4 py-2">
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3.5 text-[13px] text-amber-900 leading-relaxed">
+      <DialogContent className="space-y-3.5 min-[1680px]:space-y-4 py-1.5 min-[1680px]:py-2">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 min-[1680px]:p-3.5 text-[12.5px] min-[1680px]:text-[13px] text-amber-900 leading-relaxed">
           <p>
             Quy định này hiện đang có{' '}
             <strong className="font-semibold text-amber-950">
@@ -60,26 +60,26 @@ export function RuleInUseConflictDialog({
           </p>
         </div>
 
-        <p className="text-[14px] text-[#202939] font-medium">
+        <p className="text-[13px] min-[1680px]:text-[14px] text-[#202939] font-medium">
           Vui lòng chọn phương án xử lý mong muốn:
         </p>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2 min-[1680px]:space-y-2.5">
           <div
             onClick={isLoading ? undefined : onDiscontinueAndCreate}
-            className="p-3.5 border-2 border-[#064343] bg-[#064343]/5 rounded-xl hover:bg-[#064343]/10 transition-colors cursor-pointer flex items-start gap-3 group"
+            className="p-3 min-[1680px]:p-3.5 border-2 border-[#064343] bg-[#064343]/5 rounded-xl hover:bg-[#064343]/10 transition-colors cursor-pointer flex items-start gap-2.5 min-[1680px]:gap-3 group"
           >
             <div className="w-6 h-6 rounded-full bg-[#064343] text-white flex items-center justify-center shrink-0 mt-0.5">
               <Sparkles className="w-3.5 h-3.5" />
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[14px] text-[#064343]">
+                <span className="font-bold text-[13px] min-[1680px]:text-[14px] text-[#064343]">
                   1. Ngừng áp dụng quy định cũ &amp; Tạo bản mới thay thế (Khuyên dùng)
                 </span>
                 <ArrowRight className="w-4 h-4 text-[#064343] group-hover:translate-x-1 transition-transform" />
               </div>
-              <p className="text-[12px] text-[#525252] mt-0.5">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#525252] mt-0.5">
                 Chuyển quy định cũ sang trạng thái &quot;Ngừng áp dụng&quot; và tự động tạo 1 quy định mới mang các thông số bạn vừa sửa.
               </p>
             </div>
@@ -87,19 +87,19 @@ export function RuleInUseConflictDialog({
 
           <div
             onClick={isLoading ? undefined : onDiscontinueOnly}
-            className="p-3.5 border border-[#E2E8F0] hover:border-amber-300 bg-white hover:bg-amber-50/40 rounded-xl transition-colors cursor-pointer flex items-start gap-3 group"
+            className="p-3 min-[1680px]:p-3.5 border border-[#E2E8F0] hover:border-amber-300 bg-white hover:bg-amber-50/40 rounded-xl transition-colors cursor-pointer flex items-start gap-2.5 min-[1680px]:gap-3 group"
           >
             <div className="w-6 h-6 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
               <XCircle className="w-3.5 h-3.5" />
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-[14px] text-[#0A0A0A]">
+                <span className="font-semibold text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A]">
                   2. Chỉ cập nhật &quot;Ngừng áp dụng&quot; cho quy định này
                 </span>
                 <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
               </div>
-              <p className="text-[12px] text-[#64748B] mt-0.5">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-0.5">
                 Khóa quy định này lại để không áp dụng xử phạt tiếp trong tương lai, không tạo quy định mới.
               </p>
             </div>
@@ -107,13 +107,13 @@ export function RuleInUseConflictDialog({
         </div>
       </DialogContent>
 
-      <DialogFooter className="mt-3 pt-3 border-t border-[#F1F5F9] flex items-center justify-end">
+      <DialogFooter className="mt-2.5 min-[1680px]:mt-3 pt-2.5 min-[1680px]:pt-3 border-t border-[#F1F5F9] flex items-center justify-end">
         <Button
           type="button"
           variant="outline"
           onClick={onClose}
           disabled={isLoading}
-          className="h-[40px] px-5 border-[#E5E5E5] text-[#525252] hover:bg-slate-50 cursor-pointer"
+          className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 text-[12.5px] min-[1680px]:text-[13px] border-[#E5E5E5] text-[#525252] hover:bg-slate-50 cursor-pointer"
         >
           Hủy bỏ
         </Button>

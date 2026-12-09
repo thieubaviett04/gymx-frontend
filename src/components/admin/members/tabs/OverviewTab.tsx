@@ -46,10 +46,10 @@ function ReadOnlyField({
   readOnlyCursor?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 min-w-0">
-      <label className="text-[13px] font-medium text-[#202939]">{label}</label>
+    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">{label}</label>
       <div
-        className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+        className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
           muted ? 'text-[#9EA5C0] font-normal' : 'text-[#202939] font-medium'
         } ${readOnlyCursor ? 'cursor-not-allowed' : ''}`}
       >
@@ -69,21 +69,21 @@ export function OverviewTab({
   onChangeField,
 }: OverviewTabProps) {
   return (
-    <div className="flex flex-col space-y-8">
+    <div className="flex flex-col space-y-5 min-[1680px]:space-y-8">
       <div className="bg-white">
-        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-2 sm:mr-5">
-          <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5 mr-2 sm:mr-5">
+          <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             THÔNG TIN CƠ BẢN
           </h4>
         </div>
-        <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+        <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Họ và tên hội viên {isEditing && <span className="text-[#EE0033]">*</span>}
             </label>
             {isEditing && formData && onChangeField ? (
               <div
-                className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 border rounded-[8px] flex items-center transition-colors ${
                   errors.fullName
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                     : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -94,12 +94,12 @@ export function OverviewTab({
                   value={formData.fullName ?? ''}
                   onChange={(e) => onChangeField('fullName', e.target.value)}
                   placeholder="Nhập họ và tên"
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
             ) : (
-              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] font-medium text-[#202939]">
-                <span className="truncate w-full">{member.fullName || '—'}</span>
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] font-medium text-[#202939]">
+                <span className="truncate w-full" title={member.fullName || undefined}>{member.fullName || '—'}</span>
               </div>
             )}
             {errors.fullName && (
@@ -115,14 +115,14 @@ export function OverviewTab({
             readOnlyCursor
           />
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Giới tính</label>
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Giới tính</label>
             {isEditing && formData && onChangeField ? (
               <Select
                 value={formData.gender || ''}
                 onValueChange={(val) => onChangeField('gender', val)}
               >
-                <SelectTrigger className="h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
                   <SelectValue placeholder="Chọn giới tính" />
                 </SelectTrigger>
                 <SelectContent>
@@ -135,31 +135,31 @@ export function OverviewTab({
               </Select>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.gender ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
-                {member.gender ? formatMemberGender(member.gender) : '—'}
+                <span className="truncate w-full">{member.gender ? formatMemberGender(member.gender) : '—'}</span>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Ngày sinh</label>
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Ngày sinh</label>
             {isEditing && formData && onChangeField ? (
               <DatePicker
-                className="h-[42px] w-full bg-slate-50 border-slate-200"
+                className="h-[38px] min-[1680px]:h-[42px] w-full bg-slate-50 border-slate-200 text-[13px] min-[1680px]:text-[14px]"
                 value={formData.dateOfBirth ?? ''}
                 onChange={(val) => onChangeField('dateOfBirth', val)}
                 placeholder="Chọn ngày sinh"
               />
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.dateOfBirth ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
-                {member.dateOfBirth ? formatDate(member.dateOfBirth) : '—'}
+                <span className="truncate w-full">{member.dateOfBirth ? formatDate(member.dateOfBirth) : '—'}</span>
               </div>
             )}
           </div>
@@ -177,25 +177,25 @@ export function OverviewTab({
             readOnlyCursor={isEditing}
           />
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Số CCCD/CMND</label>
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Số CCCD/CMND</label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                 <input
                   type="text"
                   value={formData.nationalId ?? ''}
                   onChange={(e) => onChangeField('nationalId', e.target.value)}
                   placeholder="Nhập số CCCD/CMND"
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.nationalId ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
-                {member.nationalId || '—'}
+                <span className="truncate w-full">{member.nationalId || '—'}</span>
               </div>
             )}
           </div>
@@ -203,17 +203,17 @@ export function OverviewTab({
       </div>
 
       <div className="bg-white">
-        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-2 sm:mr-5">
-          <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5 mr-2 sm:mr-5">
+          <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             THÔNG TIN LIÊN LẠC
           </h4>
         </div>
-        <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Số điện thoại</label>
+        <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Số điện thoại</label>
             {isEditing && formData && onChangeField ? (
               <div
-                className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 border rounded-[8px] flex items-center transition-colors ${
                   errors.phoneNumber
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                     : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -224,16 +224,16 @@ export function OverviewTab({
                   value={formData.phoneNumber ?? ''}
                   onChange={(e) => onChangeField('phoneNumber', e.target.value)}
                   placeholder="Nhập số điện thoại"
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.phoneNumber ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
-                {member.phoneNumber || '—'}
+                <span className="truncate w-full">{member.phoneNumber || '—'}</span>
               </div>
             )}
             {errors.phoneNumber && (
@@ -250,8 +250,8 @@ export function OverviewTab({
             readOnlyCursor={isEditing}
           />
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Tỉnh/Thành phố</label>
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Tỉnh/Thành phố</label>
             {isEditing && formData && onChangeField ? (
               <ProvinceCombobox
                 value={formData.province ?? ''}
@@ -264,7 +264,7 @@ export function OverviewTab({
               />
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.province ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
@@ -273,8 +273,8 @@ export function OverviewTab({
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Phường/Xã</label>
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Phường/Xã</label>
             {isEditing && formData && onChangeField ? (
               <WardCombobox
                 province={formData.province ?? ''}
@@ -283,7 +283,7 @@ export function OverviewTab({
               />
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.ward ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
@@ -292,21 +292,21 @@ export function OverviewTab({
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Địa chỉ</label>
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Địa chỉ</label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                 <input
                   type="text"
                   value={formData.address ?? ''}
                   onChange={(e) => onChangeField('address', e.target.value)}
                   placeholder="Nhập địa chỉ"
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.address ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
@@ -317,14 +317,14 @@ export function OverviewTab({
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">Nguồn khách hàng</label>
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Nguồn khách hàng</label>
             {isEditing && formData && onChangeField ? (
               <Select
                 value={formData.customerSource ?? ''}
                 onValueChange={(val) => onChangeField('customerSource', val)}
               >
-                <SelectTrigger className="h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3.5 py-2 text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
                   <SelectValue placeholder="Chọn nguồn..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -337,13 +337,15 @@ export function OverviewTab({
               </Select>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.customerSource ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
-                {member.customerSource
-                  ? CUSTOMER_SOURCE_LABELS[member.customerSource as CustomerSource] || member.customerSource
-                  : '—'}
+                <span className="truncate w-full">
+                  {member.customerSource
+                    ? CUSTOMER_SOURCE_LABELS[member.customerSource as CustomerSource] || member.customerSource
+                    : '—'}
+                </span>
               </div>
             )}
           </div>
@@ -365,48 +367,48 @@ export function OverviewTab({
       </div>
 
       <div className="bg-white">
-        <div className="border-b border-[#F1F5F9] pb-2.5 mb-5 mr-2 sm:mr-5">
-          <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5 mr-2 sm:mr-5">
+          <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
             THÔNG TIN KHẨN CẤP &amp; SỨC KHỎE
           </h4>
         </div>
-        <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">
+        <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
               Người liên hệ khẩn cấp
             </label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                 <input
                   type="text"
                   value={formData.emergencyContactName ?? ''}
                   onChange={(e) => onChangeField('emergencyContactName', e.target.value)}
                   placeholder="Nhập họ tên người liên hệ"
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.emergencyContactName
                     ? 'text-[#202939] font-medium'
                     : 'text-[#9EA5C0] font-normal'
                 }`}
               >
-                <span className="truncate w-full">
+                <span className="truncate w-full" title={member.emergencyContactName || undefined}>
                   {member.emergencyContactName || '—'}
                 </span>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
               SĐT liên hệ khẩn cấp
             </label>
             {isEditing && formData && onChangeField ? (
               <div
-                className={`h-[42px] px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 border rounded-[8px] flex items-center transition-colors ${
                   errors.emergencyContactPhone
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                     : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -417,18 +419,18 @@ export function OverviewTab({
                   value={formData.emergencyContactPhone ?? ''}
                   onChange={(e) => onChangeField('emergencyContactPhone', e.target.value)}
                   placeholder="Nhập số điện thoại liên hệ"
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.emergencyContactPhone
                     ? 'text-[#202939] font-medium'
                     : 'text-[#9EA5C0] font-normal'
                 }`}
               >
-                {member.emergencyContactPhone || '—'}
+                <span className="truncate w-full">{member.emergencyContactPhone || '—'}</span>
               </div>
             )}
             {errors.emergencyContactPhone && (
@@ -438,50 +440,50 @@ export function OverviewTab({
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
               Quan hệ với hội viên
             </label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                 <input
                   type="text"
                   value={formData.emergencyContactRelation ?? ''}
                   onChange={(e) => onChangeField('emergencyContactRelation', e.target.value)}
                   placeholder="VD: Vợ/Chồng, Anh/Em..."
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.emergencyContactRelation ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >
-                <span className="truncate w-full">
+                <span className="truncate w-full" title={member.emergencyContactRelation || undefined}>
                   {member.emergencyContactRelation || '—'}
                 </span>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <label className="text-[13px] font-medium text-[#202939]">
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
               Ghi chú sức khỏe
             </label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                 <input
                   type="text"
                   value={formData.healthNote ?? ''}
                   onChange={(e) => onChangeField('healthNote', e.target.value)}
                   placeholder="Tiền sử chấn thương, bệnh lý..."
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
               </div>
             ) : (
               <div
-                className={`h-[42px] px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[14px] ${
+                className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center text-[13px] min-[1680px]:text-[14px] ${
                   member.healthNote ? 'text-[#202939] font-medium' : 'text-[#9EA5C0] font-normal'
                 }`}
               >

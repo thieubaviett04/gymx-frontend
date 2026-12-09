@@ -14,6 +14,8 @@ import type {
 } from '@/types/finance';
 import type {
   CategoryBreakdownDto,
+  DashboardChartPeriod,
+  DashboardOverviewDto,
   FinancialSummaryDto,
   RevenueAnalyticsDto,
   RevenueExportParams,
@@ -126,6 +128,13 @@ export const financeService = {
     return apiClient.get<unknown, ApiResponse<RevenueAnalyticsDto>>(
       ENDPOINTS.adminFinance.analytics.revenue,
       { params: queryParams }
+    );
+  },
+
+  getDashboardOverview: async (chartPeriod: DashboardChartPeriod = 'year') => {
+    return apiClient.get<unknown, ApiResponse<DashboardOverviewDto>>(
+      ENDPOINTS.adminFinance.analytics.dashboard,
+      { params: { chartPeriod } }
     );
   },
 

@@ -525,14 +525,14 @@ export function RegisterPackageModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[820px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[740px] min-[1680px]:w-[820px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
-        <div className="pt-5 pb-4 pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
-          <div className="flex flex-col border-l-[4px] border-[#064343] pl-5 min-w-0">
-            <h2 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-tight tracking-[-0.025em]">
+        <div className="pt-4 pb-3 min-[1680px]:pt-5 min-[1680px]:pb-4 pr-5 min-[1680px]:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
+          <div className="flex flex-col border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
+            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight tracking-[-0.025em]">
               Đăng ký gói tập mới
             </h2>
-            <p className="text-[12.5px] text-[#64748B] mt-0.5 truncate">
+            <p className="text-[12px] min-[1680px]:text-[12.5px] text-[#64748B] mt-0.5 truncate">
               Hội viên: <span className="font-semibold text-[#064343]">{memberName}</span>
               {memberCode && <span className="ml-1.5 text-slate-500 font-mono">({memberCode})</span>}
             </p>
@@ -585,19 +585,19 @@ export function RegisterPackageModal({
           })}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 min-[1680px]:p-6 space-y-4 min-[1680px]:space-y-5">
           {errorMessage && (
-            <div className="p-3.5 bg-[#FFF5F5] border border-[#EE464C] rounded-[8px] flex items-start gap-2.5 text-[#EE464C] animate-in fade-in duration-150">
+            <div className="p-3 min-[1680px]:p-3.5 bg-[#FFF5F5] border border-[#EE464C] rounded-[8px] flex items-start gap-2.5 text-[#EE464C] animate-in fade-in duration-150">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <div className="text-[13px] leading-snug">{errorMessage}</div>
+              <div className="text-[12.5px] min-[1680px]:text-[13px] leading-snug">{errorMessage}</div>
             </div>
           )}
 
           {step === 1 && (
-            <div className="space-y-6">
+            <div className="space-y-5 min-[1680px]:space-y-6">
               <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     CHỌN GÓI TẬP
                   </h4>
 
@@ -606,7 +606,7 @@ export function RegisterPackageModal({
                     <input
                       type="text"
                       placeholder="Tìm tên hoặc mã gói..."
-                      className="w-full h-[38px] pl-9 pr-3 text-[13px] bg-slate-50 rounded-[8px] border border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none transition-colors"
+                      className="w-full h-[36px] min-[1680px]:h-[38px] pl-9 pr-3 text-[12.5px] min-[1680px]:text-[13px] bg-slate-50 rounded-[8px] border border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none transition-colors"
                       value={packageSearch}
                       onChange={(e) => setPackageSearch(e.target.value)}
                     />
@@ -735,15 +735,15 @@ export function RegisterPackageModal({
               )}
 
               <div className="space-y-3">
-                <div className="border-b border-[#F1F5F9] pb-2">
-                  <h4 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                     THIẾT LẬP THỜI HẠN ÁP DỤNG
                   </h4>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-medium text-[#202939]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-[1680px]:gap-5">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                       Ngày bắt đầu hiệu lực <span className="text-[#EE0033]">*</span>
                     </label>
                     <DatePicker
@@ -751,22 +751,22 @@ export function RegisterPackageModal({
                       minDate={todayDate}
                       onChange={(val) => setStartDate(val)}
                       placeholder="Chọn ngày bắt đầu"
-                      className="h-[42px] w-full bg-slate-50 border-slate-200"
+                      className="h-[38px] min-[1680px]:h-[42px] w-full bg-slate-50 border-slate-200"
                     />
-                    <span className="text-[11.5px] text-[#64748B]">
+                    <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#64748B]">
                       Mặc định tính từ ngày hôm nay
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-medium text-[#202939]">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                       Ngày hết hạn dự kiến
                     </label>
-                    <div className="h-[42px] px-3.5 bg-slate-50 rounded-[8px] border border-slate-200 flex items-center justify-between cursor-not-allowed">
-                      <span className="text-[14px] font-semibold text-[#064343]">
+                    <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 rounded-[8px] border border-slate-200 flex items-center justify-between cursor-not-allowed">
+                      <span className="text-[13px] min-[1680px]:text-[14px] font-semibold text-[#064343]">
                         {calculatedEndDate ? formatDate(calculatedEndDate) : '—'}
                       </span>
-                      <span className="text-[11.5px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px]">
+                      <span className="text-[11px] min-[1680px]:text-[11.5px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px]">
                         {selectedPackage
                           ? selectedPackage.durationDays
                             ? `${selectedPackage.durationDays} ngày`
@@ -774,7 +774,7 @@ export function RegisterPackageModal({
                           : '—'}
                       </span>
                     </div>
-                    <span className="text-[11.5px] text-[#64748B]">
+                    <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#64748B]">
                       Tự động cộng thời hạn của gói tập
                     </span>
                   </div>
@@ -856,9 +856,9 @@ export function RegisterPackageModal({
 
                   {paymentMethod === 'CASH' && (
                 <div className="p-4 rounded-[12px] bg-slate-50 border border-slate-200 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 min-[1680px]:gap-4">
+                    <div className="space-y-1 min-[1680px]:space-y-1.5">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Số tiền khách đưa <span className="text-[#EE0033]">*</span>
                       </label>
                       <div className="relative">
@@ -872,20 +872,20 @@ export function RegisterPackageModal({
                               e.target.value === '' ? '' : Number(e.target.value)
                             )
                           }
-                          className="w-full h-[42px] px-3.5 pr-8 text-[15px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
+                          className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 pr-8 text-[14px] min-[1680px]:text-[15px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold text-slate-400">
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] min-[1680px]:text-[13px] font-bold text-slate-400">
                           ₫
                         </span>
                       </div>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <label className="text-[13px] font-medium text-[#202939]">
+                    <div className="space-y-1 min-[1680px]:space-y-1.5">
+                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Tiền thối lại cho khách
                       </label>
                       <div
-                        className={`h-[42px] px-3.5 rounded-[8px] border flex items-center justify-between font-bold text-[15px] ${
+                        className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border flex items-center justify-between font-bold text-[14px] min-[1680px]:text-[15px] ${
                           cashGiven === ''
                             ? 'bg-white border-slate-200 text-slate-400'
                             : changeAmount >= 0
@@ -1010,29 +1010,29 @@ export function RegisterPackageModal({
           )}
         </div>
 
-        <div className="h-[76px] px-6 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-4 shrink-0">
+        <div className="min-h-[64px] min-[1680px]:min-h-[76px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-nowrap items-center justify-between gap-2.5 min-[1680px]:gap-3 shrink-0">
           {step === 1 && (
             <>
               <div className="min-w-0 hidden sm:block">
                 {selectedPackage ? (
                   <div>
-                    <span className="text-[11.5px] text-[#64748B] block leading-tight truncate">
+                    <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#64748B] block leading-tight truncate">
                       {selectedPackage.name} ({selectedPackage.packageCode})
                     </span>
-                    <span className="text-[16px] font-extrabold text-[#064343]">
+                    <span className="text-[14.5px] min-[1680px]:text-[16px] font-extrabold text-[#064343]">
                       {formatSalaryNumber(selectedPackage.price)} ₫
                     </span>
                   </div>
                 ) : (
-                  <span className="text-[13px] text-[#64748B]">Chưa chọn gói tập</span>
+                  <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">Chưa chọn gói tập</span>
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5 ml-auto">
+              <div className="flex flex-nowrap items-center justify-end gap-2 min-[1680px]:gap-2.5 ml-auto">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
                 >
                   Đóng
                 </button>
@@ -1041,10 +1041,10 @@ export function RegisterPackageModal({
                   type="button"
                   onClick={handleGoToStep2}
                   disabled={!selectedPackage}
-                  className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-1.5 min-[1680px]:gap-2 transition-all shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
                 >
                   <span>Tiếp tục thanh toán</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             </>
@@ -1052,18 +1052,18 @@ export function RegisterPackageModal({
 
           {step === 2 && (
             pendingPayment ? (
-              <div className="flex items-center justify-end gap-3 w-full">
+              <div className="flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full">
                 <button
                   type="button"
                   onClick={handleCloseDeferredPayment}
-                  className="h-[40px] px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Đóng chờ thanh toán
                 </button>
                 <button
                   type="button"
                   onClick={() => handleGatewayCancelled()}
-                  className="h-[40px] px-4 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[8px] transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13.5px] font-normal rounded-[8px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Đổi phương thức
                 </button>
@@ -1074,9 +1074,9 @@ export function RegisterPackageModal({
                   type="button"
                   onClick={() => setStep(1)}
                   disabled={isSubmitting}
-                  className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4 shrink-0" />
                   <span>Quay lại</span>
                 </button>
 
@@ -1084,7 +1084,7 @@ export function RegisterPackageModal({
                   type="button"
                   onClick={handleConfirmPayment}
                   disabled={isSubmitting}
-                  className="h-[40px] px-6 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-6 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs disabled:opacity-60 cursor-pointer shrink-0"
                 >
                   {isSubmitting ? (
                     <>
@@ -1111,18 +1111,18 @@ export function RegisterPackageModal({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="h-[40px] px-5 bg-white border border-[#CDD5DF] text-slate-700 text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 inline-flex items-center gap-2 transition-colors cursor-pointer"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-slate-700 text-[12.5px] min-[1680px]:text-[13.5px] font-medium rounded-[8px] hover:bg-slate-50 inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0"
               >
-                <Printer className="w-4 h-4" />
+                <Printer className="w-4 h-4 shrink-0" />
                 <span>In hóa đơn / biên nhận</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleFinish}
-                className="h-[40px] px-7 bg-[#064343] hover:bg-[#053737] text-white text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs cursor-pointer"
+                className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-7 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13.5px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs cursor-pointer shrink-0"
               >
-                <Check className="w-4 h-4 stroke-[3]" />
+                <Check className="w-4 h-4 stroke-[3] shrink-0" />
                 <span>Hoàn tất</span>
               </button>
             </>

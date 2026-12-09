@@ -118,7 +118,7 @@ export default function AdminMembersPage() {
   const totalPages = data?.totalPages ?? Math.ceil(totalCount / pageSize);
 
   return (
-    <div className="w-full flex-1 flex flex-col space-y-6">
+    <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6">
       {toast && (
         <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[100] max-w-[90vw] md:max-w-[620px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
@@ -148,7 +148,7 @@ export default function AdminMembersPage() {
         onAddNew={() => router.push(`${baseMembersPath}/create`)}
       />
 
-      <div className="bg-white rounded-[8px] p-4 sm:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
+      <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
         {isError ? (
           <ConnectionErrorState onRetry={() => refetch()} />
         ) : (

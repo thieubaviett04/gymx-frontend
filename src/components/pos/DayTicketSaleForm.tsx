@@ -22,6 +22,7 @@ import type {
 import {
   Checkbox,
   DatePicker,
+  NumberStepper,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -365,16 +366,16 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
         isSubmitting={isSubmitting}
       >
         {/* Section 1: Thông tin khách hàng */}
-        <section className="space-y-4">
-          <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-            <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <section className="space-y-3.5 min-[1680px]:space-y-4">
+          <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
+            <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               THÔNG TIN KHÁCH HÀNG
             </h3>
           </div>
 
-          <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+          <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Đối tượng mua <span className="text-red-500">*</span>
               </label>
               <Select
@@ -384,7 +385,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                   setFieldErrors((prev) => ({ ...prev, member: undefined, guestPhone: undefined }));
                 }}
               >
-                <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px] text-[13.5px] text-[#202939]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -396,8 +397,8 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
 
             {customerType === 'MEMBER' ? (
               <>
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Chọn hội viên <span className="text-red-500">*</span>
                   </label>
                   <Popover open={memberPopoverOpen} onOpenChange={setMemberPopoverOpen}>
@@ -405,14 +406,14 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                       <button
                         type="button"
                         className={cn(
-                          'w-full h-[42px] px-3.5 bg-slate-50 border rounded-[8px] text-left flex items-center justify-between gap-2 transition-all cursor-pointer hover:border-[#CBD5E1] focus:outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
+                          'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] text-left flex items-center justify-between gap-2 transition-all cursor-pointer hover:border-[#CBD5E1] focus:outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
                           memberPopoverOpen && 'bg-white border-[#064343] ring-1 ring-[#064343]',
                           fieldErrors.member ? 'border-[#E53E3E]' : 'border-slate-200'
                         )}
                       >
                         <span
                           className={cn(
-                            'text-[13.5px] font-normal truncate',
+                            'text-[13px] min-[1680px]:text-[13.5px] font-normal truncate',
                             selectedMember ? 'text-[#202939]' : 'text-[#94A3B8]'
                           )}
                         >
@@ -488,19 +489,19 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
               </>
             ) : (
               <>
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">Tên khách vãng lai</label>
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Tên khách vãng lai</label>
                   <input
                     type="text"
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="Nhập họ tên khách vãng lai"
-                    className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                    className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">Số điện thoại khách</label>
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Số điện thoại khách</label>
                   <input
                     type="tel"
                     value={guestPhone}
@@ -510,35 +511,35 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                     }}
                     placeholder="Nhập số điện thoại"
                     className={cn(
-                      'w-full h-[42px] px-3.5 bg-slate-50 border rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
+                      'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
                       fieldErrors.guestPhone ? 'border-[#E53E3E]' : 'border-slate-200'
                     )}
                   />
                   {fieldErrors.guestPhone && <p className="text-xs text-[#E53E3E]">{fieldErrors.guestPhone}</p>}
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
                   <input
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Nhập ghi chú"
-                    className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                    className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
                   />
                 </div>
               </>
             )}
 
             {customerType === 'MEMBER' && (
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
                 <input
                   type="text"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Nhập ghi chú"
-                  className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
                 />
               </div>
             )}
@@ -546,16 +547,16 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
         </section>
 
         {/* Section 2: Thông tin vé ngày */}
-        <section className="space-y-4">
-          <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-            <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <section className="space-y-3.5 min-[1680px]:space-y-4">
+          <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
+            <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               THÔNG TIN VÉ NGÀY
             </h3>
           </div>
 
-          <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+          <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Loại vé <span className="text-red-500">*</span>
               </label>
               <Select
@@ -565,7 +566,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                   setFieldErrors((prev) => ({ ...prev, ticketType: undefined }));
                 }}
               >
-                <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px] text-[13.5px] text-[#202939]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939]">
                   <SelectValue placeholder="Chọn loại vé" />
                 </SelectTrigger>
                 <SelectContent>
@@ -577,14 +578,14 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                 </SelectContent>
               </Select>
               {selectedTicketType?.description && (
-                <p className="text-[11.5px] text-[#64748B] truncate" title={selectedTicketType.description}>
+                <p className="text-[11px] min-[1680px]:text-[11.5px] text-[#64748B] truncate" title={selectedTicketType.description}>
                   {selectedTicketType.description}
                 </p>
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Ngày hiệu lực <span className="text-red-500">*</span>
               </label>
               <DatePicker
@@ -595,18 +596,18 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                   setFieldErrors((prev) => ({ ...prev, ticketDate: undefined }));
                 }}
                 disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
-                className="h-[42px]"
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px]"
               />
               {fieldErrors.ticketDate && <p className="text-xs text-[#E53E3E]">{fieldErrors.ticketDate}</p>}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Số lượng vé <span className="text-red-500">*</span>
               </label>
               <div
                 className={cn(
-                  'flex items-center h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden',
+                  'flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden',
                   fieldErrors.quantity ? 'border-[#E53E3E]' : 'border-slate-200'
                 )}
               >
@@ -621,18 +622,28 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                     if (fieldErrors.quantity) setFieldErrors((prev) => ({ ...prev, quantity: undefined }));
                   }}
                   placeholder="Nhập số lượng vé"
-                  className="w-full h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                  className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                 />
-                <div className="flex items-center gap-2.5 pr-3.5 shrink-0">
+                <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
+                  <NumberStepper
+                    onIncrement={() => {
+                      setQuantity((prev) => Math.min(100, (prev || 0) + 1));
+                      if (fieldErrors.quantity) setFieldErrors((prev) => ({ ...prev, quantity: undefined }));
+                    }}
+                    onDecrement={() => {
+                      setQuantity((prev) => Math.max(1, (prev || 1) - 1));
+                      if (fieldErrors.quantity) setFieldErrors((prev) => ({ ...prev, quantity: undefined }));
+                    }}
+                  />
                   <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                  <span className="text-[13px] font-semibold text-[#064343]">Vé</span>
+                  <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Vé</span>
                 </div>
               </div>
               {fieldErrors.quantity && <p className="text-xs text-[#E53E3E]">{fieldErrors.quantity}</p>}
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">Xuất vé</label>
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Xuất vé</label>
               <div
                 role="checkbox"
                 aria-checked={isGrouped}
@@ -644,9 +655,9 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                     setIsGrouped((prev) => !prev);
                   }
                 }}
-                className="w-full h-[42px] px-3.5 rounded-[8px] border border-slate-200 bg-slate-50 flex items-center justify-between gap-3 cursor-pointer select-none"
+                className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border border-slate-200 bg-slate-50 flex items-center justify-between gap-3 cursor-pointer select-none"
               >
-                <span className="text-[13.5px] font-normal text-[#202939] truncate">
+                <span className="text-[13px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate">
                   {isGrouped ? 'Xuất một vé' : 'Xuất vé lẻ'}
                 </span>
                 <div className="shrink-0 flex items-center" onClick={(e) => e.stopPropagation()}>
@@ -658,14 +669,14 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
         </section>
 
         {/* Section 3: Giá & Thuế VAT */}
-        <section className="space-y-4">
-          <div className="border-b border-[#F1F5F9] pb-2.5 flex flex-wrap items-center justify-between gap-3 mr-2 sm:mr-5">
-            <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        <section className="space-y-3.5 min-[1680px]:space-y-4">
+          <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex flex-wrap items-center justify-between gap-3 mr-2 sm:mr-5">
+            <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
               GIÁ &amp; THANH TOÁN
             </h3>
             <label
               className={cn(
-                'flex items-center gap-2.5 text-[12.5px] font-medium select-none',
+                'flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium select-none',
                 baseAmount <= 0 ? 'text-slate-400 cursor-not-allowed' : 'text-[#202939] cursor-pointer'
               )}
             >
@@ -678,13 +689,13 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
             </label>
           </div>
 
-          <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
+          <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
             {effectiveApplyVat ? (
               <>
                 <FormReadOnlyField
                   label="Giá trước VAT"
                   labelRight={
-                    <span className="text-[12px] text-[#64748B] truncate">
+                    <span className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                       Giá vé: {baseAmount.toLocaleString('vi-VN')} đ
                     </span>
                   }
@@ -692,13 +703,13 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                   suffix="VND"
                 />
 
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#2F3D50] block">Thuế VAT</label>
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Thuế VAT</label>
                   <Select
                     value={String(vatPercent)}
                     onValueChange={(val) => setVatPercent(Number(val))}
                   >
-                    <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px]">
+                    <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

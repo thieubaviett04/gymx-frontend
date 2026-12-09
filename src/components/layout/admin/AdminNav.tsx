@@ -3,230 +3,282 @@
 import React from 'react';
 import { Link, usePathname } from '@/i18n/routing';
 import {
-  AlertTriangle,
-  ArrowLeftRight,
-  Award,
-  Banknote,
-  Calculator,
-  CalendarDays,
-  Clock,
-  Dumbbell,
-  FileCheck,
-  FileText,
-  FileX2,
-  Layers,
-  LayoutDashboard,
-  LucideIcon,
-  PauseCircle,
-  Receipt,
-  RefreshCw,
-  ScanFace,
-  ShoppingBag,
-  Target,
-  TrendingUp,
-  UserCheck,
-  Users,
-} from 'lucide-react';
+  ContractLoopIcon,
+  ContractPauseIcon,
+  ContractReloadIcon,
+  FinanceReceiptIcon,
+  KpiTargetIcon,
+  PopBagShoppingIcon,
+  PopBoxIcon,
+  PopCalculatorIcon,
+  PopCalendarIcon,
+  PopChartLineUpIcon,
+  PopClockIcon,
+  PopFaceIdIcon,
+  PopFileCheckIcon,
+  PopFileMinusIcon,
+  PopHomeAltIcon,
+  PopIdCardIcon,
+  PopLayerIcon,
+  PopMedalStarIcon,
+  PopTriangleExclamationIcon,
+  PopUserCheckIcon,
+  PopUsersIcon,
+  PopWalletIcon,
+  VuesaxBuildingIcon,
+  VuesaxBuildings2Icon,
+  VuesaxDataIcon,
+  VuesaxNoteIcon,
+  VuesaxPeopleIcon,
+} from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import {
+  SidebarGroupedNav,
+  isNavHrefActive,
+  type NavGroup,
+  type NavItem,
+} from '../shared/SidebarGroupedNav';
 
-export interface NavItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  badge?: string | number;
-  badgeVariant?: 'default' | 'danger' | 'warning';
-}
+export type { NavItem, NavGroup };
 
-export const ADMIN_NAV_ITEMS: NavItem[] = [
+export const ADMIN_HOME_ITEM: NavItem = {
+  label: 'Tổng quan',
+  href: '/admin',
+  icon: PopHomeAltIcon,
+};
+
+export const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Tổng quan',
-    href: '/admin',
-    icon: LayoutDashboard,
+    id: 'operations',
+    label: 'Vận hành',
+    icon: VuesaxBuildingIcon,
+    items: [
+      {
+        label: 'Bán vé lẻ',
+        href: '/admin/pos',
+        icon: PopBagShoppingIcon,
+      },
+      {
+        label: 'Chấm công FaceID',
+        href: '/admin/face-enrollment',
+        icon: PopFaceIdIcon,
+      },
+      {
+        label: 'Lịch sử chấm công',
+        href: '/admin/attendance',
+        icon: PopClockIcon,
+      },
+      {
+        label: 'Xử lý vi phạm',
+        href: '/admin/violations',
+        icon: PopTriangleExclamationIcon,
+      },
+      {
+        label: 'Nội quy phòng tập',
+        href: '/admin/rules',
+        icon: VuesaxNoteIcon,
+      },
+    ],
   },
   {
-    label: 'Bán vé lẻ',
-    href: '/admin/pos',
-    icon: ShoppingBag,
+    id: 'members-contracts',
+    label: 'Hội viên & Hợp đồng',
+    icon: VuesaxPeopleIcon,
+    items: [
+      {
+        label: 'Hội viên',
+        href: '/admin/members',
+        icon: PopUsersIcon,
+      },
+      {
+        label: 'Hợp đồng',
+        href: '/admin/contracts',
+        icon: PopFileCheckIcon,
+      },
+      {
+        label: 'Phiếu gia hạn',
+        href: '/admin/renewals',
+        icon: ContractReloadIcon,
+      },
+      {
+        label: 'Phiếu bảo lưu',
+        href: '/admin/freezes',
+        icon: ContractPauseIcon,
+      },
+      {
+        label: 'Phiếu sang nhượng',
+        href: '/admin/transfers',
+        icon: ContractLoopIcon,
+      },
+      {
+        label: 'Phiếu hủy gói',
+        href: '/admin/cancellations',
+        icon: PopFileMinusIcon,
+      },
+    ],
   },
   {
-    label: 'Chấm công',
-    href: '/admin/face-enrollment',
-    icon: ScanFace,
+    id: 'packages',
+    label: 'Gói tập & Dịch vụ',
+    icon: VuesaxDataIcon,
+    items: [
+      {
+        label: 'Danh sách gói tập',
+        href: '/admin/packages',
+        icon: PopBoxIcon,
+      },
+      {
+        label: 'Danh mục gói',
+        href: '/admin/package-categories',
+        icon: PopLayerIcon,
+      },
+    ],
   },
   {
-    label: 'Quản lý nhân viên',
-    href: '/admin/employees',
-    icon: Users,
+    id: 'hr-payroll',
+    label: 'Nhân sự & Lương',
+    icon: PopIdCardIcon,
+    items: [
+      {
+        label: 'Nhân viên',
+        href: '/admin/employees',
+        icon: PopUserCheckIcon,
+      },
+      {
+        label: 'Lịch làm việc',
+        href: '/admin/schedules',
+        icon: PopCalendarIcon,
+      },
+      {
+        label: 'Công thức lương',
+        href: '/admin/payroll/formulas',
+        icon: PopCalculatorIcon,
+      },
+      {
+        label: 'Bảng lương',
+        href: '/admin/payroll',
+        icon: PopWalletIcon,
+        exactMatch: true,
+      },
+      {
+        label: 'KPI nhân viên',
+        href: '/admin/kpi',
+        icon: KpiTargetIcon,
+      },
+      {
+        label: 'Khen thưởng',
+        href: '/admin/payroll/rewards',
+        icon: PopMedalStarIcon,
+      },
+    ],
   },
   {
-    label: 'Quản lý hội viên',
-    href: '/admin/members',
-    icon: UserCheck,
-  },
-  {
-    label: 'Quản lý hợp đồng',
-    href: '/admin/contracts',
-    icon: FileCheck,
-  },
-  {
-    label: 'Phiếu gia hạn',
-    href: '/admin/renewals',
-    icon: RefreshCw,
-  },
-  {
-    label: 'Phiếu bảo lưu',
-    href: '/admin/freezes',
-    icon: PauseCircle,
-  },
-  {
-    label: 'Phiếu sang nhượng',
-    href: '/admin/transfers',
-    icon: ArrowLeftRight,
-  },
-  {
-    label: 'Phiếu hủy hợp đồng',
-    href: '/admin/cancellations',
-    icon: FileX2,
-  },
-  {
-    label: 'Lịch làm việc',
-    href: '/admin/schedules',
-    icon: CalendarDays,
-  },
-  {
-    label: 'Lịch sử chấm công',
-    href: '/admin/attendance',
-    icon: Clock,
-  },
-  {
-    label: 'Quản lý gói tập',
-    href: '/admin/packages',
-    icon: Dumbbell,
-  },
-  {
-    label: 'Danh mục gói tập',
-    href: '/admin/package-categories',
-    icon: Layers,
-  },
-  {
-    label: 'Quản lý vi phạm',
-    href: '/admin/violations',
-    icon: AlertTriangle,
-  },
-  {
-    label: 'Quản lý nội quy',
-    href: '/admin/rules',
-    icon: FileText,
-  },
-  {
-    label: 'Công thức tính lương',
-    href: '/admin/payroll/formulas',
-    icon: Calculator,
-  },
-  {
-    label: 'Quản lý bảng lương',
-    href: '/admin/payroll',
-    icon: Banknote,
-  },
-  {
-    label: 'Quản lý KPI',
-    href: '/admin/kpi',
-    icon: Target,
-  },
-  {
-    label: 'Khen thưởng',
-    href: '/admin/payroll/rewards',
-    icon: Award,
-  },
-  {
-    label: 'Thống kê doanh thu',
-    href: '/admin/finance/analytics',
-    icon: TrendingUp,
-  },
-  {
-    label: 'Khoản thu & chi',
-    href: '/admin/finance',
-    icon: Receipt,
+    id: 'finance',
+    label: 'Tài chính',
+    icon: VuesaxBuildings2Icon,
+    items: [
+      {
+        label: 'Khoản thu & chi',
+        href: '/admin/finance',
+        icon: FinanceReceiptIcon,
+        exactMatch: true,
+      },
+      {
+        label: 'Thống kê doanh thu',
+        href: '/admin/finance/analytics',
+        icon: PopChartLineUpIcon,
+      },
+    ],
   },
 ];
 
+export const ADMIN_NAV_ITEMS: NavItem[] = [
+  ADMIN_HOME_ITEM,
+  ...ADMIN_NAV_GROUPS.flatMap((group) => group.items),
+];
+
+const EXACT_MATCH_PATHS = ['/admin/payroll', '/admin/finance'] as const;
+
 export interface AdminNavProps {
   items?: NavItem[];
+  groups?: NavGroup[];
   activePath?: string;
   onItemClick?: () => void;
+  collapsed?: boolean;
   className?: string;
 }
 
 export function AdminNav({
-  items = ADMIN_NAV_ITEMS,
+  items,
+  groups = ADMIN_NAV_GROUPS,
   activePath,
   onItemClick,
+  collapsed = false,
   className,
 }: AdminNavProps) {
-  const currentPathname = usePathname();
+  const currentPathname = usePathname() || '';
   const effectivePath = activePath ?? currentPathname;
 
-  const isItemActive = (href: string) => {
-    if (href === '/admin' || href === '/admin/dashboard') {
-      return (
-        effectivePath === '/admin' ||
-        effectivePath === '/admin/dashboard' ||
-        effectivePath === '/'
-      );
-    }
-    if (href === '/admin/payroll') {
-      return effectivePath === '/admin/payroll';
-    }
-    if (href === '/admin/finance') {
-      return effectivePath === '/admin/finance';
-    }
-    return effectivePath === href || effectivePath.startsWith(`${href}/`);
-  };
+  // Fallback for custom flat item lists passed explicitly by callers
+  if (items && items !== ADMIN_NAV_ITEMS) {
+    return (
+      <nav className={cn('flex flex-col gap-1 min-[1680px]:gap-1.5 w-full', className)}>
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = isNavHrefActive(
+            effectivePath,
+            item.href,
+            item.exactMatch,
+            EXACT_MATCH_PATHS
+          );
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onItemClick}
+              className={cn(
+                'group relative flex items-center gap-2.5 px-3 py-2 min-[1680px]:py-2.5 rounded-lg text-[13.5px] min-[1680px]:text-[14.5px] leading-[20px] min-[1680px]:leading-[22px] font-normal transition-all duration-150 outline-none select-none',
+                active
+                  ? 'bg-[#064343]/[0.11] text-[#064343] font-medium'
+                  : 'text-[#0F172A] hover:bg-[#F3F4F6] hover:text-black font-normal'
+              )}
+            >
+              <Icon
+                size={18}
+                className={cn(
+                  'w-[18px] h-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105',
+                  active ? 'text-[#064343]' : 'text-[#1E293B]'
+                )}
+              />
+              <span className="truncate flex-1 tracking-[-0.01em]">{item.label}</span>
+              {active && (
+                <span
+                  className="w-4 h-4 flex items-center justify-center shrink-0"
+                  aria-hidden="true"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
-    <nav className={cn('flex flex-col gap-1 2xl:gap-1.5 w-full', className)}>
-      {items.map((item) => {
-        const Icon = item.icon;
-        const active = isItemActive(item.href);
-
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onItemClick}
-            className={cn(
-              'group relative flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] 2xl:text-[14px] font-medium transition-all duration-200 outline-none select-none',
-              active
-                ? 'bg-[#064343] text-white shadow-xs font-semibold'
-                : 'text-[#0A0A0A] hover:bg-[#F3F4F6] hover:text-black'
-            )}
-          >
-            <Icon
-              className={cn(
-                'w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-105',
-                active ? 'text-white' : 'text-[#0A0A0A]'
-              )}
-            />
-            <span className="truncate flex-1 tracking-tight">{item.label}</span>
-
-            {item.badge !== undefined && (
-              <span
-                className={cn(
-                  'px-2 py-0.5 text-xs font-semibold rounded-full',
-                  item.badgeVariant === 'danger'
-                    ? 'bg-red-500/20 text-red-600'
-                    : item.badgeVariant === 'warning'
-                    ? 'bg-amber-500/20 text-amber-600'
-                    : 'bg-white/20 text-white'
-                )}
-              >
-                {item.badge}
-              </span>
-            )}
-          </Link>
-        );
-      })}
-    </nav>
+    <SidebarGroupedNav
+      standaloneItems={[ADMIN_HOME_ITEM]}
+      groups={groups}
+      activePath={activePath}
+      onItemClick={onItemClick}
+      defaultExpandedGroupIds={['operations', 'members-contracts']}
+      exactPaths={EXACT_MATCH_PATHS}
+      variant="admin"
+      collapsed={collapsed}
+      className={className}
+    />
   );
 }
 

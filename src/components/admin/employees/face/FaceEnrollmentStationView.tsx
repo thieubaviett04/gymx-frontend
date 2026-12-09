@@ -376,7 +376,7 @@ function FaceEnrollmentStationContent() {
         width: 'w-[48%]',
         pr: 'pr-2',
         render: (item) => (
-          <span className="text-[13px] 2xl:text-[13.5px] font-normal text-[#202939] truncate block">
+          <span className="text-[13px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block">
             {item.employeeName || '—'}
           </span>
         ),
@@ -428,7 +428,7 @@ function FaceEnrollmentStationContent() {
           className={cn(
             'fixed top-3.5 md:top-4 -translate-x-1/2 z-[120] w-auto max-w-[92vw] md:max-w-[780px] pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200 px-4',
             isSidebarOpen
-              ? 'left-1/2 lg:left-[calc(50%+118px)] 2xl:left-[calc(50%+130px)]'
+              ? 'left-1/2 lg:left-[calc(50%+118px)] min-[1680px]:left-[calc(50%+130px)]'
               : 'left-1/2',
           )}
         >
@@ -456,14 +456,15 @@ function FaceEnrollmentStationContent() {
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch flex-1">
         {/* Khối trái: Camera chấm công tự động (chiếm 8/12 cột) */}
-        <div className="xl:col-span-8 bg-white rounded-[8px] border border-[#E2E8F0] p-5 sm:p-6 shadow-xs relative overflow-hidden flex flex-col">
-          <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-
+        <div className="xl:col-span-8 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
             <div className="min-w-0">
-              <h2 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                Camera chấm công
-              </h2>
+              <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+                <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                  Camera chấm công
+                </h2>
+              </div>
               <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
                 Đưa khuôn mặt vào khung hình để tự động Check-in / Check-out
               </p>
@@ -604,7 +605,7 @@ function FaceEnrollmentStationContent() {
                     </button>
                   </div>
 
-                  <div className="mt-4 pt-4 border-t border-[#F1F5F9] grid grid-cols-2 gap-3 text-[13px]">
+                  <div className="mt-4 pt-4 border-t border-[#F1F5F9] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
                     <div>
                       <span className="text-[#64748B] block text-[12px]">Mã nhân viên</span>
                       <span className="font-semibold text-[#064343]">
@@ -665,13 +666,14 @@ function FaceEnrollmentStationContent() {
         </div>
 
         {/* Khối phải: Chấm công gần nhất dạng bảng 3 cột chuẩn DataTable (chiếm 4/12 cột) */}
-        <div className="xl:col-span-4 bg-white rounded-[8px] border border-[#E2E8F0] p-5 sm:p-6 shadow-xs relative overflow-hidden flex flex-col gap-4">
-          <div className="absolute left-0 top-[20px] sm:top-[24px] w-[4px] h-6 bg-[#064343] rounded-none" />
-
+        <div className="xl:col-span-4 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[18px] sm:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-              Chấm công gần nhất
-            </h2>
+            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+              <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                Chấm công gần nhất
+              </h2>
+            </div>
             <Link
               href="/admin/attendance"
               className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
@@ -688,10 +690,10 @@ function FaceEnrollmentStationContent() {
               data={recentCheckins}
               isLoading={isLoadingTodayCheckins}
               keyExtractor={(item) => item.id}
-              className="overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:hidden"
-              tableClassName="w-full"
+              className="[scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80"
+              tableClassName="w-full min-w-[500px] sm:min-w-full"
               maxHeightClassName="max-h-[420px]"
-              rowHeightClass="h-[43px]"
+              rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
               skeletonRowCount={5}
               onRowClick={(item) => setDetailRecord(item)}
               emptyState={

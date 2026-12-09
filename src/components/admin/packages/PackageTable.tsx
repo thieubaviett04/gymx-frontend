@@ -53,40 +53,40 @@ export function PackageTable({
   }
 
   return (
-    <div className="w-full max-h-[54vh] overflow-auto [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400">
-      <table className="w-full min-w-[980px] text-left border-separate border-spacing-y-[4px] table-fixed">
+    <div className="w-full max-h-[68vh] min-[1680px]:max-h-[58vh] overflow-auto [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400">
+      <table className="w-full min-w-[780px] lg:min-w-full text-left border-separate border-spacing-y-[3px] min-[1680px]:border-spacing-y-[4px] table-fixed">
         <thead className="sticky top-0 z-10 bg-white">
           <tr className="bg-white">
-            <th className="sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[5%]">
-              STT
+            <th title="STT" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[5%]">
+              <span className="truncate block w-full">STT</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
-              Mã gói
+            <th title="Mã gói" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
+              <span className="truncate block w-full">Mã gói</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[20%]">
-              Tên gói tập
+            <th title="Tên gói tập" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[20%]">
+              <span className="truncate block w-full">Tên gói tập</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[12%]">
-              Giá niêm yết
+            <th title="Giá niêm yết" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[12%]">
+              <span className="truncate block w-full">Giá niêm yết</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[11%]">
-              Thời hạn
+            <th title="Thời hạn" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[11%]">
+              <span className="truncate block w-full">Thời hạn</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[11%]">
-              Loại hình
+            <th title="Loại hình" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[11%]">
+              <span className="truncate block w-full">Loại hình</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
-              Đang sử dụng
+            <th title="Đang sử dụng" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
+              <span className="truncate block w-full">Đang sử dụng</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2.5 px-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
-              Trạng thái
+            <th title="Trạng thái" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 px-2 min-[1680px]:px-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] relative select-none whitespace-nowrap overflow-hidden after:content-[''] after:absolute after:right-0 after:top-1/2 after:-translate-y-1/2 after:w-[1px] after:h-[14px] min-[1680px]:after:h-[16px] after:bg-[#CDD5DF] w-[10%]">
+              <span className="truncate block w-full">Trạng thái</span>
             </th>
-            <th className="sticky top-0 z-10 bg-white py-2.5 pl-[15px] pr-3 text-[13px] font-medium leading-[17px] text-[#0A0A0A] text-left select-none whitespace-nowrap w-[11%]">
-              Hành động
+            <th title="Hành động" className="sticky top-0 z-10 bg-white py-2 min-[1680px]:py-2.5 pl-3 min-[1680px]:pl-[15px] pr-3 text-[12px] min-[1680px]:text-[13px] font-medium leading-[16px] min-[1680px]:leading-[17px] text-[#0A0A0A] text-left select-none whitespace-nowrap overflow-hidden w-[11%]">
+              <span className="truncate block w-full">Hành động</span>
             </th>
           </tr>
         </thead>
-        <tbody className="text-[14px] leading-[18px]">
+        <tbody className="text-[12.5px] min-[1680px]:text-[14px] leading-[17px] min-[1680px]:leading-[18px]">
           {items.map((pkg, idx) => {
             const stt = (pageIndex - 1) * pageSize + idx + 1;
             const statusBadge = getPackageStatusBadge(pkg.status, pkg.effectiveStartDate);
@@ -95,54 +95,54 @@ export function PackageTable({
             return (
               <tr
                 key={pkg.id}
-                className={`${rowBg} transition-colors hover:bg-[#E3EDED] group h-[43px]`}
+                className={`${rowBg} transition-colors hover:bg-[#E3EDED] group h-[37px] min-[1680px]:h-[43px]`}
               >
-                <td className="h-[43px] px-[10px] py-0 align-middle rounded-l-[6px] text-[#202939] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle rounded-l-[6px] text-[#202939] font-normal overflow-hidden truncate">
                   {stt}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#064343] font-normal">
-                  <span>{pkg.packageCode}</span>
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#064343] font-normal overflow-hidden" title={pkg.packageCode}>
+                  <span className="block w-full truncate">{pkg.packageCode}</span>
                   {pkg.previousPackageCode && (
-                    <span className="block text-[11px] text-[#64748B]">
+                    <span className="block w-full truncate text-[11px] text-[#64748B]">
                       Thay {pkg.previousPackageCode}
                     </span>
                   )}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#202939] font-normal truncate max-w-[260px]" title={pkg.name}>
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#202939] font-normal overflow-hidden truncate" title={pkg.name}>
                   {pkg.name}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#064343] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#064343] font-normal overflow-hidden truncate">
                   {isPtPackage(pkg) && pkg.totalSessions && pkg.totalSessions > 0 && pkg.price === 0 ? (
-                    <span className="text-[#064343] font-medium">Theo giá HLV</span>
+                    <span className="text-[#064343] font-medium block w-full truncate">Theo giá HLV</span>
                   ) : (
                     formatVND(pkg.price)
                   )}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#202939] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#202939] font-normal overflow-hidden truncate">
                   {pkg.totalSessions && pkg.totalSessions > 0
                     ? `${pkg.totalSessions} buổi · ${formatPackageDuration(pkg.durationMonths, pkg.durationDays)}`
                     : formatPackageDuration(pkg.durationMonths, pkg.durationDays)}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#202939] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#202939] font-normal overflow-hidden truncate" title={pkg.categoryName || ''}>
                   {pkg.categoryName || 'Chưa phân loại'}
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle text-[#202939] font-normal">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle text-[#202939] font-normal overflow-hidden truncate">
                   {pkg.activeMembersCount} hội viên
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle overflow-hidden">
                   <Badge variant={statusBadge.variant}>
                     {statusBadge.label}
                   </Badge>
                 </td>
 
-                <td className="h-[43px] px-[10px] py-0 align-middle rounded-r-[6px]">
+                <td className="h-[37px] min-[1680px]:h-[43px] px-2 min-[1680px]:px-[10px] py-0 align-middle rounded-r-[6px]">
                   <div className="flex items-center gap-[10px]">
                     <button
                       type="button"

@@ -6,14 +6,16 @@ import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/routing';
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  ClipboardList,
-  FileText,
   Search,
   X,
 } from 'lucide-react';
+import {
+  PopCalendarIcon,
+  PopClipboardTextIcon,
+  VuesaxNoteIcon,
+} from '@/components/ui/icons';
 import workScheduleService from '@/lib/api/modules/workScheduleService';
 import { MemberPackageTopTabs } from '@/components/admin/member-packages/MemberPackageTopTabs';
 import {
@@ -281,7 +283,7 @@ export default function AdminSchedulesPage() {
   const isCurrentWeek = weekStart === currentWeekMonday;
 
   return (
-    <div className="w-full flex-1 flex flex-col space-y-5">
+    <div className="w-full flex-1 flex flex-col space-y-3.5 min-[1680px]:space-y-5">
       {typeof document !== 'undefined' &&
         toast &&
         createPortal(
@@ -305,50 +307,54 @@ export default function AdminSchedulesPage() {
         tabs={[
           {
             key: 'schedule',
-            title: 'Lịch làm việc nhân viên',
-            icon: CalendarDays,
+            title: 'Lịch làm việc tuần',
+            icon: PopCalendarIcon,
           },
           {
             key: 'assign',
             title: 'Phân công ca',
-            icon: ClipboardList,
+            icon: PopClipboardTextIcon,
           },
           {
             key: 'pending',
-            title: 'Danh sách ca đăng ký chờ duyệt',
-            icon: FileText,
+            title: 'Đơn đăng ký chờ duyệt',
+            icon: VuesaxNoteIcon,
             count: totalPendingBadge,
           },
         ]}
         activeTab={activeTab}
         onTabChange={(tab: ScheduleTopTab) => setActiveTab(tab)}
+        stats={[
+          { label: 'Đã duyệt tuần này', value: isLoading ? '—' : stats.approved, tone: 'success' },
+          { label: 'Chờ duyệt', value: totalPendingBadge, tone: 'warning' },
+        ]}
       />
 
       {activeTab === 'schedule' ? (
-        <div className="relative w-full bg-white rounded-[8px] px-5 sm:px-6 lg:px-8 pt-6 pb-10 sm:pb-12 border border-[#E2E8F0] shadow-xs flex flex-col gap-6">
+        <div className="relative w-full bg-white rounded-[8px] px-4 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-12 border border-[#E2E8F0] shadow-xs flex flex-col gap-4 min-[1680px]:gap-6">
           {/* Card Header */}
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[1680px]:gap-4">
             <div>
-              <div className="relative flex items-center min-h-[28px]">
-                <span className="absolute -left-5 sm:-left-6 lg:-left-8 top-1/2 -translate-y-1/2 w-[4px] h-6 bg-[#064343] pointer-events-none" />
-                <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+              <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-8 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] pointer-events-none" />
+                <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                   Lịch làm việc nhân viên
                 </h2>
               </div>
-              <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+              <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
                 Theo dõi lịch làm việc đã duyệt và chấm công hàng tuần của PT, lễ tân
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 self-start xl:self-auto">
-              <div className="relative w-full sm:w-[240px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2.5 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                <Search className="w-5 h-5 text-[#697586] shrink-0 stroke-[2.2]" />
+            <div className="flex flex-wrap items-center gap-2.5 min-[1680px]:gap-3 self-start xl:self-auto">
+              <div className="relative w-full sm:w-[210px] min-[1680px]:w-[240px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] shrink-0 stroke-[2.2]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm tên, mã NV..."
-                  className="w-full h-full bg-transparent text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full h-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -362,7 +368,7 @@ export default function AdminSchedulesPage() {
               </div>
 
               <Select value={positionFilter} onValueChange={setPositionFilter}>
-                <SelectTrigger className="w-full sm:w-[185px] h-[48px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[14px] text-[#202939]">
+                <SelectTrigger className="w-full sm:w-[165px] min-[1680px]:w-[185px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939]">
                   <SelectValue placeholder="Chức vụ" />
                 </SelectTrigger>
                 <SelectContent>
@@ -376,29 +382,29 @@ export default function AdminSchedulesPage() {
                 <button
                   type="button"
                   onClick={() => setWeekStart(currentWeekMonday)}
-                  className="h-[48px] px-4 rounded-[8px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[14px] font-medium text-[#064343] transition-colors cursor-pointer"
+                  className="h-[40px] min-[1680px]:h-[48px] px-3.5 min-[1680px]:px-4 rounded-[8px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[13px] min-[1680px]:text-[14px] font-medium text-[#064343] transition-colors cursor-pointer"
                 >
                   Tuần này
                 </button>
               )}
 
-              <div className="inline-flex items-center h-[48px] rounded-[8px] border border-slate-200 bg-slate-50 divide-x divide-slate-200 overflow-hidden">
+              <div className="inline-flex items-center h-[40px] min-[1680px]:h-[48px] rounded-[8px] border border-slate-200 bg-slate-50 divide-x divide-slate-200 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setWeekStart(offsetWeek(weekStart, -1))}
-                  className="w-11 h-full flex items-center justify-center text-[#475569] hover:bg-slate-100 hover:text-[#011010] transition-colors cursor-pointer"
+                  className="w-9 min-[1680px]:w-11 h-full flex items-center justify-center text-[#475569] hover:bg-slate-100 hover:text-[#011010] transition-colors cursor-pointer"
                   title="Tuần trước"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <div className="px-4 h-full inline-flex items-center gap-2 text-[14px] font-medium text-[#011010] tabular-nums select-none">
-                  <FigmaCalendarIcon className="w-[18px] h-[18px] text-[#064343] shrink-0" />
+                <div className="px-3 min-[1680px]:px-4 h-full inline-flex items-center gap-2 text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] tabular-nums select-none">
+                  <FigmaCalendarIcon className="w-4 h-4 min-[1680px]:w-[18px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
                   <span>{formatWeekTitle(weekStart)}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setWeekStart(offsetWeek(weekStart, 1))}
-                  className="w-11 h-full flex items-center justify-center text-[#475569] hover:bg-slate-100 hover:text-[#011010] transition-colors cursor-pointer"
+                  className="w-9 min-[1680px]:w-11 h-full flex items-center justify-center text-[#475569] hover:bg-slate-100 hover:text-[#011010] transition-colors cursor-pointer"
                   title="Tuần sau"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -425,23 +431,23 @@ export default function AdminSchedulesPage() {
           </div>
         </div>
       ) : activeTab === 'assign' ? (
-        <div className="relative w-full bg-white rounded-[8px] px-5 sm:px-6 lg:px-8 pt-6 pb-10 sm:pb-12 border border-[#E2E8F0] shadow-xs flex flex-col gap-6">
+        <div className="relative w-full bg-white rounded-[8px] px-4 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-12 border border-[#E2E8F0] shadow-xs flex flex-col gap-4 min-[1680px]:gap-6">
           {/* Card Header */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4">
             <div>
-              <div className="relative flex items-center min-h-[28px]">
-                <span className="absolute -left-5 sm:-left-6 lg:-left-8 top-1/2 -translate-y-1/2 w-[4px] h-6 bg-[#064343] pointer-events-none" />
-                <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+              <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-8 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] pointer-events-none" />
+                <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                   Phân công ca làm việc
                 </h2>
               </div>
-              <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+              <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
                 Điều phối nhân sự theo định biên từng ca và thay thế nhân sự đột xuất
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex flex-wrap items-center gap-4 text-[12.5px] font-medium">
+            <div className="flex flex-wrap items-center gap-3 min-[1680px]:gap-4">
+              <div className="flex flex-wrap items-center gap-3 min-[1680px]:gap-4 text-[12px] min-[1680px]:text-[12.5px] font-medium">
                 <span className="inline-flex items-center gap-1.5 text-[#064343]">
                   <span className="w-2 h-2 rounded-full bg-[#064343] inline-block" />
                   Đủ định biên
@@ -460,29 +466,29 @@ export default function AdminSchedulesPage() {
                 <button
                   type="button"
                   onClick={() => setWeekStart(currentWeekMonday)}
-                  className="h-[48px] px-4 rounded-[8px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[14px] font-medium text-[#064343] transition-colors cursor-pointer"
+                  className="h-[40px] min-[1680px]:h-[48px] px-3.5 min-[1680px]:px-4 rounded-[8px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[13px] min-[1680px]:text-[14px] font-medium text-[#064343] transition-colors cursor-pointer"
                 >
                   Tuần này
                 </button>
               )}
 
-              <div className="inline-flex items-center h-[48px] rounded-[8px] border border-slate-200 bg-slate-50 divide-x divide-slate-200 overflow-hidden">
+              <div className="inline-flex items-center h-[40px] min-[1680px]:h-[48px] rounded-[8px] border border-slate-200 bg-slate-50 divide-x divide-slate-200 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setWeekStart(offsetWeek(weekStart, -1))}
-                  className="w-11 h-full flex items-center justify-center text-[#475569] hover:bg-slate-100 hover:text-[#011010] transition-colors cursor-pointer"
+                  className="w-9 min-[1680px]:w-11 h-full flex items-center justify-center text-[#475569] hover:bg-slate-100 hover:text-[#011010] transition-colors cursor-pointer"
                   title="Tuần trước"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <div className="px-4 h-full inline-flex items-center gap-2 text-[14px] font-medium text-[#011010] tabular-nums select-none">
-                  <FigmaCalendarIcon className="w-[18px] h-[18px] text-[#064343] shrink-0" />
+                <div className="px-3 min-[1680px]:px-4 h-full inline-flex items-center gap-2 text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] tabular-nums select-none">
+                  <FigmaCalendarIcon className="w-4 h-4 min-[1680px]:w-[18px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
                   <span>{formatWeekTitle(weekStart)}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setWeekStart(offsetWeek(weekStart, 1))}
-                  className="w-11 h-full flex items-center justify-center text-[#475569] hover:bg-slate-100 hover:text-[#011010] transition-colors cursor-pointer"
+                  className="w-9 min-[1680px]:w-11 h-full flex items-center justify-center text-[#475569] hover:bg-slate-100 hover:text-[#011010] transition-colors cursor-pointer"
                   title="Tuần sau"
                 >
                   <ChevronRight className="w-4 h-4" />

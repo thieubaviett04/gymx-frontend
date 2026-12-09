@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import {
   FolderOpenIcon,
+  NumberStepper,
   Select,
   SelectContent,
   SelectItem,
@@ -125,21 +126,21 @@ export function KpiTemplateFormCard({
   };
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-5 sm:px-6 pt-5 pb-7 sm:pt-6 sm:pb-8 shadow-xs space-y-7 relative overflow-hidden">
-      <div className="absolute left-0 top-[24px] sm:top-[28px] w-[4px] h-6 bg-[#064343] rounded-none" />
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#F1F5F9]">
-        <div className="flex items-center">
-          <h2 className="text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-8 shadow-xs space-y-5 min-[1680px]:space-y-7 relative overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-[1680px]:gap-4 pb-3 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
+        <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+          <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+          <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
             Mẫu định mức KPI
           </h2>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
+        <div className="flex items-center justify-between sm:justify-end gap-2 min-[1680px]:gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={handleReset}
             disabled={isSubmitting}
-            className="h-[40px] px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+            className="h-[34px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
           >
             <span>Đặt lại</span>
           </button>
@@ -148,7 +149,7 @@ export function KpiTemplateFormCard({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="h-[40px] px-5 min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="h-[34px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>
@@ -165,19 +166,19 @@ export function KpiTemplateFormCard({
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-6">
+      <form onSubmit={handleSubmit} className="space-y-4 min-[1680px]:space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 min-[1680px]:gap-x-6 gap-y-4 min-[1680px]:gap-y-6">
           <div
-            className="flex flex-col gap-1.5 min-w-0"
+            className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
             onClick={clearErrors}
             onPointerDown={clearErrors}
           >
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Tên mẫu KPI <span className="text-[#EE0033]">*</span>
             </label>
             <div
               className={cn(
-                'h-[42px] px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
+                'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                 errors.name
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                   : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -195,22 +196,22 @@ export function KpiTemplateFormCard({
                   setFormData((prev) => ({ ...prev, name: e.target.value }));
                 }}
                 placeholder="Nhập"
-                className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
+                className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
               />
             </div>
             {errors.name && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                 {errors.name}
               </p>
             )}
           </div>
 
           <div
-            className="flex flex-col gap-1.5 min-w-0"
+            className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
             onClick={clearErrors}
             onPointerDown={clearErrors}
           >
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Đối tượng áp dụng <span className="text-[#EE0033]">*</span>
             </label>
             <Select
@@ -228,15 +229,15 @@ export function KpiTemplateFormCard({
                 onFocus={clearErrors}
                 onClick={clearErrors}
                 onPointerDown={clearErrors}
-                className="h-[42px] w-full rounded-[8px] bg-slate-50 px-3.5 py-2 text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
+                className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
               >
                 <SelectValue placeholder="Chọn" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50">
-                <SelectItem value="TRAINER" className="text-[13px] cursor-pointer">
+                <SelectItem value="TRAINER" className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                   Huấn luyện viên
                 </SelectItem>
-                <SelectItem value="RECEPTIONIST" className="text-[13px] cursor-pointer">
+                <SelectItem value="RECEPTIONIST" className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                   Lễ tân
                 </SelectItem>
               </SelectContent>
@@ -244,11 +245,11 @@ export function KpiTemplateFormCard({
           </div>
 
           <div
-            className="flex flex-col gap-1.5 min-w-0"
+            className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
             onClick={clearErrors}
             onPointerDown={clearErrors}
           >
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Trạng thái <span className="text-[#EE0033]">*</span>
             </label>
             <Select
@@ -266,15 +267,15 @@ export function KpiTemplateFormCard({
                 onFocus={clearErrors}
                 onClick={clearErrors}
                 onPointerDown={clearErrors}
-                className="h-[42px] w-full rounded-[8px] bg-slate-50 px-3.5 py-2 text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
+                className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
               >
                 <SelectValue placeholder="Chọn" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50">
-                <SelectItem value="ACTIVE" className="text-[13px] cursor-pointer">
+                <SelectItem value="ACTIVE" className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                   Đang áp dụng
                 </SelectItem>
-                <SelectItem value="INACTIVE" className="text-[13px] cursor-pointer">
+                <SelectItem value="INACTIVE" className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
                   Ngừng áp dụng
                 </SelectItem>
               </SelectContent>
@@ -282,16 +283,16 @@ export function KpiTemplateFormCard({
           </div>
 
           <div
-            className="flex flex-col gap-1.5 min-w-0"
+            className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
             onClick={clearErrors}
             onPointerDown={clearErrors}
           >
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Chỉ tiêu doanh thu <span className="text-[#EE0033]">*</span>
             </label>
             <div
               className={cn(
-                'h-[42px] px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
+                'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                 errors.targetRevenue
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                   : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -314,33 +315,33 @@ export function KpiTemplateFormCard({
                   }));
                 }}
                 placeholder="Nhập"
-                className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
+                className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
               />
               <div className="flex items-center gap-2 pl-2 select-none shrink-0">
                 <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                <span className="text-[13px] font-semibold text-[#064343]">
+                <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                   VND
                 </span>
               </div>
             </div>
             {errors.targetRevenue && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                 {errors.targetRevenue}
               </p>
             )}
           </div>
 
           <div
-            className="flex flex-col gap-1.5 min-w-0"
+            className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
             onClick={clearErrors}
             onPointerDown={clearErrors}
           >
-            <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Mức thưởng chỉ tiêu <span className="text-[#EE0033]">*</span>
             </label>
             <div
               className={cn(
-                'h-[42px] px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
+                'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                 errors.targetBonusAmount
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                   : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -363,17 +364,17 @@ export function KpiTemplateFormCard({
                   }));
                 }}
                 placeholder="Nhập"
-                className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
+                className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
               />
               <div className="flex items-center gap-2 pl-2 select-none shrink-0">
                 <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                <span className="text-[13px] font-semibold text-[#064343]">
+                <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                   VND
                 </span>
               </div>
             </div>
             {errors.targetBonusAmount && (
-              <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                 {errors.targetBonusAmount}
               </p>
             )}
@@ -381,16 +382,16 @@ export function KpiTemplateFormCard({
 
           {isTrainer ? (
             <div
-              className="flex flex-col gap-1.5 min-w-0"
+              className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
               onClick={clearErrors}
               onPointerDown={clearErrors}
             >
-              <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                 Chỉ tiêu số buổi dạy PT <span className="text-[#EE0033]">*</span>
               </label>
               <div
                 className={cn(
-                  'h-[42px] px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
+                  'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                   errors.targetPtSessions
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                     : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -414,27 +415,28 @@ export function KpiTemplateFormCard({
                     }));
                   }}
                   placeholder="Nhập"
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
                 />
+                <NumberStepper disabled={isSubmitting} className="ml-1.5" />
               </div>
               {errors.targetPtSessions && (
-                <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                   {errors.targetPtSessions}
                 </p>
               )}
             </div>
           ) : (
             <div
-              className="flex flex-col gap-1.5 min-w-0"
+              className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
               onClick={clearErrors}
               onPointerDown={clearErrors}
             >
-              <label className="text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                 Chỉ tiêu số hội viên mới <span className="text-[#EE0033]">*</span>
               </label>
               <div
                 className={cn(
-                  'h-[42px] px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
+                  'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                   errors.targetNewMembers
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
                     : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -458,11 +460,12 @@ export function KpiTemplateFormCard({
                     }));
                   }}
                   placeholder="Nhập"
-                  className="w-full bg-transparent text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed"
                 />
+                <NumberStepper disabled={isSubmitting} className="ml-1.5" />
               </div>
               {errors.targetNewMembers && (
-                <p className="text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
                   {errors.targetNewMembers}
                 </p>
               )}
@@ -471,11 +474,11 @@ export function KpiTemplateFormCard({
         </div>
 
         <div
-          className="flex flex-col gap-1.5 min-w-0"
+          className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0"
           onClick={clearErrors}
           onPointerDown={clearErrors}
         >
-          <label className="text-[13px] font-medium text-[#202939]">
+          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
             Mô tả & Tiêu chuẩn đánh giá
           </label>
           <Textarea

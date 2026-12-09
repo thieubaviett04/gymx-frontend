@@ -304,14 +304,14 @@ export function PackageFreezeForm({
   return (
     <div className="space-y-4">
       {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
             size="sm"
             variant={toastMessage.type === 'success' ? 'success' : 'danger'}
             onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[280px] max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
-            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug whitespace-nowrap">
+            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
               {toastMessage.text}
             </p>
           </Alert>
@@ -325,9 +325,9 @@ export function PackageFreezeForm({
         onReset={handleReset}
         isSubmitting={isSubmitting}
       >
-        <div className="space-y-8">
+        <div className="space-y-5 min-[1680px]:space-y-8">
           <div className="space-y-3">
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
               <div className="sm:col-span-2 lg:col-span-1 space-y-1">
                 <ContractSearchCombobox
                   value={selectedContract}
@@ -361,12 +361,12 @@ export function PackageFreezeForm({
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <div className="space-y-3.5 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 VÒNG ĐỜI &amp; THỜI GIAN BẢO LƯU
               </h3>
-              <label className="flex items-center gap-2.5 text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
+              <label className="flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
                 <span>Kích hoạt ngay</span>
                 <Switch
                   checked={activateImmediately}
@@ -380,9 +380,9 @@ export function PackageFreezeForm({
               </label>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Ngày bắt đầu bảo lưu <span className="text-red-500">*</span>
                 </label>
                 <DatePicker
@@ -393,13 +393,13 @@ export function PackageFreezeForm({
                     setActivateImmediately(nextDate === todayStr);
                   }}
                   disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
-                  className="h-[42px]"
+                  className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px]"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">Số tháng bảo lưu</label>
-                <div className="flex items-center h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Số tháng bảo lưu</label>
+                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -409,22 +409,22 @@ export function PackageFreezeForm({
                       handleMonthsChange(raw ? Number(raw) : 0);
                     }}
                     placeholder="0"
-                    className="w-full h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                   />
-                  <div className="flex items-center gap-2.5 pr-3.5 shrink-0">
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
                     <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                    <span className="text-[13px] font-semibold text-[#064343]">Tháng</span>
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Tháng</span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Số ngày bảo lưu <span className="text-red-500">*</span>
                 </label>
                 <div
                   className={cn(
-                    'flex items-center h-[42px] border rounded-[8px] overflow-hidden transition-colors',
+                    'flex items-center h-[38px] min-[1680px]:h-[42px] border rounded-[8px] overflow-hidden transition-colors',
                     fieldErrors.freezeDays
                       ? 'bg-[#FFF5F5] border-[#EE464C] focus-within:border-[#EE464C]'
                       : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
@@ -443,11 +443,11 @@ export function PackageFreezeForm({
                       }
                     }}
                     placeholder="0"
-                    className="w-full h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                   />
-                  <div className="flex items-center gap-2.5 pr-3.5 shrink-0">
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
                     <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                    <span className="text-[13px] font-semibold text-[#064343]">Ngày</span>
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Ngày</span>
                   </div>
                 </div>
                 {fieldErrors.freezeDays && (
@@ -455,18 +455,18 @@ export function PackageFreezeForm({
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Ngày tập lại dự kiến
                 </label>
                 <div
-                  className="h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between text-[13.5px] text-[#202939] select-none cursor-default"
+                  className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between text-[13px] min-[1680px]:text-[13.5px] text-[#202939] select-none cursor-default"
                   aria-readonly="true"
                 >
                   <span className="truncate font-medium">
                     {resumeDate ? formatDate(resumeDate) : '—'}
                   </span>
-                  <FigmaCalendarIcon className="w-5 h-5 text-[#064343] shrink-0" />
+                  <FigmaCalendarIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#064343] shrink-0" />
                 </div>
               </div>
 
@@ -476,8 +476,8 @@ export function PackageFreezeForm({
                 highlight={Boolean(newPackageEndDate)}
               />
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Lý do bảo lưu <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -491,7 +491,7 @@ export function PackageFreezeForm({
                   }}
                   placeholder="Nhập lý do"
                   className={cn(
-                    'w-full h-[42px] px-3.5 border rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:outline-none transition-colors',
+                    'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 border rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:outline-none transition-colors',
                     fieldErrors.reason
                       ? 'bg-[#FFF5F5] border-[#EE464C] focus:border-[#EE464C]'
                       : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
@@ -504,12 +504,12 @@ export function PackageFreezeForm({
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="border-b border-[#F1F5F9] pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
-              <h3 className="text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+          <div className="space-y-3.5 min-[1680px]:space-y-4">
+            <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 flex items-center justify-between gap-2 mr-2 sm:mr-5">
+              <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
                 PHÍ BẢO LƯU &amp; VAT
               </h3>
-              <label className="flex items-center gap-2.5 text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
+              <label className="flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer select-none">
                 <span>Xuất hóa đơn VAT</span>
                 <Switch
                   checked={applyVat}
@@ -519,10 +519,10 @@ export function PackageFreezeForm({
               </label>
             </div>
 
-            <div className="px-2 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 2xl:gap-x-8 gap-y-5">
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">Phí bảo lưu</label>
-                <div className="flex items-center h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Phí bảo lưu</label>
+                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -532,23 +532,23 @@ export function PackageFreezeForm({
                       setFreezeFee(raw ? Number(raw) : 0);
                     }}
                     placeholder="0"
-                    className="w-full h-full px-3.5 bg-transparent text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
                   />
-                  <div className="flex items-center gap-2.5 pr-3.5 shrink-0">
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
                     <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                    <span className="text-[13px] font-semibold text-[#064343]">VND</span>
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
                 <input
                   type="text"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Ghi chú thêm cho phiếu bảo lưu..."
-                  className="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
                 />
               </div>
 
@@ -561,13 +561,13 @@ export function PackageFreezeForm({
 
               {applyVat && freezeFee > 0 && (
                 <>
-                  <div className="space-y-1.5">
-                    <label className="text-[13px] font-medium text-[#2F3D50] block">Mức thuế VAT</label>
+                  <div className="space-y-1 min-[1680px]:space-y-1.5">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Mức thuế VAT</label>
                     <Select
                       value={String(vatPercent)}
                       onValueChange={(val) => setVatPercent(Number(val))}
                     >
-                      <SelectTrigger className="h-[42px] bg-slate-50 border-slate-200 rounded-[8px]">
+                      <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

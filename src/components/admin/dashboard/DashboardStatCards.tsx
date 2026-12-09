@@ -1,19 +1,26 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
+import { Link } from '@/i18n/routing';
+import { Card, CardContent, Skeleton } from '@/components/ui';
 import {
-  AlertTriangle,
-  ArrowUpRight,
-  CreditCard,
-  Dumbbell,
-  Users,
-} from 'lucide-react';
+  PopArrowDownIcon,
+  PopArrowUpIcon,
+  PopCardIcon,
+  PopTriangleExclamationIcon,
+  PopUserCheckIcon,
+  PopUsersIcon,
+} from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { formatVND } from '@/lib/utils/formatters';
+import type { DashboardKpiStatsDto } from '@/types/revenue';
 
 export interface StatItem {
   id: string;
   title: string;
   value: string;
+  subtext?: string;
+  href?: string;
   icon: React.ElementType;
   iconBg: string;
   iconColor: string;
@@ -22,115 +29,207 @@ export interface StatItem {
     trend: 'up' | 'down';
     variant: 'success' | 'danger';
   };
-  isAlert?: boolean;
 }
 
-const DEFAULT_STATS: StatItem[] = [
-  {
-    id: 'revenue',
-    title: 'Doanh thu tháng này',
-    value: '845.200.000 ₫',
-    icon: CreditCard,
-    iconBg: 'bg-[#ECFDF5]',
-    iconColor: 'text-[#059669]',
-    badge: {
-      text: '+8,2%',
-      trend: 'up',
-      variant: 'success',
-    },
-  },
-  {
-    id: 'staff',
-    title: 'Nhân sự đang hoạt động',
-    value: '42',
-    icon: Users,
-    iconBg: 'bg-[#F0FDF4]',
-    iconColor: 'text-[#16A34A]',
-  },
-  {
-    id: 'packages',
-    title: 'Gói tập đang mở bán',
-    value: '12',
-    icon: Dumbbell,
-    iconBg: 'bg-[#EFF6FF]',
-    iconColor: 'text-[#2563EB]',
-  },
-  {
-    id: 'violations',
-    title: 'Vi phạm trong tháng',
-    value: '7',
-    icon: AlertTriangle,
-    iconBg: 'bg-[#FEF2F2]',
-    iconColor: 'text-[#DC2626]',
-    badge: {
-      text: '+2',
-      trend: 'up',
-      variant: 'danger',
-    },
-    isAlert: true,
-  },
-];
+export interface DashboardExtraStats {
+  activeMembersCount?: number;
+  totalMembersCount?: number;
+  pendingSchedulesCount?: number;
+  expiringContractsCount?: number;
+}
 
 export interface DashboardStatCardsProps {
   stats?: StatItem[];
+  kpiStats?: DashboardKpiStatsDto;
+  extraStats?: DashboardExtraStats;
+  isLoading?: boolean;
   className?: string;
 }
 
 export function DashboardStatCards({
-  stats = DEFAULT_STATS,
+  stats,
+  kpiStats,
+  extraStats,
+  isLoading = false,
   className,
 }: DashboardStatCardsProps) {
+  const resolvedStats = useMemo<StatItem[]>(() => {
+    if (stats) return stats;
+
+    const growth = kpiStats?.monthlyRevenueGrowthRate ?? 0;
+    const violationDelta = kpiStats?.violationDeltaFromLastMonth ?? 0;
+    const activeMembers = extraStats?.activeMembersCount;
+    const totalMembers = extraStats?.totalMembersCount;
+    const pendingSchedules = extraStats?.pendingSchedulesCount ?? 0;
+
+    return [
+      {
+        id: 'revenue',
+        title: 'Doanh thu tháng này',
+        value: formatVND(kpiStats?.monthlyRevenue ?? 0),
+        subtext: `${kpiStats?.activePackagesCount ?? 0} gói tập đang mở bán`,
+        href: '/admin/finance/analytics',
+        icon: PopCardIcon,
+        iconBg: 'bg-[#064343]/[0.08]',
+        iconColor: 'text-[#064343]',
+        badge:
+          growth !== 0
+            ? {
+                text: `${growth > 0 ? '+' : ''}${growth}%`,
+                trend: growth >= 0 ? 'up' : 'down',
+                variant: growth >= 0 ? 'success' : 'danger',
+              }
+            : undefined,
+      },
+      {
+        id: 'members',
+        title: 'Hội viên hoạt động',
+        value:
+          activeMembers !== undefined
+            ? activeMembers.toLocaleString('vi-VN')
+            : '—',
+        subtext:
+          totalMembers !== undefined
+            ? `Tổng ${totalMembers.toLocaleString('vi-VN')} hội viên`
+            : 'Quản lý danh sách hội viên',
+        href: '/admin/members',
+        icon: PopUserCheckIcon,
+        iconBg: 'bg-[#064343]/[0.08]',
+        iconColor: 'text-[#064343]',
+      },
+      {
+        id: 'staff',
+        title: 'Nhân sự hoạt động',
+        value: String(kpiStats?.activeEmployeesCount ?? 0),
+        subtext:
+          pendingSchedules > 0
+            ? `${pendingSchedules} ca chờ duyệt`
+            : 'Đã duyệt đủ ca tuần này',
+        href: pendingSchedules > 0 ? '/admin/schedules?tab=pending' : '/admin/employees',
+        icon: PopUsersIcon,
+        iconBg: 'bg-[#064343]/[0.08]',
+        iconColor: 'text-[#064343]',
+      },
+      {
+        id: 'violations',
+        title: 'Vi phạm tháng này',
+        value: String(kpiStats?.monthlyViolationsCount ?? 0),
+        subtext: 'Theo dõi nội quy & kỷ luật',
+        href: '/admin/violations',
+        icon: PopTriangleExclamationIcon,
+        iconBg: 'bg-[#F37277]/[0.14]',
+        iconColor: 'text-[#E11D48]',
+        badge:
+          violationDelta !== 0
+            ? {
+                text: `${violationDelta > 0 ? '+' : ''}${violationDelta}`,
+                trend: violationDelta >= 0 ? 'up' : 'down',
+                variant: violationDelta >= 0 ? 'success' : 'danger',
+              }
+            : undefined,
+      },
+    ];
+  }, [stats, kpiStats, extraStats]);
+
+  if (isLoading) {
+    return (
+      <div
+        className={cn(
+          'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 min-[1680px]:gap-5',
+          className
+        )}
+      >
+        {[1, 2, 3, 4].map((i) => (
+          <Card
+            key={i}
+            className="rounded-[8px] border-[#E2E8F0] shadow-xs bg-white"
+          >
+            <CardContent className="p-4 min-[1680px]:p-5 flex flex-col justify-between min-h-[124px] min-[1680px]:min-h-[146px]">
+              <div className="flex items-center justify-between">
+                <Skeleton className="w-9 h-9 min-[1680px]:w-11 min-[1680px]:h-11 rounded-[8px]" />
+                <Skeleton className="w-12 h-5 rounded-[6px]" />
+              </div>
+              <div className="mt-3 space-y-2">
+                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="h-6 w-36" />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
-        'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5',
+        'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 min-[1680px]:gap-5',
         className
       )}
     >
-      {stats.map((stat) => {
+      {resolvedStats.map((stat) => {
         const Icon = stat.icon;
+        const TrendIcon = stat.badge?.trend === 'down' ? PopArrowDownIcon : PopArrowUpIcon;
 
-        return (
-          <div
-            key={stat.id}
-            className="relative p-6 rounded-2xl bg-white border border-[#EDEDED] shadow-xs transition-all duration-200 hover:shadow-md flex flex-col justify-between min-h-[170px]"
-          >
-            {/* Top row: Icon and Trend Badge */}
-            <div className="flex items-center justify-between">
-              <div
-                className={cn(
-                  'w-12 h-12 rounded-xl flex items-center justify-center transition-transform hover:scale-105',
-                  stat.iconBg
-                )}
-              >
-                <Icon className={cn('w-6 h-6', stat.iconColor)} />
-              </div>
-
-              {stat.badge && (
+        const cardBody = (
+          <Card className="h-full rounded-[8px] border-[#E2E8F0] bg-white shadow-xs transition-all duration-200 hover:border-[#064343]/35 hover:shadow-sm">
+            <CardContent className="p-4 min-[1680px]:p-5 flex flex-col justify-between min-h-[124px] min-[1680px]:min-h-[148px]">
+              <div className="flex items-center justify-between gap-2">
                 <div
                   className={cn(
-                    'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tracking-tight',
-                    stat.badge.variant === 'success'
-                      ? 'bg-[#10B981]/10 text-[#059669]'
-                      : 'bg-[#EF4444]/10 text-[#DC2626]'
+                    'w-9 h-9 min-[1680px]:w-11 min-[1680px]:h-11 rounded-[8px] flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105',
+                    stat.iconBg
                   )}
                 >
-                  <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>{stat.badge.text}</span>
+                  <Icon
+                    size={19}
+                    className={cn('w-[18px] h-[18px] min-[1680px]:w-[21px] min-[1680px]:h-[21px]', stat.iconColor)}
+                  />
                 </div>
-              )}
-            </div>
 
-            {/* Bottom info */}
-            <div className="mt-4 space-y-1">
-              <p className="text-sm font-normal text-[#64748B] tracking-tight">
-                {stat.title}
-              </p>
-              <p className="text-2xl lg:text-[26px] font-bold tracking-tight font-heading text-[#0F172A]">
-                {stat.value}
-              </p>
-            </div>
-          </div>
+                {stat.badge && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1 text-[12px] min-[1680px]:text-[13px] font-semibold tabular-nums leading-none shrink-0',
+                      stat.badge.variant === 'success'
+                        ? 'text-[#059669]'
+                        : 'text-[#DC2626]'
+                    )}
+                  >
+                    <TrendIcon
+                      size={13}
+                      stroke="currentColor"
+                      strokeWidth={0.4}
+                      className="w-[13px] h-[13px] min-[1680px]:w-3.5 min-[1680px]:h-3.5 shrink-0"
+                    />
+                    <span>{stat.badge.text}</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-3 min-[1680px]:mt-4 space-y-1">
+                <p className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                  {stat.title}
+                </p>
+                <p className="text-[19px] min-[1680px]:text-[24px] font-bold tracking-[-0.02em] font-heading text-[#011010] tabular-nums leading-tight">
+                  {stat.value}
+                </p>
+                {stat.subtext && (
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate pt-0.5">
+                    {stat.subtext}
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        );
+
+        return stat.href ? (
+          <Link key={stat.id} href={stat.href} className="group block outline-none">
+            {cardBody}
+          </Link>
+        ) : (
+          <div key={stat.id}>{cardBody}</div>
         );
       })}
     </div>
