@@ -74,13 +74,11 @@ export function PackageEditForm({
   });
 
   const { data: employeesData } = useQuery({
-    queryKey: ['admin-employees-sales-lookup'],
+    queryKey: ['employees-lookup', 'RECEPTIONIST,TRAINER'],
     queryFn: async () => {
       try {
-        const res = await employeeService.list({ pageSize: 100 });
-        const raw = res?.data;
-        if (Array.isArray(raw)) return raw;
-        return (raw as { items?: Array<{ id: string; fullName?: string; employeeCode?: string }> })?.items || [];
+        const res = await employeeService.lookup('RECEPTIONIST,TRAINER');
+        return res?.data ?? [];
       } catch {
         return [];
       }
@@ -122,8 +120,8 @@ export function PackageEditForm({
               </SelectTrigger>
               <SelectContent className="z-[200]">
                 <SelectItem value="NONE">Chưa chọn nhân viên</SelectItem>
-                {(employeesData as Array<{ id: string; fullName?: string; employeeCode?: string }>)?.map((emp) => (
-                  <SelectItem key={emp.id} value={emp.id}>
+                {(employeesData as Array<{ id: string; userId: string; fullName?: string; employeeCode?: string }>)?.map((emp) => (
+                  <SelectItem key={emp.id} value={emp.userId}>
                     {emp.fullName || emp.employeeCode || 'Nhân viên'} {emp.employeeCode ? `(${emp.employeeCode})` : ''}
                   </SelectItem>
                 ))}

@@ -56,6 +56,7 @@ export async function POST() {
         email: tokenData.email,
         fullName: tokenData.fullName,
         avatarUrl: tokenData.avatarUrl,
+        hasEmployeeProfile: Boolean(tokenData.hasEmployeeProfile),
       },
     });
   } catch (error: any) {

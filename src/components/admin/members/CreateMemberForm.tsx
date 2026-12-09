@@ -81,10 +81,10 @@ export function CreateMemberForm() {
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const { data: employeesRes } = useQuery({
-    queryKey: ['admin-employees-active-select'],
-    queryFn: () => employeeService.list({ status: 'ACTIVE', pageSize: 100 }),
+    queryKey: ['employees-lookup', 'RECEPTIONIST'],
+    queryFn: () => employeeService.lookup('RECEPTIONIST'),
   });
-  const activeEmployees = employeesRes?.data?.items ?? [];
+  const activeEmployees = employeesRes?.data ?? [];
 
   const { data: membersRes } = useQuery({
     queryKey: ['admin-members-referrer-select'],

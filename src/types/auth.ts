@@ -13,6 +13,7 @@ export interface AuthTokenData {
   email: string;
   fullName: string;
   avatarUrl?: string | null;
+  hasEmployeeProfile?: boolean;
 }
 
 // ─── Auth API Response shortcuts ─────────────────────────────────────────────

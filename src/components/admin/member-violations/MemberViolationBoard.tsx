@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui';
 import { TrashBinIcon } from '@/components/ui/icons';
-import { ConnectionErrorState } from '@/components/shared';
+import { ConnectionErrorState, useIsDeskReceptionistAccount } from '@/components/shared';
 import { ViolationPagination } from '@/components/admin/violations';
 import { adminMemberService, memberViolationService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
@@ -68,6 +68,7 @@ export function MemberViolationBoard({
 }: MemberViolationBoardProps) {
   const queryClient = useQueryClient();
   const isSidebarOpen = useUiStore((s) => s.isSidebarOpen);
+  const isDeskAccount = useIsDeskReceptionistAccount();
 
   const defaultForm: MemberViolationFormData = {
     memberId: '',
@@ -76,6 +77,7 @@ export function MemberViolationBoard({
     occurredAt: getLocalCurrentDateString(),
     evidenceUrl: '',
     note: '',
+    recordedBy: '',
   };
 
   const [formData, setFormData] = useState<MemberViolationFormData>(defaultForm);
@@ -192,6 +194,9 @@ export function MemberViolationBoard({
     if (!formData.memberId) nextErrors.memberId = 'Vui lòng chọn hội viên vi phạm.';
     if (!formData.penaltyRuleId) nextErrors.penaltyRuleId = 'Vui lòng chọn quy định vi phạm.';
     if (!formData.occurredAt) nextErrors.occurredAt = 'Vui lòng chọn ngày xảy ra.';
+    if (isDeskAccount && !formData.recordedBy) {
+      nextErrors.recordedBy = 'Vui lòng chọn người ghi nhận.';
+    }
     if (Object.keys(nextErrors).length > 0) {
       setFormErrors(nextErrors);
       return;
@@ -203,6 +208,7 @@ export function MemberViolationBoard({
       occurredAt: getOccurredAtIso(formData.occurredAt),
       evidenceUrl: formData.evidenceUrl.trim() || null,
       note: formData.note.trim() || null,
+      recordedBy: formData.recordedBy || null,
     };
 
     if (canReview) {

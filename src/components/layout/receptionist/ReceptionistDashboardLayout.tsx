@@ -1,12 +1,23 @@
 'use client';
 
-import React from 'react';
-import { usePathname } from '@/i18n/routing';
+import React, { useEffect } from 'react';
+import { usePathname, useRouter } from '@/i18n/routing';
+import { authService } from '@/lib/api/auth/authService';
+import { useAuthStore } from '@/lib/store/authStore';
 import { useUiStore } from '@/lib/store/uiStore';
 import ReceptionistSidebar from './ReceptionistSidebar';
 import AdminHeader from '../admin/AdminHeader';
 import { BreadcrumbItemData } from '@/components/ui';
 import { AdminPaymentNotificationListener } from '@/components/shared/AdminPaymentNotificationListener';
+
+const PERSONAL_RECEPTIONIST_PREFIXES = [
+  '/receptionist/my-schedule',
+  '/receptionist/my-attendance',
+  '/receptionist/my-payroll',
+  '/receptionist/my-kpi',
+  '/receptionist/my-violations',
+  '/receptionist/rules',
+];
 
 interface ReceptionistDashboardLayoutProps {
   children: React.ReactNode;
@@ -239,6 +250,41 @@ export function ReceptionistDashboardLayout({
     activeTabBreadcrumb,
   } = useUiStore();
   const pathname = usePathname() || '';
+  const router = useRouter();
+  const { user, updateUser } = useAuthStore();
+  const cleanPath = pathname.replace(/^\/(?:vi|en)(?=\/|$)/, '').toLowerCase();
+  const isReceptionistOnly =
+    Boolean(user?.roles?.includes('RECEPTIONIST')) && !user?.roles?.includes('ADMIN');
+  const isPersonalReceptionist = isReceptionistOnly && user?.hasEmployeeProfile === true;
+  const isDeskReceptionist = isReceptionistOnly && user?.hasEmployeeProfile === false;
+  const isPersonalRoute = PERSONAL_RECEPTIONIST_PREFIXES.some(
+    (prefix) => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`)
+  );
+
+  useEffect(() => {
+    if (!isReceptionistOnly || typeof user?.hasEmployeeProfile === 'boolean') return;
+    let active = true;
+    authService
+      .getProfile()
+      .then((profile) => {
+        if (active && typeof profile?.hasEmployeeProfile === 'boolean') {
+          updateUser({ hasEmployeeProfile: profile.hasEmployeeProfile });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isReceptionistOnly, user?.hasEmployeeProfile, updateUser]);
+
+  useEffect(() => {
+    if (isPersonalReceptionist && !isPersonalRoute) {
+      router.replace('/receptionist/my-schedule');
+    } else if (isDeskReceptionist && isPersonalRoute) {
+      router.replace('/receptionist');
+    }
+  }, [isPersonalReceptionist, isDeskReceptionist, isPersonalRoute, router]);
+
   const routeMeta = getReceptionistRouteMetadata(pathname);
 
   const effectiveTitle = title ?? routeMeta.title;
@@ -263,9 +309,17 @@ export function ReceptionistDashboardLayout({
     }
   };
 
+  const shouldBlockRoute =
+    (isPersonalReceptionist && !isPersonalRoute) ||
+    (isDeskReceptionist && isPersonalRoute);
+
+  if (shouldBlockRoute) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-[#011010] relative isolate flex text-foreground font-sans selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
-      <AdminPaymentNotificationListener />
+      {!isPersonalReceptionist && <AdminPaymentNotificationListener />}
       <div
         className="fixed inset-0 bg-cover bg-center bg-no-repeat pointer-events-none -z-10"
         style={{ backgroundImage: `url('/images/auth/auth-bg.png')` }}

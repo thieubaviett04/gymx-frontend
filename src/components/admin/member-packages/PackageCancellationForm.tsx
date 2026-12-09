@@ -14,6 +14,7 @@ import type { AdminMemberPackageSummaryDto, CancelPreviewDto } from '@/types/mem
 import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
+import { StaffPerformerSelect, useIsDeskReceptionistAccount } from '@/components/shared';
 
 interface PackageCancellationFormProps {
   onSuccess?: () => void;
@@ -25,6 +26,7 @@ export function PackageCancellationForm({
   preselectedPackageId,
 }: PackageCancellationFormProps) {
   const queryClient = useQueryClient();
+  const isDeskAccount = useIsDeskReceptionistAccount();
   const todayStr = format(new Date(), 'yyyy-MM-dd');
 
   const [selectedContract, setSelectedContract] = useState<AdminMemberPackageSummaryDto | null>(null);
@@ -32,6 +34,7 @@ export function PackageCancellationForm({
   const [refundDate, setRefundDate] = useState<string>(todayStr);
   const [cancelFeeText, setCancelFeeText] = useState('0');
   const [refundAmountText, setRefundAmountText] = useState('0');
+  const [salesEmployeeId, setSalesEmployeeId] = useState('');
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
 
@@ -41,6 +44,7 @@ export function PackageCancellationForm({
     contract?: string;
     reason?: string;
     refundAmount?: string;
+    salesEmployeeId?: string;
     submit?: string;
   }>({});
 
@@ -83,18 +87,22 @@ export function PackageCancellationForm({
     setRefundDate(format(new Date(), 'yyyy-MM-dd'));
     setCancelFeeText('0');
     setRefundAmountText('0');
+    setSalesEmployeeId('');
     setReason('');
     setNote('');
     setFieldErrors({});
   };
 
   const handleOpenConfirm = () => {
-    const errors: { contract?: string; reason?: string; refundAmount?: string } = {};
+    const errors: { contract?: string; reason?: string; refundAmount?: string; salesEmployeeId?: string } = {};
     if (!selectedContract) {
       errors.contract = 'Vui lòng chọn hợp đồng cần hủy.';
     }
     if (!reason.trim()) {
       errors.reason = 'Vui lòng nhập lý do hủy hợp đồng.';
+    }
+    if (isDeskAccount && !salesEmployeeId) {
+      errors.salesEmployeeId = 'Vui lòng chọn nhân viên thực hiện.';
     }
     if (totalPaid > 0 && refundAmount > totalPaid) {
       errors.refundAmount = 'Số tiền hoàn trả không được vượt quá tổng đã thu.';
@@ -119,6 +127,7 @@ export function PackageCancellationForm({
         refundPaymentMethod: totalPaid > 0 && refundAmount > 0 ? 'CASH' : undefined,
         reason: reason.trim(),
         note: note.trim() || undefined,
+        salesEmployeeId: salesEmployeeId || undefined,
       };
 
       await adminMemberPackageService.createCancellationTicket(
@@ -211,7 +220,37 @@ export function PackageCancellationForm({
           </div>
 
           <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+            <StaffPerformerSelect
+              label="Nhân viên thực hiện"
+              positions="RECEPTIONIST"
+              value={salesEmployeeId}
+              onChange={(val) => {
+                setSalesEmployeeId(val);
+                if (fieldErrors.salesEmployeeId) {
+                  setFieldErrors((prev) => ({ ...prev, salesEmployeeId: undefined }));
+                }
+              }}
+              required={isDeskAccount}
+              error={fieldErrors.salesEmployeeId}
+            />
+
             <div className="space-y-1 min-[1680px]:space-y-1.5">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                Ngày hủy <span className="text-red-500">*</span>
+              </label>
+              <DatePicker
+                value={cancelDate || undefined}
+                onChange={(d) => {
+                  const nextDate = d && d >= todayStr ? d : todayStr;
+                  setCancelDate(nextDate);
+                }}
+                disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
+                placeholder="Chọn ngày hủy"
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px]"
+              />
+            </div>
+
+            <div className="space-y-1 min-[1680px]:space-y-1.5 md:col-span-2 lg:col-span-2">
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Lý do hủy <span className="text-red-500">*</span>
               </label>
@@ -239,22 +278,6 @@ export function PackageCancellationForm({
 
             <div className="space-y-1 min-[1680px]:space-y-1.5">
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
-                Ngày hủy <span className="text-red-500">*</span>
-              </label>
-              <DatePicker
-                value={cancelDate || undefined}
-                onChange={(d) => {
-                  const nextDate = d && d >= todayStr ? d : todayStr;
-                  setCancelDate(nextDate);
-                }}
-                disabledDays={(date) => format(date, 'yyyy-MM-dd') < todayStr}
-                placeholder="Chọn ngày hủy"
-                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px]"
-              />
-            </div>
-
-            <div className="space-y-1 min-[1680px]:space-y-1.5">
-              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Phí hủy
               </label>
               <div className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center overflow-hidden">
@@ -269,17 +292,6 @@ export function PackageCancellationForm({
                 <div className="w-[1px] h-4 bg-[#CDD5DF] shrink-0" />
                 <span className="px-3 text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
               </div>
-            </div>
-
-            <div className="space-y-1 min-[1680px]:space-y-1.5">
-              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
-              <input
-                type="text"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Ghi chú thêm (nếu có)..."
-                className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
-              />
             </div>
 
             {totalPaid > 0 && (
@@ -324,6 +336,17 @@ export function PackageCancellationForm({
                 </div>
               </>
             )}
+
+            <div className={cn('space-y-1 min-[1680px]:space-y-1.5', totalPaid > 0 ? '' : 'md:col-span-1 lg:col-span-3')}>
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+              <input
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Ghi chú thêm (nếu có)..."
+                className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+              />
+            </div>
           </div>
         </div>
       </ContractOperationShell>

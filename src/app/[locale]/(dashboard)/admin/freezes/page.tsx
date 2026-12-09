@@ -280,6 +280,10 @@ export default function FreezesPage() {
             { label: 'Tập lại dự kiến', value: formatDate(ticketDetail.resumeDate) },
             { label: 'Số ngày bảo lưu', value: `${ticketDetail.freezeDays} ngày` },
             { label: 'Phí bảo lưu', value: formatVND(ticketDetail.totalAmount) },
+            {
+              label: 'Nhân viên thực hiện',
+              value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
+            },
             { label: 'Lý do', value: ticketDetail.reason || '—' },
           ]}
           impact={

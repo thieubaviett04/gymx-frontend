@@ -16,3 +16,5 @@ export { default as EmptySearchState } from './EmptySearchState';
 export * from './EmptySearchState';
 export { default as GatewayPaymentPanel } from './GatewayPaymentPanel';
 export * from './GatewayPaymentPanel';
+export { default as StaffPerformerSelect } from './StaffPerformerSelect';
+export * from './StaffPerformerSelect';

@@ -33,6 +33,7 @@ import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
 import { OperationPaymentDialog, type OperationSummaryItem } from './shared/OperationPaymentDialog';
+import { StaffPerformerSelect, useIsDeskReceptionistAccount } from '@/components/shared';
 
 interface PackageTransferFormProps {
   onSuccess?: () => void;
@@ -49,6 +50,7 @@ export function PackageTransferForm({
   preselectedPackageId,
 }: PackageTransferFormProps) {
   const queryClient = useQueryClient();
+  const isDeskAccount = useIsDeskReceptionistAccount();
 
   const [selectedContract, setSelectedContract] = useState<AdminMemberPackageSummaryDto | null>(null);
   const [targetMember, setTargetMember] = useState<MemberSummary | null>(null);
@@ -68,6 +70,7 @@ export function PackageTransferForm({
 
   const [transferFeeText, setTransferFeeText] = useState('0');
   const [feePayer, setFeePayer] = useState<'RECIPIENT' | 'SENDER'>('RECIPIENT');
+  const [salesEmployeeId, setSalesEmployeeId] = useState<string>('');
   const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
   const [priceIncludesVat, setPriceIncludesVat] = useState(false);
 
@@ -298,6 +301,7 @@ export function PackageTransferForm({
     setNewContractNumber('');
     setTransferFeeText('0');
     setFeePayer('RECIPIENT');
+    setSalesEmployeeId('');
     resetVat();
     setPriceIncludesVat(false);
     setPaymentData(null);
@@ -315,6 +319,10 @@ export function PackageTransferForm({
     }
     if (selectedContract.endDate && (transferDate >= selectedContract.endDate.slice(0, 10) || effectiveRemainingDays <= 0)) {
       setErrorMessage('Ngày tạo phiếu phải trước hạn kết thúc hợp đồng cũ (còn ít nhất 1 ngày hiệu lực).');
+      return;
+    }
+    if (isDeskAccount && !salesEmployeeId) {
+      setErrorMessage('Vui lòng chọn nhân viên thực hiện.');
       return;
     }
     setPaymentData(null);
@@ -354,6 +362,7 @@ export function PackageTransferForm({
             : undefined,
           ticketCode: ticketCode.trim() || undefined,
           newContractNumber: newContractNumber.trim() || undefined,
+          salesEmployeeId: salesEmployeeId || undefined,
         };
 
         const res = await adminMemberPackageService.transferPackage(
@@ -775,6 +784,17 @@ export function PackageTransferForm({
           </div>
 
           <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+            <StaffPerformerSelect
+              label="Nhân viên thực hiện"
+              positions="RECEPTIONIST"
+              value={salesEmployeeId}
+              onChange={(val) => {
+                setSalesEmployeeId(val);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              required={isDeskAccount}
+            />
+
             <div className="space-y-1 min-[1680px]:space-y-1.5">
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Phí sang nhượng
@@ -817,13 +837,6 @@ export function PackageTransferForm({
               highlight={trainerUpgradeFee > 0}
             />
 
-            <FormReadOnlyField
-              label="Tổng thanh toán"
-              value={formatSalaryNumber(String(vatCalculation.totalAmount))}
-              suffix="VND"
-              highlight
-            />
-
             {applyVat && totalFeeBase > 0 && (
               <>
                 <div className="space-y-1 min-[1680px]:space-y-1.5">
@@ -860,6 +873,12 @@ export function PackageTransferForm({
               </>
             )}
 
+            <FormReadOnlyField
+              label="Tổng thanh toán"
+              value={formatSalaryNumber(String(vatCalculation.totalAmount))}
+              suffix="VND"
+              highlight
+            />
           </div>
         </div>
       </ContractOperationShell>
