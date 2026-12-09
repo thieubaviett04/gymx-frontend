@@ -34,11 +34,11 @@ export interface TopTabItem {
 export interface TopTabStatItem {
   label: string;
   value: string | number;
-  tone?: 'primary' | 'default' | 'warning' | 'success' | 'danger';
+  tone?: 'primary' | 'default' | 'warning' | 'success' | 'danger' | 'currency';
 }
 
 export const TOP_BAR_CONTAINER_CLASS =
-  'w-full rounded-[12px] border border-white bg-[linear-gradient(180deg,rgba(255,255,255,0.92)_48%,rgba(220,242,238,0.95)_100%)] p-[10px_16px] min-[1680px]:p-[12px_20px] shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 min-[1680px]:gap-4';
+  'w-full rounded-[12px] border border-white bg-[linear-gradient(180deg,rgba(255,255,255,0.92)_48%,rgba(220,242,238,0.95)_100%)] py-2.5 px-4 sm:px-5 min-[1680px]:py-3 min-[1680px]:px-6 shadow-[0px_6px_30px_0px_rgba(175,190,211,0.15)] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 min-[1680px]:gap-4';
 
 export function getTopTabButtonClass(isActive: boolean, extraClass?: string) {
   return cn(
@@ -73,6 +73,7 @@ const STAT_TONE_CLASS: Record<NonNullable<TopTabStatItem['tone']>, string> = {
   success: 'text-[#011010]',
   warning: 'text-[#011010]',
   danger: 'text-[#011010]',
+  currency: 'text-[#064343]',
 };
 
 export function TopTabStats({
@@ -90,7 +91,7 @@ export function TopTabStats({
         <React.Fragment key={stat.label}>
           {idx > 0 && <div className="w-[1px] h-3.5 min-[1680px]:h-4 bg-[#CBD5E1]/70 shrink-0" />}
           <div className="flex items-baseline gap-1.5 min-[1680px]:gap-2">
-            <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] leading-none whitespace-nowrap">
+            <span className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#64748B] leading-none whitespace-nowrap">
               {stat.label}
             </span>
             <span
@@ -160,16 +161,6 @@ export function MemberPackageTopTabs<T extends string = string>({
               className={getTopTabButtonClass(isActive)}
             >
               <span>{tab.title}</span>
-              {tab.count !== undefined && tab.count > 0 && (
-                <span
-                  className={cn(
-                    'ml-0.5 min-w-[20px] h-[20px] px-1.5 rounded-full text-[11px] font-medium leading-none inline-flex items-center justify-center transition-colors duration-200',
-                    isActive ? 'bg-white/20 text-white' : 'bg-[#064343]/10 text-[#064343]'
-                  )}
-                >
-                  {tab.count}
-                </span>
-              )}
             </button>
           );
         })}

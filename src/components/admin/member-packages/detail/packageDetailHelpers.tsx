@@ -135,6 +135,11 @@ export function getPackageStatusBadgeConfig(
         label: MEMBER_PACKAGE_STATUS_LABELS.CANCELLED || 'Đã hủy',
         variant: 'destructive' as const,
       };
+    case 'LOCKED':
+      return {
+        label: MEMBER_PACKAGE_STATUS_LABELS.LOCKED || 'Đã khóa',
+        variant: 'destructive' as const,
+      };
     case 'TRANSFERRED_OUT':
       return {
         label: MEMBER_PACKAGE_STATUS_LABELS.TRANSFERRED_OUT || 'Đã chuyển nhượng',

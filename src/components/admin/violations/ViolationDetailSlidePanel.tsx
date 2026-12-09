@@ -5,10 +5,12 @@ import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { Badge, InfoItem, LinkChainIcon, TrashBinIcon } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
+import { staffSelfService } from '@/lib/api';
 import { violationService } from '@/lib/api/modules/violationService';
 import type { ViolationSummaryItem, ViolationDetail } from '@/types';
 
 interface ViolationDetailSlidePanelProps {
+  mode?: 'admin' | 'self';
   isOpen: boolean;
   onClose: () => void;
   violation: ViolationSummaryItem | null;
@@ -17,6 +19,7 @@ interface ViolationDetailSlidePanelProps {
 }
 
 export function ViolationDetailSlidePanel({
+  mode = 'admin',
   isOpen,
   onClose,
   violation,
@@ -24,10 +27,13 @@ export function ViolationDetailSlidePanel({
   isPeriodLocked = false,
 }: ViolationDetailSlidePanelProps) {
   const { data: detailData } = useQuery({
-    queryKey: ['admin-violation-detail', violation?.id],
+    queryKey: [mode === 'self' ? 'staff-my-violation-detail' : 'admin-violation-detail', violation?.id],
     queryFn: async () => {
       if (!violation?.id) return null;
-      const res = await violationService.getViolationById(violation.id);
+      const res =
+        mode === 'self'
+          ? await staffSelfService.getMyViolationById(violation.id)
+          : await violationService.getViolationById(violation.id);
       return res.data;
     },
     enabled: isOpen && !!violation?.id,
@@ -246,7 +252,7 @@ export function ViolationDetailSlidePanel({
         </div>
 
         <div className="min-h-[64px] min-[1680px]:min-h-[68px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 shrink-0">
-          {!isCancelled && !isPeriodLocked && onCancelViolation && (
+          {mode === 'admin' && !isCancelled && !isPeriodLocked && onCancelViolation && (
             <button
               type="button"
               onClick={() => onCancelViolation(violation)}

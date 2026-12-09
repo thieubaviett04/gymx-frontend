@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, ConfirmDialog } from '@/components/ui';
 import { packageService } from '@/lib/api';
+import { useRoleBasePath } from '@/lib/hooks';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { ConnectionErrorState } from '@/components/shared';
 import type {
@@ -23,6 +24,8 @@ import {
 
 export default function AdminPackagesPage() {
   const queryClient = useQueryClient();
+  const { isAdmin, basePath } = useRoleBasePath();
+  const readOnly = !isAdmin || basePath === '/receptionist';
 
   // Search, Filter & Pagination states
   const [search, setSearch] = useState('');
@@ -308,7 +311,7 @@ export default function AdminPackagesPage() {
           setSortBy(sort);
           setPageIndex(1);
         }}
-        onAddNew={handleOpenCreate}
+        onAddNew={readOnly ? undefined : handleOpenCreate}
       />
 
       {/* DataTable Container */}
@@ -324,8 +327,8 @@ export default function AdminPackagesPage() {
                 pageIndex={pageIndex}
                 pageSize={pageSize}
                 onView={handleOpenView}
-                onEdit={handleOpenEdit}
-                onDelete={handleOpenDelete}
+                onEdit={readOnly ? undefined : handleOpenEdit}
+                onDelete={readOnly ? undefined : handleOpenDelete}
                 onClearFilter={
                   search || durationFilter !== 'ALL' || status !== 'ALL' || sortBy !== 'latest'
                     ? () => {
@@ -377,8 +380,9 @@ export default function AdminPackagesPage() {
       <PackageDetailDialog
         isOpen={isDetailOpen}
         packageData={activeDetailPackage}
-        initialIsEditing={isDetailEditing}
+        initialIsEditing={readOnly ? false : isDetailEditing}
         isSubmitting={updateMutation.isPending}
+        readOnly={readOnly}
         onClose={() => {
           setIsDetailOpen(false);
           setActiveDetailPackage(null);

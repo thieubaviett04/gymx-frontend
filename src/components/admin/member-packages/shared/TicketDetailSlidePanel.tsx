@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Link } from '@/i18n/routing';
+import { useRoleBasePath } from '@/lib/hooks';
 import {
   X,
   FileText,
@@ -99,6 +100,7 @@ export function TicketDetailSlidePanel({
   payButtonLabel = 'Thanh toán nốt',
 }: TicketDetailSlidePanelProps) {
   const [activeTab, setActiveTab] = useState<'info' | 'impact' | 'invoices'>('info');
+  const { isAdmin } = useRoleBasePath();
 
   if (!open) return null;
 
@@ -117,15 +119,20 @@ export function TicketDetailSlidePanel({
     {
       key: 'invoiceNumber',
       header: 'Mã hóa đơn',
-      render: (row) => (
-        <Link
-          href={`/admin/finance?tab=receipts&search=${encodeURIComponent(row.invoiceNumber)}&status=ALL&open=1`}
-          onClick={onClose}
-          className="font-normal text-[#064343] hover:underline whitespace-nowrap"
-        >
-          {row.invoiceNumber}
-        </Link>
-      ),
+      render: (row) =>
+        isAdmin ? (
+          <Link
+            href={`/admin/finance?tab=receipts&search=${encodeURIComponent(row.invoiceNumber)}&status=ALL&open=1`}
+            onClick={onClose}
+            className="font-normal text-[#064343] hover:underline whitespace-nowrap"
+          >
+            {row.invoiceNumber}
+          </Link>
+        ) : (
+          <span className="font-normal text-[#064343] whitespace-nowrap">
+            {row.invoiceNumber}
+          </span>
+        ),
     },
     {
       key: 'amount',

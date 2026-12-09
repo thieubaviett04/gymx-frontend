@@ -319,7 +319,6 @@ export default function AdminSchedulesPage() {
             key: 'pending',
             title: 'Đơn đăng ký chờ duyệt',
             icon: VuesaxNoteIcon,
-            count: totalPendingBadge,
           },
         ]}
         activeTab={activeTab}

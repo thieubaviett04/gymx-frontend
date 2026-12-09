@@ -23,6 +23,7 @@ interface RuleDetailDialogProps {
   rule: PenaltyRuleDetail | PenaltyRuleSummary | null;
   onClose: () => void;
   initialIsEditing?: boolean;
+  readOnly?: boolean;
   onSave?: (payload: UpdatePenaltyRulePayload) => Promise<void> | void;
   isSubmitting?: boolean;
 }
@@ -32,10 +33,11 @@ export function RuleDetailDialog({
   rule,
   onClose,
   initialIsEditing = false,
+  readOnly = false,
   onSave,
   isSubmitting = false,
 }: RuleDetailDialogProps) {
-  const [isEditing, setIsEditing] = useState(initialIsEditing);
+  const [isEditing, setIsEditing] = useState(!readOnly && initialIsEditing);
 
   const {
     formData,
@@ -49,9 +51,9 @@ export function RuleDetailDialog({
 
   useEffect(() => {
     if (isOpen) {
-      setIsEditing(initialIsEditing);
+      setIsEditing(!readOnly && initialIsEditing);
     }
-  }, [isOpen, initialIsEditing]);
+  }, [isOpen, initialIsEditing, readOnly]);
 
   if (!isOpen || !rule) return null;
 
@@ -167,15 +169,17 @@ export function RuleDetailDialog({
                 <span>Đóng</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                title="Chỉnh sửa thông tin"
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] text-white rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
-                <span>Chỉnh sửa</span>
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  title="Chỉnh sửa thông tin"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] text-white rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
+                  <span>Chỉnh sửa</span>
+                </button>
+              )}
             </>
           ) : (
             <>
