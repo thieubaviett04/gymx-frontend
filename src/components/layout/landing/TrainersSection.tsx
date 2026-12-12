@@ -1,77 +1,44 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Award, ExternalLink, ShieldCheck, Star, X } from 'lucide-react';
-import { Badge, Dialog } from '@/components/ui';
+import { Link } from '@/i18n/routing';
+import { Check } from 'lucide-react';
+import {
+  PopArrowDownIcon,
+  PopArrowUpIcon,
+  PopArrowUpRightIcon,
+  PopMedalStarIcon,
+} from '@/components/ui/icons';
 import { trainerService } from '@/lib/api';
-import { getAvatarUrl, getMediaUrl } from '@/lib/utils';
+import { getAvatarUrl } from '@/lib/utils';
 import type { TrainerPublicDocument, TrainerPublicListItem } from '@/types/trainer';
-import { trainers as fallbackTrainers } from './data';
 
 interface LandingTrainerCard {
   id: string;
   name: string;
   role: string;
-  rating: string;
-  metaText: string;
-  tag: string | null;
-  tagBg: string;
+  experienceText: string;
   image: string;
-  description?: string | null;
   verifiedDocuments: TrainerPublicDocument[];
 }
 
-function formatDateOnly(dateStr?: string | null): string {
-  if (!dateStr) return 'Vô thời hạn';
-  const clean = dateStr.includes('T') ? dateStr.split('T')[0] : dateStr;
-  const parts = clean.split('-');
-  if (parts.length !== 3) return dateStr;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
-}
+const DEFAULT_VISIBLE_TRAINERS = 8;
 
-function isImageUrl(url?: string | null): boolean {
-  if (!url) return false;
-  const lower = url.toLowerCase().split('?')[0];
-  return ['.jpg', '.jpeg', '.png', '.webp', '.gif'].some((ext) => lower.endsWith(ext));
-}
-
-function mapFallbackTrainers(): LandingTrainerCard[] {
-  return fallbackTrainers.map((item, idx) => ({
-    id: `fallback-${idx}`,
-    name: item.name,
-    role: item.role,
-    rating: item.rating,
-    metaText: item.sessions,
-    tag: item.tag,
-    tagBg: item.tagBg || 'bg-[#064343] text-white',
-    image: item.image,
-    description: null,
-    verifiedDocuments: [],
+function mapApiTrainers(items: TrainerPublicListItem[]): LandingTrainerCard[] {
+  return items.map((trainer) => ({
+    id: trainer.id,
+    name: trainer.fullName,
+    role: trainer.specializationName || 'Huấn luyện viên cá nhân',
+    experienceText: `${trainer.experienceYears || 1} năm kinh nghiệm`,
+    image: getAvatarUrl(trainer.avatarUrl, trainer.fullName),
+    verifiedDocuments: trainer.verifiedDocuments ?? [],
   }));
 }
 
-function mapApiTrainers(items: TrainerPublicListItem[]): LandingTrainerCard[] {
-  return items.slice(0, 10).map((trainer) => {
-    const docs = trainer.verifiedDocuments ?? [];
-    const hasVerifiedDocs = docs.length > 0;
-    return {
-      id: trainer.id,
-      name: trainer.fullName,
-      role: trainer.specializationName || 'Huấn luyện viên cá nhân',
-      rating: trainer.ratingAvg > 0 ? trainer.ratingAvg.toFixed(1) : '5.0',
-      metaText: `${trainer.experienceYears || 1} năm kinh nghiệm`,
-      tag: hasVerifiedDocs ? `${docs.length} chứng chỉ` : null,
-      tagBg: 'bg-[#064343] text-white',
-      image: getAvatarUrl(trainer.avatarUrl, trainer.fullName),
-      description: trainer.description,
-      verifiedDocuments: docs,
-    };
-  });
-}
-
 export default function TrainersSection() {
-  const [cards, setCards] = useState<LandingTrainerCard[]>(() => mapFallbackTrainers());
-  const [selectedTrainer, setSelectedTrainer] = useState<LandingTrainerCard | null>(null);
+  const [cards, setCards] = useState<LandingTrainerCard[]>([]);
+  const [visibleCount, setVisibleCount] = useState(DEFAULT_VISIBLE_TRAINERS);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -81,246 +48,190 @@ export default function TrainersSection() {
         if (!active) return;
         const raw = res?.data;
         const list = Array.isArray(raw) ? (raw as TrainerPublicListItem[]) : [];
-        if (list.length > 0) {
-          setCards(mapApiTrainers(list));
-        }
+        setCards(mapApiTrainers(list));
       })
       .catch(() => {
-        // Giữ dữ liệu fallback khi chưa kết nối API
+        if (active) setCards([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
   }, []);
 
+  const visibleCards = cards.slice(0, visibleCount);
+  const hasMore = cards.length > visibleCount;
+  const canCollapse = cards.length > DEFAULT_VISIBLE_TRAINERS && visibleCount >= cards.length;
+
   return (
-    <section id="trainers" className="bg-white py-28 px-6">
-      <div className="max-w-[1280px] mx-auto space-y-14">
+    <section
+      id="trainers"
+      className="scroll-mt-16 bg-[#0D100E] border-b border-[#343934] py-16 lg:py-24"
+    >
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-3">
-            <span className="text-sm font-bold uppercase tracking-wider text-secondary">Đội ngũ HLV</span>
-            <h2 className="text-3xl sm:text-5xl font-black text-foreground font-heading tracking-tight">
-              Những người thầy
-              <br />
-              xuất sắc nhất
+          <div className="space-y-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2DD4BF]">
+              ĐỘI NGŨ HUẤN LUYỆN VIÊN
+            </span>
+            <h2 className="text-[28px] sm:text-[36px] font-bold uppercase tracking-[-0.015em] leading-[1.08] text-white font-heading">
+              CHUYÊN MÔN ĐÃ XÁC MINH
             </h2>
           </div>
-          <a href="#footer" className="text-sm font-bold text-secondary flex items-center gap-1.5 hover:underline">
-            Liên hệ tư vấn PT <ArrowRight className="w-4 h-4" />
-          </a>
+          <Link
+            href="/contact"
+            className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#2DD4BF] hover:underline inline-flex items-center gap-1.5 shrink-0"
+          >
+            <span>TƯ VẤN CHỌN HLV</span>
+            <PopArrowUpRightIcon size={14} />
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-          {cards.map((trainer) => {
-            const firstCertName = trainer.verifiedDocuments[0]?.documentName;
-
-            return (
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
               <div
-                key={trainer.id}
-                className="rounded-3xl border border-border bg-white overflow-hidden flex flex-col justify-between hover:shadow-lg transition-all group"
+                key={item}
+                className="border border-[#343934] bg-[#171B18] overflow-hidden h-[410px] animate-pulse flex flex-col justify-between"
               >
-                <div>
-                  <div className="h-64 relative overflow-hidden bg-[#F3F4F6]">
-                    <img
-                      src={trainer.image}
-                      alt={trainer.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                    {trainer.tag && (
-                      <span
-                        className={`absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase shadow-sm ${trainer.tagBg}`}
-                      >
-                        {trainer.tag}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-5 space-y-1.5">
-                    <h4 className="text-base font-bold text-foreground font-heading truncate" title={trainer.name}>
-                      {trainer.name}
-                    </h4>
-                    <p className="text-xs text-muted-foreground truncate" title={trainer.role}>
-                      {trainer.role}
-                    </p>
-
-                    <div className="flex items-center justify-between pt-2 text-xs">
-                      <div className="flex items-center gap-1 font-bold text-foreground">
-                        <Star className="w-3.5 h-3.5 text-[#FFB800] fill-current" />
-                        <span>{trainer.rating}</span>
-                      </div>
-                      <span className="text-muted-foreground">{trainer.metaText}</span>
-                    </div>
-
-                    <div className="pt-2 min-h-[34px] flex items-center">
-                      {trainer.verifiedDocuments.length > 0 ? (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-medium text-[#064343] max-w-full">
-                          <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-                          <span className="truncate" title={firstCertName}>
-                            {firstCertName}
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="inline-flex items-center gap-1.5 text-[11px] text-[#94A3B8]">
-                          <Award className="w-3.5 h-3.5 shrink-0" />
-                          <span>Hồ sơ chuyên môn GymX</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-5 pt-0">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTrainer(trainer)}
-                    className="w-full py-2.5 rounded-xl border-2 border-slate-300 hover:border-primary hover:bg-primary hover:text-[#011010] bg-white text-[#1F2937] font-bold text-xs text-center block transition-all shadow-2xs cursor-pointer"
-                  >
-                    Xem chứng chỉ
-                  </button>
+                <div className="h-56 bg-[#242925]" />
+                <div className="p-5 space-y-2.5">
+                  <div className="h-5 w-36 bg-[#2A302B]" />
+                  <div className="h-4 w-28 bg-[#202521]" />
+                  <div className="h-9 w-full bg-[#2A302B] mt-3" />
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {selectedTrainer && (
-        <Dialog
-          isOpen
-          onClose={() => setSelectedTrainer(null)}
-          size="lg"
-          showCloseButton={false}
-          className="max-w-[640px] w-full p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
-        >
-          <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-6 border-b border-[#F1F5F9]">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100 border border-[#E2E8F0] shrink-0">
-                <img
-                  src={selectedTrainer.image}
-                  alt={selectedTrainer.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-[17px] sm:text-[18px] font-bold text-[#011010] leading-tight truncate">
-                  {selectedTrainer.name}
-                </h3>
-                <p className="text-[12.5px] sm:text-[13px] text-[#64748B] mt-0.5 truncate">
-                  {selectedTrainer.role} · {selectedTrainer.metaText}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setSelectedTrainer(null)}
-              className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
-              aria-label="Đóng"
-            >
-              <X className="w-5 h-5 text-[#64748B]" />
-            </button>
+            ))}
           </div>
-
-          <div className="p-5 sm:p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-            {selectedTrainer.description && (
-              <p className="text-[13.5px] text-[#475569] leading-relaxed bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] px-4 py-3">
-                {selectedTrainer.description}
+        ) : cards.length === 0 ? (
+          <div className="bg-[#171B18] border border-[#343934] p-10 text-center space-y-4">
+            <div className="w-12 h-12 bg-[#064343]/40 border border-[#064343] text-[#2DD4BF] flex items-center justify-center mx-auto">
+              <PopMedalStarIcon size={22} />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-[18px] font-bold uppercase text-white">
+                DANH SÁCH HUẤN LUYỆN VIÊN ĐANG CẬP NHẬT
+              </h3>
+              <p className="text-[14px] text-[#CBD5E1]">
+                Gửi mục tiêu tập luyện để lễ tân sắp xếp HLV phù hợp tại quầy.
               </p>
-            )}
+            </div>
+            <div>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#064343] hover:bg-[#0D6E6E] text-white text-[11px] font-bold uppercase tracking-[0.1em] transition-colors"
+              >
+                <span>GỬI YÊU CẦU TƯ VẤN PT</span>
+                <PopArrowUpRightIcon size={14} />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+              {visibleCards.map((trainer, index) => {
+                const orderCode = String(index + 1).padStart(2, '0');
 
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-[12.5px] font-semibold text-[#011010] uppercase tracking-wide">
-                  Chứng chỉ hành nghề đã xác minh
-                </h4>
-                <Badge variant="success">
-                  {selectedTrainer.verifiedDocuments.length} chứng chỉ
-                </Badge>
-              </div>
+                return (
+                  <div
+                    key={trainer.id}
+                    className="border border-[#343934] hover:border-[#2DD4BF] bg-[#171B18] overflow-hidden flex flex-col justify-between transition-colors group"
+                  >
+                    <div>
+                      <div className="h-56 relative overflow-hidden bg-[#202521]">
+                        <img
+                          src={trainer.image}
+                          alt={trainer.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#171B18] via-transparent to-black/35" />
+                        <span className="absolute top-3 left-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2DD4BF]">
+                          {orderCode}
+                        </span>
+                        <span className="absolute top-2.5 right-2.5 px-2.5 py-1 bg-[#064343] text-white text-[10px] font-bold uppercase tracking-[0.06em]">
+                          {trainer.experienceText}
+                        </span>
+                      </div>
 
-              {selectedTrainer.verifiedDocuments.length === 0 ? (
-                <div className="py-8 px-4 rounded-[10px] border border-dashed border-[#CBD5E1] bg-[#F8FAFC] text-center space-y-1.5">
-                  <Award className="w-8 h-8 text-[#94A3B8] mx-auto" />
-                  <p className="text-[14px] font-medium text-[#202939]">
-                    Chưa cập nhật chứng chỉ công khai
-                  </p>
-                  <p className="text-[12.5px] text-[#64748B]">
-                    Huấn luyện viên đang bổ sung hồ sơ chứng chỉ xác minh với GymX.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {selectedTrainer.verifiedDocuments.map((doc) => {
-                    const resolvedUrl = doc.fileUrl ? getMediaUrl(doc.fileUrl) : '';
-                    return (
-                      <div
-                        key={doc.id}
-                        className="rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-[14px] font-bold text-[#011010]">
-                                {doc.documentName}
-                              </span>
-                              <Badge variant="muted">{doc.documentTypeLabel}</Badge>
-                            </div>
-                            <p className="text-[12.5px] text-[#475569]">
-                              Tổ chức cấp: {doc.issuingOrganization || '—'}
+                      <div className="p-5 space-y-3">
+                        <div className="space-y-1">
+                          <h3
+                            className="text-[16px] font-bold uppercase text-white font-heading truncate"
+                            title={trainer.name}
+                          >
+                            {trainer.name}
+                          </h3>
+                          <p
+                            className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#2DD4BF] truncate"
+                            title={trainer.role}
+                          >
+                            {trainer.role}
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-[#343934] space-y-2">
+                          {trainer.verifiedDocuments.length > 0 ? (
+                            trainer.verifiedDocuments.map((doc) => (
+                              <div
+                                key={doc.id}
+                                className="flex items-start gap-2 text-[12.5px] text-[#E2E8F0] leading-snug"
+                                title={doc.documentName}
+                              >
+                                <Check className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0 mt-0.5 stroke-[2.5]" />
+                                <span className="line-clamp-2">{doc.documentName}</span>
+                              </div>
+                            ))
+                          ) : (
+                            <p className="text-[12.5px] text-[#94A3B8]">
+                              Đang cập nhật chứng chỉ
                             </p>
-                            <p className="text-[12px] text-[#64748B]">
-                              Ngày cấp: {doc.issuedDate ? formatDateOnly(doc.issuedDate) : '—'} · Hiệu lực:{' '}
-                              {formatDateOnly(doc.expiryDate)}
-                            </p>
-                          </div>
-
-                          {resolvedUrl && (
-                            <a
-                              href={resolvedUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                              <span>Xem văn bản</span>
-                            </a>
                           )}
                         </div>
-
-                        {resolvedUrl && isImageUrl(resolvedUrl) && (
-                          <a
-                            href={resolvedUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="block rounded-[8px] border border-[#E2E8F0] bg-white overflow-hidden hover:border-[#064343] transition-colors"
-                          >
-                            <img
-                              src={resolvedUrl}
-                              alt={doc.documentName}
-                              className="w-full max-h-[180px] object-contain mx-auto"
-                            />
-                          </a>
-                        )}
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
+                    </div>
 
-          <div className="px-5 py-3.5 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end">
-            <button
-              type="button"
-              onClick={() => setSelectedTrainer(null)}
-              className="h-[38px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium rounded-[10px] transition-colors cursor-pointer"
-            >
-              Đóng
-            </button>
-          </div>
-        </Dialog>
-      )}
+                    <div className="p-5 pt-0">
+                      <Link
+                        href={`/contact?trainerId=${trainer.id}`}
+                        className="w-full py-2.5 border border-[#343934] hover:border-[#2DD4BF]/60 hover:bg-[#064343] text-white font-bold uppercase tracking-[0.1em] text-[11px] text-center flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <span>TƯ VẤN CÙNG HLV</span>
+                        <PopArrowUpRightIcon size={14} />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {(hasMore || canCollapse) && (
+              <div className="pt-2 flex justify-center">
+                {hasMore ? (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + DEFAULT_VISIBLE_TRAINERS)}
+                    className="px-7 py-3 border border-[#343934] hover:border-[#2DD4BF] bg-[#171B18] hover:bg-[#064343] text-white text-[11px] font-bold uppercase tracking-[0.1em] inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span>XEM THÊM HLV</span>
+                    <PopArrowDownIcon size={15} className="text-[#2DD4BF]" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(DEFAULT_VISIBLE_TRAINERS)}
+                    className="px-7 py-3 border border-[#343934] hover:border-[#2DD4BF] bg-[#171B18] hover:bg-[#064343] text-white text-[11px] font-bold uppercase tracking-[0.1em] inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span>THU GỌN</span>
+                    <PopArrowUpIcon size={15} className="text-[#2DD4BF]" />
+                  </button>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </section>
   );
 }

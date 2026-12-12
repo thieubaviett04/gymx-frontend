@@ -41,6 +41,16 @@ function getReceptionistRouteMetadata(pathname: string): {
     };
   }
 
+  if (cleanPath.includes('/receptionist/consultations')) {
+    return {
+      title: 'Khách tư vấn',
+      breadcrumbs: [
+        { label: 'Hội viên & HĐ', href: '/receptionist/members' },
+        { label: 'Khách tư vấn' },
+      ],
+    };
+  }
+
   if (cleanPath.includes('/receptionist/face-enrollment')) {
     return {
       title: 'Chấm công FaceID',

@@ -27,6 +27,16 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
     };
   }
 
+  if (cleanPath.includes('/admin/consultations')) {
+    return {
+      title: 'Khách tư vấn',
+      breadcrumbs: [
+        { label: 'Hội viên & HĐ', href: '/admin/members' },
+        { label: 'Khách tư vấn' },
+      ],
+    };
+  }
+
   if (cleanPath.includes('/admin/register-package')) {
     return {
       title: 'Đăng ký gói tập',

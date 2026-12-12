@@ -9,6 +9,7 @@ export interface NotificationCategoryMeta {
 
 export const NOTIFICATION_CATEGORY_FILTERS: Array<{ value: string; label: string }> = [
   { value: 'ALL', label: 'Tất cả' },
+  { value: 'CONSULTATION', label: 'Khách tư vấn' },
   { value: 'PAYMENT', label: 'Thanh toán' },
   { value: 'SCHEDULE', label: 'Lịch trực' },
   { value: 'DOCUMENT', label: 'Hồ sơ & Chứng từ' },
@@ -18,6 +19,13 @@ export const NOTIFICATION_CATEGORY_FILTERS: Array<{ value: string; label: string
 
 export function getNotificationCategoryMeta(type?: NotificationType): NotificationCategoryMeta {
   switch ((type || '').toUpperCase()) {
+    case 'CONSULTATION':
+      return {
+        label: 'Khách tư vấn',
+        badgeClass: 'bg-teal-50 text-[#064343] border-teal-200/80',
+        iconBgClass: 'bg-teal-100/80 text-[#064343]',
+        accentBarClass: 'bg-[#064343]',
+      };
     case 'PAYMENT':
       return {
         label: 'Thanh toán',

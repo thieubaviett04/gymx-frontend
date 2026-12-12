@@ -13,6 +13,7 @@ import {
   PopCalculatorIcon,
   PopCalendarIcon,
   PopChartLineUpIcon,
+  PopClipboardTextIcon,
   PopClockIcon,
   PopFaceIdIcon,
   PopFileCheckIcon,
@@ -85,6 +86,11 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     label: 'Hội viên & HĐ',
     icon: VuesaxPeopleIcon,
     items: [
+      {
+        label: 'Khách tư vấn',
+        href: '/admin/consultations',
+        icon: PopClipboardTextIcon,
+      },
       {
         label: 'Hội viên',
         href: '/admin/members',

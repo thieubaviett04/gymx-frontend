@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { CreateMemberForm } from '@/components/admin/members';
 
 export const metadata = {
@@ -9,7 +9,9 @@ export const metadata = {
 export default function CreateMemberPage() {
   return (
     <div className="w-full flex-1 flex flex-col">
-      <CreateMemberForm />
+      <Suspense fallback={null}>
+        <CreateMemberForm />
+      </Suspense>
     </div>
   );
 }

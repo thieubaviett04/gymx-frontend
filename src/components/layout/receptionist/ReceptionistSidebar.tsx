@@ -17,6 +17,7 @@ import {
   PopBagShoppingIcon,
   PopBoxIcon,
   PopCalendarIcon,
+  PopClipboardTextIcon,
   PopClockIcon,
   PopFaceIdIcon,
   PopFileCheckIcon,
@@ -75,6 +76,11 @@ export const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
     label: 'Hội viên & HĐ',
     icon: VuesaxPeopleIcon,
     items: [
+      {
+        label: 'Khách tư vấn',
+        href: '/receptionist/consultations',
+        icon: PopClipboardTextIcon,
+      },
       {
         label: 'Hội viên',
         href: '/receptionist/members',
