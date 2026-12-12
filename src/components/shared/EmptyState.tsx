@@ -1,5 +1,5 @@
 import React from 'react';
-import { LucideIcon, Inbox } from 'lucide-react';
+import { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui';
 
 export interface EmptyStateProps {
@@ -13,21 +13,24 @@ export interface EmptyStateProps {
 export function EmptyState({
   title,
   description,
-  icon: Icon = Inbox,
   actionText,
   onAction,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border-2 border-dashed border-[#E5E7EB] bg-white">
-      <div className="w-14 h-14 rounded-2xl bg-[#F9FAFB] flex items-center justify-center text-[#99A1AF] mb-4">
-        <Icon className="w-7 h-7" />
-      </div>
-      <h3 className="text-base font-bold text-[#101828] mb-1">{title}</h3>
-      <p className="text-xs text-[#6A7282] max-w-sm mb-6 leading-relaxed">
-        {description}
-      </p>
+    <div className="w-full flex flex-col items-center justify-center py-12 sm:py-16 px-4 text-center">
+      <img
+        src="/images/empty-rating.svg"
+        alt={title}
+        className="w-[104px] h-[121px] object-contain mb-4"
+      />
+      <p className="text-[15px] text-[#202939] font-medium text-center">{title}</p>
+      {description && (
+        <p className="text-[13px] text-[#64748B] text-center mt-1 max-w-[360px]">
+          {description}
+        </p>
+      )}
       {actionText && onAction && (
-        <Button onClick={onAction} size="sm">
+        <Button onClick={onAction} size="sm" className="mt-4">
           {actionText}
         </Button>
       )}

@@ -278,11 +278,15 @@ export default function AdminPayrollPage() {
                   isLoading={isLoadingCurrentPeriod}
                   pageIndex={pageIndex}
                   pageSize={pageSize}
-                  onClearFilter={() => {
-                    setSearch('');
-                    setRole('ALL');
-                    setPageIndex(1);
-                  }}
+                  onClearFilter={
+                    search || role !== 'ALL'
+                      ? () => {
+                          setSearch('');
+                          setRole('ALL');
+                          setPageIndex(1);
+                        }
+                      : undefined
+                  }
                   onViewPayslip={(payslip) => setActivePayslip(payslip)}
                 />
               </div>
@@ -361,11 +365,15 @@ export default function AdminPayrollPage() {
                     isLoading={isLoadingPeriods}
                     pageIndex={periodPageIndex}
                     pageSize={periodPageSize}
-                    onClearFilter={() => {
-                      setPeriodSearch('');
-                      setPeriodStatusFilter('ALL');
-                      setPeriodPageIndex(1);
-                    }}
+                    onClearFilter={
+                      periodSearch || periodStatusFilter !== 'ALL'
+                        ? () => {
+                            setPeriodSearch('');
+                            setPeriodStatusFilter('ALL');
+                            setPeriodPageIndex(1);
+                          }
+                        : undefined
+                    }
                     onViewDetail={handleViewPeriodDetail}
                   />
                 </div>

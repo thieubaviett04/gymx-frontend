@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { Badge } from '@/components/ui';
+import { Badge, Tabs } from '@/components/ui';
 import { EditPencilIcon, FolderOpenIcon } from '@/components/ui/icons';
 import { useCategoryForm } from '@/lib/hooks/useCategoryForm';
 import type {
@@ -12,6 +12,7 @@ import type {
 } from '@/types/packageCategory';
 import { CategoryInfoSection, CategoryDescriptionSection } from './sections';
 import { CategoryDetailInfo } from './CategoryDetailInfo';
+import { CategoryLinkedPackagesTab } from './tabs/CategoryLinkedPackagesTab';
 
 interface CategoryDetailDialogProps {
   isOpen: boolean;
@@ -20,7 +21,13 @@ interface CategoryDetailDialogProps {
   initialIsEditing?: boolean;
   onSave?: (payload: UpdatePackageCategoryPayload) => Promise<void> | void;
   isSubmitting?: boolean;
+  readOnly?: boolean;
 }
+
+const DETAIL_TABS = [
+  { id: 'general', label: 'Thông tin chung' },
+  { id: 'packages', label: 'Gói tập liên kết' },
+] as const;
 
 export function CategoryDetailDialog({
   isOpen,
@@ -29,7 +36,9 @@ export function CategoryDetailDialog({
   initialIsEditing = false,
   onSave,
   isSubmitting = false,
+  readOnly = false,
 }: CategoryDetailDialogProps) {
+  const [activeTab, setActiveTab] = useState<'general' | 'packages'>('general');
   const [isEditing, setIsEditing] = useState(initialIsEditing);
 
   const {
@@ -43,8 +52,9 @@ export function CategoryDetailDialog({
   useEffect(() => {
     if (isOpen) {
       setIsEditing(initialIsEditing);
+      setActiveTab('general');
     }
-  }, [isOpen, initialIsEditing]);
+  }, [isOpen, initialIsEditing, category?.id]);
 
   if (!isOpen || !category) return null;
 
@@ -87,7 +97,7 @@ export function CategoryDetailDialog({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[620px] min-[1680px]:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="w-full sm:w-[780px] min-[1680px]:w-[880px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
         <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-4 sm:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
           <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5">
@@ -118,24 +128,37 @@ export function CategoryDetailDialog({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
-          {isEditing ? (
-            <div className="space-y-5 min-[1680px]:space-y-7">
-              <CategoryInfoSection
-                formData={formData}
-                errors={errors}
-                isEdit={true}
-                onChangeField={handleChange}
-              />
-              <CategoryDescriptionSection
-                value={formData.description}
-                onChange={(val) => handleChange('description', val)}
-                disabled={isSubmitting}
-              />
-            </div>
-          ) : (
-            <CategoryDetailInfo category={category} />
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-5 shrink-0 bg-white">
+          <Tabs
+            tabs={DETAIL_TABS as unknown as { id: 'general' | 'packages'; label: string }[]}
+            activeTab={activeTab}
+            onChange={(tab) => {
+              if (!isEditing) setActiveTab(tab);
+            }}
+          />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
+          {activeTab === 'general' && (
+            isEditing ? (
+              <div className="space-y-5 min-[1680px]:space-y-7">
+                <CategoryInfoSection
+                  formData={formData}
+                  errors={errors}
+                  isEdit={true}
+                  onChangeField={handleChange}
+                />
+                <CategoryDescriptionSection
+                  value={formData.description}
+                  onChange={(val) => handleChange('description', val)}
+                  disabled={isSubmitting}
+                />
+              </div>
+            ) : (
+              <CategoryDetailInfo category={category} />
+            )
           )}
+          {activeTab === 'packages' && <CategoryLinkedPackagesTab category={category} />}
         </div>
 
         <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 shrink-0">
@@ -149,14 +172,19 @@ export function CategoryDetailDialog({
                 <span>Đóng</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
-                <span>Chỉnh sửa</span>
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('general');
+                    setIsEditing(true);
+                  }}
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
+                  <span>Chỉnh sửa</span>
+                </button>
+              )}
             </>
           ) : (
             <>

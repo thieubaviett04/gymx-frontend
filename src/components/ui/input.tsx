@@ -17,7 +17,7 @@ const inputVariants = cva(
       hasError: {
         true: "!border-[1.5px] !border-danger focus:!border-danger focus:!ring-1 focus:!ring-danger shadow-none",
         false:
-          "border border-border hover:border-[#D4D4D4] focus:border-primary focus:ring-1 focus:ring-primary shadow-none",
+          "border border-[#E2E8F0] hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] shadow-none",
       },
     },
     defaultVariants: {
@@ -117,6 +117,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               inputVariants({ inputSize, hasError: Boolean(error) }),
               leftIcon && "pl-10",
               (rightIcon || shouldShowToggle || isNumberStepper) && "pr-10",
+              isNumberStepper &&
+                "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
               className
             )}
             {...props}
@@ -136,7 +138,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <NumberStepper
               targetRef={localInputRef}
               disabled={disabled || props.readOnly}
-              className="absolute right-2.5"
+              className="absolute right-2"
             />
           ) : (
             rightIcon && (

@@ -72,6 +72,10 @@ export interface MemberSummary {
   remainingDebt?: number;
   daysSinceLastCheckin?: number | null;
   hasFaceEnrolled?: boolean;
+  violationCount?: number;
+  currentViolationPolicy?: string;
+  nextViolationCount?: number;
+  suggestedViolationPolicy?: string;
   joinedAt: string;
 }
 
@@ -151,6 +155,12 @@ export interface MemberDetail extends MemberProfile {
   remainingDebt?: number;
   daysSinceLastCheckin?: number | null;
   hasFaceEnrolled?: boolean;
+  violationCount?: number;
+  currentViolationPolicy?: string;
+  nextViolationCount?: number;
+  suggestedViolationPolicy?: string;
+  violationSuspendedFrom?: string | null;
+  violationSuspendedUntil?: string | null;
 }
 
 export interface MemberQuickInfo {
@@ -294,6 +304,7 @@ export interface CreateCancellationTicketRequest {
   reason: string;
   note?: string;
   ticketCode?: string;
+  salesEmployeeId?: string;
 }
 
 export interface MemberQueryParams extends PaginationParams {
@@ -308,7 +319,7 @@ export interface MemberQueryParams extends PaginationParams {
 
 export const MEMBER_STATUS_LABELS: Record<MemberStatus, string> = {
   ACTIVE: 'Đang hoạt động',
-  INACTIVE: 'Không hoạt động',
+  INACTIVE: 'Đã khóa',
   SUSPENDED: 'Tạm khóa',
 };
 
@@ -322,6 +333,7 @@ export const MEMBER_PACKAGE_STATUS_LABELS: Record<MemberPackageStatus, string> =
   TRANSFERRED: 'Đã sang nhượng',
   TRANSFERRED_OUT: 'Đã sang nhượng',
   CANCELLED: 'Đã hủy',
+  LOCKED: 'Đã khóa',
 };
 
 export const MEMBER_GENDER_OPTIONS = [
@@ -365,7 +377,8 @@ export function getMemberPackageStatusBadgeVariant(status: MemberPackageStatus):
     case 'PENDING_PAYMENT':
     case 'TRANSFERRED':
     case 'TRANSFERRED_OUT': return 'inactive';
-    case 'CANCELLED': return 'discontinued';
+    case 'CANCELLED':
+    case 'LOCKED': return 'discontinued';
     default: return 'inactive';
   }
 }

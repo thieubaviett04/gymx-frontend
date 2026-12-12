@@ -6,6 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import { authService } from '@/lib/api/auth/authService';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useGuestGuard } from '@/lib/hooks';
+import { AuthRedirectLoader } from '@/components/auth/AuthRedirectLoader';
+import { resolveDashboardPath } from '@/lib/auth/roleRedirect';
 import { saveResetSession } from '@/lib/utils';
 import { Alert, Button } from '@/components/ui';
 import { CheckCircle2, Dumbbell } from 'lucide-react';
@@ -17,7 +19,12 @@ function VerifyEmailContent() {
   const flow = searchParams.get('flow') || '';
 
   // Chặn truy cập ngược nếu người dùng đã đăng nhập
-  const { isCheckingAuth } = useGuestGuard();
+  const {
+    isCheckingAuth,
+    loaderMode,
+    redirectFullName,
+    redirectRoleLabel,
+  } = useGuestGuard();
 
   const loginToStore = useAuthStore((state) => state.login);
 
@@ -164,12 +171,11 @@ function VerifyEmailContent() {
           setSuccessMsg('Xác thực email thành công! Đang chuyển hướng...');
 
           setTimeout(() => {
-            const roles = res.data.roles || [];
-            if (roles.includes('ADMIN')) {
-              router.push('/admin');
-            } else {
-              router.push('/member');
-            }
+            const targetPath = resolveDashboardPath(
+              res.data.roles,
+              res.data.hasEmployeeProfile,
+            );
+            router.push(targetPath);
           }, 1200);
         } else {
           setErrorMsg('Mã OTP không hợp lệ hoặc đã hết hạn.');
@@ -237,38 +243,37 @@ function VerifyEmailContent() {
   };
 
   if (isCheckingAuth) {
-    return null;
+    return (
+      <AuthRedirectLoader
+        mode={loaderMode}
+        fullName={redirectFullName}
+        roleLabel={redirectRoleLabel}
+      />
+    );
   }
 
   const isOtpComplete = otp.join('').length === 6;
 
   return (
-    <div className="w-full max-w-[540px] mx-auto">
-      {/* Khung thẻ trắng bo góc chuẩn Figma với padding thoáng và kích thước cân đối */}
-      <div className="bg-white rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-8 sm:px-12 sm:pt-9 sm:pb-11 transition-all">
-        {/* Header Section */}
-        <div className="flex flex-col items-center text-center mb-6 sm:mb-8">
-          {/* Logo Badge hình tròn nền xanh đậm #064343 phẳng (không shadow) */}
-          <div className="w-16 h-16 rounded-full bg-[#064343] flex items-center justify-center mb-3.5 mx-auto">
-            <Dumbbell className="w-8 h-8 text-white" />
+    <div className="w-full max-w-[420px] sm:max-w-[460px] min-[1680px]:max-w-[520px] mx-auto">
+      <div className="bg-white rounded-[20px] sm:rounded-[24px] min-[1680px]:rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-8 sm:py-7 min-[1680px]:px-11 min-[1680px]:py-10 transition-all">
+        <div className="flex flex-col items-center text-center mb-4 sm:mb-5 min-[1680px]:mb-7">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 min-[1680px]:w-16 min-[1680px]:h-16 rounded-full bg-[#064343] flex items-center justify-center mb-2.5 sm:mb-3 min-[1680px]:mb-3.5 mx-auto">
+            <Dumbbell className="w-6 h-6 sm:w-7 sm:h-7 min-[1680px]:w-8 min-[1680px]:h-8 text-white" />
           </div>
 
-          {/* Tiêu đề font-heading Bold đậm nét text-2xl */}
-          <h1 className="font-heading font-bold text-2xl sm:text-[26px] leading-tight text-[#0A0A0A] text-center tracking-tight">
+          <h1 className="font-heading font-bold text-[19px] sm:text-[22px] min-[1680px]:text-[26px] leading-tight text-[#0A0A0A] text-center tracking-tight">
             {isResetPasswordFlow ? 'XÁC THỰC MÃ OTP' : 'XÁC THỰC EMAIL'}
           </h1>
 
-          {/* Đoạn mô tả - Chuẩn Design System 14px */}
-          <p className="font-sans text-xs sm:text-sm leading-relaxed text-muted-foreground text-center mt-2 max-w-[440px]">
+          <p className="font-sans text-[12px] sm:text-[13px] min-[1680px]:text-[14px] leading-relaxed text-muted-foreground text-center mt-1.5 min-[1680px]:mt-2 max-w-[420px]">
             Mã xác thực đã được gửi tới email:{' '}
-            <strong className="font-semibold text-[#064343]">{email || 'của bạn'}</strong>
+            <strong className="font-semibold text-[#064343] break-all">{email || 'của bạn'}</strong>
           </p>
         </div>
 
-        {/* OTP Input Form */}
-        <form onSubmit={handleSubmit} noValidate className="w-full max-w-[316px] sm:max-w-[396px] mx-auto">
-          {/* 6 OTP Input Boxes chuẩn Figma (56x64, border-2 #94A3B8, bg-white, text #29303C) */}
-          <div className="flex items-center justify-between sm:gap-3 mb-5 w-full" onPaste={handlePaste}>
+        <form onSubmit={handleSubmit} noValidate className="w-full max-w-[292px] sm:max-w-[356px] min-[1680px]:max-w-[396px] mx-auto">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2.5 min-[1680px]:gap-3 mb-4 sm:mb-5 w-full" onPaste={handlePaste}>
             {otp.map((digit, index) => (
               <input
                 key={index}
@@ -286,13 +291,12 @@ function VerifyEmailContent() {
                 }}
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
-                className="w-[46px] h-[54px] sm:w-[56px] sm:h-[64px] shrink-0 text-center font-sans text-2xl sm:text-[32px] font-semibold rounded-lg bg-white text-[#29303C] border-2 border-[#94A3B8] hover:border-[#64748B] focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-all duration-150"
+                className="w-[40px] h-[48px] sm:w-[48px] sm:h-[56px] min-[1680px]:w-[56px] min-[1680px]:h-[64px] shrink-0 text-center font-sans text-[20px] sm:text-[26px] min-[1680px]:text-[30px] font-semibold rounded-lg bg-white text-[#29303C] border-2 border-[#94A3B8] hover:border-[#64748B] focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-all duration-150"
               />
             ))}
           </div>
 
-          {/* Resend OTP Row */}
-          <div className="flex items-center justify-between font-sans text-xs sm:text-sm text-muted-foreground mb-5 px-0.5 w-full">
+          <div className="flex items-center justify-between font-sans text-[12px] sm:text-[13px] min-[1680px]:text-[14px] text-muted-foreground mb-4 sm:mb-5 px-0.5 w-full">
             <span>Bạn chưa nhận được mã?</span>
             {canResend ? (
               <button
@@ -310,14 +314,13 @@ function VerifyEmailContent() {
             )}
           </div>
 
-          {/* Submit Button - Khớp chính xác 100% chiều rộng hàng ô OTP (396px trên desktop, 316px trên mobile) */}
           <Button
             type="submit"
             variant="auth"
             size="lg"
             isLoading={loading}
             disabled={loading}
-            className={`w-full h-12 text-[14px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm ${
+            className={`w-full h-[42px] sm:h-[44px] min-[1680px]:h-[48px] text-[13.5px] sm:text-[14px] min-[1680px]:text-[14.5px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm ${
               isOtpComplete ? 'opacity-100 shadow-md' : 'opacity-60'
             }`}
           >
@@ -328,16 +331,15 @@ function VerifyEmailContent() {
         </form>
       </div>
 
-      {/* Toast Alert – Góc phải màn hình */}
       {(errorMsg || successMsg) && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-[420px] w-[calc(100%-3rem)] animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-[420px] w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] animate-in fade-in slide-in-from-bottom-5 duration-300">
           {errorMsg && (
             <Alert
               variant="danger"
               onClose={() => setErrorMsg(null)}
               className="shadow-[0_10px_30px_rgba(0,0,0,0.12)] border border-[#E5E5E5] bg-white"
             >
-              {errorMsg}
+              <p className="text-[13px] sm:text-sm">{errorMsg}</p>
             </Alert>
           )}
           {successMsg && (
@@ -346,7 +348,7 @@ function VerifyEmailContent() {
               onClose={() => setSuccessMsg(null)}
               className="shadow-[0_10px_30px_rgba(0,0,0,0.12)] border border-[#E5E5E5] bg-white"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 text-[13px] sm:text-sm">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                 <span>{successMsg}</span>
               </div>
@@ -363,7 +365,7 @@ export default function VerifyEmailPage() {
     <Suspense
       fallback={
         <div className="p-8 text-center text-muted-foreground">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-8 h-8 border-4 border-[#064343] border-t-transparent rounded-full animate-spin mx-auto" />
         </div>
       }
     >

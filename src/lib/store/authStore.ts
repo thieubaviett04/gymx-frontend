@@ -38,6 +38,7 @@ export const useAuthStore = create<AuthState>()(
             fullName: data.fullName,
             roles: data.roles,
             avatarUrl: data.avatarUrl,
+            hasEmployeeProfile: data.hasEmployeeProfile,
           },
           accessToken: data.accessToken,
           isAuthenticated: true,

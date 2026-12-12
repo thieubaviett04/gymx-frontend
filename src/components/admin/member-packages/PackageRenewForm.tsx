@@ -25,6 +25,7 @@ import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
 import { OperationPaymentDialog, type OperationSummaryItem } from './shared/OperationPaymentDialog';
+import { StaffPerformerSelect, useIsDeskReceptionistAccount } from '@/components/shared';
 
 interface PackageRenewFormProps {
   onSuccess?: () => void;
@@ -60,6 +61,7 @@ export function PackageRenewForm({
   preselectedPackageId,
 }: PackageRenewFormProps) {
   const queryClient = useQueryClient();
+  const isDeskAccount = useIsDeskReceptionistAccount();
   const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
 
   const [selectedContract, setSelectedContract] = useState<AdminMemberPackageSummaryDto | null>(null);
@@ -77,6 +79,7 @@ export function PackageRenewForm({
   const [priceIncludesVat, setPriceIncludesVat] = useState<boolean>(false);
   const [renewPrice, setRenewPrice] = useState<number>(0);
   const [discountAmount, setDiscountAmount] = useState<number>(0);
+  const [salesEmployeeId, setSalesEmployeeId] = useState<string>('');
   const [note, setNote] = useState<string>('');
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState<boolean>(false);
@@ -95,6 +98,7 @@ export function PackageRenewForm({
     extensionDate?: string;
     newStartDate?: string;
     duration?: string;
+    salesEmployeeId?: string;
   }>({});
 
   const { data: preselectedDetail } = useQuery({
@@ -186,6 +190,7 @@ export function PackageRenewForm({
     setPriceIncludesVat(false);
     setRenewPrice(0);
     setDiscountAmount(0);
+    setSalesEmployeeId('');
     setNote('');
     setPaymentData(null);
     setToastMessage(null);
@@ -194,7 +199,7 @@ export function PackageRenewForm({
 
   const handleOpenSubmit = () => {
     setToastMessage(null);
-    const errors: { contract?: string; extensionDate?: string; newStartDate?: string; duration?: string } = {};
+    const errors: { contract?: string; extensionDate?: string; newStartDate?: string; duration?: string; salesEmployeeId?: string } = {};
     if (!selectedContract) {
       errors.contract = 'Vui lòng chọn hợp đồng cần gia hạn.';
     }
@@ -214,6 +219,9 @@ export function PackageRenewForm({
       }
     } else if (extensionMonths <= 0 && extensionDays <= 0) {
       errors.duration = 'Vui lòng nhập số tháng gia hạn lớn hơn 0.';
+    }
+    if (isDeskAccount && !salesEmployeeId) {
+      errors.salesEmployeeId = 'Vui lòng chọn nhân viên thực hiện.';
     }
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -256,6 +264,7 @@ export function PackageRenewForm({
           activateImmediately,
           paymentMethod,
           paidAmount: paidAmount ?? totalAmount,
+          salesEmployeeId: salesEmployeeId || undefined,
           note: note.trim() || undefined,
         };
 
@@ -525,6 +534,20 @@ export function PackageRenewForm({
             </div>
 
             <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+              <StaffPerformerSelect
+                label="Nhân viên thực hiện"
+                positions="RECEPTIONIST"
+                value={salesEmployeeId}
+                onChange={(val) => {
+                  setSalesEmployeeId(val);
+                  if (fieldErrors.salesEmployeeId) {
+                    setFieldErrors((prev) => ({ ...prev, salesEmployeeId: undefined }));
+                  }
+                }}
+                required={isDeskAccount}
+                error={fieldErrors.salesEmployeeId}
+              />
+
               <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Giá gia hạn <span className="text-red-500">*</span>
@@ -569,17 +592,6 @@ export function PackageRenewForm({
                 </div>
               </div>
 
-              <div className="space-y-1 min-[1680px]:space-y-1.5">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
-                <input
-                  type="text"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Ghi chú thêm cho phiếu gia hạn..."
-                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
-                />
-              </div>
-
               <FormReadOnlyField
                 label="Tổng thanh toán"
                 value={totalAmount.toLocaleString('vi-VN')}
@@ -619,6 +631,17 @@ export function PackageRenewForm({
                   />
                 </>
               )}
+
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Ghi chú thêm cho phiếu gia hạn..."
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                />
+              </div>
             </div>
           </section>
         </div>

@@ -13,7 +13,7 @@ interface ExpensesTableProps {
   isLoading: boolean;
   pageIndex: number;
   pageSize: number;
-  onClearFilter: () => void;
+  onClearFilter?: () => void;
   onView: (expense: ExpenseSummaryDto) => void;
   onCancel: (expense: ExpenseSummaryDto) => void;
 }

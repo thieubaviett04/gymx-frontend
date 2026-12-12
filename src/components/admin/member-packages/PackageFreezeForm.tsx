@@ -27,6 +27,7 @@ import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
 import { OperationPaymentDialog, type OperationSummaryItem } from './shared/OperationPaymentDialog';
+import { StaffPerformerSelect, useIsDeskReceptionistAccount } from '@/components/shared';
 
 interface PackageFreezeFormProps {
   onSuccess?: () => void;
@@ -68,6 +69,7 @@ export function PackageFreezeForm({
   preselectedPackageId,
 }: PackageFreezeFormProps) {
   const queryClient = useQueryClient();
+  const isDeskAccount = useIsDeskReceptionistAccount();
   const todayStr = useMemo(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -82,6 +84,7 @@ export function PackageFreezeForm({
   const [ticketCode, setTicketCode] = useState<string>('');
   const [reason, setReason] = useState<string>('');
   const [note, setNote] = useState<string>('');
+  const [salesEmployeeId, setSalesEmployeeId] = useState<string>('');
 
   const [freezeFee, setFreezeFee] = useState<number>(0);
   const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
@@ -102,6 +105,7 @@ export function PackageFreezeForm({
     contract?: string;
     freezeDays?: string;
     reason?: string;
+    salesEmployeeId?: string;
   }>({});
 
   const { data: selectedContractDetail } = useQuery({
@@ -183,6 +187,7 @@ export function PackageFreezeForm({
     setTicketCode('');
     setReason('');
     setNote('');
+    setSalesEmployeeId('');
     setFreezeFee(0);
     resetVat();
     setPriceIncludesVat(false);
@@ -193,7 +198,7 @@ export function PackageFreezeForm({
 
   const handleOpenSubmit = () => {
     setToastMessage(null);
-    const errors: { contract?: string; freezeDays?: string; reason?: string } = {};
+    const errors: { contract?: string; freezeDays?: string; reason?: string; salesEmployeeId?: string } = {};
     if (!selectedContract) {
       errors.contract = 'Vui lòng chọn hợp đồng cần bảo lưu.';
     }
@@ -202,6 +207,9 @@ export function PackageFreezeForm({
     }
     if (!reason.trim()) {
       errors.reason = 'Vui lòng nhập lý do bảo lưu.';
+    }
+    if (isDeskAccount && !salesEmployeeId) {
+      errors.salesEmployeeId = 'Vui lòng chọn nhân viên thực hiện.';
     }
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -240,6 +248,7 @@ export function PackageFreezeForm({
           paidAmount: totalAmount > 0 ? (paidAmount ?? totalAmount) : 0,
           reason: reason.trim(),
           note: note.trim() || undefined,
+          salesEmployeeId: salesEmployeeId || undefined,
         };
 
         const res = await adminMemberPackageService.freezePackage(
@@ -474,6 +483,20 @@ export function PackageFreezeForm({
                 label="Hạn gói tập sau bảo lưu"
                 value={newPackageEndDate ? formatDate(newPackageEndDate) : undefined}
                 highlight={Boolean(newPackageEndDate)}
+              />
+
+              <StaffPerformerSelect
+                label="Nhân viên thực hiện"
+                positions="RECEPTIONIST"
+                value={salesEmployeeId}
+                onChange={(val) => {
+                  setSalesEmployeeId(val);
+                  if (fieldErrors.salesEmployeeId) {
+                    setFieldErrors((prev) => ({ ...prev, salesEmployeeId: undefined }));
+                  }
+                }}
+                required={isDeskAccount}
+                error={fieldErrors.salesEmployeeId}
               />
 
               <div className="space-y-1 min-[1680px]:space-y-1.5">

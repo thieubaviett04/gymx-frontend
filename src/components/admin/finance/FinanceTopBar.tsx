@@ -66,7 +66,7 @@ export function FinanceTopBar({
             {
               label: activeTab === 'receipts' ? 'Tổng thu' : 'Tổng chi',
               value: formatVND(totalAmount),
-              tone: 'primary',
+              tone: 'currency',
             },
             {
               label: 'Đã ghi nhận',

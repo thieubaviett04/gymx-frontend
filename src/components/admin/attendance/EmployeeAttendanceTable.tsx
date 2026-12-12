@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
-import { employeeService } from '@/lib/api';
+import { employeeService, staffSelfService } from '@/lib/api';
+import { cn } from '@/lib/utils';
 import { formatDate, formatPosition } from '@/lib/utils/formatters';
 import { getMediaUrl } from '@/lib/utils/media-url';
 import type { EmployeeCheckinItem, EmployeeCheckinsQueryParams } from '@/types/employee';
@@ -31,12 +32,14 @@ import {
 } from './attendanceUtils';
 
 interface EmployeeAttendanceTableProps {
+  mode?: 'admin' | 'self';
   title?: string;
   subtitle?: string;
   onSelectRecord: (record: EmployeeCheckinItem) => void;
 }
 
 export function EmployeeAttendanceTable({
+  mode = 'admin',
   title = 'Lịch sử chấm công',
   subtitle = 'Danh sách các phiên check-in, check-out của nhân viên trong hệ thống',
   onSelectRecord,
@@ -46,6 +49,7 @@ export function EmployeeAttendanceTable({
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [status, setStatus] = useState('ALL');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -67,8 +71,14 @@ export function EmployeeAttendanceTable({
   };
 
   const { data: res, isLoading } = useQuery({
-    queryKey: ['admin-employee-checkins-all', queryParams],
-    queryFn: () => employeeService.getAllCheckins(queryParams),
+    queryKey: [
+      mode === 'self' ? 'staff-my-checkins' : 'admin-employee-checkins-all',
+      queryParams,
+    ],
+    queryFn: () =>
+      mode === 'self'
+        ? staffSelfService.getMyCheckins(queryParams)
+        : employeeService.getAllCheckins(queryParams),
   });
 
   const items: EmployeeCheckinItem[] = res?.data?.items ?? [];
@@ -274,78 +284,83 @@ export function EmployeeAttendanceTable({
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
-        <div>
-          <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
-            <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
-            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-              {title}
-            </h2>
-          </div>
-          <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
-            {subtitle}
-          </p>
+    <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6">
+      {/* Toolbar bên ngoài giống MemberToolbar */}
+      <div className="flex flex-wrap items-center gap-2.5 min-[1680px]:gap-3">
+        <div className="relative w-full sm:w-[270px] min-[1680px]:w-[340px] h-[40px] min-[1680px]:h-[48px]">
+          <Search
+            className={cn(
+              'absolute left-[14px] top-1/2 -translate-y-1/2 w-5 h-5 transition-colors pointer-events-none stroke-[2.2]',
+              isSearchFocused || localSearch ? 'text-[#064343]' : 'text-[#9EA5C0]'
+            )}
+          />
+          <input
+            type="text"
+            value={localSearch}
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
+            onChange={(e) => setLocalSearch(e.target.value)}
+            placeholder={
+              mode === 'self'
+                ? 'Tìm tên ca, ghi chú...'
+                : 'Tìm tên nhân viên, mã NV...'
+            }
+            className={cn(
+              'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
+              isSearchFocused || localSearch
+                ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
+                : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
+            )}
+          />
+          {localSearch && (
+            <button
+              type="button"
+              onClick={() => {
+                setLocalSearch('');
+                setSearch('');
+                setPage(1);
+              }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9EA5C0] hover:text-[#064343] p-0.5 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 w-full xl:w-auto">
-          <div className="relative w-full sm:w-[195px] min-[1680px]:w-[215px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
-            <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
-            <input
-              type="text"
-              value={localSearch}
-              onChange={(e) => setLocalSearch(e.target.value)}
-              placeholder="Tìm tên nhân viên, mã NV..."
-              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
-            />
-            {localSearch && (
-              <button
-                type="button"
-                onClick={() => {
-                  setLocalSearch('');
-                  setSearch('');
-                  setPage(1);
-                }}
-                className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+        <div className="w-full sm:w-[158px] shrink-0">
+          <DatePicker
+            value={fromDate}
+            onChange={(val) => {
+              setFromDate(val);
+              if (val && toDate && val > toDate) setToDate(val);
+              setPage(1);
+            }}
+            placeholder="Từ ngày"
+            className="h-[40px] min-[1680px]:h-[48px] bg-white border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px]"
+          />
+        </div>
 
-          <div className="w-full sm:w-[148px] shrink-0">
-            <DatePicker
-              value={fromDate}
-              onChange={(val) => {
-                setFromDate(val);
-                if (val && toDate && val > toDate) setToDate(val);
-                setPage(1);
-              }}
-              placeholder="Từ ngày"
-              className="h-[40px] min-[1680px]:h-[48px] bg-slate-50 border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px]"
-            />
-          </div>
+        <div className="w-full sm:w-[158px] shrink-0">
+          <DatePicker
+            value={toDate}
+            onChange={(val) => {
+              setToDate(val);
+              if (val && fromDate && val < fromDate) setFromDate(val);
+              setPage(1);
+            }}
+            disabledDays={(date) => {
+              if (!fromDate) return false;
+              const y = date.getFullYear();
+              const m = String(date.getMonth() + 1).padStart(2, '0');
+              const d = String(date.getDate()).padStart(2, '0');
+              return `${y}-${m}-${d}` < fromDate;
+            }}
+            placeholder="Đến ngày"
+            className="h-[40px] min-[1680px]:h-[48px] bg-white border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px]"
+          />
+        </div>
 
-          <div className="w-full sm:w-[148px] shrink-0">
-            <DatePicker
-              value={toDate}
-              onChange={(val) => {
-                setToDate(val);
-                if (val && fromDate && val < fromDate) setFromDate(val);
-                setPage(1);
-              }}
-              disabledDays={(date) => {
-                if (!fromDate) return false;
-                const y = date.getFullYear();
-                const m = String(date.getMonth() + 1).padStart(2, '0');
-                const d = String(date.getDate()).padStart(2, '0');
-                return `${y}-${m}-${d}` < fromDate;
-              }}
-              placeholder="Đến ngày"
-              className="h-[40px] min-[1680px]:h-[48px] bg-slate-50 border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px]"
-            />
-          </div>
-
+        <div className="w-full sm:w-[175px] shrink-0">
           <Select
             value={status}
             onValueChange={(val) => {
@@ -353,7 +368,7 @@ export function EmployeeAttendanceTable({
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-[150px] min-[1680px]:w-[162px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+            <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
               <SelectValue placeholder="Tất cả trạng thái" />
             </SelectTrigger>
             <SelectContent>
@@ -364,61 +379,64 @@ export function EmployeeAttendanceTable({
               ))}
             </SelectContent>
           </Select>
-
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="h-[40px] min-[1680px]:h-[48px] px-3.5 min-[1680px]:px-4 min-w-[108px] min-[1680px]:min-w-[116px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-              title="Xóa bộ lọc"
-            >
-              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-              <span>Xóa bộ lọc</span>
-            </button>
-          )}
         </div>
-      </div>
 
-      <div className="w-full flex-1 flex flex-col">
-        {!isLoading && items.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center">
-            <TicketEmptyState
-              title={hasActiveFilter ? 'Không tìm thấy phiên chấm công phù hợp' : 'Chưa có dữ liệu chấm công'}
-              subtitle={
-                hasActiveFilter
-                  ? 'Thử thay đổi tên nhân viên, khoảng ngày hoặc trạng thái lọc.'
-                  : 'Lịch sử chấm công check-in, check-out của nhân viên sẽ hiển thị tại đây.'
-              }
-            />
-          </div>
-        ) : (
-          <DataTable
-            data={items}
-            columns={columns}
-            isLoading={isLoading}
-            keyExtractor={(item) => item.id}
-            onRowClick={(item) => onSelectRecord(item)}
-            onClearFilter={handleResetFilters}
-            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
-            tableClassName="w-full min-w-[780px] lg:min-w-full"
-          />
+        {hasActiveFilter && (
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            title="Xóa bộ lọc"
+          >
+            <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
+            <span>Xóa bộ lọc</span>
+          </button>
         )}
       </div>
 
-      <div className="mt-auto pt-2">
-        <ViolationPagination
-          pageIndex={page}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          hasPreviousPage={page > 1}
-          hasNextPage={page < totalPages}
-          onPageChange={(p) => setPage(p)}
-          onPageSizeChange={(sz) => {
-            setPageSize(sz);
-            setPage(1);
-          }}
-        />
+      {/* Table Card */}
+      <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
+        <div className="w-full flex-1 flex flex-col">
+          {!isLoading && items.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center">
+              <TicketEmptyState
+                title={hasActiveFilter ? 'Không tìm thấy phiên chấm công phù hợp' : 'Chưa có dữ liệu chấm công'}
+                subtitle={
+                  hasActiveFilter
+                    ? 'Thử thay đổi từ khóa, khoảng ngày hoặc trạng thái lọc.'
+                    : 'Lịch sử chấm công check-in, check-out sẽ hiển thị tại đây.'
+                }
+              />
+            </div>
+          ) : (
+            <DataTable
+              data={items}
+              columns={columns}
+              isLoading={isLoading}
+              keyExtractor={(item) => item.id}
+              onRowClick={(item) => onSelectRecord(item)}
+              onClearFilter={hasActiveFilter ? handleResetFilters : undefined}
+              rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+              tableClassName="w-full min-w-[780px] lg:min-w-full"
+            />
+          )}
+        </div>
+
+        <div className="mt-auto pt-2">
+          <ViolationPagination
+            pageIndex={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            totalPages={totalPages}
+            hasPreviousPage={page > 1}
+            hasNextPage={page < totalPages}
+            onPageChange={(p) => setPage(p)}
+            onPageSizeChange={(sz) => {
+              setPageSize(sz);
+              setPage(1);
+            }}
+          />
+        </div>
       </div>
     </div>
   );

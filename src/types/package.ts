@@ -128,6 +128,31 @@ export interface PagedPackageResult {
   hasNextPage: boolean;
 }
 
+export interface PackageActiveMemberItem {
+  memberPackageId: string;
+  memberId: string;
+  memberCode: string;
+  memberName: string;
+  phoneNumber: string | null;
+  contractNumber: string | null;
+  startDate: string;
+  endDate: string;
+  totalSessions: number | null;
+  usedSessions: number;
+  remainingSessions: number | null;
+  status: string;
+}
+
+export interface PagedPackageActiveMemberResult {
+  items: PackageActiveMemberItem[];
+  pageIndex: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
 export interface PackageFormData {
   name: string;
   price: string | number;
@@ -193,7 +218,8 @@ export type MemberPackageStatus =
   | 'FROZEN'
   | 'TRANSFERRED'
   | 'TRANSFERRED_OUT'
-  | 'CANCELLED';
+  | 'CANCELLED'
+  | 'LOCKED';
 
 export interface MemberPackage {
   id: string;

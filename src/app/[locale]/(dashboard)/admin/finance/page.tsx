@@ -402,13 +402,20 @@ export default function AdminFinancePage() {
                   isLoading={isLoadingReceipts}
                   pageIndex={receiptPageIndex}
                   pageSize={receiptPageSize}
-                  onClearFilter={() => {
-                    setReceiptSearch('');
-                    setReceiptStatus('ALL');
-                    setReceiptMonth('ALL');
-                    setReceiptYear('ALL');
-                    setReceiptPageIndex(1);
-                  }}
+                  onClearFilter={
+                    receiptSearch ||
+                    receiptStatus !== 'ALL' ||
+                    receiptMonth !== 'ALL' ||
+                    receiptYear !== 'ALL'
+                      ? () => {
+                          setReceiptSearch('');
+                          setReceiptStatus('ALL');
+                          setReceiptMonth('ALL');
+                          setReceiptYear('ALL');
+                          setReceiptPageIndex(1);
+                        }
+                      : undefined
+                  }
                   onView={(invoice) => setSelectedViewInvoice(invoice)}
                 />
               </div>
@@ -490,14 +497,22 @@ export default function AdminFinancePage() {
                   isLoading={isLoadingExpenses}
                   pageIndex={expensePageIndex}
                   pageSize={expensePageSize}
-                  onClearFilter={() => {
-                    setExpenseSearch('');
-                    setExpenseCategory('ALL');
-                    setExpenseStatus('ALL');
-                    setExpenseMonth('ALL');
-                    setExpenseYear('ALL');
-                    setExpensePageIndex(1);
-                  }}
+                  onClearFilter={
+                    expenseSearch ||
+                    expenseCategory !== 'ALL' ||
+                    expenseStatus !== 'ALL' ||
+                    expenseMonth !== 'ALL' ||
+                    expenseYear !== 'ALL'
+                      ? () => {
+                          setExpenseSearch('');
+                          setExpenseCategory('ALL');
+                          setExpenseStatus('ALL');
+                          setExpenseMonth('ALL');
+                          setExpenseYear('ALL');
+                          setExpensePageIndex(1);
+                        }
+                      : undefined
+                  }
                   onView={(expense) => setSelectedExpenseId(expense.id)}
                   onCancel={(expense) => setCancellingExpense(expense)}
                 />

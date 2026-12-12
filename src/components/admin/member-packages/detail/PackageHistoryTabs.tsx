@@ -3,6 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@/i18n/routing';
+import { useRoleBasePath } from '@/lib/hooks';
 import { Loader2 } from 'lucide-react';
 import { DataTable, InfoItem, type ColumnDef } from '@/components/ui';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
@@ -44,6 +45,7 @@ export function PackageHistoryTabs({
   pkg,
   onClose,
 }: PackageHistoryTabsProps) {
+  const { basePath, isAdmin } = useRoleBasePath();
   const invoices = detailData.invoices || [];
   const freezeHistory = detailData.freezeHistory || [];
   const renewalHistory = detailData.renewalHistory || [];
@@ -70,15 +72,20 @@ export function PackageHistoryTabs({
       width: 'w-[19%]',
       pr: 'pr-2',
       className: 'whitespace-nowrap',
-      render: (inv) => (
-        <Link
-          href={`/admin/finance?tab=receipts&search=${encodeURIComponent(inv.invoiceNumber)}&status=ALL&open=1`}
-          onClick={onClose}
-          className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#064343] hover:underline whitespace-nowrap"
-        >
-          {inv.invoiceNumber}
-        </Link>
-      ),
+      render: (inv) =>
+        isAdmin ? (
+          <Link
+            href={`/admin/finance?tab=receipts&search=${encodeURIComponent(inv.invoiceNumber)}&status=ALL&open=1`}
+            onClick={onClose}
+            className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#064343] hover:underline whitespace-nowrap"
+          >
+            {inv.invoiceNumber}
+          </Link>
+        ) : (
+          <span className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#064343] whitespace-nowrap">
+            {inv.invoiceNumber}
+          </span>
+        ),
     },
     {
       key: 'referenceType',
@@ -137,7 +144,7 @@ export function PackageHistoryTabs({
       className: 'whitespace-nowrap',
       render: (r) => (
         <Link
-          href={`/admin/renewals?tab=list&ticketId=${r.id}`}
+          href={`${basePath}/renewals?tab=list&ticketId=${r.id}`}
           onClick={onClose}
           className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#064343] hover:underline whitespace-nowrap"
         >
@@ -221,7 +228,7 @@ export function PackageHistoryTabs({
       className: 'whitespace-nowrap',
       render: (f) => (
         <Link
-          href={`/admin/freezes?tab=list&ticketId=${f.id}`}
+          href={`${basePath}/freezes?tab=list&ticketId=${f.id}`}
           onClick={onClose}
           className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#064343] hover:underline whitespace-nowrap"
         >
@@ -300,7 +307,7 @@ export function PackageHistoryTabs({
       className: 'whitespace-nowrap',
       render: (t) => (
         <Link
-          href={`/admin/transfers?tab=list&ticketId=${t.id}`}
+          href={`${basePath}/transfers?tab=list&ticketId=${t.id}`}
           onClick={onClose}
           className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#064343] hover:underline whitespace-nowrap"
         >
@@ -402,7 +409,7 @@ export function PackageHistoryTabs({
         <div className="space-y-3">
           <div className="border-b border-[#F1F5F9] pb-2">
             <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-              LỊCH SỬ BIÊN LAI THANH TOÁN ({paidInvoices.length})
+              LỊCH SỬ BIÊN LAI THANH TOÁN
             </h4>
           </div>
 
@@ -429,7 +436,7 @@ export function PackageHistoryTabs({
       <div className="space-y-3.5 min-[1680px]:space-y-4">
         <div className="border-b border-[#F1F5F9] pb-2">
           <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-            LỊCH SỬ GIA HẠN HỢP ĐỒNG ({renewalHistory.length})
+            LỊCH SỬ GIA HẠN HỢP ĐỒNG
           </h4>
         </div>
 
@@ -455,7 +462,7 @@ export function PackageHistoryTabs({
       <div className="space-y-3.5 min-[1680px]:space-y-4">
         <div className="border-b border-[#F1F5F9] pb-2">
           <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-            DANH SÁCH CÁC LẦN BẢO LƯU ({freezeHistory.length})
+            DANH SÁCH CÁC LẦN BẢO LƯU
           </h4>
         </div>
 
@@ -480,7 +487,7 @@ export function PackageHistoryTabs({
     <div className="space-y-3.5 min-[1680px]:space-y-4">
       <div className="border-b border-[#F1F5F9] pb-2">
         <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-          LỊCH SỬ SANG NHƯỢNG ({transferHistory.length})
+          LỊCH SỬ SANG NHƯỢNG
         </h4>
       </div>
 

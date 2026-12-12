@@ -107,6 +107,8 @@ export interface PayslipSummaryDto {
   note?: string | null;
   ptSessions?: number;
   salesAmount?: number;
+  periodMonth?: number;
+  periodYear?: number;
   lateCount?: number;
   earlyLeaveCount?: number;
 }

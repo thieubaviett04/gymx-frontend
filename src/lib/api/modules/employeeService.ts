@@ -11,12 +11,18 @@ import type {
   PagedEmployeeCheckinResult,
   EmployeeQueryParams,
   PagedEmployeeResult,
+  StaffLookupItem,
   UpdateEmployeePayload,
 } from '@/types/employee';
 
 export const employeeService = {
   list: (params?: EmployeeQueryParams) =>
     apiClient.get<unknown, ApiResponse<PagedEmployeeResult>>(ENDPOINTS.employees.list, { params }),
+
+  lookup: (positions?: string) =>
+    apiClient.get<unknown, ApiResponse<StaffLookupItem[]>>(ENDPOINTS.employees.lookup, {
+      params: positions ? { positions } : undefined,
+    }),
 
   byId: (id: string) =>
     apiClient.get<unknown, ApiResponse<EmployeeDetail>>(ENDPOINTS.employees.byId(id)),

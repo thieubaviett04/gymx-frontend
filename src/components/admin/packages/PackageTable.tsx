@@ -12,8 +12,8 @@ interface PackageTableProps {
   pageIndex: number;
   pageSize: number;
   onView: (pkg: PackageSummary) => void;
-  onEdit: (pkg: PackageSummary) => void;
-  onDelete: (pkg: PackageSummary) => void;
+  onEdit?: (pkg: PackageSummary) => void;
+  onDelete?: (pkg: PackageSummary) => void;
   onClearFilter?: () => void;
 }
 
@@ -154,25 +154,29 @@ export function PackageTable({
                       <EyeViewIcon className="w-[18px] h-[18px]" color="#FFB800" />
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => onEdit(pkg)}
-                      title="Chỉnh sửa thông tin"
-                      className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#064343]/10 transition-colors cursor-pointer"
-                      aria-label="Chỉnh sửa"
-                    >
-                      <EditPencilIcon className="w-[18px] h-[18px]" color="#064343" />
-                    </button>
+                    {onEdit && (
+                      <button
+                        type="button"
+                        onClick={() => onEdit(pkg)}
+                        title="Chỉnh sửa thông tin"
+                        className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#064343]/10 transition-colors cursor-pointer"
+                        aria-label="Chỉnh sửa"
+                      >
+                        <EditPencilIcon className="w-[18px] h-[18px]" color="#064343" />
+                      </button>
+                    )}
 
-                    <button
-                      type="button"
-                      onClick={() => onDelete(pkg)}
-                      title="Xóa gói tập"
-                      className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#EE464C]/10 transition-colors cursor-pointer"
-                      aria-label="Xóa gói tập"
-                    >
-                      <TrashBinIcon className="w-[18px] h-[18px]" color="#EE464C" />
-                    </button>
+                    {onDelete && (
+                      <button
+                        type="button"
+                        onClick={() => onDelete(pkg)}
+                        title="Xóa gói tập"
+                        className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#EE464C]/10 transition-colors cursor-pointer"
+                        aria-label="Xóa gói tập"
+                      >
+                        <TrashBinIcon className="w-[18px] h-[18px]" color="#EE464C" />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

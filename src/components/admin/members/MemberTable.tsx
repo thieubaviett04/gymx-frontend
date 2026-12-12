@@ -19,7 +19,7 @@ interface MemberTableProps {
   pageSize: number;
   onView: (member: MemberSummary) => void;
   onEdit: (member: MemberSummary) => void;
-  onDelete: (member: MemberSummary) => void;
+  onDelete?: (member: MemberSummary) => void;
   onClearFilter?: () => void;
 }
 
@@ -180,15 +180,17 @@ export function MemberTable({
             <EditPencilIcon className="w-[18px] h-[18px]" color="#064343" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => onDelete(member)}
-            title="Xóa hội viên"
-            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#EE464C]/10 transition-colors cursor-pointer"
-            aria-label="Xóa hội viên"
-          >
-            <TrashBinIcon className="w-[18px] h-[18px]" color="#EE464C" />
-          </button>
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(member)}
+              title="Xóa hội viên"
+              className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#EE464C]/10 transition-colors cursor-pointer"
+              aria-label="Xóa hội viên"
+            >
+              <TrashBinIcon className="w-[18px] h-[18px]" color="#EE464C" />
+            </button>
+          )}
         </div>
       ),
     },

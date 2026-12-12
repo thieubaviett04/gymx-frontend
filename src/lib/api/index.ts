@@ -4,6 +4,7 @@ export { default as packageService } from './modules/packageService';
 export { default as packageCategoryService } from './modules/packageCategoryService';
 export { default as penaltyRuleService } from './modules/penaltyRuleService';
 export { default as violationService } from './modules/violationService';
+export { default as memberViolationService } from './modules/memberViolationService';
 export { default as salaryFormulaService } from './modules/salaryFormulaService';
 export { default as payrollPeriodService } from './modules/payrollPeriodService';
 export { default as payrollBonusService } from './modules/payrollBonusService';
@@ -16,7 +17,9 @@ export { default as adminMemberPackageService } from './modules/adminMemberPacka
 export { default as adminPosService } from './modules/adminPosService';
 export { default as paymentService } from './modules/paymentService';
 export { default as workScheduleService } from './modules/workScheduleService';
+export { default as staffSelfService } from './modules/staffSelfService';
 export { default as notificationService } from './modules/notificationService';
 export { default as userService } from './modules/userService';
+export { consultationService } from './modules/consultationService';
 export { default as apiClient } from './core/client';
 export { ENDPOINTS } from './endpoints';

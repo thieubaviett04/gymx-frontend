@@ -11,6 +11,7 @@ export const ENDPOINTS = {
     verifyOtp:      `${V1}/auth/verify-otp`,
     resetPassword:  `${V1}/auth/reset-password`,
     googleLogin:    `${V1}/auth/google-login`,
+    profile:        `${V1}/auth/profile`,
   },
 
   members: {
@@ -24,10 +25,20 @@ export const ENDPOINTS = {
   },
 
   trainers: {
-    list:           `${V1}/trainers`,
-    byId:           (id: string) => `${V1}/trainers/${id}`,
-    sessions:       (id: string) => `${V1}/trainers/${id}/sessions`,
-    schedule:       (id: string) => `${V1}/trainers/${id}/schedule`,
+    list:            `${V1}/trainers`,
+    byId:            (id: string) => `${V1}/trainers/${id}`,
+    sessions:        (id: string) => `${V1}/trainers/${id}/sessions`,
+    schedule:        (id: string) => `${V1}/trainers/${id}/schedule`,
+    myOverview:      `${V1}/trainers/me/overview`,
+    myClients:       `${V1}/trainers/me/clients`,
+    myClientById:    (memberPackageId: string) => `${V1}/trainers/me/clients/${memberPackageId}`,
+    completeSession: (memberPackageId: string) => `${V1}/trainers/me/clients/${memberPackageId}/complete-session`,
+    uploadDocument:  `${V1}/trainers/upload-document`,
+    myDocuments:     `${V1}/trainers/me/documents`,
+    myDocumentById:  (documentId: string) => `${V1}/trainers/me/documents/${documentId}`,
+    documents:       `${V1}/trainers/documents`,
+    documentById:    (documentId: string) => `${V1}/trainers/documents/${documentId}`,
+    reviewDocument:  (documentId: string) => `${V1}/trainers/documents/${documentId}/review`,
   },
 
   sessions: {
@@ -48,6 +59,7 @@ export const ENDPOINTS = {
   adminPackages: {
     list:           `${V1}/admin/packages`,
     byId:           (id: string) => `${V1}/admin/packages/${id}`,
+    members:        (id: string) => `${V1}/admin/packages/${id}/members`,
     create:         `${V1}/admin/packages`,
     update:         (id: string) => `${V1}/admin/packages/${id}`,
     delete:         (id: string) => `${V1}/admin/packages/${id}`,
@@ -77,6 +89,7 @@ export const ENDPOINTS = {
 
   employees: {
     list:           `${V1}/admin/employees`,
+    lookup:         `${V1}/employees/lookup`,
     byId:           (id: string) => `${V1}/admin/employees/${id}`,
     create:         `${V1}/admin/employees`,
     update:         (id: string) => `${V1}/admin/employees/${id}`,
@@ -96,6 +109,7 @@ export const ENDPOINTS = {
     list:           `${V1}/admin/penalty-rules`,
     lookup:         `${V1}/admin/penalty-rules/lookup`,
     byId:           (id: string) => `${V1}/admin/penalty-rules/${id}`,
+    violators:      (id: string) => `${V1}/admin/penalty-rules/${id}/violators`,
     create:         `${V1}/admin/penalty-rules`,
     update:         (id: string) => `${V1}/admin/penalty-rules/${id}`,
     delete:         (id: string) => `${V1}/admin/penalty-rules/${id}`,
@@ -277,10 +291,11 @@ export const ENDPOINTS = {
   },
 
   users: {
-    me:             `${V1}/users/me`,
-    updateMe:       `${V1}/users/me`,
-    uploadAvatar:   `${V1}/users/me/avatar`,
-    changePassword: `${V1}/users/me/change-password`,
+    me:               `${V1}/users/me`,
+    updateMe:         `${V1}/users/me`,
+    updateMyEmployee: `${V1}/employees/me`,
+    uploadAvatar:     `${V1}/users/me/avatar`,
+    changePassword:   `${V1}/users/me/change-password`,
   },
 
   notifications: {
@@ -290,5 +305,50 @@ export const ENDPOINTS = {
     markRead:    (id: string) => `${V1}/notifications/${id}/read`,
     markAllRead: `${V1}/notifications/read-all`,
     delete:      (id: string) => `${V1}/notifications/${id}`,
+  },
+
+  staff: {
+    schedules: {
+      myWeekly: `${V1}/staff/schedules/my-weekly`,
+      register: `${V1}/staff/schedules/register`,
+      cancel:   (id: string) => `${V1}/staff/schedules/${id}/cancel`,
+    },
+    attendance: {
+      myCheckins:    `${V1}/staff/attendance/my-checkins`,
+      myCheckinById: (id: string) => `${V1}/staff/attendance/my-checkins/${id}`,
+    },
+    payroll: {
+      myPayslips:    `${V1}/staff/payroll/my-payslips`,
+      myPayslipById: (id: string) => `${V1}/staff/payroll/my-payslips/${id}`,
+    },
+    kpi: {
+      myKpi:      `${V1}/employees/my-kpi`,
+      myKpisList: `${V1}/employees/my-kpi/list`,
+      myKpiById:  (id: string) => `${V1}/employees/my-kpi/${id}`,
+    },
+    violations: {
+      myViolations:    `${V1}/staff/violations/my-violations`,
+      myViolationById: (id: string) => `${V1}/staff/violations/my-violations/${id}`,
+    },
+    penaltyRules: {
+      list:      `${V1}/staff/penalty-rules`,
+      byId:      (id: string) => `${V1}/staff/penalty-rules/${id}`,
+      violators: (id: string) => `${V1}/staff/penalty-rules/${id}/violators`,
+    },
+  },
+
+  memberViolations: {
+    list:               `${V1}/member-violations`,
+    byId:               (id: string) => `${V1}/member-violations/${id}`,
+    penaltyRulesLookup: `${V1}/member-violations/penalty-rules-lookup`,
+    uploadEvidence:     `${V1}/member-violations/upload-evidence`,
+    review:             (id: string) => `${V1}/member-violations/${id}/review`,
+  },
+
+  consultations: {
+    createPublic: `${V1}/public/consultations`,
+    list:         `${V1}/admin/consultations`,
+    byId:         (id: string) => `${V1}/admin/consultations/${id}`,
+    updateStatus: (id: string) => `${V1}/admin/consultations/${id}/status`,
   },
 } as const;

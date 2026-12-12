@@ -29,6 +29,8 @@ export interface CancellationTicketSummaryDto {
   note?: string | null;
   previousPackageStatus: string;
   status: string;
+  salesEmployeeId?: string | null;
+  salesEmployeeName?: string | null;
   createdByName?: string | null;
   createdAt?: string;
   createdDate?: string;

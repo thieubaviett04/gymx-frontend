@@ -42,6 +42,18 @@ function invalidateDomainQueriesByType(
       break;
     case 'PAYROLL':
       void queryClient.invalidateQueries({ queryKey: ['admin-violations'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-violations-list'] });
+      void queryClient.invalidateQueries({ queryKey: ['member-violations-list'] });
+      void queryClient.invalidateQueries({ queryKey: ['member-violations-pending-badge'] });
+      void queryClient.invalidateQueries({ queryKey: ['member-violations-rules-lookup'] });
+      void queryClient.invalidateQueries({ queryKey: ['member-violation-detail'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-penalty-rules'] });
+      void queryClient.invalidateQueries({ queryKey: ['penalty-rules-lookup-all'] });
+      void queryClient.invalidateQueries({ queryKey: ['staff-active-penalty-rules'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-member-violations'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-member'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-members'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-payroll-periods'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-payroll-bonuses'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });
@@ -56,6 +68,10 @@ function invalidateDomainQueriesByType(
     case 'SYSTEM':
     default:
       void queryClient.invalidateQueries({ queryKey: ['admin-members'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-member'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-member-violations'] });
+      void queryClient.invalidateQueries({ queryKey: ['member-violations-list'] });
+      void queryClient.invalidateQueries({ queryKey: ['member-violations-pending-badge'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-employees'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-pos-tickets'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });

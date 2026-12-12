@@ -3,12 +3,14 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePathname, useRouter } from '@/i18n/routing';
 import {
   Bell,
   CheckCheck,
   CreditCard,
   FileText,
   Loader2,
+  UserPlus,
   Wallet,
   X,
 } from 'lucide-react';
@@ -39,6 +41,8 @@ export function NotificationTypeIcon({
   className?: string;
 }) {
   switch ((type || '').toUpperCase()) {
+    case 'CONSULTATION':
+      return <UserPlus className={className} />;
     case 'SCHEDULE':
       return <FigmaCalendarIcon className={className} />;
     case 'PAYMENT':
@@ -59,6 +63,8 @@ export function NotificationSlidePanel({
   unreadCount,
 }: NotificationSlidePanelProps) {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname() || '';
   const [readFilter, setReadFilter] = useState<'ALL' | 'UNREAD'>('ALL');
   const [pageIndex, setPageIndex] = useState(1);
   const pageSize = 10;
@@ -116,24 +122,51 @@ export function NotificationSlidePanel({
 
   const readTabs: TabItem<'ALL' | 'UNREAD'>[] = [
     { id: 'ALL', label: 'Tất cả' },
-    {
-      id: 'UNREAD',
-      label: (
-        <span className="inline-flex items-center gap-2">
-          <span>Chưa đọc</span>
-          {unreadCount > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] rounded-full leading-none font-semibold bg-[#EE464C] text-white tabular-nums">
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </span>
-      ),
-    },
+    { id: 'UNREAD', label: 'Chưa đọc' },
   ];
 
   const handleSelectItem = (item: NotificationItem) => {
     if (!item.isRead && !markAsReadMutation.isPending) {
       markAsReadMutation.mutate(item.id);
+    }
+
+    const titleLower = (item.title || '').toLowerCase();
+    const contentUpper = (item.content || '').toUpperCase();
+    const isMemberViolationNotification =
+      titleLower.includes('vi phạm hội viên') || contentUpper.includes('HVVP-');
+    const isTrainerDocumentNotification = titleLower.includes('chứng chỉ pt');
+    const isConsultationNotification =
+      (item.notificationType || '').toUpperCase() === 'CONSULTATION' ||
+      titleLower.includes('tư vấn') ||
+      contentUpper.includes('TV-');
+
+    if (isConsultationNotification) {
+      onClose();
+      if (pathname.includes('/receptionist')) {
+        router.push('/receptionist/consultations');
+      } else if (pathname.includes('/admin')) {
+        router.push('/admin/consultations');
+      }
+      return;
+    }
+
+    if (isMemberViolationNotification) {
+      onClose();
+      if (pathname.includes('/receptionist')) {
+        router.push('/receptionist/member-violations');
+      } else if (pathname.includes('/admin')) {
+        router.push('/admin/violations?tab=member');
+      }
+      return;
+    }
+
+    if (isTrainerDocumentNotification) {
+      onClose();
+      if (pathname.includes('/trainer')) {
+        router.push('/trainer/certificates');
+      } else if (pathname.includes('/admin')) {
+        router.push('/admin/trainer-certificates');
+      }
     }
   };
 
@@ -169,8 +202,8 @@ export function NotificationSlidePanel({
         </div>
 
         {/* Toolbar điều hướng: 2 Tabs bên trái + Nút Đọc tất cả bên phải */}
-        <div className="px-4 sm:px-5 min-[1680px]:px-6 pt-3 min-[1680px]:pt-3.5 pb-0 bg-white shrink-0">
-          <div className="pb-3 min-[1680px]:pb-3.5 border-b border-[#E2E8F0]/70 flex flex-wrap items-center justify-between gap-2.5 min-[1680px]:gap-3">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-4 pb-1 bg-white shrink-0">
+          <div className="pb-2 min-[1680px]:pb-2.5 flex flex-wrap items-center justify-between gap-2.5 min-[1680px]:gap-3">
             <Tabs
               tabs={readTabs}
               activeTab={readFilter}

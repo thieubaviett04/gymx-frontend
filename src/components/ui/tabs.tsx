@@ -45,16 +45,6 @@ export function Tabs<T extends string = string>({
             )}
           >
             <span>{tab.label}</span>
-            {tab.count !== undefined && (
-              <span
-                className={cn(
-                  'px-1.5 py-0.5 text-[11px] rounded-full leading-none font-medium',
-                  isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-[#202939]'
-                )}
-              >
-                {tab.count}
-              </span>
-            )}
           </button>
         );
       })}

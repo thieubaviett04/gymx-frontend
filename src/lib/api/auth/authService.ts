@@ -63,6 +63,18 @@ export const authService = {
   googleLogin: (idToken: string) =>
     apiClient.post<unknown, AuthApiResponse<AuthTokenData>>(ENDPOINTS.auth.googleLogin, { idToken }),
 
+  getProfile: () =>
+    apiClient.get<
+      unknown,
+      {
+        userId?: string;
+        email?: string;
+        fullName?: string;
+        roles?: string[];
+        hasEmployeeProfile?: boolean;
+      }
+    >(ENDPOINTS.auth.profile),
+
   logout: async (_refreshToken?: string): Promise<{ message: string }> => {
     const res = await axios.post<{ success: boolean; message?: string }>('/api/auth/logout');
     return { message: res.data.message || 'Đăng xuất thành công' };

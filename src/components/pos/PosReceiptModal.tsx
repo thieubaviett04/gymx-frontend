@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { X, Printer, Receipt, Ticket } from 'lucide-react';
-import { Badge, Dialog, InfoItem } from '@/components/ui';
+import { X, Receipt, Ticket } from 'lucide-react';
+import { Badge, ContractDocumentIcon, Dialog, InfoItem } from '@/components/ui';
 import { formatPaymentMethodLabel, generateQrDataUrl } from '@/lib/payments';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import type { DayTicket, PosCheckoutResponse } from '@/types/pos';
@@ -233,7 +233,7 @@ export function PosReceiptModal({
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
                   <Ticket className="w-3.5 h-3.5 text-[#064343]" />
-                  Phiếu vé check-in ({dayTickets.length} phiếu)
+                  Phiếu vé check-in
                 </h4>
                 {ticketDate && (
                   <span className="text-[12px] font-medium text-[#064343]">
@@ -302,8 +302,8 @@ export function PosReceiptModal({
             onClick={handlePrint}
             className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 transition-colors cursor-pointer shadow-2xs shrink-0"
           >
-            <Printer className="w-4 h-4" />
-            <span>In hóa đơn / vé</span>
+            <ContractDocumentIcon className="w-4 h-4 text-white shrink-0" />
+            <span>In hóa đơn</span>
           </button>
         </div>
         </>

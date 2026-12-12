@@ -1,4 +1,11 @@
-export type NotificationType = 'SCHEDULE' | 'PAYMENT' | 'PAYROLL' | 'DOCUMENT' | 'SYSTEM' | string;
+export type NotificationType =
+  | 'SCHEDULE'
+  | 'PAYMENT'
+  | 'PAYROLL'
+  | 'DOCUMENT'
+  | 'CONSULTATION'
+  | 'SYSTEM'
+  | string;
 
 export interface NotificationItem {
   id: string;

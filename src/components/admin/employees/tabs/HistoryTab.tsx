@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { employeeService } from '@/lib/api';
 import {
-  Badge,
   DataTable,
   type ColumnDef,
   DatePicker,
@@ -14,6 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  StatusDot,
   TrashBinIcon,
 } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
@@ -224,9 +224,10 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
       key: 'status',
       header: 'Tình trạng',
       width: 'w-[15%]',
+      pr: 'pr-2',
       render: (item) => {
         const meta = getAttendanceStatusMeta(item);
-        return <Badge variant={meta.variant}>{meta.label}</Badge>;
+        return <StatusDot variant={meta.variant}>{meta.label}</StatusDot>;
       },
     },
     {

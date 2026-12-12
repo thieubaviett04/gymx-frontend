@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, ConfirmDialog } from '@/components/ui';
 import { packageCategoryService } from '@/lib/api';
+import { useRoleBasePath } from '@/lib/hooks';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { ConnectionErrorState } from '@/components/shared';
 import type {
@@ -21,6 +22,8 @@ import {
 
 export default function AdminPackageCategoriesPage() {
   const queryClient = useQueryClient();
+  const { isAdmin, basePath } = useRoleBasePath();
+  const readOnly = !isAdmin || basePath === '/receptionist';
 
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('ALL');
@@ -201,7 +204,7 @@ export default function AdminPackageCategoriesPage() {
           setStatus(st);
           setPageIndex(1);
         }}
-        onAddNew={handleOpenAdd}
+        onAddNew={readOnly ? undefined : handleOpenAdd}
       />
 
       {isError ? (
@@ -214,8 +217,8 @@ export default function AdminPackageCategoriesPage() {
             pageIndex={pageIndex}
             pageSize={pageSize}
             onView={handleOpenView}
-            onEdit={handleOpenEdit}
-            onDelete={handleOpenDelete}
+            onEdit={readOnly ? undefined : handleOpenEdit}
+            onDelete={readOnly ? undefined : handleOpenDelete}
             onClearFilter={() => {
               setSearch('');
               setStatus('ALL');
@@ -247,8 +250,9 @@ export default function AdminPackageCategoriesPage() {
       <CategoryDetailDialog
         isOpen={isDetailOpen}
         category={activeCategory}
-        initialIsEditing={isDetailEditing}
+        initialIsEditing={readOnly ? false : isDetailEditing}
         isSubmitting={updateMutation.isPending}
+        readOnly={readOnly}
         onClose={() => {
           setIsDetailOpen(false);
           setActiveCategory(null);

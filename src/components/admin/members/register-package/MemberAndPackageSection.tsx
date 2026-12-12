@@ -3,6 +3,7 @@
 import React from 'react';
 import { Check, ChevronDown, Loader2, Search, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { useRoleBasePath } from '@/lib/hooks';
 import {
   DatePicker,
   NumberStepper,
@@ -154,6 +155,7 @@ export function MemberAndPackageSection({
   onStartDateFocus,
   fieldErrors,
 }: MemberAndPackageSectionProps) {
+  const { basePath } = useRoleBasePath();
   return (
     <>
       <section>
@@ -432,7 +434,7 @@ export function MemberAndPackageSection({
               <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#064343] font-normal leading-snug mt-1.5 animate-in fade-in duration-200">
                 Gói tập đang còn hiệu lực đến {formatDate(duplicateActivePackage.endDate)}. Vui lòng{' '}
                 <Link
-                  href={`/admin/renewals?memberId=${activeMemberId}&packageId=${duplicateActivePackage.id}`}
+                  href={`${basePath}/renewals?memberId=${activeMemberId}&packageId=${duplicateActivePackage.id}`}
                   className="font-semibold text-[#064343] underline underline-offset-2 hover:text-[#053737]"
                 >
                   Gia hạn

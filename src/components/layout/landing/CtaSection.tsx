@@ -1,45 +1,39 @@
 import React from 'react';
 import { Link } from '@/i18n/routing';
-import { Sparkles } from 'lucide-react';
+import { PopArrowUpRightIcon } from '@/components/ui/icons';
+import LandingSectionLink from './LandingSectionLink';
 
 export default function CtaSection() {
   return (
-    <section className="relative bg-[#101828] text-white py-24 px-6 overflow-hidden text-center">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.05),transparent_70%)] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-primary/15 blur-[100px] rounded-full pointer-events-none" />
-
-      <div className="relative z-10 max-w-3xl mx-auto space-y-8">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 border border-primary/40 text-primary text-xs font-bold uppercase tracking-wider">
-          <Sparkles className="w-3.5 h-3.5 text-primary" />
-          Ưu đãi tháng 7 — Giảm 20% tháng đầu
-        </div>
-
-        <h2 className="text-4xl sm:text-6xl font-black font-heading tracking-tight leading-tight">
-          Ngày đầu tiên
-          <br />
-          bắt đầu từ hôm nay.
-        </h2>
-
-        <p className="text-lg sm:text-xl text-white/55 font-normal max-w-xl mx-auto">
-          Đừng đợi thêm. Hàng nghìn người đã bắt đầu — và họ không hối hận.
+    <section className="bg-[#064343] text-white py-20 lg:py-28 px-5 sm:px-8 lg:px-12 text-center">
+      <div className="max-w-[1360px] mx-auto space-y-6">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5EEAD4]">
+          BẮT ĐẦU NGAY HÔM NAY
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-          <Link
-            href="/register"
-            className="px-10 py-4 rounded-2xl bg-primary hover:bg-primary-hover text-[#011010] font-extrabold text-lg shadow-[0_10px_30px_rgba(186,253,0,0.45)] ring-1 ring-black/10 transition-all font-heading"
-          >
-            Đăng ký miễn phí
-          </Link>
-          <a
-            href="#pricing"
-            className="px-10 py-4 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-white/40 text-white font-bold text-lg transition-all"
-          >
-            So sánh gói tập
-          </a>
-        </div>
+        <h2 className="text-[28px] sm:text-[36px] lg:text-[42px] xl:text-[52px] font-bold uppercase font-heading tracking-[-0.02em] leading-[1.08] text-white lg:whitespace-nowrap">
+          BẮT ĐẦU BUỔI TẬP ĐẦU TIÊN TẠI GYMX.
+        </h2>
 
-        <p className="text-xs text-white/30 pt-2">Không cần thẻ tín dụng · Huỷ bất cứ lúc nào</p>
+        <p className="text-[15px] sm:text-[16px] text-white/85 max-w-lg mx-auto leading-relaxed">
+          Để lại số điện thoại. Lễ tân liên hệ xếp lịch tư vấn và tham quan trực tiếp tại phòng tập.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
+          <Link
+            href="/contact"
+            className="px-8 py-3.5 border-2 border-white bg-white hover:bg-[#F3F1EC] text-[#064343] text-[12px] font-bold uppercase tracking-[0.1em] inline-flex items-center gap-2 transition-colors font-heading"
+          >
+            <span>ĐĂNG KÝ TƯ VẤN</span>
+            <PopArrowUpRightIcon size={15} />
+          </Link>
+          <LandingSectionLink
+            sectionId="pricing"
+            className="px-8 py-3.5 border-2 border-white text-white hover:bg-white/10 text-[12px] font-bold uppercase tracking-[0.1em] transition-colors font-heading"
+          >
+            XEM GÓI TẬP
+          </LandingSectionLink>
+        </div>
       </div>
     </section>
   );

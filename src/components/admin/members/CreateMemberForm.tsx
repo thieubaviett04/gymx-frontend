@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, usePathname } from '@/i18n/routing';
@@ -69,6 +70,7 @@ function validateMemberForm(data: CreateMemberRequest): MemberFormErrors {
 export function CreateMemberForm() {
   const router = useRouter();
   const pathname = usePathname() || '';
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const setHeaderRightContent = useUiStore((s) => s.setHeaderRightContent);
 
@@ -76,15 +78,20 @@ export function CreateMemberForm() {
     ? '/receptionist/members'
     : '/admin/members';
 
-  const [formData, setFormData] = useState<CreateMemberRequest>(INITIAL_FORM);
+  const [formData, setFormData] = useState<CreateMemberRequest>(() => ({
+    ...INITIAL_FORM,
+    fullName: searchParams.get('fullName') || '',
+    phoneNumber: searchParams.get('phone') || '',
+    email: searchParams.get('email') || '',
+  }));
   const [errors, setErrors] = useState<MemberFormErrors>({});
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const { data: employeesRes } = useQuery({
-    queryKey: ['admin-employees-active-select'],
-    queryFn: () => employeeService.list({ status: 'ACTIVE', pageSize: 100 }),
+    queryKey: ['employees-lookup', 'RECEPTIONIST'],
+    queryFn: () => employeeService.lookup('RECEPTIONIST'),
   });
-  const activeEmployees = employeesRes?.data?.items ?? [];
+  const activeEmployees = employeesRes?.data ?? [];
 
   const { data: membersRes } = useQuery({
     queryKey: ['admin-members-referrer-select'],

@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { useUiStore } from '@/lib/store/uiStore';
 import { usePosVatState } from '@/lib/store/settingsStore';
+import { useIsDeskReceptionistAccount } from '@/components/shared';
 import {
   adminMemberService,
   adminMemberPackageService,
@@ -47,6 +48,7 @@ export interface RegisterFieldErrors {
   package?: string;
   trainer?: string;
   startDate?: string;
+  creator?: string;
 }
 
 export interface RegisterToast {
@@ -189,6 +191,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   const pathname = usePathname() || '';
   const queryClient = useQueryClient();
   const setHeaderRightContent = useUiStore((s) => s.setHeaderRightContent);
+  const isDeskAccount = useIsDeskReceptionistAccount();
 
   const routeMemberId = propId || (params?.id as string) || '';
   const [selectedMemberId, setSelectedMemberId] = useState<string>(routeMemberId);
@@ -280,10 +283,11 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   );
 
   const { data: employeesData } = useQuery({
-    queryKey: ['employees-sales-active-lookup'],
+    queryKey: ['employees-lookup', 'RECEPTIONIST,TRAINER'],
     queryFn: async () => {
       try {
-        return extractItemsFromResponse<Record<string, any>>(await employeeService.list({ pageSize: 100 }));
+        const res = await employeeService.lookup('RECEPTIONIST,TRAINER');
+        return res?.data ?? [];
       } catch {
         return [];
       }
@@ -293,7 +297,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   const employeeList: EmployeeOption[] = useMemo(
     () =>
       (employeesData || []).map((emp) => ({
-        id: emp.id,
+        id: emp.userId,
         fullName: emp.fullName || emp.employeeCode || 'Nhân viên',
         employeeCode: emp.employeeCode || '',
         position: emp.position || '',
@@ -570,6 +574,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     if (!selectedPackage) errors.package = 'Vui lòng chọn gói tập';
     if (isPt && !selectedTrainerId) errors.trainer = 'Vui lòng chọn huấn luyện viên (PT)';
     if (!startDate) errors.startDate = 'Vui lòng chọn ngày bắt đầu hiệu lực';
+    if (isDeskAccount && !creatorEmployeeId) errors.creator = 'Vui lòng chọn người tạo hợp đồng';
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -834,6 +839,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     setSalesEmployeeId,
     creatorEmployeeId,
     setCreatorEmployeeId,
+    isDeskAccount,
     customerSignedDate,
     setCustomerSignedDate,
     couponCode,

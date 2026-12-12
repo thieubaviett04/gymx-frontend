@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@/i18n/routing';
+import { useRoleBasePath } from '@/lib/hooks';
 import { adminMemberService } from '@/lib/api';
 import { DataTable, type ColumnDef } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
@@ -43,6 +44,7 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  const { isAdmin } = useRoleBasePath();
   const { data: res, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-member-transactions', memberId, page, pageSize],
     queryFn: () => adminMemberService.transactions(memberId, { page, pageSize }),
@@ -101,15 +103,23 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
       header: 'Mã hóa đơn',
       width: 'w-[16%]',
       truncate: true,
-      render: (tx) => (
-        <Link
-          href={`/admin/finance?tab=receipts&search=${encodeURIComponent(tx.invoiceCode)}&status=ALL&open=1`}
-          className="text-[#064343] font-normal hover:underline truncate block"
-          title={tx.invoiceCode}
-        >
-          {tx.invoiceCode}
-        </Link>
-      ),
+      render: (tx) =>
+        isAdmin ? (
+          <Link
+            href={`/admin/finance?tab=receipts&search=${encodeURIComponent(tx.invoiceCode)}&status=ALL&open=1`}
+            className="text-[#064343] font-normal hover:underline truncate block"
+            title={tx.invoiceCode}
+          >
+            {tx.invoiceCode}
+          </Link>
+        ) : (
+          <span
+            className="text-[#064343] font-normal truncate block"
+            title={tx.invoiceCode}
+          >
+            {tx.invoiceCode}
+          </span>
+        ),
     },
     {
       key: 'type',

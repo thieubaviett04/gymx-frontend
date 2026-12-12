@@ -13,18 +13,25 @@ interface EmployeeKpiDetailSlidePanelProps {
   isOpen: boolean;
   onClose: () => void;
   kpiId: string | null;
+  queryKeyPrefix?: string;
+  fetchDetailFn?: (id: string) => Promise<EmployeeKpiDetail | null>;
+  hideRewardAction?: boolean;
 }
 
 export function EmployeeKpiDetailSlidePanel({
   isOpen,
   onClose,
   kpiId,
+  queryKeyPrefix = 'admin-employee-kpi-detail',
+  fetchDetailFn,
+  hideRewardAction = false,
 }: EmployeeKpiDetailSlidePanelProps) {
   const router = useRouter();
   const { data: detailData, isLoading } = useQuery({
-    queryKey: ['admin-employee-kpi-detail', kpiId],
+    queryKey: [queryKeyPrefix, kpiId],
     queryFn: async () => {
       if (!kpiId) return null;
+      if (fetchDetailFn) return await fetchDetailFn(kpiId);
       const res = await kpiService.getEmployeeKpiById(kpiId);
       return res.data as EmployeeKpiDetail;
     },
@@ -181,7 +188,7 @@ export function EmployeeKpiDetailSlidePanel({
                 <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
                   <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase flex items-center gap-2">
                     <Dumbbell className="w-4 h-4 text-[#064343]" />
-                    <span>DANH SÁCH BUỔI DẠY PT ({detail.completedPtSessionsList.length})</span>
+                    <span>DANH SÁCH BUỔI DẠY PT</span>
                   </h4>
                 </div>
 
@@ -221,7 +228,7 @@ export function EmployeeKpiDetailSlidePanel({
                 <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
                   <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase flex items-center gap-2">
                     <UserCheck className="w-4 h-4 text-[#064343]" />
-                    <span>DANH SÁCH ĐƠN HÀNG HOÀN THÀNH ({detail.achievedOrdersList.length})</span>
+                    <span>DANH SÁCH ĐƠN HÀNG HOÀN THÀNH</span>
                   </h4>
                 </div>
 
@@ -298,7 +305,7 @@ export function EmployeeKpiDetailSlidePanel({
             <span>Đóng</span>
           </button>
 
-          {isAchieved && (
+          {!hideRewardAction && isAchieved && (
             <button
               type="button"
               onClick={() => {

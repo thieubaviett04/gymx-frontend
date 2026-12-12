@@ -13,6 +13,7 @@ import {
   PopCalculatorIcon,
   PopCalendarIcon,
   PopChartLineUpIcon,
+  PopClipboardTextIcon,
   PopClockIcon,
   PopFaceIdIcon,
   PopFileCheckIcon,
@@ -86,6 +87,11 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     icon: VuesaxPeopleIcon,
     items: [
       {
+        label: 'Khách tư vấn',
+        href: '/admin/consultations',
+        icon: PopClipboardTextIcon,
+      },
+      {
         label: 'Hội viên',
         href: '/admin/members',
         icon: PopUsersIcon,
@@ -148,6 +154,11 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         label: 'Lịch làm việc',
         href: '/admin/schedules',
         icon: PopCalendarIcon,
+      },
+      {
+        label: 'Chứng chỉ PT',
+        href: '/admin/trainer-certificates',
+        icon: PopMedalStarIcon,
       },
       {
         label: 'Công thức lương',

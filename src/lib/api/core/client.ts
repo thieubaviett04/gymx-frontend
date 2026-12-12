@@ -73,11 +73,15 @@ apiClient.interceptors.response.use(
       try {
         // Gọi qua BFF Route Handler để đọc và làm mới HttpOnly Cookie an toàn
         const res = await axios.post('/api/auth/refresh');
-        const newToken = res.data?.data?.accessToken;
+        const refreshed = res.data?.data;
+        const newToken = refreshed?.accessToken;
 
         if (!newToken) throw new Error('Không nhận được access token mới');
 
         useAuthStore.getState().setAccessToken(newToken);
+        if (refreshed && typeof refreshed.hasEmployeeProfile === 'boolean') {
+          useAuthStore.getState().updateUser({ hasEmployeeProfile: refreshed.hasEmployeeProfile });
+        }
         processQueue(null, newToken);
 
         if (originalRequest.headers) {

@@ -144,6 +144,9 @@ export function RegisterMemberPackagePage({
             setSelectedTrainerId={state.setSelectedTrainerId}
             onClearTrainerError={() => state.setFieldErrors((prev) => ({ ...prev, trainer: undefined }))}
             trainerError={state.fieldErrors.trainer}
+            creatorRequired={state.isDeskAccount}
+            creatorError={state.fieldErrors.creator}
+            onClearCreatorError={() => state.setFieldErrors((prev) => ({ ...prev, creator: undefined }))}
             customerSignedDate={state.customerSignedDate}
             setCustomerSignedDate={state.setCustomerSignedDate}
           />

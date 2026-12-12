@@ -134,9 +134,7 @@ export function PendingSchedulesTable({
             variant="upcoming"
             className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
           >
-            {item.approvedCount > 0 || item.rejectedCount > 0
-              ? `Chờ duyệt (${item.pendingCount} ca)`
-              : 'Chờ duyệt'}
+            Chờ duyệt
           </Badge>
         );
       case 'APPROVED':

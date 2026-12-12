@@ -92,4 +92,58 @@ function Badge({ className, variant, children, title, ...props }: BadgeProps) {
   )
 }
 
-export { Badge, badgeVariants }
+const statusDotToneMap: Record<string, { dot: string; text: string }> = {
+  active: { dot: "bg-[#064343]", text: "text-[#064343]" },
+  success: { dot: "bg-[#064343]", text: "text-[#064343]" },
+  processing: { dot: "bg-[#0284C7]", text: "text-[#0284C7]" },
+  warning: { dot: "bg-[#D97706]", text: "text-[#D97706]" },
+  upcoming: { dot: "bg-[#F97316]", text: "text-[#F97316]" },
+  planning: { dot: "bg-[#7C3AED]", text: "text-[#7C3AED]" },
+  destructive: { dot: "bg-[#DC2626]", text: "text-[#DC2626]" },
+  discontinued: { dot: "bg-[#DC2626]", text: "text-[#DC2626]" },
+  locked: { dot: "bg-[#DC2626]", text: "text-[#DC2626]" },
+  inactive: { dot: "bg-[#F97316]", text: "text-[#F97316]" },
+  muted: { dot: "bg-[#64748B]", text: "text-[#64748B]" },
+  secondary: { dot: "bg-[#64748B]", text: "text-[#64748B]" },
+  default: { dot: "bg-[#064343]", text: "text-[#064343]" },
+}
+
+export interface StatusDotProps extends React.HTMLAttributes<HTMLSpanElement> {
+  variant?: keyof typeof statusDotToneMap | string
+}
+
+function StatusDot({
+  className,
+  variant = "default",
+  children,
+  title,
+  ...props
+}: StatusDotProps) {
+  const tone = statusDotToneMap[variant] || statusDotToneMap.default
+  const isPlainText =
+    typeof children === "string" ||
+    typeof children === "number" ||
+    (Array.isArray(children) &&
+      children.every(
+        (c) => typeof c === "string" || typeof c === "number" || c == null || typeof c === "boolean"
+      ))
+  const textTitle =
+    title ?? (isPlainText ? React.Children.toArray(children).join("") : undefined)
+
+  return (
+    <span
+      title={textTitle}
+      className={cn(
+        "inline-flex items-center gap-2 max-w-full min-w-0 overflow-hidden text-[12.5px] min-[1680px]:text-[14px] font-medium leading-5 select-none",
+        tone.text,
+        className
+      )}
+      {...props}
+    >
+      <span className={cn("w-2 h-2 min-[1680px]:w-2.5 min-[1680px]:h-2.5 rounded-full shrink-0", tone.dot)} />
+      <span className="truncate min-w-0">{children}</span>
+    </span>
+  )
+}
+
+export { Badge, StatusDot, badgeVariants }

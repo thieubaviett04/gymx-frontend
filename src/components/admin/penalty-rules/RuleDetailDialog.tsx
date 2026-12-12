@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { Badge } from '@/components/ui';
+import { Badge, Tabs } from '@/components/ui';
 import { EditPencilIcon, FolderOpenIcon } from '@/components/ui/icons';
+import { useRoleBasePath } from '@/lib/hooks';
 import { usePenaltyRuleForm } from '@/lib/hooks/usePenaltyRuleForm';
 import type {
   PenaltyRuleDetail,
@@ -16,6 +17,7 @@ import {
 } from '@/types/penaltyRule';
 import { RuleInfoSection, RuleDescriptionSection } from './sections';
 import { RuleDetailInfo } from './RuleDetailInfo';
+import { RuleViolatorsTab } from './tabs/RuleViolatorsTab';
 import { parsePenaltyRuleBackendError } from '@/lib/utils/error-helper';
 
 interface RuleDetailDialogProps {
@@ -23,19 +25,29 @@ interface RuleDetailDialogProps {
   rule: PenaltyRuleDetail | PenaltyRuleSummary | null;
   onClose: () => void;
   initialIsEditing?: boolean;
+  readOnly?: boolean;
   onSave?: (payload: UpdatePenaltyRulePayload) => Promise<void> | void;
   isSubmitting?: boolean;
 }
+
+const DETAIL_TABS = [
+  { id: 'general', label: 'Thông tin chung' },
+  { id: 'violators', label: 'Người vi phạm' },
+] as const;
 
 export function RuleDetailDialog({
   isOpen,
   rule,
   onClose,
   initialIsEditing = false,
+  readOnly = false,
   onSave,
   isSubmitting = false,
 }: RuleDetailDialogProps) {
-  const [isEditing, setIsEditing] = useState(initialIsEditing);
+  const { isAdmin, isReceptionist } = useRoleBasePath();
+  const canViewViolators = isAdmin || isReceptionist;
+  const [activeTab, setActiveTab] = useState<'general' | 'violators'>('general');
+  const [isEditing, setIsEditing] = useState(!readOnly && initialIsEditing);
 
   const {
     formData,
@@ -49,9 +61,10 @@ export function RuleDetailDialog({
 
   useEffect(() => {
     if (isOpen) {
-      setIsEditing(initialIsEditing);
+      setIsEditing(!readOnly && initialIsEditing);
+      setActiveTab('general');
     }
-  }, [isOpen, initialIsEditing]);
+  }, [isOpen, initialIsEditing, readOnly, rule?.id]);
 
   if (!isOpen || !rule) return null;
 
@@ -103,7 +116,7 @@ export function RuleDetailDialog({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:w-[620px] min-[1680px]:w-[680px] max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className={`w-full ${canViewViolators ? 'sm:w-[780px] min-[1680px]:w-[880px]' : 'sm:w-[620px] min-[1680px]:w-[680px]'} max-w-full bg-white h-full shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] border-l border-[#E2E8F0] flex flex-col overflow-hidden animate-in slide-in-from-right duration-300`}
       >
         <div className="pt-4 pb-3 min-[1680px]:pt-6 min-[1680px]:pb-4 pr-4 sm:pr-6 pl-0 flex items-center justify-between shrink-0 bg-white border-b border-[#F1F5F9]">
           <div className="flex items-center min-h-[24px] min-[1680px]:min-h-[28px] border-l-[4px] border-[#064343] pl-4 min-[1680px]:pl-5 min-w-0">
@@ -134,26 +147,41 @@ export function RuleDetailDialog({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
-          {isEditing ? (
-            <div className="space-y-5 min-[1680px]:space-y-7">
-              <RuleInfoSection
-                formData={formData}
-                errors={errors}
-                isEdit={true}
-                disabled={isSubmitting}
-                onChangeField={handleChange}
-                onClearError={clearError}
-              />
-              <RuleDescriptionSection
-                value={formData.description}
-                onChange={(val) => handleChange('description', val)}
-                disabled={isSubmitting}
-              />
-            </div>
-          ) : (
-            <RuleDetailInfo rule={rule} />
+        {canViewViolators && (
+          <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-5 shrink-0 bg-white">
+            <Tabs
+              tabs={DETAIL_TABS as unknown as { id: 'general' | 'violators'; label: string }[]}
+              activeTab={activeTab}
+              onChange={(tab) => {
+                if (!isEditing) setActiveTab(tab);
+              }}
+            />
+          </div>
+        )}
+
+        <div className={`flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 ${canViewViolators ? 'pt-1 pb-6 min-[1680px]:pb-8' : 'py-5 min-[1680px]:py-8'} space-y-5 min-[1680px]:space-y-8`}>
+          {(!canViewViolators || activeTab === 'general') && (
+            isEditing ? (
+              <div className="space-y-5 min-[1680px]:space-y-7">
+                <RuleInfoSection
+                  formData={formData}
+                  errors={errors}
+                  isEdit={true}
+                  disabled={isSubmitting}
+                  onChangeField={handleChange}
+                  onClearError={clearError}
+                />
+                <RuleDescriptionSection
+                  value={formData.description}
+                  onChange={(val) => handleChange('description', val)}
+                  disabled={isSubmitting}
+                />
+              </div>
+            ) : (
+              <RuleDetailInfo rule={rule} />
+            )
           )}
+          {canViewViolators && activeTab === 'violators' && <RuleViolatorsTab rule={rule} />}
         </div>
 
         <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 shrink-0">
@@ -167,15 +195,20 @@ export function RuleDetailDialog({
                 <span>Đóng</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                title="Chỉnh sửa thông tin"
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] text-white rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
-                <span>Chỉnh sửa</span>
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('general');
+                    setIsEditing(true);
+                  }}
+                  title="Chỉnh sửa thông tin"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] text-white rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
+                  <span>Chỉnh sửa</span>
+                </button>
+              )}
             </>
           ) : (
             <>

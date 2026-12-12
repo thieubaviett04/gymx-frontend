@@ -526,13 +526,17 @@ export default function AdminPayrollRewardsPage() {
           onView={handleOpenViewSlide}
           onEdit={handleOpenEditSlide}
           onRevoke={handleOpenRevoke}
-          onClearFilter={() => {
-            setSearch('');
-            setSelectedPeriodKey(`${currentMonth}-${currentYear}`);
-            setSelectedRole('ALL');
-            setSelectedBonusType('ALL');
-            setPageIndex(1);
-          }}
+          onClearFilter={
+            hasActiveFilters
+              ? () => {
+                  setSearch('');
+                  setSelectedPeriodKey(`${currentMonth}-${currentYear}`);
+                  setSelectedRole('ALL');
+                  setSelectedBonusType('ALL');
+                  setPageIndex(1);
+                }
+              : undefined
+          }
         />
 
         <RewardPagination
