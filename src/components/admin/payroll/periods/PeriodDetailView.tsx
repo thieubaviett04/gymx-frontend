@@ -217,7 +217,7 @@ export function PeriodDetailView({
                 items={paginatedPayslips}
                 pageIndex={pageIndex}
                 pageSize={pageSize}
-                onClearFilter={handleClearFilter}
+                onClearFilter={hasFilter ? handleClearFilter : undefined}
                 onViewPayslip={onViewPayslip}
               />
             </div>

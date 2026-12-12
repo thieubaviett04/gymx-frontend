@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Loader2, X } from 'lucide-react';
-import { ConfirmDialog, Dialog, Input, SquareCheckIcon } from '@/components/ui';
+import { ConfirmDialog, Dialog, EditPencilIcon, Input } from '@/components/ui';
 import type { MemberViolationPolicy } from '@/types/memberViolation';
 
 export type ReviewDialogAction = 'approve' | 'reject' | null;
@@ -185,7 +185,7 @@ export function MemberViolationReviewDialog({
           {isSubmitting ? (
             <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
           ) : (
-            <SquareCheckIcon className="w-4 h-4 text-white shrink-0" />
+            <EditPencilIcon className="w-4 h-4 shrink-0" color="#FFFFFF" />
           )}
           <span>{isSubmitting ? 'Đang xử lý...' : approveButtonLabel}</span>
         </button>

@@ -307,7 +307,7 @@ export function AssignKpiSlidePanel({
                     <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50 max-h-[280px]">
                       {filteredEmployees.length > 0 && (
                         <SelectItem value="ALL" className="text-[12.5px] min-[1680px]:text-[13px] cursor-pointer">
-                          Chọn tất cả ({filteredEmployees.length} nhân sự)
+                          Chọn tất cả
                         </SelectItem>
                       )}
                       {filteredEmployees.map((emp) => (
@@ -384,11 +384,7 @@ export function AssignKpiSlidePanel({
               ) : (
                 <>
                   <FolderOpenIcon className="w-4 h-4 text-white" />
-                  <span>
-                    {selectedEmployee === 'ALL' && filteredEmployees.length > 0
-                      ? `Giao cho ${filteredEmployees.length} nhân sự`
-                      : 'Giao chỉ tiêu'}
-                  </span>
+                  <span>Giao chỉ tiêu</span>
                 </>
               )}
             </button>

@@ -4,7 +4,11 @@ import type { ApiResponse, PagedResult, PaginatedResponse } from '@/types/api';
 import type { EmployeeCheckinItem } from '@/types/employee';
 import type { WeeklyScheduleGrid } from '@/types/schedule';
 import type { ViolationDetail, ViolationSummaryItem } from '@/types/violation';
-import type { PenaltyRuleDetail, PenaltyRuleSummary } from '@/types/penaltyRule';
+import type {
+  PagedPenaltyRuleViolatorResult,
+  PenaltyRuleDetail,
+  PenaltyRuleSummary,
+} from '@/types/penaltyRule';
 import type { EmployeeKpiDetail, EmployeeKpiProgressSummary } from '@/types/kpi';
 
 export interface RegisterMyScheduleItemPayload {
@@ -129,6 +133,7 @@ const staffSelfService = {
     status?: string;
     pageIndex?: number;
     pageSize?: number;
+    all?: boolean;
   }) =>
     apiClient.get<unknown, ApiResponse<PaginatedResponse<EmployeeKpiProgressSummary>>>(
       ENDPOINTS.staff.kpi.myKpisList,
@@ -175,6 +180,12 @@ const staffSelfService = {
   getPenaltyRuleById: (id: string) =>
     apiClient.get<unknown, ApiResponse<PenaltyRuleDetail>>(
       ENDPOINTS.staff.penaltyRules.byId(id)
+    ),
+
+  getPenaltyRuleViolators: (id: string, params?: { pageIndex?: number; pageSize?: number }) =>
+    apiClient.get<unknown, ApiResponse<PagedPenaltyRuleViolatorResult>>(
+      ENDPOINTS.staff.penaltyRules.violators(id),
+      { params }
     ),
 };
 

@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui';
-import { PrinterIcon } from '@/components/ui/icons';
+import { ContractDocumentIcon } from '@/components/ui/icons';
 import { formatVND } from '@/lib/utils/formatters';
 import type { PenaltyRuleSummary, RuleTargetAudience } from '@/types/penaltyRule';
 import { normalizeAudience } from '@/types/penaltyRule';
@@ -52,7 +52,7 @@ export function RulePrintPreviewDialog({
         <div className="min-h-[58px] min-[1680px]:min-h-[64px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5 min-[1680px]:gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-[1680px]:gap-3 min-w-0">
             <div className="w-8 h-8 min-[1680px]:w-9 min-[1680px]:h-9 rounded-lg bg-[#064343]/10 flex items-center justify-center text-[#064343] shrink-0">
-              <PrinterIcon size={18} color="#064343" />
+              <ContractDocumentIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#064343]" />
             </div>
             <div className="min-w-0">
               <h3 className="text-[14.5px] min-[1680px]:text-[16px] font-semibold text-[#0A0A0A] leading-tight">
@@ -92,7 +92,7 @@ export function RulePrintPreviewDialog({
               onClick={handlePrint}
               className="h-[34px] min-[1680px]:h-[38px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] text-white rounded-[8px] flex items-center gap-1.5 min-[1680px]:gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium transition-colors cursor-pointer shadow-xs shrink-0"
             >
-              <PrinterIcon size={16} color="#FFFFFF" />
+              <ContractDocumentIcon className="w-4 h-4 text-white shrink-0" />
               <span>In ngay</span>
             </button>
 

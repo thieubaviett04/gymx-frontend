@@ -8,6 +8,7 @@ import type {
   PackageCategoryLookup,
   PackageDetail,
   PackageQueryParams,
+  PagedPackageActiveMemberResult,
   PagedPackageResult,
   UpdatePackagePayload,
 } from '@/types/package';
@@ -33,6 +34,12 @@ export const packageService = {
 
   adminById: (id: string) =>
     apiClient.get<unknown, ApiResponse<PackageDetail>>(ENDPOINTS.adminPackages.byId(id)),
+
+  activeMembers: (id: string, params?: { pageIndex?: number; pageSize?: number }) =>
+    apiClient.get<unknown, ApiResponse<PagedPackageActiveMemberResult>>(
+      ENDPOINTS.adminPackages.members(id),
+      { params }
+    ),
 
   create: (payload: CreatePackagePayload) =>
     apiClient.post<unknown, ApiResponse<PackageDetail>>(ENDPOINTS.adminPackages.create, payload),

@@ -324,7 +324,7 @@ export function MemberViolationConfigCard({
           onFocusField={clearErrors}
         />
 
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 md:col-span-2" onClick={clearErrors}>
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
             Ghi chú
           </label>

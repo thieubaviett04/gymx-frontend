@@ -55,7 +55,7 @@ export function ScheduleDetailFooter({
             type="button"
             disabled={isProcessing || isBulkApproving}
             onClick={() => onBulkApproveWeek(pendingWeekIds)}
-            title={`Duyệt cả tuần (${pendingWeekIds.length} ca)`}
+            title="Duyệt cả tuần"
             className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-[#064343] hover:bg-[#053737] disabled:opacity-50 text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[10px] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             {isBulkApproving ? (
@@ -63,7 +63,7 @@ export function ScheduleDetailFooter({
             ) : (
               <CheckCheck className="w-4 h-4 shrink-0" />
             )}
-            <span className="truncate">Duyệt cả tuần ({pendingWeekIds.length} ca)</span>
+            <span className="truncate">Duyệt cả tuần</span>
           </button>
         )}
       </div>

@@ -4,6 +4,7 @@ import type { ApiResponse } from '@/types/api';
 import type {
   CreatePenaltyRulePayload,
   PagedPenaltyRuleResult,
+  PagedPenaltyRuleViolatorResult,
   PenaltyRuleDetail,
   PenaltyRuleLookupItem,
   PenaltyRuleQueryParams,
@@ -26,6 +27,12 @@ export const penaltyRuleService = {
   byId: (id: string) =>
     apiClient.get<unknown, ApiResponse<PenaltyRuleDetail>>(
       ENDPOINTS.adminPenaltyRules.byId(id)
+    ),
+
+  violators: (id: string, params?: { pageIndex?: number; pageSize?: number }) =>
+    apiClient.get<unknown, ApiResponse<PagedPenaltyRuleViolatorResult>>(
+      ENDPOINTS.adminPenaltyRules.violators(id),
+      { params }
     ),
 
   create: (payload: CreatePenaltyRulePayload) =>

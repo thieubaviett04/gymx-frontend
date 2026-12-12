@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui';
-import { PrinterIcon, TrashBinIcon } from '@/components/ui/icons';
+import { ContractDocumentIcon, TrashBinIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import {
   PENALTY_RULE_SEVERITY_LABELS,
@@ -61,17 +61,19 @@ export function RuleToolbar({
   }, [searchValue]);
 
   const hasFilter =
-    !!localSearch ||
-    (selectedAudience && selectedAudience !== 'ALL') ||
-    (selectedSeverity && selectedSeverity !== 'ALL') ||
-    (selectedStatus && selectedStatus !== 'ALL');
+    Boolean(localSearch.trim()) ||
+    Boolean(selectedAudience && selectedAudience !== 'ALL') ||
+    Boolean(selectedSeverity && selectedSeverity !== 'ALL') ||
+    (!hideStatusFilter && Boolean(selectedStatus && selectedStatus !== 'ALL'));
 
   const handleResetFilters = () => {
     setLocalSearch('');
     onSearchChange('');
     onAudienceChange('ALL');
     onSeverityChange('ALL');
-    onStatusChange('ALL');
+    if (!hideStatusFilter) {
+      onStatusChange('ALL');
+    }
   };
 
   return (
@@ -200,7 +202,7 @@ export function RuleToolbar({
               onClick={onPrintPreview}
               className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[130px] min-[1680px]:min-w-[145px] bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] font-medium text-[13px] min-[1680px]:text-[14px] leading-[20px] rounded-[10px] shadow-2xs transition-all inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap cursor-pointer shrink-0 active:scale-[0.98]"
             >
-              <PrinterIcon size={18} color="#064343" className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 shrink-0" />
+              <ContractDocumentIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#202939] shrink-0" />
               <span>In nội quy</span>
             </button>
           )}

@@ -25,10 +25,20 @@ export const ENDPOINTS = {
   },
 
   trainers: {
-    list:           `${V1}/trainers`,
-    byId:           (id: string) => `${V1}/trainers/${id}`,
-    sessions:       (id: string) => `${V1}/trainers/${id}/sessions`,
-    schedule:       (id: string) => `${V1}/trainers/${id}/schedule`,
+    list:            `${V1}/trainers`,
+    byId:            (id: string) => `${V1}/trainers/${id}`,
+    sessions:        (id: string) => `${V1}/trainers/${id}/sessions`,
+    schedule:        (id: string) => `${V1}/trainers/${id}/schedule`,
+    myOverview:      `${V1}/trainers/me/overview`,
+    myClients:       `${V1}/trainers/me/clients`,
+    myClientById:    (memberPackageId: string) => `${V1}/trainers/me/clients/${memberPackageId}`,
+    completeSession: (memberPackageId: string) => `${V1}/trainers/me/clients/${memberPackageId}/complete-session`,
+    uploadDocument:  `${V1}/trainers/upload-document`,
+    myDocuments:     `${V1}/trainers/me/documents`,
+    myDocumentById:  (documentId: string) => `${V1}/trainers/me/documents/${documentId}`,
+    documents:       `${V1}/trainers/documents`,
+    documentById:    (documentId: string) => `${V1}/trainers/documents/${documentId}`,
+    reviewDocument:  (documentId: string) => `${V1}/trainers/documents/${documentId}/review`,
   },
 
   sessions: {
@@ -49,6 +59,7 @@ export const ENDPOINTS = {
   adminPackages: {
     list:           `${V1}/admin/packages`,
     byId:           (id: string) => `${V1}/admin/packages/${id}`,
+    members:        (id: string) => `${V1}/admin/packages/${id}/members`,
     create:         `${V1}/admin/packages`,
     update:         (id: string) => `${V1}/admin/packages/${id}`,
     delete:         (id: string) => `${V1}/admin/packages/${id}`,
@@ -98,6 +109,7 @@ export const ENDPOINTS = {
     list:           `${V1}/admin/penalty-rules`,
     lookup:         `${V1}/admin/penalty-rules/lookup`,
     byId:           (id: string) => `${V1}/admin/penalty-rules/${id}`,
+    violators:      (id: string) => `${V1}/admin/penalty-rules/${id}/violators`,
     create:         `${V1}/admin/penalty-rules`,
     update:         (id: string) => `${V1}/admin/penalty-rules/${id}`,
     delete:         (id: string) => `${V1}/admin/penalty-rules/${id}`,
@@ -319,8 +331,9 @@ export const ENDPOINTS = {
       myViolationById: (id: string) => `${V1}/staff/violations/my-violations/${id}`,
     },
     penaltyRules: {
-      list: `${V1}/staff/penalty-rules`,
-      byId: (id: string) => `${V1}/staff/penalty-rules/${id}`,
+      list:      `${V1}/staff/penalty-rules`,
+      byId:      (id: string) => `${V1}/staff/penalty-rules/${id}`,
+      violators: (id: string) => `${V1}/staff/penalty-rules/${id}/violators`,
     },
   },
 

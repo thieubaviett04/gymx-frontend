@@ -155,7 +155,7 @@ export function ScheduleDetailSlidePanel({
           </div>
         </div>
 
-        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-5 shrink-0 bg-white">
           <Tabs
             tabs={DETAIL_TABS as unknown as { id: DetailTabKey; label: string }[]}
             activeTab={activeTab}
@@ -165,7 +165,7 @@ export function ScheduleDetailSlidePanel({
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-6 space-y-5 min-[1680px]:space-y-7">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-5 min-[1680px]:pb-6 space-y-5 min-[1680px]:space-y-7">
           {activeTab === 'weekly' ? (
             <WeeklyScheduleTab
               reg={reg}

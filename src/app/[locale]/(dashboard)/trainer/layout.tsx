@@ -1,10 +1,10 @@
 import { AuthGuard } from '@/components/shared';
-import { TrainerPortalLayout } from '@/components/layout';
+import { TrainerDashboardLayout } from '@/components/layout';
 
 export default function TrainerLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard allowedRoles={['TRAINER']}>
-      <TrainerPortalLayout>{children}</TrainerPortalLayout>
+      <TrainerDashboardLayout>{children}</TrainerDashboardLayout>
     </AuthGuard>
   );
 }

@@ -30,7 +30,8 @@ export function MyKpiView() {
     };
   });
 
-  const [periodValue, setPeriodValue] = useState<string>('ALL');
+  const defaultPeriodValue = `${currentMonth}-${currentYear}`;
+  const [periodValue, setPeriodValue] = useState<string>(defaultPeriodValue);
   const [localSearch, setLocalSearch] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [search, setSearch] = useState('');
@@ -59,20 +60,23 @@ export function MyKpiView() {
   }, [periodValue]);
 
   const periodOptions = useMemo(() => {
+    const formatMonthLabel = (monthNum: number, yearNum: number) =>
+      `Tháng ${monthNum < 10 ? `0${monthNum}` : monthNum}/${yearNum}`;
+
     const opts: Array<{ value: string; label: string }> = [
-      { value: 'ALL', label: 'Tất cả các kỳ (mới nhất)' },
       {
         value: `${currentMonth}-${currentYear}`,
-        label: `Tháng hiện tại (${currentMonth < 10 ? `0${currentMonth}` : currentMonth}/${currentYear})`,
+        label: formatMonthLabel(currentMonth, currentYear),
       },
+      { value: 'ALL', label: 'Tất cả các kỳ' },
     ];
 
-    for (let y = currentYear + 1; y >= currentYear - 1; y--) {
-      for (let m = 12; m >= 1; m--) {
-        if (m === currentMonth && y === currentYear) continue;
+    for (let y = currentYear; y >= currentYear - 1; y--) {
+      const startMonth = y === currentYear ? currentMonth - 1 : 12;
+      for (let m = startMonth; m >= 1; m--) {
         opts.push({
           value: `${m}-${y}`,
-          label: `Tháng ${m < 10 ? `0${m}` : m}/${y}`,
+          label: formatMonthLabel(m, y),
         });
       }
     }
@@ -82,6 +86,7 @@ export function MyKpiView() {
   const { data: pagedData, isLoading, isError, refetch } = useQuery({
     queryKey: [
       'staff-my-kpis-paged',
+      periodValue,
       parsedPeriod.month,
       parsedPeriod.year,
       search,
@@ -93,6 +98,7 @@ export function MyKpiView() {
       const res = await staffSelfService.getMyKpisPaged({
         month: parsedPeriod.month,
         year: parsedPeriod.year,
+        all: periodValue === 'ALL' ? true : undefined,
         search: search.trim() || undefined,
         status: status !== 'ALL' ? status : undefined,
         pageIndex,
@@ -106,13 +112,15 @@ export function MyKpiView() {
   const totalCount = pagedData?.totalCount ?? 0;
   const totalPages = Math.max(1, pagedData?.totalPages ?? Math.ceil(totalCount / pageSize));
 
-  const hasFilter = Boolean(localSearch.trim() || status !== 'ALL' || periodValue !== 'ALL');
+  const hasFilter = Boolean(
+    localSearch.trim() || status !== 'ALL' || periodValue !== defaultPeriodValue
+  );
 
   const handleResetFilters = () => {
     setLocalSearch('');
     setSearch('');
     setStatus('ALL');
-    setPeriodValue('ALL');
+    setPeriodValue(defaultPeriodValue);
     setPageIndex(1);
   };
 
@@ -221,7 +229,7 @@ export function MyKpiView() {
               pageSize={pageSize}
               month={parsedPeriod.month}
               year={parsedPeriod.year}
-              onClearFilter={handleResetFilters}
+              onClearFilter={hasFilter ? handleResetFilters : undefined}
               onView={(kpi) => setSelectedKpiId(kpi.id)}
             />
           )}

@@ -287,7 +287,7 @@ export function ShiftDetailTab({
               className="text-[12px] font-normal px-2.5 py-0.5 rounded-[6px]"
             >
               {isOverCapacity
-                ? `Vượt định biên (${approvedCount - maxEmployees})`
+                ? 'Vượt định biên'
                 : isFull
                 ? 'Đã đủ nhân sự'
                 : `Còn thiếu ${remainingSlots} vị trí`}

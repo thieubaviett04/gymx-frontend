@@ -1,8 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { User } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@/i18n/routing';
 import {
+  Alert,
+  ConfirmDialog,
   NumberStepper,
   Select,
   SelectContent,
@@ -10,8 +14,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui';
+import {
+  TrainerDocumentDetailSlidePanel,
+  TrainerDocumentTable,
+} from '@/components/trainer/certificates';
+import { trainerService } from '@/lib/api';
+import { getErrorMessage } from '@/lib/utils/error-helper';
 import type { EmployeeDetailTabProps } from '@/types/employee';
 import { SPECIALIZATION_OPTIONS } from '@/types/employee';
+import type { TrainerDocumentItem } from '@/types/trainer';
 import { formatPosition, getSpecializationName } from '@/lib/utils';
 
 export function TrainerProfileTab({
@@ -22,9 +33,53 @@ export function TrainerProfileTab({
   onChangeField,
   onClearFieldError,
 }: EmployeeDetailTabProps) {
+  const queryClient = useQueryClient();
+  const [selectedDoc, setSelectedDoc] = useState<TrainerDocumentItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TrainerDocumentItem | null>(null);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const showToast = (type: 'success' | 'error', message: string) => {
+    setToast({ type, message });
+    setTimeout(() => {
+      setToast((prev) => (prev?.message === message ? null : prev));
+    }, 4500);
+  };
+
   const currentPosition = isEditing ? formData.position : employee?.position;
   const isTrainer =
     (currentPosition || '').toUpperCase() === 'TRAINER' || !!employee?.trainerInfo;
+  const trainerId = employee?.trainerInfo?.trainerId;
+
+  const { data: trainerDocsRes, isLoading: isDocsLoading } = useQuery({
+    queryKey: ['trainer-documents', 'employee-tab', trainerId],
+    queryFn: () =>
+      trainerService.getAdminDocuments({
+        trainerId,
+        pageIndex: 1,
+        pageSize: 50,
+      }),
+    enabled: Boolean(isTrainer && trainerId && !isEditing),
+    staleTime: 20000,
+  });
+  const trainerDocuments = trainerDocsRes?.data?.paged?.items ?? [];
+
+  const deleteMutation = useMutation({
+    mutationFn: (documentId: string) => trainerService.deleteAdminDocument(documentId),
+    onSuccess: () => {
+      const deletedId = deleteTarget?.id;
+      setDeleteTarget(null);
+      if (selectedDoc?.id === deletedId) {
+        setSelectedDoc(null);
+      }
+      queryClient.invalidateQueries({ queryKey: ['trainer-documents'] });
+      queryClient.invalidateQueries({ queryKey: ['public-trainers'] });
+      showToast('success', 'Đã xóa chứng chỉ thành công.');
+    },
+    onError: (err) => {
+      setDeleteTarget(null);
+      showToast('error', getErrorMessage(err));
+    },
+  });
 
   if (!isTrainer) {
     return (
@@ -207,6 +262,79 @@ export function TrainerProfileTab({
           </div>
         </div>
       </div>
+
+      {!isEditing && (
+        <div className="bg-white">
+          <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5 mr-2 sm:mr-5 flex items-center justify-between gap-3">
+            <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+              CHỨNG CHỈ HÀNH NGHỀ
+            </h4>
+            <Link
+              href="/admin/trainer-certificates"
+              className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343] hover:underline"
+            >
+              Quản lý chứng chỉ PT
+            </Link>
+          </div>
+
+          <div className="px-1 sm:px-3 min-[1680px]:px-5">
+            <TrainerDocumentTable
+              mode="admin"
+              hideTrainerColumn
+              inDetailTab
+              items={trainerDocuments}
+              isLoading={isDocsLoading}
+              onView={(item) => setSelectedDoc(item)}
+              onDelete={(item) => setDeleteTarget(item)}
+            />
+          </div>
+        </div>
+      )}
+
+      <TrainerDocumentDetailSlidePanel
+        key={selectedDoc?.id ?? 'empty'}
+        mode="admin"
+        isOpen={Boolean(selectedDoc)}
+        onClose={() => setSelectedDoc(null)}
+        documentItem={selectedDoc}
+        onSuccessFeedback={(msg) => showToast('success', msg)}
+        onErrorFeedback={(msg) => showToast('error', msg)}
+      />
+
+      {deleteTarget && (
+        <ConfirmDialog
+          isOpen
+          onClose={() => !deleteMutation.isPending && setDeleteTarget(null)}
+          onConfirm={() => deleteMutation.mutate(deleteTarget.id)}
+          type="danger"
+          size="sm"
+          title="Xóa chứng chỉ"
+          description={
+            <span>
+              Bạn có chắc muốn xóa chứng chỉ{' '}
+              <strong className="font-semibold text-[#064343]">{deleteTarget.documentName}</strong>?
+            </span>
+          }
+          cancelText="Hủy"
+          confirmText="Xóa"
+          isLoading={deleteMutation.isPending}
+        />
+      )}
+
+      {toast && (
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[120] w-auto max-w-[92vw] sm:max-w-[540px] pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+          <Alert
+            size="sm"
+            variant={toast.type === 'success' ? 'success' : 'danger'}
+            onClose={() => setToast(null)}
+            className="w-auto shadow-[0px_8px_24px_rgba(0,0,0,0.14)] border border-[#E5E5E5] bg-white"
+          >
+            <p className="text-[12px] min-[1680px]:text-[13px] text-[#202939] leading-snug">
+              {toast.message}
+            </p>
+          </Alert>
+        </div>
+      )}
     </div>
   );
 }

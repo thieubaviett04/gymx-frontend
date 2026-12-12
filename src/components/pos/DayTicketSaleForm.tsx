@@ -677,7 +677,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
             />
 
             {customerType === 'MEMBER' && (
-              <div className="space-y-1 min-[1680px]:space-y-1.5 sm:col-span-1 lg:col-span-3">
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
                 <input
                   type="text"

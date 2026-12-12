@@ -409,7 +409,7 @@ export function PackageHistoryTabs({
         <div className="space-y-3">
           <div className="border-b border-[#F1F5F9] pb-2">
             <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-              LỊCH SỬ BIÊN LAI THANH TOÁN ({paidInvoices.length})
+              LỊCH SỬ BIÊN LAI THANH TOÁN
             </h4>
           </div>
 
@@ -436,7 +436,7 @@ export function PackageHistoryTabs({
       <div className="space-y-3.5 min-[1680px]:space-y-4">
         <div className="border-b border-[#F1F5F9] pb-2">
           <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-            LỊCH SỬ GIA HẠN HỢP ĐỒNG ({renewalHistory.length})
+            LỊCH SỬ GIA HẠN HỢP ĐỒNG
           </h4>
         </div>
 
@@ -462,7 +462,7 @@ export function PackageHistoryTabs({
       <div className="space-y-3.5 min-[1680px]:space-y-4">
         <div className="border-b border-[#F1F5F9] pb-2">
           <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-            DANH SÁCH CÁC LẦN BẢO LƯU ({freezeHistory.length})
+            DANH SÁCH CÁC LẦN BẢO LƯU
           </h4>
         </div>
 
@@ -487,7 +487,7 @@ export function PackageHistoryTabs({
     <div className="space-y-3.5 min-[1680px]:space-y-4">
       <div className="border-b border-[#F1F5F9] pb-2">
         <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-          LỊCH SỬ SANG NHƯỢNG ({transferHistory.length})
+          LỊCH SỬ SANG NHƯỢNG
         </h4>
       </div>
 

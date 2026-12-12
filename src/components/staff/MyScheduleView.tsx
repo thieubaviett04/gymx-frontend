@@ -2,8 +2,8 @@
 
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePathname } from '@/i18n/routing';
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Search,
@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/icons';
 import { FigmaCalendarIcon } from '@/components/ui/date-picker';
 import { ConnectionErrorState } from '@/components/shared';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { MemberPackageTopTabs } from '@/components/admin/member-packages/MemberPackageTopTabs';
 import { staffSelfService } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
@@ -75,6 +76,12 @@ function formatShortDate(iso: string): string {
   return `${d}/${m}`;
 }
 
+function getDayNumber(dateStr: string): string {
+  if (!dateStr || !dateStr.includes('-')) return dateStr;
+  const parts = dateStr.split('-');
+  return parts[2] || dateStr;
+}
+
 function formatWeekTitle(weekStartStr: string): string {
   if (!weekStartStr) return '';
   const [y, m, d] = weekStartStr.split('-').map(Number);
@@ -112,6 +119,7 @@ function getInitials(name: string): string {
 
 export function MyScheduleView() {
   const queryClient = useQueryClient();
+  const pathname = usePathname() || '';
   const user = useAuthStore((s) => s.user);
   const isSidebarOpen = useUiStore((s) => s.isSidebarOpen);
   const currentWeekMonday = useMemo(() => getMondayIso(0), []);
@@ -192,6 +200,7 @@ export function MyScheduleView() {
       queryClient.invalidateQueries({ queryKey: ['staff-my-weekly-schedule'] });
       queryClient.invalidateQueries({ queryKey: ['staff-my-weekly-schedule-matrix'] });
       queryClient.invalidateQueries({ queryKey: ['receptionist-dashboard-my-schedule'] });
+      queryClient.invalidateQueries({ queryKey: ['trainer-dashboard-my-schedule'] });
       showToast(
         'success',
         skipped.length > 0
@@ -211,6 +220,7 @@ export function MyScheduleView() {
       queryClient.invalidateQueries({ queryKey: ['staff-my-weekly-schedule'] });
       queryClient.invalidateQueries({ queryKey: ['staff-my-weekly-schedule-matrix'] });
       queryClient.invalidateQueries({ queryKey: ['receptionist-dashboard-my-schedule'] });
+      queryClient.invalidateQueries({ queryKey: ['trainer-dashboard-my-schedule'] });
       showToast('success', 'Đã hủy đăng ký ca làm việc thành công.');
     },
     onError: (err) => {
@@ -335,7 +345,11 @@ export function MyScheduleView() {
     });
   };
 
-  const displayName = user?.fullName || 'Lễ tân';
+  const isTrainerRole =
+    Boolean(user?.roles?.some((role) => role.toUpperCase() === 'TRAINER')) ||
+    pathname.includes('/trainer');
+  const roleLabel = formatEmployeePosition(isTrainerRole ? 'TRAINER' : 'RECEPTIONIST');
+  const displayName = user?.fullName || roleLabel;
 
   return (
     <div className="w-full flex-1 flex flex-col space-y-3.5 min-[1680px]:space-y-5">
@@ -384,7 +398,7 @@ export function MyScheduleView() {
       />
 
       {activeTab === 'schedule' ? (
-        <div className="relative w-full flex-1 bg-white rounded-[8px] px-3.5 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-7 border border-[#E2E8F0] shadow-xs flex flex-col gap-3.5 min-[1680px]:gap-5">
+        <div className="relative w-full bg-white rounded-[8px] px-3.5 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-7 border border-[#E2E8F0] shadow-xs flex flex-col gap-3.5 min-[1680px]:gap-5">
           {/* Card Header */}
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[1680px]:gap-4">
             <div className="min-w-0">
@@ -480,7 +494,7 @@ export function MyScheduleView() {
           </div>
 
           {/* Weekly Schedule Board — Fill full khối stroke, không highlight ngày hiện tại */}
-          <div className="flex-1 flex flex-col border border-[#E2E8F0] rounded-[8px] overflow-hidden bg-white">
+          <div className="flex flex-col border border-[#E2E8F0] rounded-[8px] overflow-hidden bg-white">
             {isErrorMyGrid ? (
               <div className="p-8">
                 <ConnectionErrorState onRetry={() => refetchMyGrid()} />
@@ -490,12 +504,10 @@ export function MyScheduleView() {
                 Đang tải lịch làm việc tuần...
               </div>
             ) : myDays.length === 0 ? (
-              <div className="p-12 text-center text-[13px] text-[#64748B]">
-                Chưa có dữ liệu lịch tuần.
-              </div>
+              <TicketEmptyState title="Chưa có dữ liệu lịch tuần" />
             ) : (
-              <div className="flex-1 flex flex-col overflow-auto scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
-                <div className="min-w-[960px] min-[1680px]:min-w-[1280px] flex-1 flex flex-col">
+              <div className="flex flex-col overflow-auto scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
+                <div className="min-w-[960px] min-[1680px]:min-w-[1280px] flex flex-col">
                   {/* Day Header — plain white, không active */}
                   <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(150px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white shrink-0">
                     <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
@@ -512,16 +524,23 @@ export function MyScheduleView() {
                           {DAY_NAMES_VI[idx % 7]}
                         </span>
                         <span className="text-[14px] min-[1680px]:text-[15px] font-semibold leading-none mt-1.5 tabular-nums text-[#064343]">
-                          {formatShortDate(day.date)}
+                          {getDayNumber(day.date)}
                         </span>
                       </div>
                     ))}
                   </div>
 
-                  {/* Single Personal Row — flex-1 để fill hết chiều cao khối stroke */}
-                  <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(150px,1fr))] items-stretch flex-1 min-h-[190px] min-[1680px]:min-h-[240px]">
+                  {/* Single Personal Row — chiều cao gọn khoảng nửa màn hình */}
+                  <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(150px,1fr))] items-stretch min-h-[168px] min-[1680px]:min-h-[200px]">
                     <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-2.5 min-[1680px]:px-3.5 py-3 min-[1680px]:py-4 flex items-center justify-center gap-2 min-[1680px]:gap-2.5 sticky left-0 z-10">
-                      <div className="w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full bg-[#064343]/12 text-[#064343] text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0">
+                      <div
+                        className={cn(
+                          'w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
+                          isTrainerRole
+                            ? 'bg-[#064343] text-white'
+                            : 'bg-[#064343]/12 text-[#064343]'
+                        )}
+                      >
                         {getInitials(displayName)}
                       </div>
                       <div className="min-w-0">
@@ -529,7 +548,7 @@ export function MyScheduleView() {
                           {displayName}
                         </p>
                         <p className="text-[10.5px] min-[1680px]:text-[11px] text-[#64748B] truncate mt-0.5">
-                          Lễ tân · {weekSummary.approved} ca duyệt
+                          {roleLabel}
                         </p>
                       </div>
                     </div>
@@ -749,11 +768,7 @@ export function MyScheduleView() {
               >
                 <Send className="w-3.5 h-3.5 min-[1680px]:w-4 min-[1680px]:h-4 stroke-[1.75] shrink-0" />
                 <span>
-                  {registerMutation.isPending
-                    ? 'Đang gửi...'
-                    : selectedCount > 0
-                    ? `Gửi duyệt (${selectedCount})`
-                    : 'Gửi duyệt'}
+                  {registerMutation.isPending ? 'Đang gửi...' : 'Gửi duyệt'}
                 </span>
               </button>
             </div>
@@ -769,19 +784,12 @@ export function MyScheduleView() {
                 Đang tải bảng định biên ca làm việc...
               </div>
             ) : matrixShiftRows.length === 0 ? (
-              <div className="p-12 text-center">
-                <div className="w-12 h-12 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-slate-400 mx-auto flex items-center justify-center mb-3">
-                  <CalendarDays className="w-6 h-6" />
-                </div>
-                <h4 className="text-[15px] font-semibold text-[#011010]">
-                  Chưa có định nghĩa ca làm việc
-                </h4>
-              </div>
+              <TicketEmptyState title="Chưa có định nghĩa ca làm việc" />
             ) : (
               <div className="flex-1 overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
                 <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
                   <div className="grid grid-cols-[170px_repeat(7,minmax(112px,1fr))] min-[1680px]:grid-cols-[200px_repeat(7,minmax(160px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
-                    <div className="h-[54px] min-[1680px]:h-[68px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
+                    <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
                       <FigmaCalendarIcon className="w-[16px] min-[1680px]:w-[18px] h-[16px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
                       <span>Ca làm việc</span>
                     </div>
@@ -789,13 +797,13 @@ export function MyScheduleView() {
                     {matrixDayColumns.map((day) => (
                       <div
                         key={day.date}
-                        className="h-[54px] min-[1680px]:h-[68px] border-r last:border-r-0 border-[#E2E8F0] flex flex-col items-center justify-center bg-white"
+                        className="h-[52px] min-[1680px]:h-[64px] border-r last:border-r-0 border-[#E2E8F0] flex flex-col items-center justify-center bg-white"
                       >
-                        <span className="text-[11.5px] min-[1680px]:text-[12px] leading-none text-[#94A3B8]">
+                        <span className="text-[11.5px] min-[1680px]:text-[12.5px] leading-none text-[#94A3B8]">
                           {day.dayLabel}
                         </span>
-                        <span className="text-[13.5px] min-[1680px]:text-[14.5px] font-semibold leading-none mt-1.5 tabular-nums text-[#064343]">
-                          {formatShortDate(day.date)}
+                        <span className="text-[14px] min-[1680px]:text-[15px] font-semibold leading-none mt-1.5 tabular-nums text-[#064343]">
+                          {getDayNumber(day.date)}
                         </span>
                       </div>
                     ))}

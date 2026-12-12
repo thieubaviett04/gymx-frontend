@@ -13,7 +13,7 @@ interface ReceiptsTableProps {
   isLoading: boolean;
   pageIndex: number;
   pageSize: number;
-  onClearFilter: () => void;
+  onClearFilter?: () => void;
   onView?: (invoice: InvoiceSummaryDto) => void;
 }
 
