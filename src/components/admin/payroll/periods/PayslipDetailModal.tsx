@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Printer, X } from 'lucide-react';
-import { Badge, InfoItem } from '@/components/ui';
+import { X } from 'lucide-react';
+import { Badge, ContractDocumentIcon, InfoItem } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
 import type { PayslipSummaryDto } from '@/types/payroll';
 
@@ -197,7 +197,7 @@ export function PayslipDetailModal({
             onClick={handlePrint}
             className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
           >
-            <Printer className="w-4 h-4 text-white" />
+            <ContractDocumentIcon className="w-4 h-4 text-white shrink-0" />
             <span>In phiếu lương</span>
           </button>
         </div>

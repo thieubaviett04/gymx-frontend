@@ -509,13 +509,7 @@ export function ScheduleWeeklyDetailView({
           ) : (
             <>
               <FolderOpenIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-white" />
-              <span>
-                {stagedCount > 0
-                  ? `Lưu lại (${stagedCount})`
-                  : pendingWeekIds.length > 0
-                  ? `Lưu lại (${pendingWeekIds.length})`
-                  : 'Lưu lại'}
-              </span>
+              <span>Lưu lại</span>
             </>
           )}
         </button>

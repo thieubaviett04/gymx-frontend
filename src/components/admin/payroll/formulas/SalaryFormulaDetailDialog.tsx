@@ -345,7 +345,7 @@ export function SalaryFormulaDetailDialog({
                 </div>
 
                 <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 min-[1680px]:gap-x-6 gap-y-3.5 min-[1680px]:gap-y-5">
-                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 sm:col-span-2">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                     <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                       Tên công thức tính lương <span className="text-[#EE0033]">*</span>
                     </label>
@@ -571,7 +571,7 @@ export function SalaryFormulaDetailDialog({
                     </div>
                   )}
 
-                  <div className={cn('flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0', formData.targetRole === 'RECEPTIONIST' ? 'sm:col-span-2' : '')}>
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                     <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
                       Ngày hiệu lực <span className="text-[#EE0033]">*</span>
                     </label>
@@ -593,7 +593,7 @@ export function SalaryFormulaDetailDialog({
                     )}
                   </div>
 
-                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 sm:col-span-2">
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                     <div className="flex items-center justify-between">
                       <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                         Hoa hồng bán gói

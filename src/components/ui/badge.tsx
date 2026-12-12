@@ -134,7 +134,7 @@ function StatusDot({
     <span
       title={textTitle}
       className={cn(
-        "inline-flex items-center gap-2 max-w-full min-w-0 overflow-hidden text-[12.5px] min-[1680px]:text-[13px] font-medium leading-5 select-none",
+        "inline-flex items-center gap-2 max-w-full min-w-0 overflow-hidden text-[12.5px] min-[1680px]:text-[14px] font-medium leading-5 select-none",
         tone.text,
         className
       )}

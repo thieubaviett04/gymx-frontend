@@ -16,8 +16,8 @@ import {
   DataTable,
   type ColumnDef,
   Dialog,
+  EditPencilIcon,
   InfoItem,
-  SquareCheckIcon,
   Tabs,
   Textarea,
   TrashBinIcon,
@@ -484,7 +484,7 @@ export function DayTicketDetailSlidePanel({
                 {isUsing ? (
                   <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
                 ) : (
-                  <SquareCheckIcon className="w-4 h-4 text-white shrink-0" />
+                  <EditPencilIcon className="w-4 h-4 shrink-0" color="#FFFFFF" />
                 )}
                 <span>Xác nhận vào tập</span>
               </button>

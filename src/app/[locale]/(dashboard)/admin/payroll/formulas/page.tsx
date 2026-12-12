@@ -295,12 +295,16 @@ export default function AdminSalaryFormulasPage() {
               onView={handleOpenDetail}
               onEdit={handleOpenEdit}
               onToggleStatus={handleOpenToggle}
-              onClearFilter={() => {
-                setSearch('');
-                setSelectedRole('ALL');
-                setSelectedStatus('ALL');
-                setPageIndex(1);
-              }}
+              onClearFilter={
+                search || selectedRole !== 'ALL' || selectedStatus !== 'ALL'
+                  ? () => {
+                      setSearch('');
+                      setSelectedRole('ALL');
+                      setSelectedStatus('ALL');
+                      setPageIndex(1);
+                    }
+                  : undefined
+              }
             />
 
             <FormulaPagination

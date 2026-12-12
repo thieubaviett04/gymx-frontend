@@ -22,11 +22,10 @@ interface ShiftAssignmentMatrixTabProps {
   onOpenCellOperation: (target: ShiftCellOperationTarget) => void;
 }
 
-function formatShortDate(dateStr: string): string {
+function getDayNumber(dateStr: string): string {
   if (!dateStr || !dateStr.includes('-')) return dateStr;
   const parts = dateStr.split('-');
-  if (parts.length !== 3) return dateStr;
-  return `${parts[2]}/${parts[1]}`;
+  return parts[2] || dateStr;
 }
 
 export function ShiftAssignmentMatrixTab({
@@ -167,7 +166,7 @@ export function ShiftAssignmentMatrixTab({
                 {day.dayLabel}
               </span>
               <span className="text-[13.5px] min-[1680px]:text-[14.5px] font-semibold leading-none mt-1.5 tabular-nums text-[#064343]">
-                {formatShortDate(day.date)}
+                {getDayNumber(day.date)}
               </span>
             </div>
           ))}

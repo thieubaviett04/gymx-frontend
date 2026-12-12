@@ -145,6 +145,16 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
     };
   }
 
+  if (cleanPath.includes('/admin/trainer-certificates')) {
+    return {
+      title: 'Chứng chỉ PT',
+      breadcrumbs: [
+        { label: 'Nhân sự & Lương', href: '/admin/employees' },
+        { label: 'Chứng chỉ PT' },
+      ],
+    };
+  }
+
   if (cleanPath.includes('/admin/employees') || cleanPath.includes('/admin/staff')) {
     const isCreate = cleanPath.includes('/create');
     const isEdit = cleanPath.includes('/edit');

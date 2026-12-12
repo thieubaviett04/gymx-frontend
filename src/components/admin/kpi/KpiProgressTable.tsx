@@ -222,7 +222,11 @@ export function KpiProgressTable({
       emptyState={
         <EmptySearchState
           title="Chưa có dữ liệu tiến độ KPI nào"
-          message="Hãy thử thay đổi từ khóa hoặc điều chỉnh bộ lọc tháng/năm"
+          message={
+            onClearFilter
+              ? 'Hãy thử thay đổi từ khóa hoặc điều chỉnh bộ lọc.'
+              : 'Hiện chưa có chỉ tiêu KPI nào trong kỳ đã chọn.'
+          }
           onClearFilter={onClearFilter}
         />
       }

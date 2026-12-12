@@ -54,7 +54,7 @@ export function RuleInfoSection({
       </div>
 
       <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 min-[1680px]:gap-x-6 gap-y-3.5 min-[1680px]:gap-y-5">
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 sm:col-span-2" onClick={() => onClearError?.('name')}>
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError?.('name')}>
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
             Tên quy định <span className="text-[#EE0033]">*</span>
           </label>
@@ -218,7 +218,7 @@ export function RuleInfoSection({
           )}
         </div>
 
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 sm:col-span-2" onClick={() => onClearError?.('status')}>
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError?.('status')}>
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
             Trạng thái áp dụng <span className="text-[#EE0033]">*</span>
           </label>

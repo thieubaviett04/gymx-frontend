@@ -8,13 +8,12 @@ import {
   FileText,
   ArrowRight,
   Receipt,
-  Printer,
   Edit3,
   RotateCcw,
   Ban,
   PlayCircle,
 } from 'lucide-react';
-import { Badge, DataTable, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
+import { Badge, ContractDocumentIcon, DataTable, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type {
   AdminMemberPackageInvoiceDto,
@@ -362,7 +361,7 @@ export function TicketDetailSlidePanel({
             <div className="bg-white">
               <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
                 <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                  LỊCH SỬ BIÊN LAI THANH TOÁN ({invoices.length})
+                  LỊCH SỬ BIÊN LAI THANH TOÁN
                 </h4>
               </div>
               {invoices.length === 0 ? (
@@ -399,7 +398,7 @@ export function TicketDetailSlidePanel({
               onClick={onPrint}
               className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
             >
-              <Printer className="w-4 h-4" />
+              <ContractDocumentIcon className="w-4 h-4 text-[#202939] shrink-0" />
               <span>In phiếu</span>
             </button>
           )}

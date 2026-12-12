@@ -11,7 +11,7 @@ export const NOTIFICATION_CATEGORY_FILTERS: Array<{ value: string; label: string
   { value: 'ALL', label: 'Tất cả' },
   { value: 'PAYMENT', label: 'Thanh toán' },
   { value: 'SCHEDULE', label: 'Lịch trực' },
-  { value: 'DOCUMENT', label: 'Hợp đồng' },
+  { value: 'DOCUMENT', label: 'Hồ sơ & Chứng từ' },
   { value: 'PAYROLL', label: 'Lương & KPI' },
   { value: 'SYSTEM', label: 'Hệ thống' },
 ];
@@ -41,7 +41,7 @@ export function getNotificationCategoryMeta(type?: NotificationType): Notificati
       };
     case 'DOCUMENT':
       return {
-        label: 'Hợp đồng',
+        label: 'Hồ sơ & Chứng từ',
         badgeClass: 'bg-sky-50 text-sky-700 border-sky-200/80',
         iconBgClass: 'bg-sky-100/80 text-sky-700',
         accentBarClass: 'bg-sky-500',

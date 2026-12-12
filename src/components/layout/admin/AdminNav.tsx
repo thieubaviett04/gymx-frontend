@@ -150,6 +150,11 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: PopCalendarIcon,
       },
       {
+        label: 'Chứng chỉ PT',
+        href: '/admin/trainer-certificates',
+        icon: PopMedalStarIcon,
+      },
+      {
         label: 'Công thức lương',
         href: '/admin/payroll/formulas',
         icon: PopCalculatorIcon,

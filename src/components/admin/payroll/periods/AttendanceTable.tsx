@@ -12,7 +12,7 @@ interface AttendanceTableProps {
   isLoading: boolean;
   pageIndex: number;
   pageSize: number;
-  onClearFilter: () => void;
+  onClearFilter?: () => void;
   onViewPayslip: (payslip: PayslipSummaryDto) => void;
 }
 

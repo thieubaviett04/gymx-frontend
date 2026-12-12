@@ -42,7 +42,6 @@ export function ScheduleToolbar({
   onStatusFilterChange,
   positionFilter,
   onPositionFilterChange,
-  stats,
 }: ScheduleToolbarProps) {
   return (
     <div className="px-4 sm:px-6 py-3.5 bg-white border-b border-[#E2E8F0] space-y-2.5">
@@ -100,15 +99,15 @@ export function ScheduleToolbar({
           <div className="hidden min-[1680px]:flex items-center gap-3.5 pl-2 text-[12px] text-[#525252]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" />
-              Chờ duyệt ({stats.pending})
+              Chờ duyệt
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#064343]" />
-              Đã duyệt ({stats.approved})
+              Đã duyệt
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626]" />
-              Từ chối ({stats.rejected})
+              Từ chối
             </span>
           </div>
         </div>

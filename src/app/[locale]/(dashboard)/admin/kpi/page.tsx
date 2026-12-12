@@ -314,12 +314,16 @@ export default function AdminKpiPage() {
                   pageSize={pageSize}
                   month={month}
                   year={year}
-                  onClearFilter={() => {
-                    setSearch('');
-                    setStatus('ALL');
-                    setPosition('ALL');
-                    setPageIndex(1);
-                  }}
+                  onClearFilter={
+                    search || status !== 'ALL' || position !== 'ALL'
+                      ? () => {
+                          setSearch('');
+                          setStatus('ALL');
+                          setPosition('ALL');
+                          setPageIndex(1);
+                        }
+                      : undefined
+                  }
                   onView={(kpi) => setSelectedViewKpiId(kpi.id)}
                 />
               </div>

@@ -250,7 +250,7 @@ export function PackageCancellationForm({
               />
             </div>
 
-            <div className="space-y-1 min-[1680px]:space-y-1.5 md:col-span-2 lg:col-span-2">
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Lý do hủy <span className="text-red-500">*</span>
               </label>
@@ -337,7 +337,7 @@ export function PackageCancellationForm({
               </>
             )}
 
-            <div className={cn('space-y-1 min-[1680px]:space-y-1.5', totalPaid > 0 ? '' : 'md:col-span-1 lg:col-span-3')}>
+            <div className="space-y-1 min-[1680px]:space-y-1.5">
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
               <input
                 type="text"

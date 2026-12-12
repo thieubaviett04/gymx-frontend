@@ -180,6 +180,28 @@ export interface PagedPenaltyRuleResult {
   hasNextPage: boolean;
 }
 
+export interface PenaltyRuleViolatorItem {
+  violationId: string;
+  violationCode: string;
+  violatorType: 'STAFF' | 'MEMBER' | string;
+  subjectId: string;
+  subjectCode: string;
+  subjectName: string;
+  fineAmount: number;
+  occurredAt: string;
+  status: string;
+}
+
+export interface PagedPenaltyRuleViolatorResult {
+  items: PenaltyRuleViolatorItem[];
+  pageIndex: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
 export interface PenaltyRuleFormData {
   name: string;
   violationType: RuleTargetAudience;

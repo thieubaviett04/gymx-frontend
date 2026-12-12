@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, X } from 'lucide-react';
-import { Badge, SquareCheckIcon, Tabs, TrashBinIcon } from '@/components/ui';
+import { Badge, EditPencilIcon, Tabs, TrashBinIcon } from '@/components/ui';
 import { memberViolationService } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import {
@@ -156,7 +156,7 @@ export function MemberViolationDetailSlidePanel({
           </div>
         </div>
 
-        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-4 shrink-0 bg-white border-b border-[#F1F5F9]">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-5 shrink-0 bg-white">
           <Tabs
             tabs={DETAIL_TABS}
             activeTab={activeTab}
@@ -165,7 +165,7 @@ export function MemberViolationDetailSlidePanel({
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 space-y-4 min-[1680px]:space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-5 min-[1680px]:pb-6 space-y-4 min-[1680px]:space-y-6">
           <MemberViolationInfoSections
             item={item}
             isPending={isPending}
@@ -204,7 +204,7 @@ export function MemberViolationDetailSlidePanel({
                 {reviewMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
                 ) : (
-                  <SquareCheckIcon className="w-4 h-4 text-white shrink-0" />
+                  <EditPencilIcon className="w-4 h-4 shrink-0" color="#FFFFFF" />
                 )}
                 <span>Phê duyệt</span>
               </button>

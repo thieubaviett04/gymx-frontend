@@ -20,6 +20,7 @@ import {
   staffSelfService,
 } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import {
   extractPagedTotal,
   TOP_BAR_CONTAINER_CLASS,
@@ -394,9 +395,9 @@ export default function ReceptionistDashboardPage() {
             rowHeightClass="h-[42px]"
             skeletonRowCount={5}
             emptyState={
-              <div className="py-10 text-center text-[13px] text-[#64748B]">
-                Hiện không có hợp đồng nào chờ thanh toán hoặc sắp hết hạn trong 7 ngày tới.
-              </div>
+              <TicketEmptyState
+                title="Hiện không có hợp đồng nào chờ thanh toán hoặc sắp hết hạn trong 7 ngày tới."
+              />
             }
           />
         </div>

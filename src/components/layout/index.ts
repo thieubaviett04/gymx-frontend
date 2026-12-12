@@ -15,6 +15,8 @@ export { default as MemberPortalLayout } from './member/MemberPortalLayout';
 
 // Trainer Layout
 export { default as TrainerPortalLayout } from './trainer/TrainerPortalLayout';
+export { default as TrainerDashboardLayout } from './trainer/TrainerDashboardLayout';
+export { default as TrainerSidebar } from './trainer/TrainerSidebar';
 
 // Landing / Public Layout
 export { default as LandingLayout } from './landing/LandingLayout';

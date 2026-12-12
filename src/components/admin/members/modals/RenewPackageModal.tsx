@@ -10,7 +10,6 @@ import {
   Calendar,
   ChevronRight,
   ChevronLeft,
-  Printer,
   Copy,
   Sparkles,
   AlertCircle,
@@ -20,7 +19,7 @@ import {
 import { paymentService } from '@/lib/api';
 import { Dialog, NumberStepper } from '@/components/ui';
 import { GatewayPaymentPanel } from '@/components/shared';
-import { VietQRIcon } from '@/components/ui';
+import { ContractDocumentIcon, VietQRIcon } from '@/components/ui';
 import { formatPaymentMethodLabel, showFlashToast } from '@/lib/payments';
 import { formatSalaryNumber, formatDate } from '@/lib/utils';
 import type { MemberPackageDetail, RenewPackageRequest } from '@/types/member';
@@ -895,8 +894,8 @@ export function RenewPackageModal({
                 onClick={handlePrint}
                 className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 border border-slate-300 text-slate-700 text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-white inline-flex items-center gap-2 transition-colors shrink-0"
               >
-                <Printer className="w-4 h-4 shrink-0" />
-                <span>In hóa đơn / biên nhận</span>
+                <ContractDocumentIcon className="w-4 h-4 text-[#202939] shrink-0" />
+                <span>In biên nhận</span>
               </button>
 
               <button

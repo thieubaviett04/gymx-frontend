@@ -404,7 +404,7 @@ export function MyPayrollView() {
               isLoading={isLoading}
               keyExtractor={(item) => item.id}
               onRowClick={(item) => setSelectedSummary(item)}
-              onClearFilter={handleResetFilters}
+              onClearFilter={hasFilter ? handleResetFilters : undefined}
               tableClassName="w-full min-w-[820px]"
             />
           )}

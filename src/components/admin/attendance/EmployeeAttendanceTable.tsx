@@ -415,7 +415,7 @@ export function EmployeeAttendanceTable({
               isLoading={isLoading}
               keyExtractor={(item) => item.id}
               onRowClick={(item) => onSelectRecord(item)}
-              onClearFilter={handleResetFilters}
+              onClearFilter={hasActiveFilter ? handleResetFilters : undefined}
               rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
               tableClassName="w-full min-w-[780px] lg:min-w-full"
             />

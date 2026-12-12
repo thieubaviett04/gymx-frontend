@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { Link } from '@/i18n/routing';
 import { Badge, Card, CardContent, CardHeader, DataTable, type ColumnDef } from '@/components/ui';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { PopArrowRightIcon } from '@/components/ui/icons';
 import { formatVND } from '@/lib/utils/formatters';
 import type { DashboardRecentTransactionDto } from '@/types/revenue';
@@ -141,9 +142,7 @@ export function RecentTransactionsCard({
             rowHeightClass="h-[42px] min-[1680px]:h-[48px]"
             tableClassName="min-w-[600px] lg:min-w-full"
             emptyState={
-              <div className="py-10 text-center text-[13px] min-[1680px]:text-[14px] text-[#64748B]">
-                Chưa có giao dịch nào được ghi nhận
-              </div>
+              <TicketEmptyState title="Chưa có giao dịch nào được ghi nhận" />
             }
           />
         </div>

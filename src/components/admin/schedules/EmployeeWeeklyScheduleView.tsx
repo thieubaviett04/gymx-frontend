@@ -5,6 +5,7 @@ import { Check, Loader2, Users, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { employeeService } from '@/lib/api/modules/employeeService';
 import { ConnectionErrorState } from '@/components/shared';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { cn } from '@/lib/utils';
 import type { EmployeeSummary } from '@/types/employee';
 import {
@@ -117,7 +118,7 @@ export function EmployeeWeeklyScheduleView({
   onApprove,
   onReject,
   onSelectSchedule,
-  onInspectUnapprovedSlot,
+  onInspectUnapprovedSlot: _onInspectUnapprovedSlot,
 }: EmployeeWeeklyScheduleViewProps) {
   const todayIso = useMemo(() => getTodayIso(), []);
 
@@ -242,11 +243,7 @@ export function EmployeeWeeklyScheduleView({
   }
 
   if (!grid?.days || grid.days.length === 0) {
-    return (
-      <div className="p-12 text-center text-[13px] text-[#64748B]">
-        Chưa có dữ liệu lịch tuần.
-      </div>
-    );
+    return <TicketEmptyState title="Chưa có dữ liệu lịch tuần." />;
   }
 
   return (
@@ -256,7 +253,7 @@ export function EmployeeWeeklyScheduleView({
         <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
           <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
             <Users className="w-[16px] min-[1680px]:w-[18px] h-[16px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
-            <span>Nhân sự ({roster.length})</span>
+            <span>Nhân sự</span>
           </div>
 
           {grid.days.map((day, idx) => (
@@ -275,9 +272,7 @@ export function EmployeeWeeklyScheduleView({
         </div>
 
         {roster.length === 0 ? (
-          <div className="py-12 text-center text-[13px] text-[#64748B]">
-            Không có nhân viên phù hợp với bộ lọc hiện tại.
-          </div>
+          <TicketEmptyState title="Không có nhân viên phù hợp với bộ lọc hiện tại." />
         ) : (
           <div className="divide-y divide-[#E2E8F0]">
             {roster.map((emp) => {
@@ -310,35 +305,12 @@ export function EmployeeWeeklyScheduleView({
                         {emp.employeeCode ? `${emp.employeeCode} · ` : ''}
                         {isTrainer ? 'PT' : formatEmployeePosition(emp.position)}
                       </p>
-                      {emp.pendingShifts > 0 && (
-                        <div className="mt-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onInspectUnapprovedSlot(
-                                {
-                                  employeeId: emp.employeeId,
-                                  employeeName: emp.employeeName,
-                                  employeeCode: emp.employeeCode,
-                                },
-                                grid.days[0]?.date || todayIso,
-                                true
-                              )
-                            }
-                            className="px-1.5 py-0.5 rounded-[4px] bg-[#FEF9C3] border border-[#FDE68A] text-[#92400E] hover:bg-[#FEF08A] text-[10.5px] font-medium cursor-pointer transition-colors"
-                            title="Xem các đơn chờ duyệt của nhân viên này"
-                          >
-                            {emp.pendingShifts} chờ duyệt
-                          </button>
-                        </div>
-                      )}
                     </div>
                   </div>
 
                   {/* Day Slots */}
                   {grid.days.map((day) => {
                     const rawSlots = emp.byDate[day.date] || [];
-                    const pendingSlots = rawSlots.filter((s) => s.reg.status === 'REGISTERED');
                     const slots =
                       statusFilter === 'ALL'
                         ? rawSlots.filter(
@@ -355,7 +327,6 @@ export function EmployeeWeeklyScheduleView({
                         }
                         return 'bg-[#F1FBF7] hover:bg-[#E6F8F0]';
                       }
-                      if (pendingSlots.length > 0) return 'bg-[#FEF9C3]/45 hover:bg-[#FEF9C3]/75';
                       return 'bg-[#F8FAFC] hover:bg-[#F1F5F9]';
                     };
 
@@ -375,30 +346,9 @@ export function EmployeeWeeklyScheduleView({
                         )}
                       >
                         {slots.length === 0 ? (
-                          statusFilter === 'ALL' && pendingSlots.length > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onInspectUnapprovedSlot(
-                                  {
-                                    employeeId: emp.employeeId,
-                                    employeeName: emp.employeeName,
-                                    employeeCode: emp.employeeCode,
-                                  },
-                                  day.date,
-                                  true
-                                )
-                              }
-                              className="px-2.5 py-1 rounded-[6px] bg-[#FEF9C3] border border-[#FDE68A] hover:bg-[#FEF08A] text-[#B45309] text-[11.5px] min-[1680px]:text-[12.5px] font-medium cursor-pointer transition-colors"
-                              title={`${emp.employeeName} có ${pendingSlots.length} ca chờ duyệt — bấm để kiểm tra`}
-                            >
-                              {pendingSlots.length} ca chờ duyệt
-                            </button>
-                          ) : (
-                            <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#64748B]">
-                              {rawSlots.length > 0 && statusFilter !== 'ALL' ? 'Đã lọc' : 'Trống'}
-                            </span>
-                          )
+                          <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#64748B]">
+                            {rawSlots.length > 0 && statusFilter !== 'ALL' ? 'Đã lọc' : 'Trống'}
+                          </span>
                         ) : (
                           <>
                             {slots.map((slot) => {
@@ -486,25 +436,6 @@ export function EmployeeWeeklyScheduleView({
                                 </div>
                               );
                             })}
-                            {statusFilter === 'ALL' && pendingSlots.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onInspectUnapprovedSlot(
-                                    {
-                                      employeeId: emp.employeeId,
-                                      employeeName: emp.employeeName,
-                                      employeeCode: emp.employeeCode,
-                                    },
-                                    day.date,
-                                    true
-                                  )
-                                }
-                                className="mt-1 px-2 py-0.5 rounded-[5px] border border-[#D97706]/40 bg-[#FEF9C3]/70 hover:bg-[#FEF08A] text-[#92400E] text-[10.5px] font-medium inline-flex items-center justify-center cursor-pointer transition-colors self-end"
-                              >
-                                <span>{pendingSlots.length} chờ duyệt</span>
-                              </button>
-                            )}
                           </>
                         )}
                       </div>
