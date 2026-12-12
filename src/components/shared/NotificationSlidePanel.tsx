@@ -10,6 +10,7 @@ import {
   CreditCard,
   FileText,
   Loader2,
+  UserPlus,
   Wallet,
   X,
 } from 'lucide-react';
@@ -40,6 +41,8 @@ export function NotificationTypeIcon({
   className?: string;
 }) {
   switch ((type || '').toUpperCase()) {
+    case 'CONSULTATION':
+      return <UserPlus className={className} />;
     case 'SCHEDULE':
       return <FigmaCalendarIcon className={className} />;
     case 'PAYMENT':
@@ -132,6 +135,20 @@ export function NotificationSlidePanel({
     const isMemberViolationNotification =
       titleLower.includes('vi phạm hội viên') || contentUpper.includes('HVVP-');
     const isTrainerDocumentNotification = titleLower.includes('chứng chỉ pt');
+    const isConsultationNotification =
+      (item.notificationType || '').toUpperCase() === 'CONSULTATION' ||
+      titleLower.includes('tư vấn') ||
+      contentUpper.includes('TV-');
+
+    if (isConsultationNotification) {
+      onClose();
+      if (pathname.includes('/receptionist')) {
+        router.push('/receptionist/consultations');
+      } else if (pathname.includes('/admin')) {
+        router.push('/admin/consultations');
+      }
+      return;
+    }
 
     if (isMemberViolationNotification) {
       onClose();

@@ -6,17 +6,18 @@ import Footer from './Footer';
 
 interface LandingLayoutProps {
   children: React.ReactNode;
+  hideFooter?: boolean;
 }
 
-export function LandingLayout({ children }: LandingLayoutProps) {
+export function LandingLayout({ children, hideFooter = false }: LandingLayoutProps) {
   return (
     <div
       suppressHydrationWarning
-      className="min-h-screen bg-white text-foreground font-sans selection:bg-primary selection:text-primary-foreground flex flex-col"
+      className="min-h-screen bg-[#090B0A] text-white font-sans selection:bg-[#064343] selection:text-white flex flex-col"
     >
       <Navbar />
       <main className="flex-1">{children}</main>
-      <Footer />
+      {!hideFooter && <Footer />}
     </div>
   );
 }

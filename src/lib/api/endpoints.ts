@@ -344,4 +344,11 @@ export const ENDPOINTS = {
     uploadEvidence:     `${V1}/member-violations/upload-evidence`,
     review:             (id: string) => `${V1}/member-violations/${id}/review`,
   },
+
+  consultations: {
+    createPublic: `${V1}/public/consultations`,
+    list:         `${V1}/admin/consultations`,
+    byId:         (id: string) => `${V1}/admin/consultations/${id}`,
+    updateStatus: (id: string) => `${V1}/admin/consultations/${id}/status`,
+  },
 } as const;

@@ -6,6 +6,7 @@ export const routing = defineRouting({
   locales: ['vi', 'en'],
   defaultLocale: 'vi',
   localePrefix: 'as-needed',
+  localeDetection: false,
 });
 
 // Các bộ công cụ điều hướng thông minh giữ nguyên định dạng ngôn ngữ trên URL
