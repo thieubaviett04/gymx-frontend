@@ -3,6 +3,7 @@
 import React from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import { AiChatWidget } from './ai-chat';
 
 interface LandingLayoutProps {
   children: React.ReactNode;
@@ -18,6 +19,7 @@ export function LandingLayout({ children, hideFooter = false }: LandingLayoutPro
       <Navbar />
       <main className="flex-1">{children}</main>
       {!hideFooter && <Footer />}
+      <AiChatWidget />
     </div>
   );
 }

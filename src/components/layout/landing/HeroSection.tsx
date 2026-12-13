@@ -33,7 +33,7 @@ export default function HeroSection() {
               href="/contact"
               className="px-7 py-3.5 bg-[#064343] hover:bg-[#0D6E6E] border border-[#2DD4BF]/60 text-white text-[12px] font-bold uppercase tracking-[0.1em] inline-flex items-center gap-2 transition-colors duration-200"
             >
-              <span>ĐĂNG KÝ TƯ VẤN</span>
+              <span>ĐẶT LỊCH TẠI QUẦY</span>
               <PopArrowUpRightIcon size={15} />
             </Link>
             <LandingSectionLink
@@ -103,7 +103,7 @@ export default function HeroSection() {
               href="/contact"
               className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#E2E8F0] hover:text-[#2DD4BF] inline-flex items-center gap-1.5 transition-colors shrink-0"
             >
-              <span>ĐẶT LỊCH TƯ VẤN</span>
+              <span>HẸN TƯ VẤN QUẦY</span>
               <PopArrowUpRightIcon size={14} />
             </Link>
           </div>

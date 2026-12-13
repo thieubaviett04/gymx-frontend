@@ -10,5 +10,6 @@ export { default as PricingSection } from './PricingSection';
 export { default as TrainersSection } from './TrainersSection';
 export { default as AmenitiesSection } from './AmenitiesSection';
 export { default as CtaSection } from './CtaSection';
+export { AiChatWidget } from './ai-chat';
 
 export * from './data';

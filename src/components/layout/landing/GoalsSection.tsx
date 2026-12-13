@@ -25,7 +25,7 @@ export default function GoalsSection() {
             href="/contact"
             className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#2DD4BF] hover:underline inline-flex items-center gap-1.5 shrink-0"
           >
-            <span>TƯ VẤN LỘ TRÌNH RIÊNG</span>
+            <span>ĐẶT LỊCH TẠI QUẦY</span>
             <PopArrowUpRightIcon size={14} />
           </Link>
         </div>

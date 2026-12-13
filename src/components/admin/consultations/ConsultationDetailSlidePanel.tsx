@@ -136,7 +136,7 @@ export function ConsultationDetailSlidePanel({
         <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <h2 className="text-[18px] font-bold text-[#011010] font-heading truncate">
-              Chi tiết yêu cầu tư vấn
+              Chi tiết lịch hẹn tư vấn
             </h2>
             <Badge variant={badgeMeta.badgeVariant}>{badgeMeta.label}</Badge>
           </div>
@@ -156,7 +156,7 @@ export function ConsultationDetailSlidePanel({
               Thông tin khách hàng
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <InfoItem label="Mã yêu cầu" value={consultation.requestCode} isHighlight />
+              <InfoItem label="Mã lịch hẹn" value={consultation.requestCode} isHighlight />
               <InfoItem label="Thời điểm gửi" value={formatDateTime(consultation.createdDate)} />
               <InfoItem label="Họ và tên" value={consultation.fullName} />
               <InfoItem label="Số điện thoại" value={consultation.phoneNumber} isHighlight />

@@ -61,7 +61,7 @@ export default function Navbar() {
             href="/contact"
             className="inline-flex items-center gap-2 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white bg-[#064343] hover:bg-[#0D6E6E] border border-[#2DD4BF]/50 transition-colors"
           >
-            <span>NHẬN TƯ VẤN</span>
+            <span>ĐẶT LỊCH QUẦY</span>
             <PopArrowUpRightIcon size={14} />
           </Link>
         </div>
@@ -126,7 +126,7 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="w-full text-center py-3 text-[11px] font-bold uppercase tracking-[0.1em] bg-[#064343] text-white block border border-[#2DD4BF]/50"
             >
-              NHẬN TƯ VẤN
+              ĐẶT LỊCH QUẦY
             </Link>
           </div>
         </div>
