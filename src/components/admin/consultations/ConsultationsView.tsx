@@ -112,7 +112,7 @@ export function ConsultationsView({ portalRole }: ConsultationsViewProps) {
       },
       {
         key: 'requestCode',
-        header: 'Mã yêu cầu',
+        header: 'Mã lịch hẹn',
         width: '130px',
         render: (item) => (
           <span className="font-semibold text-[#064343]">{item.requestCode}</span>
@@ -181,8 +181,8 @@ export function ConsultationsView({ portalRole }: ConsultationsViewProps) {
                 setSelectedItem(item);
               }}
               className="p-1.5 rounded-lg hover:bg-[#F0F5F5] text-[#064343] transition-colors cursor-pointer"
-              title="Xem chi tiết và cập nhật trạng thái"
-              aria-label="Xem chi tiết yêu cầu tư vấn"
+              title="Xem chi tiết lịch hẹn và cập nhật trạng thái"
+              aria-label="Xem chi tiết lịch hẹn tư vấn"
             >
               <EyeViewIcon className="w-[18px] h-[18px]" />
             </button>
@@ -308,11 +308,11 @@ export function ConsultationsView({ portalRole }: ConsultationsViewProps) {
           onRowClick={(item) => setSelectedItem(item)}
           emptyState={
             <EmptySearchState
-              title="Chưa có yêu cầu tư vấn nào"
+              title="Chưa có lịch hẹn tư vấn nào"
               message={
                 hasActiveFilter
                   ? 'Hãy thử thay đổi từ khóa hoặc điều chỉnh bộ lọc trạng thái'
-                  : 'Khi khách hàng gửi biểu mẫu liên hệ từ trang chủ, danh sách sẽ hiển thị tại đây'
+                  : 'Khi khách hàng đặt lịch trên trang chủ hoặc qua Trợ lý AI, danh sách sẽ hiển thị tại đây'
               }
               onClearFilter={hasActiveFilter ? handleClearFilters : undefined}
             />

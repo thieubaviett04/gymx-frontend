@@ -43,10 +43,10 @@ function getReceptionistRouteMetadata(pathname: string): {
 
   if (cleanPath.includes('/receptionist/consultations')) {
     return {
-      title: 'Khách tư vấn',
+      title: 'Lịch hẹn tư vấn',
       breadcrumbs: [
         { label: 'Hội viên & HĐ', href: '/receptionist/members' },
-        { label: 'Khách tư vấn' },
+        { label: 'Lịch hẹn tư vấn' },
       ],
     };
   }

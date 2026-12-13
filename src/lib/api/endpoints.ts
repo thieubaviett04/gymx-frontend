@@ -351,4 +351,9 @@ export const ENDPOINTS = {
     byId:         (id: string) => `${V1}/admin/consultations/${id}`,
     updateStatus: (id: string) => `${V1}/admin/consultations/${id}/status`,
   },
+
+  aiChat: {
+    send:   `${V1}/public/ai-chat`,
+    stream: `${V1}/public/ai-chat/stream`,
+  },
 } as const;

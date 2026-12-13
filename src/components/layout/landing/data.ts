@@ -138,8 +138,8 @@ export const consultationSteps: ConsultationStepItem[] = [
   },
   {
     stepNumber: '02',
-    title: 'ĐỂ LẠI LIÊN HỆ',
-    description: 'Chọn mục tiêu và khung giờ để lễ tân chủ động gọi xác nhận.',
+    title: 'ĐẶT LỊCH HẸN',
+    description: 'Hỏi Trợ lý AI 24/7 hoặc để lại SĐT đặt lịch ghé quầy.',
   },
   {
     stepNumber: '03',

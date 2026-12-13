@@ -84,7 +84,7 @@ export default function TrainersSection() {
             href="/contact"
             className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#2DD4BF] hover:underline inline-flex items-center gap-1.5 shrink-0"
           >
-            <span>TƯ VẤN CHỌN HLV</span>
+            <span>HẸN CHỌN HLV</span>
             <PopArrowUpRightIcon size={14} />
           </Link>
         </div>
@@ -123,7 +123,7 @@ export default function TrainersSection() {
                 href="/contact"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-[#064343] hover:bg-[#0D6E6E] text-white text-[11px] font-bold uppercase tracking-[0.1em] transition-colors"
               >
-                <span>GỬI YÊU CẦU TƯ VẤN PT</span>
+                <span>ĐẶT LỊCH TƯ VẤN HLV</span>
                 <PopArrowUpRightIcon size={14} />
               </Link>
             </div>
@@ -197,7 +197,7 @@ export default function TrainersSection() {
                         href={`/contact?trainerId=${trainer.id}`}
                         className="w-full py-2.5 border border-[#343934] hover:border-[#2DD4BF]/60 hover:bg-[#064343] text-white font-bold uppercase tracking-[0.1em] text-[11px] text-center flex items-center justify-center gap-1.5 transition-colors"
                       >
-                        <span>TƯ VẤN CÙNG HLV</span>
+                        <span>HẸN TƯ VẤN HLV</span>
                         <PopArrowUpRightIcon size={14} />
                       </Link>
                     </div>

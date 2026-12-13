@@ -23,7 +23,7 @@ export default function StatsSection() {
             href="/contact"
             className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.1em] text-[#064343] border-b-2 border-[#064343] pb-1 hover:text-[#0D6E6E] hover:border-[#0D6E6E] transition-colors shrink-0"
           >
-            <span>ĐĂNG KÝ TƯ VẤN QUẦY</span>
+            <span>ĐẶT LỊCH HẸN QUẦY</span>
             <PopArrowUpRightIcon size={15} />
           </Link>
         </div>

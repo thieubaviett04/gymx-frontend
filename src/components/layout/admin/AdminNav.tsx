@@ -87,11 +87,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     icon: VuesaxPeopleIcon,
     items: [
       {
-        label: 'Khách tư vấn',
-        href: '/admin/consultations',
-        icon: PopClipboardTextIcon,
-      },
-      {
         label: 'Hội viên',
         href: '/admin/members',
         icon: PopUsersIcon,

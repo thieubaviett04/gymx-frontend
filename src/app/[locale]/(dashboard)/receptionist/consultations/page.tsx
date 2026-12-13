@@ -2,8 +2,8 @@ import React from 'react';
 import { ConsultationsView } from '@/components/admin/consultations/ConsultationsView';
 
 export const metadata = {
-  title: 'Khách tư vấn | GymX Lễ tân',
-  description: 'Tiếp nhận và chăm sóc khách hàng đăng ký tư vấn tại GymX',
+  title: 'Lịch hẹn tư vấn | GymX Lễ tân',
+  description: 'Tiếp nhận và xác nhận lịch hẹn tư vấn tại quầy GymX',
 };
 
 export default function ReceptionistConsultationsPage() {

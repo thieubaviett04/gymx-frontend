@@ -77,7 +77,7 @@ export const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
     icon: VuesaxPeopleIcon,
     items: [
       {
-        label: 'Khách tư vấn',
+        label: 'Lịch hẹn tư vấn',
         href: '/receptionist/consultations',
         icon: PopClipboardTextIcon,
       },

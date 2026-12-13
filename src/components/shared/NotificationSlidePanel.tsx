@@ -142,11 +142,7 @@ export function NotificationSlidePanel({
 
     if (isConsultationNotification) {
       onClose();
-      if (pathname.includes('/receptionist')) {
-        router.push('/receptionist/consultations');
-      } else if (pathname.includes('/admin')) {
-        router.push('/admin/consultations');
-      }
+      router.push('/receptionist/consultations');
       return;
     }
 

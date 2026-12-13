@@ -24,7 +24,7 @@ export default function CtaSection() {
             href="/contact"
             className="px-8 py-3.5 border-2 border-white bg-white hover:bg-[#F3F1EC] text-[#064343] text-[12px] font-bold uppercase tracking-[0.1em] inline-flex items-center gap-2 transition-colors font-heading"
           >
-            <span>ĐĂNG KÝ TƯ VẤN</span>
+            <span>ĐẶT LỊCH TẠI QUẦY</span>
             <PopArrowUpRightIcon size={15} />
           </Link>
           <LandingSectionLink
