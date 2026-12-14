@@ -170,12 +170,8 @@ export function PackageRenewForm({
   }, [selectedContract]);
 
   useEffect(() => {
-    if (isSessionPackage) {
-      setNewEndDate(addCalendarMonthsAndDays(newStartDate, 0, additionalSessions));
-    } else {
-      setNewEndDate(addCalendarMonthsAndDays(newStartDate, extensionMonths, extensionDays));
-    }
-  }, [isSessionPackage, newStartDate, additionalSessions, extensionMonths, extensionDays]);
+    setNewEndDate(addCalendarMonthsAndDays(newStartDate, extensionMonths, extensionDays));
+  }, [newStartDate, extensionMonths, extensionDays]);
 
   const handleReset = () => {
     setSelectedContract(null);
@@ -213,12 +209,10 @@ export function PackageRenewForm({
     } else if (newStartDate < todayStr) {
       errors.newStartDate = 'Ngày bắt đầu mới không được nhỏ hơn ngày hiện tại.';
     }
-    if (isSessionPackage) {
-      if (additionalSessions <= 0) {
-        errors.duration = 'Vui lòng nhập số buổi gia hạn lớn hơn 0.';
-      }
+    if (isSessionPackage && additionalSessions <= 0) {
+      errors.duration = 'Vui lòng nhập số buổi gia hạn lớn hơn 0.';
     } else if (extensionMonths <= 0 && extensionDays <= 0) {
-      errors.duration = 'Vui lòng nhập số tháng gia hạn lớn hơn 0.';
+      errors.duration = 'Vui lòng nhập thời hạn gia hạn (tháng) lớn hơn 0.';
     }
     if (isDeskAccount && !salesEmployeeId) {
       errors.salesEmployeeId = 'Vui lòng chọn nhân viên thực hiện.';
@@ -248,10 +242,8 @@ export function PackageRenewForm({
         const payload: RenewPackageRequest = {
           packageId: selectedContract.id,
           renewalType,
-          extensionMonths: isSessionPackage ? undefined : (extensionMonths > 0 ? extensionMonths : undefined),
-          extensionDays: isSessionPackage
-            ? (extensionDays > 0 ? extensionDays : (additionalSessions > 0 ? additionalSessions : undefined))
-            : (extensionDays > 0 ? extensionDays : undefined),
+          extensionMonths: extensionMonths > 0 ? extensionMonths : undefined,
+          extensionDays: extensionDays > 0 ? extensionDays : undefined,
           additionalSessions: isSessionPackage ? (additionalSessions > 0 ? additionalSessions : undefined) : undefined,
           extensionDate,
           newEndDate,
@@ -367,11 +359,15 @@ export function PackageRenewForm({
                       setFieldErrors((prev) => ({ ...prev, contract: undefined }));
                     }
                   }}
-                  disabledReason={(pkg) =>
-                    pkg.status === 'CANCELLED' || pkg.status === 'TRANSFERRED_OUT'
-                      ? 'Hợp đồng đã hủy hoặc đã sang nhượng'
-                      : null
-                  }
+                  disabledReason={(pkg) => {
+                    if (pkg.status === 'PENDING_SIGNATURE' || pkg.status === 'PENDING_PAYMENT') {
+                      return 'Hợp đồng chưa ký hoặc chưa thanh toán';
+                    }
+                    if (pkg.status === 'CANCELLED' || pkg.status === 'TRANSFERRED_OUT' || pkg.status === 'LOCKED') {
+                      return 'Hợp đồng đã hủy, đã sang nhượng hoặc bị khóa';
+                    }
+                    return null;
+                  }}
                 />
                 {fieldErrors.contract && (
                   <p className="text-[12px] text-[#EE464C] leading-none">{fieldErrors.contract}</p>
@@ -440,12 +436,12 @@ export function PackageRenewForm({
                 )}
               </div>
 
-              {isSessionPackage ? (
+              {isSessionPackage && (
                 <div className="space-y-1 min-[1680px]:space-y-1.5">
                   <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Số buổi gia hạn thêm <span className="text-red-500">*</span>
                   </label>
-                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
+                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration && additionalSessions <= 0 ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -463,38 +459,38 @@ export function PackageRenewForm({
                       <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Buổi</span>
                     </div>
                   </div>
-                  {fieldErrors.duration && (
-                    <p className="text-xs text-[#E53E3E]">{fieldErrors.duration}</p>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-1 min-[1680px]:space-y-1.5">
-                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
-                    Số tháng gia hạn <span className="text-red-500">*</span>
-                  </label>
-                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={extensionMonths === 0 ? '' : extensionMonths}
-                      onChange={(e) => {
-                        const raw = e.target.value.replace(/\D/g, '');
-                        setExtensionMonths(raw ? Number(raw) : 0);
-                        setFieldErrors((prev) => ({ ...prev, duration: undefined }));
-                      }}
-                      placeholder="0"
-                      className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
-                    />
-                    <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
-                      <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Tháng</span>
-                    </div>
-                  </div>
-                  {fieldErrors.duration && (
+                  {fieldErrors.duration && additionalSessions <= 0 && (
                     <p className="text-xs text-[#E53E3E]">{fieldErrors.duration}</p>
                   )}
                 </div>
               )}
+
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                  {isSessionPackage ? 'Thời hạn sử dụng thêm' : 'Số tháng gia hạn'} <span className="text-red-500">*</span>
+                </label>
+                <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration && extensionMonths <= 0 && extensionDays <= 0 ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={extensionMonths === 0 ? '' : extensionMonths}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/\D/g, '');
+                      setExtensionMonths(raw ? Number(raw) : 0);
+                      setFieldErrors((prev) => ({ ...prev, duration: undefined }));
+                    }}
+                    placeholder="0"
+                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
+                    <span className="w-[1px] h-4 bg-[#CDD5DF]" />
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Tháng</span>
+                  </div>
+                </div>
+                {fieldErrors.duration && extensionMonths <= 0 && extensionDays <= 0 && (
+                  <p className="text-xs text-[#E53E3E]">{fieldErrors.duration}</p>
+                )}
+              </div>
 
               <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">

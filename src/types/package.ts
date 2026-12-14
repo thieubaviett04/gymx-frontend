@@ -214,6 +214,7 @@ export type MemberPackageStatus =
   | 'EXPIRED'
   | 'SUSPENDED'
   | 'PENDING'
+  | 'PENDING_SIGNATURE'
   | 'PENDING_PAYMENT'
   | 'FROZEN'
   | 'TRANSFERRED'

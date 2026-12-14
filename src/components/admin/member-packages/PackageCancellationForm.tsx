@@ -77,9 +77,11 @@ export function PackageCancellationForm({
     enabled: Boolean(selectedContract),
   });
 
+  const isPendingSignature = selectedContract?.status === 'PENDING_SIGNATURE';
   const totalPaid = cancelPreview?.totalPaid ?? 0;
-  const cancelFee = Number(cancelFeeText.replace(/[^\d]/g, '')) || 0;
-  const refundAmount = Number(refundAmountText.replace(/[^\d]/g, '')) || 0;
+  const cancelFee = isPendingSignature ? 0 : (Number(cancelFeeText.replace(/[^\d]/g, '')) || 0);
+  const maxRefundable = Math.max(0, totalPaid - cancelFee);
+  const refundAmount = totalPaid > 0 ? (Number(refundAmountText.replace(/[^\d]/g, '')) || 0) : 0;
 
   const handleReset = () => {
     setSelectedContract(null);
@@ -104,8 +106,8 @@ export function PackageCancellationForm({
     if (isDeskAccount && !salesEmployeeId) {
       errors.salesEmployeeId = 'Vui lòng chọn nhân viên thực hiện.';
     }
-    if (totalPaid > 0 && refundAmount > totalPaid) {
-      errors.refundAmount = 'Số tiền hoàn trả không được vượt quá tổng đã thu.';
+    if (totalPaid > 0 && refundAmount > maxRefundable) {
+      errors.refundAmount = `Số tiền hoàn trả không được vượt quá tổng đã thu sau trừ phí hủy (${formatVND(maxRefundable)}).`;
     }
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -280,14 +282,20 @@ export function PackageCancellationForm({
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Phí hủy
               </label>
-              <div className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center overflow-hidden">
+              <div className={cn(
+                'h-[38px] min-[1680px]:h-[42px] border border-slate-200 rounded-[8px] flex items-center overflow-hidden',
+                isPendingSignature
+                  ? 'bg-slate-100 opacity-70'
+                  : 'bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+              )}>
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={cancelFeeText === '0' ? '' : formatSalaryNumber(cancelFeeText)}
+                  disabled={isPendingSignature}
+                  value={isPendingSignature || cancelFeeText === '0' ? '' : formatSalaryNumber(cancelFeeText)}
                   onChange={(e) => setCancelFeeText(e.target.value.replace(/[^\d]/g, '') || '0')}
-                  placeholder="0"
-                  className="flex-1 h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] outline-none"
+                  placeholder={isPendingSignature ? 'Không áp dụng (chờ ký)' : '0'}
+                  className="flex-1 h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] outline-none disabled:cursor-not-allowed"
                 />
                 <div className="w-[1px] h-4 bg-[#CDD5DF] shrink-0" />
                 <span className="px-3 text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
@@ -330,8 +338,12 @@ export function PackageCancellationForm({
                     <div className="w-[1px] h-4 bg-[#CDD5DF] shrink-0" />
                     <span className="px-3 text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
                   </div>
-                  {fieldErrors.refundAmount && (
+                  {fieldErrors.refundAmount ? (
                     <p className="text-[12px] text-[#EE464C] leading-none">{fieldErrors.refundAmount}</p>
+                  ) : (
+                    <p className="text-[11.5px] text-[#64748B] leading-none">
+                      Tối đa sau trừ phí hủy: {formatVND(maxRefundable)}
+                    </p>
                   )}
                 </div>
               </>

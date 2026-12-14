@@ -38,6 +38,7 @@ interface ContractSearchComboboxProps {
 const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'Tất cả trạng thái' },
   { value: 'ACTIVE', label: 'Đang hiệu lực' },
+  { value: 'PENDING_SIGNATURE', label: 'Chờ ký' },
   { value: 'PENDING_PAYMENT', label: 'Chờ thanh toán' },
   { value: 'PENDING', label: 'Chưa kích hoạt' },
   { value: 'SUSPENDED', label: 'Đang bảo lưu' },
@@ -47,12 +48,14 @@ const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string
 
 const getPackageStatusBadgeVariant = (
   status: MemberPackageStatus | string
-): 'active' | 'inactive' | 'processing' | 'destructive' | 'upcoming' | 'muted' => {
+): 'active' | 'inactive' | 'processing' | 'planning' | 'destructive' | 'upcoming' | 'muted' => {
   switch (status) {
     case 'ACTIVE':
       return 'active';
+    case 'PENDING_SIGNATURE':
+      return 'planning';
     case 'PENDING_PAYMENT':
-      return 'processing';
+      return 'inactive';
     case 'PENDING':
       return 'upcoming';
     case 'SUSPENDED':

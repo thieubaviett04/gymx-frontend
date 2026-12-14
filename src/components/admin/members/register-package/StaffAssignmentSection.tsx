@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
-import { DatePicker, Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
 import { formatSalaryNumber, cn } from '@/lib/utils';
 import type { EmployeeOption, TrainerOption } from './useRegisterMemberPackage';
 
@@ -21,8 +21,6 @@ interface StaffAssignmentSectionProps {
   creatorRequired?: boolean;
   creatorError?: string;
   onClearCreatorError?: () => void;
-  customerSignedDate: string;
-  setCustomerSignedDate: (val: string) => void;
 }
 
 export function StaffAssignmentSection({
@@ -40,8 +38,6 @@ export function StaffAssignmentSection({
   creatorRequired = false,
   creatorError,
   onClearCreatorError,
-  customerSignedDate,
-  setCustomerSignedDate,
 }: StaffAssignmentSectionProps) {
   const [salesComboboxOpen, setSalesComboboxOpen] = useState(false);
   const [salesSearch, setSalesSearch] = useState('');
@@ -110,7 +106,7 @@ export function StaffAssignmentSection({
         </h3>
       </div>
 
-      <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+      <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
             Nhân viên tư vấn (Sales)
@@ -335,19 +331,6 @@ export function StaffAssignmentSection({
               {trainerError}
             </p>
           )}
-        </div>
-
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-            Ngày khách ký
-          </label>
-          <DatePicker
-            id="registerCustomerSignedDate"
-            value={customerSignedDate}
-            onChange={(val) => setCustomerSignedDate(val)}
-            placeholder="Chọn ngày ký"
-            className="h-[38px] min-[1680px]:h-[42px] w-full text-[13px] min-[1680px]:text-[13.5px]"
-          />
         </div>
 
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">

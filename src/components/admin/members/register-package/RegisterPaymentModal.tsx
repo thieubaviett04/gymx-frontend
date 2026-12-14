@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Banknote, Loader2, X } from 'lucide-react';
+import { Banknote, Loader2, ShieldCheck, X } from 'lucide-react';
 import {
   Dialog,
   Select,
@@ -12,7 +12,9 @@ import {
   VietQRIcon,
 } from '@/components/ui';
 import { GatewayPaymentPanel } from '@/components/shared';
+import { ContractSigningStepPanel } from '@/components/electronic-contracts/ContractSigningStepPanel';
 import { formatSalaryNumber, formatDate, cn } from '@/lib/utils';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 import type { MemberDetail } from '@/types/member';
 import type { PackageSummary } from '@/types/package';
 import type {
@@ -25,8 +27,14 @@ import type { TrainerOption } from './useRegisterMemberPackage';
 interface RegisterPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  paymentStep: 'invoice' | 'payment';
-  setPaymentStep: (step: 'invoice' | 'payment') => void;
+  paymentStep: 'invoice' | 'signing' | 'payment';
+  setPaymentStep: (step: 'invoice' | 'signing' | 'payment') => void;
+  electronicContract: ElectronicContractSummary | null;
+  isInitiatingSigning: boolean;
+  isResendingSigningLink: boolean;
+  onStartElectronicSigning: () => void;
+  onResendElectronicSigningLink: () => void;
+  onCloseDeferredSigning: () => void;
   member: MemberDetail | undefined;
   selectedPackage: PackageSummary | null;
   isPt: boolean;
@@ -66,6 +74,12 @@ export function RegisterPaymentModal({
   onClose,
   paymentStep,
   setPaymentStep,
+  electronicContract,
+  isInitiatingSigning,
+  isResendingSigningLink,
+  onStartElectronicSigning,
+  onResendElectronicSigningLink,
+  onCloseDeferredSigning,
   member,
   selectedPackage,
   isPt,
@@ -101,10 +115,22 @@ export function RegisterPaymentModal({
 }: RegisterPaymentModalProps) {
   if (!isOpen) return null;
 
+  const handleDialogClose = () => {
+    if (paymentStep === 'signing') {
+      onCloseDeferredSigning();
+      return;
+    }
+    if (paymentStep === 'payment' && (pendingPayment || electronicContract)) {
+      onCloseDeferredPayment();
+      return;
+    }
+    onClose();
+  };
+
   return (
     <Dialog
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleDialogClose}
       size="xl"
       showCloseButton={false}
       className={cn(
@@ -262,14 +288,59 @@ export function RegisterPaymentModal({
 
               <button
                 type="button"
-                onClick={() => setPaymentStep('payment')}
-                className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 min-w-[120px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]"
+                disabled={isInitiatingSigning}
+                onClick={onStartElectronicSigning}
+                className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 min-w-[160px] bg-[#064343] hover:bg-[#053737] disabled:opacity-60 rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]"
               >
-                <VietQRIcon className="w-4 h-4 text-white" />
-                <span>Thanh toán</span>
+                {isInitiatingSigning ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
+                    <span>Đang gửi hợp đồng...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4 text-white" />
+                    <span>
+                      {electronicContract?.status === 'SIGNED'
+                        ? 'Tiếp tục thanh toán'
+                        : 'Gửi ký điện tử & Tiếp tục'}
+                    </span>
+                  </>
+                )}
               </button>
             </div>
           </div>
+        </>
+      ) : paymentStep === 'signing' && electronicContract ? (
+        <>
+          <div className="flex items-start justify-between gap-4 px-5 py-3.5 min-[1680px]:px-6 min-[1680px]:pt-5 min-[1680px]:pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
+            <div>
+              <h3 className="text-[16px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight">
+                Ký hợp đồng điện tử (X.509)
+              </h3>
+              <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
+                Bước bắt buộc trước khi thu tiền và kích hoạt gói tập
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onCloseDeferredSigning}
+              className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+              aria-label="Đóng"
+            >
+              <X className="w-5 h-5 text-[#64748B]" />
+            </button>
+          </div>
+
+          <ContractSigningStepPanel
+            contract={electronicContract}
+            memberFullName={member?.fullName || 'Hội viên'}
+            packageName={selectedPackage?.name || 'Gói tập'}
+            isResending={isResendingSigningLink}
+            onResendLink={onResendElectronicSigningLink}
+            onProceedToPayment={() => setPaymentStep('payment')}
+            onDeferSigning={onCloseDeferredSigning}
+          />
         </>
       ) : (
         <>
@@ -285,7 +356,7 @@ export function RegisterPaymentModal({
             <button
               type="button"
               onClick={() => {
-                if (pendingPayment) {
+                if (pendingPayment || electronicContract) {
                   onCloseDeferredPayment();
                   return;
                 }
