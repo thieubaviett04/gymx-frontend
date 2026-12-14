@@ -147,8 +147,6 @@ export function RegisterMemberPackagePage({
             creatorRequired={state.isDeskAccount}
             creatorError={state.fieldErrors.creator}
             onClearCreatorError={() => state.setFieldErrors((prev) => ({ ...prev, creator: undefined }))}
-            customerSignedDate={state.customerSignedDate}
-            setCustomerSignedDate={state.setCustomerSignedDate}
           />
 
           <PricingAndPromoSection
@@ -179,6 +177,12 @@ export function RegisterMemberPackagePage({
         }}
         paymentStep={state.paymentStep}
         setPaymentStep={state.setPaymentStep}
+        electronicContract={state.electronicContract}
+        isInitiatingSigning={state.isInitiatingSigning}
+        isResendingSigningLink={state.isResendingSigningLink}
+        onStartElectronicSigning={state.handleStartElectronicSigning}
+        onResendElectronicSigningLink={state.handleResendElectronicSigningLink}
+        onCloseDeferredSigning={state.handleCloseDeferredSigning}
         member={state.member}
         selectedPackage={state.selectedPackage}
         isPt={state.isPt}

@@ -22,5 +22,6 @@ export { default as notificationService } from './modules/notificationService';
 export { default as userService } from './modules/userService';
 export { consultationService } from './modules/consultationService';
 export { aiChatService } from './modules/aiChatService';
+export { electronicContractService } from './modules/electronicContractService';
 export { default as apiClient } from './core/client';
 export { ENDPOINTS } from './endpoints';

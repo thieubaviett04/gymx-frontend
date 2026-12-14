@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   CheckCircle2,
   QrCode,
@@ -13,9 +14,15 @@ import {
   Dumbbell,
   Clock,
   Radio,
+  PenTool,
 } from 'lucide-react';
 import { useOrderPaymentSync } from '@/lib/payments';
+import { useContractSigningSync } from '@/lib/hooks';
 import { formatSalaryNumber } from '@/lib/utils';
+import type {
+  ContractSignedRealtimePayload,
+  ContractSigningDisplayPayload,
+} from '@/types/electronicContract';
 
 interface PosPaymentData {
   orderCode?: number;
@@ -35,11 +42,13 @@ interface PosPaymentData {
   invoiceCode?: string;
 }
 
-type DisplayState = 'STANDBY' | 'PAYMENT' | 'SUCCESS';
+type DisplayState = 'STANDBY' | 'CONTRACT_SIGNING' | 'CONTRACT_SIGNED' | 'PAYMENT' | 'SUCCESS';
 
 export default function CustomerDisplayPage() {
   const [displayState, setDisplayState] = useState<DisplayState>('STANDBY');
   const [paymentData, setPaymentData] = useState<PosPaymentData | null>(null);
+  const [contractSigningData, setContractSigningData] = useState<ContractSigningDisplayPayload | null>(null);
+  const [contractSignedData, setContractSignedData] = useState<ContractSignedRealtimePayload | null>(null);
   const [countdown, setCountdown] = useState<number>(5);
   const [currentTime, setCurrentTime] = useState<string>('');
   const [currentDate, setCurrentDate] = useState<string>('');
@@ -76,7 +85,15 @@ export default function CustomerDisplayPage() {
       channel = new BroadcastChannel('gymx_pos_display');
       channel.onmessage = (event) => {
         const { type, data } = event.data || {};
-        if (type === 'PAYMENT_PENDING' && data) {
+        if (type === 'CONTRACT_SIGNING' && data) {
+          setContractSigningData(data);
+          setContractSignedData(null);
+          setDisplayState('CONTRACT_SIGNING');
+        } else if (type === 'CONTRACT_SIGNED' && data) {
+          setContractSignedData(data);
+          setDisplayState('CONTRACT_SIGNED');
+          setCountdown(6);
+        } else if (type === 'PAYMENT_PENDING' && data) {
           setPaymentData(data);
           setDisplayState('PAYMENT');
         } else if (type === 'PAYMENT_SUCCESS') {
@@ -86,6 +103,8 @@ export default function CustomerDisplayPage() {
         } else if (type === 'RESET_STANDBY') {
           setDisplayState('STANDBY');
           setPaymentData(null);
+          setContractSigningData(null);
+          setContractSignedData(null);
         }
       };
     } catch {}
@@ -119,8 +138,23 @@ export default function CustomerDisplayPage() {
     },
   });
 
+  useContractSigningSync({
+    joinCustomerDisplayGroup: true,
+    enabled: true,
+    onSigningRequested: (payload) => {
+      setContractSigningData(payload);
+      setContractSignedData(null);
+      setDisplayState('CONTRACT_SIGNING');
+    },
+    onSigned: (payload) => {
+      setContractSignedData(payload);
+      setDisplayState('CONTRACT_SIGNED');
+      setCountdown(6);
+    },
+  });
+
   useEffect(() => {
-    if (displayState !== 'SUCCESS') return;
+    if (displayState !== 'SUCCESS' && displayState !== 'CONTRACT_SIGNED') return;
 
     const timer = setInterval(() => {
       setCountdown((prev) => {
@@ -128,6 +162,8 @@ export default function CustomerDisplayPage() {
           clearInterval(timer);
           setDisplayState('STANDBY');
           setPaymentData(null);
+          setContractSigningData(null);
+          setContractSignedData(null);
           return 5;
         }
         return prev - 1;
@@ -222,6 +258,89 @@ export default function CustomerDisplayPage() {
                 <p className="text-[11px] text-emerald-200/60">Lễ tân luôn sẵn sàng hỗ trợ</p>
               </div>
             </div>
+          </div>
+        )}
+
+        {displayState === 'CONTRACT_SIGNING' && contractSigningData && (
+          <div className="w-full max-w-5xl bg-[#042626]/90 border border-emerald-500/30 rounded-[16px] p-6 sm:p-10 shadow-2xl shadow-emerald-950/80 backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-6">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[12px] font-semibold border border-emerald-500/30">
+                    <PenTool className="w-4 h-4 text-emerald-400" />
+                    <span>Ký hợp đồng điện tử X.509</span>
+                  </span>
+                  <h3 className="text-[28px] sm:text-[34px] font-black text-white mt-2 leading-tight">
+                    {contractSigningData.packageName}
+                  </h3>
+                  <p className="text-[14px] text-emerald-200/80 mt-1">
+                    Hội viên: <span className="font-bold text-white">{contractSigningData.memberFullName}</span>
+                    {contractSigningData.memberCode && (
+                      <span className="ml-2 font-mono text-emerald-400">({contractSigningData.memberCode})</span>
+                    )}
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-[12px] bg-[#021B1B] border border-[#064343] space-y-2">
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="text-emerald-200/70">Số hợp đồng:</span>
+                    <span className="font-mono font-bold text-white">{contractSigningData.contractNumber}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] font-bold uppercase tracking-wider text-emerald-400">
+                      Giá trị hợp đồng
+                    </span>
+                    <span className="text-[28px] sm:text-[34px] font-black text-emerald-300 tracking-tight leading-none">
+                      {formatSalaryNumber(contractSigningData.finalTotalAmount)} ₫
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-[12px] bg-[#021B1B]/70 border border-emerald-500/20 text-[13.5px] text-emerald-100/85 space-y-1.5">
+                  <p className="font-semibold text-white">Hướng dẫn ký nhanh trong 30 giây:</p>
+                  <p>1. Quét mã QR bên cạnh bằng Camera điện thoại (hoặc mở Email mời ký).</p>
+                  <p>2. Đọc điều khoản, nhập mã OTP 6 chữ số gửi về Email cá nhân.</p>
+                  <p>3. Vẽ chữ ký tay xác nhận để hệ thống niêm phong PDF bằng chứng thư số X.509.</p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 flex flex-col items-center justify-center">
+                <div className="w-full max-w-[340px] p-5 rounded-[16px] bg-white text-slate-900 flex flex-col items-center shadow-2xl ring-4 ring-emerald-500/30">
+                  <div className="w-full flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+                    <span className="text-[12px] font-bold text-slate-700 uppercase tracking-wider">GymX e-Contract</span>
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-[4px]">
+                      X.509 + OTP
+                    </span>
+                  </div>
+                  <QRCodeSVG value={contractSigningData.signingUrl} size={236} level="M" includeMargin />
+                  <div className="w-full text-center mt-4 pt-3 border-t border-slate-200">
+                    <p className="text-[13px] font-bold text-slate-900">Quét QR để đọc &amp; ký hợp đồng</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">Không cần đăng nhập tài khoản GymX</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {displayState === 'CONTRACT_SIGNED' && contractSignedData && (
+          <div className="w-full max-w-2xl bg-[#042626]/90 border border-emerald-400/40 rounded-[20px] p-8 sm:p-10 text-center space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-11 h-11" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-[28px] sm:text-[34px] font-black text-white">
+                Đã ký số hợp đồng thành công!
+              </h3>
+              <p className="text-[15px] text-emerald-100/80">
+                Cảm ơn <strong className="text-white">{contractSignedData.memberFullName}</strong> đã hoàn tất ký hợp đồng{' '}
+                <strong className="text-emerald-300">{contractSignedData.contractNumber}</strong>.
+              </p>
+              <p className="text-[13px] text-emerald-200/70">
+                Bản PDF có chữ ký số X.509 đang được gửi về Email của Quý khách. Vui lòng tiếp tục bước thanh toán tại quầy.
+              </p>
+            </div>
+            <p className="text-xs text-emerald-300/70">Tự động quay về màn hình chờ sau {countdown}s...</p>
           </div>
         )}
 

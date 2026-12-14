@@ -28,6 +28,7 @@ export const DETAIL_TABS = [
 export type DetailTabKey = (typeof DETAIL_TABS)[number]['id'];
 
 export interface PackageEditFormState {
+  newPackageId: string;
   startDate: string;
   trainerId: string;
   salesEmployeeId: string;
@@ -39,7 +40,6 @@ export interface PackageEditFormState {
   discountPercent: number;
   couponCode: string;
   promotionName: string;
-  customerSignedDate: string;
   applyVat: boolean;
   vatPercent: number;
   paymentMethod: PaymentMethod;
@@ -48,6 +48,7 @@ export interface PackageEditFormState {
 }
 
 export const INITIAL_EDIT_FORM_STATE: PackageEditFormState = {
+  newPackageId: '',
   startDate: '',
   trainerId: '',
   salesEmployeeId: '',
@@ -59,7 +60,6 @@ export const INITIAL_EDIT_FORM_STATE: PackageEditFormState = {
   discountPercent: 0,
   couponCode: '',
   promotionName: '',
-  customerSignedDate: '',
   applyVat: false,
   vatPercent: 10,
   paymentMethod: 'VIETQR',
@@ -114,6 +114,11 @@ export function getPackageStatusBadgeConfig(
       return {
         label: MEMBER_PACKAGE_STATUS_LABELS.ACTIVE || 'Đang hiệu lực',
         variant: 'active' as const,
+      };
+    case 'PENDING_SIGNATURE':
+      return {
+        label: MEMBER_PACKAGE_STATUS_LABELS.PENDING_SIGNATURE || 'Chờ ký',
+        variant: 'planning' as const,
       };
     case 'PENDING_PAYMENT':
       return {

@@ -50,6 +50,7 @@ interface MemberPackagesTableProps {
 const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'Tất cả trạng thái' },
   { value: 'ACTIVE', label: 'Đang hiệu lực' },
+  { value: 'PENDING_SIGNATURE', label: 'Chờ ký' },
   { value: 'PENDING_PAYMENT', label: 'Chờ thanh toán' },
   { value: 'PENDING', label: 'Chưa kích hoạt' },
   { value: 'SUSPENDED', label: 'Đang bảo lưu' },
@@ -154,6 +155,8 @@ export function MemberPackagesTable({
             return <StatusDot variant="upcoming">Sắp hết hạn còn {daysRemaining} ngày</StatusDot>;
           }
           return <StatusDot variant="active">Đang hiệu lực</StatusDot>;
+        case 'PENDING_SIGNATURE':
+          return <StatusDot variant="planning">Chờ ký</StatusDot>;
         case 'PENDING_PAYMENT':
           return <StatusDot variant="upcoming">Chờ thanh toán</StatusDot>;
         case 'SUSPENDED':
@@ -203,6 +206,15 @@ export function MemberPackagesTable({
             className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
           >
             Đang hiệu lực
+          </Badge>
+        );
+      case 'PENDING_SIGNATURE':
+        return (
+          <Badge
+            variant="planning"
+            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
+          >
+            Chờ ký
           </Badge>
         );
       case 'PENDING_PAYMENT':

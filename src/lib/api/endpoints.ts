@@ -356,4 +356,16 @@ export const ENDPOINTS = {
     send:   `${V1}/public/ai-chat`,
     stream: `${V1}/public/ai-chat/stream`,
   },
+
+  electronicContracts: {
+    publicByToken:     (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}`,
+    requestOtp:        (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/request-otp`,
+    sign:              (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/sign`,
+    publicPdf:         (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/pdf`,
+    verifyByCode:      (contractNumber: string) => `${V1}/public/electronic-contracts/verify/${encodeURIComponent(contractNumber)}`,
+    verifyPdf:         `${V1}/public/electronic-contracts/verify-pdf`,
+    adminByPackage:    (memberPackageId: string) => `${V1}/admin/electronic-contracts/by-package/${memberPackageId}`,
+    adminResendLink:   (memberPackageId: string) => `${V1}/admin/electronic-contracts/by-package/${memberPackageId}/resend-link`,
+    adminDownloadPdf:  (contractId: string) => `${V1}/admin/electronic-contracts/${contractId}/pdf`,
+  },
 } as const;

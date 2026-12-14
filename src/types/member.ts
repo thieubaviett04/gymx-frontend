@@ -1,6 +1,7 @@
 import { PaginationParams } from './api';
 import type { MemberPackageStatus } from './package';
 import type { PaymentGatewayInfo } from './payment';
+import type { ElectronicContractSummary } from './electronicContract';
 
 export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
 
@@ -118,6 +119,7 @@ export interface MemberPackageDetail {
   note?: string | null;
   createdDate: string;
   paymentInfo?: PaymentGatewayInfo | null;
+  electronicContract?: ElectronicContractSummary | null;
 }
 
 export interface MemberCheckin {
@@ -234,6 +236,7 @@ export interface RegisterPackageRequest {
   creatorEmployeeId?: string;
   customerSignedDate?: string;
   terms?: string;
+  requireElectronicSignature?: boolean;
 }
 
 export interface RenewPackageRequest {
@@ -329,6 +332,7 @@ export const MEMBER_PACKAGE_STATUS_LABELS: Record<MemberPackageStatus, string> =
   FROZEN: 'Đang bảo lưu',
   SUSPENDED: 'Đang bảo lưu',
   PENDING: 'Chưa kích hoạt',
+  PENDING_SIGNATURE: 'Chờ ký',
   PENDING_PAYMENT: 'Chờ thanh toán',
   TRANSFERRED: 'Đã sang nhượng',
   TRANSFERRED_OUT: 'Đã sang nhượng',
@@ -374,6 +378,7 @@ export function getMemberPackageStatusBadgeVariant(status: MemberPackageStatus):
     case 'FROZEN':
     case 'SUSPENDED': return 'upcoming';
     case 'PENDING':
+    case 'PENDING_SIGNATURE':
     case 'PENDING_PAYMENT':
     case 'TRANSFERRED':
     case 'TRANSFERRED_OUT': return 'inactive';
