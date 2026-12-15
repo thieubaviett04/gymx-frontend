@@ -14,6 +14,7 @@ interface UseContractSigningSyncOptions {
   joinCustomerDisplayGroup?: boolean;
   enabled: boolean;
   onSigningRequested?: (payload: ContractSigningDisplayPayload) => void;
+  onPartiallySigned?: (payload: ContractSignedRealtimePayload) => void;
   onSigned?: (payload: ContractSignedRealtimePayload) => void;
 }
 
@@ -22,14 +23,20 @@ export function useContractSigningSync({
   joinCustomerDisplayGroup = false,
   enabled,
   onSigningRequested,
+  onPartiallySigned,
   onSigned,
 }: UseContractSigningSyncOptions) {
   const onSigningRequestedRef = useRef(onSigningRequested);
+  const onPartiallySignedRef = useRef(onPartiallySigned);
   const onSignedRef = useRef(onSigned);
 
   useEffect(() => {
     onSigningRequestedRef.current = onSigningRequested;
   }, [onSigningRequested]);
+
+  useEffect(() => {
+    onPartiallySignedRef.current = onPartiallySigned;
+  }, [onPartiallySigned]);
 
   useEffect(() => {
     onSignedRef.current = onSigned;
@@ -66,6 +73,12 @@ export function useContractSigningSync({
     connection.on('ContractSigningRequested', (payload: ContractSigningDisplayPayload) => {
       if (!isDisposed) {
         onSigningRequestedRef.current?.(payload);
+      }
+    });
+
+    connection.on('ContractPartiallySigned', (payload: ContractSignedRealtimePayload) => {
+      if (!isDisposed) {
+        onPartiallySignedRef.current?.(payload);
       }
     });
 

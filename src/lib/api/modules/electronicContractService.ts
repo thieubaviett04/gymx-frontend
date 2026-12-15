@@ -56,9 +56,19 @@ export const electronicContractService = {
       ENDPOINTS.electronicContracts.adminByPackage(memberPackageId)
     ),
 
+  getByReference: (documentType: string, referenceId: string) =>
+    apiClient.get<unknown, ApiResponse<ElectronicContractSummary | null>>(
+      ENDPOINTS.electronicContracts.adminByReference(documentType, referenceId)
+    ),
+
   resendSigningLink: (memberPackageId: string) =>
     apiClient.post<unknown, ApiResponse<ElectronicContractSummary>>(
       ENDPOINTS.electronicContracts.adminResendLink(memberPackageId)
+    ),
+
+  resendSigningLinkByReference: (documentType: string, referenceId: string, signerRole?: string) =>
+    apiClient.post<unknown, ApiResponse<ElectronicContractSummary>>(
+      ENDPOINTS.electronicContracts.adminResendLinkByReference(documentType, referenceId, signerRole)
     ),
 
   downloadAdminSignedPdf: (contractId: string) =>

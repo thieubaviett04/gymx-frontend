@@ -146,6 +146,17 @@ export default function CustomerDisplayPage() {
       setContractSignedData(null);
       setDisplayState('CONTRACT_SIGNING');
     },
+    onPartiallySigned: (payload) => {
+      setContractSigningData((prev) =>
+        prev && prev.electronicContractId === payload.electronicContractId
+          ? {
+              ...prev,
+              primarySignedAtUtc: payload.primarySignedAtUtc ?? prev.primarySignedAtUtc,
+              secondarySignedAtUtc: payload.secondarySignedAtUtc ?? prev.secondarySignedAtUtc,
+            }
+          : prev
+      );
+    },
     onSigned: (payload) => {
       setContractSignedData(payload);
       setDisplayState('CONTRACT_SIGNED');
@@ -268,17 +279,33 @@ export default function CustomerDisplayPage() {
                 <div>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[12px] font-semibold border border-emerald-500/30">
                     <PenTool className="w-4 h-4 text-emerald-400" />
-                    <span>Ký hợp đồng điện tử X.509</span>
+                    <span>
+                      {contractSigningData.documentType === 'RENEWAL'
+                        ? 'Ký phụ lục gia hạn X.509'
+                        : contractSigningData.documentType === 'TRANSFER'
+                          ? 'Ký biên bản chuyển nhượng 3 bên X.509'
+                          : 'Ký hợp đồng điện tử X.509'}
+                    </span>
                   </span>
                   <h3 className="text-[28px] sm:text-[34px] font-black text-white mt-2 leading-tight">
                     {contractSigningData.packageName}
                   </h3>
                   <p className="text-[14px] text-emerald-200/80 mt-1">
-                    Hội viên: <span className="font-bold text-white">{contractSigningData.memberFullName}</span>
+                    {contractSigningData.documentType === 'TRANSFER' ? 'Bên chuyển: ' : 'Hội viên: '}
+                    <span className="font-bold text-white">{contractSigningData.memberFullName}</span>
                     {contractSigningData.memberCode && (
                       <span className="ml-2 font-mono text-emerald-400">({contractSigningData.memberCode})</span>
                     )}
                   </p>
+                  {contractSigningData.documentType === 'TRANSFER' && contractSigningData.secondaryMemberFullName && (
+                    <p className="text-[14px] text-emerald-200/80 mt-0.5">
+                      Bên nhận:{' '}
+                      <span className="font-bold text-white">{contractSigningData.secondaryMemberFullName}</span>
+                      {contractSigningData.secondaryMemberCode && (
+                        <span className="ml-2 font-mono text-emerald-400">({contractSigningData.secondaryMemberCode})</span>
+                      )}
+                    </p>
+                  )}
                 </div>
 
                 <div className="p-5 rounded-[12px] bg-[#021B1B] border border-[#064343] space-y-2">
@@ -305,19 +332,56 @@ export default function CustomerDisplayPage() {
               </div>
 
               <div className="lg:col-span-5 flex flex-col items-center justify-center">
-                <div className="w-full max-w-[340px] p-5 rounded-[16px] bg-white text-slate-900 flex flex-col items-center shadow-2xl ring-4 ring-emerald-500/30">
-                  <div className="w-full flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
-                    <span className="text-[12px] font-bold text-slate-700 uppercase tracking-wider">GymX e-Contract</span>
-                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-[4px]">
-                      X.509 + OTP
-                    </span>
+                {contractSigningData.documentType === 'TRANSFER' && contractSigningData.secondarySigningUrl ? (
+                  <div className="grid grid-cols-2 gap-3 w-full">
+                    <div className="p-3.5 rounded-[14px] bg-white text-slate-900 flex flex-col items-center shadow-xl">
+                      <span className="text-[11px] font-bold text-[#064343] uppercase mb-2">
+                        Bên B · Chuyển nhượng
+                      </span>
+                      {contractSigningData.primarySignedAtUtc ? (
+                        <div className="h-[156px] flex flex-col items-center justify-center text-emerald-700 gap-1">
+                          <CheckCircle2 className="w-9 h-9 text-emerald-600" />
+                          <span className="text-xs font-bold">Đã ký xong</span>
+                        </div>
+                      ) : contractSigningData.signingUrl ? (
+                        <QRCodeSVG value={contractSigningData.signingUrl} size={156} level="M" includeMargin />
+                      ) : null}
+                      <p className="text-[11px] font-semibold text-slate-800 mt-2 truncate max-w-full">
+                        {contractSigningData.memberFullName}
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-[14px] bg-white text-slate-900 flex flex-col items-center shadow-xl">
+                      <span className="text-[11px] font-bold text-[#064343] uppercase mb-2">
+                        Bên C · Nhận chuyển
+                      </span>
+                      {contractSigningData.secondarySignedAtUtc ? (
+                        <div className="h-[156px] flex flex-col items-center justify-center text-emerald-700 gap-1">
+                          <CheckCircle2 className="w-9 h-9 text-emerald-600" />
+                          <span className="text-xs font-bold">Đã ký xong</span>
+                        </div>
+                      ) : (
+                        <QRCodeSVG value={contractSigningData.secondarySigningUrl} size={156} level="M" includeMargin />
+                      )}
+                      <p className="text-[11px] font-semibold text-slate-800 mt-2 truncate max-w-full">
+                        {contractSigningData.secondaryMemberFullName}
+                      </p>
+                    </div>
                   </div>
-                  <QRCodeSVG value={contractSigningData.signingUrl} size={236} level="M" includeMargin />
-                  <div className="w-full text-center mt-4 pt-3 border-t border-slate-200">
-                    <p className="text-[13px] font-bold text-slate-900">Quét QR để đọc &amp; ký hợp đồng</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">Không cần đăng nhập tài khoản GymX</p>
+                ) : (
+                  <div className="w-full max-w-[340px] p-5 rounded-[16px] bg-white text-slate-900 flex flex-col items-center shadow-2xl ring-4 ring-emerald-500/30">
+                    <div className="w-full flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+                      <span className="text-[12px] font-bold text-slate-700 uppercase tracking-wider">GymX e-Contract</span>
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-[4px]">
+                        X.509 + OTP
+                      </span>
+                    </div>
+                    <QRCodeSVG value={contractSigningData.signingUrl} size={236} level="M" includeMargin />
+                    <div className="w-full text-center mt-4 pt-3 border-t border-slate-200">
+                      <p className="text-[13px] font-bold text-slate-900">Quét QR để đọc &amp; ký điện tử</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">Không cần đăng nhập tài khoản GymX</p>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>

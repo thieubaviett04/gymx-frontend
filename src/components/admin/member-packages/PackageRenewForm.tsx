@@ -15,12 +15,15 @@ import {
   Switch,
 } from '@/components/ui';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { electronicContractService } from '@/lib/api';
+import { useContractSigningSync } from '@/lib/hooks';
 import { showFlashToast } from '@/lib/payments';
 import { usePosVatState } from '@/lib/store/settingsStore';
 import { formatDate, formatSalaryNumber, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { MEMBER_PACKAGE_STATUS_LABELS, type RenewPackageRequest } from '@/types/member';
 import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
@@ -84,7 +87,10 @@ export function PackageRenewForm({
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isInitiatingSigning, setIsInitiatingSigning] = useState<boolean>(false);
+  const [isResendingSigningLink, setIsResendingSigningLink] = useState<boolean>(false);
   const [createdTicketId, setCreatedTicketId] = useState<string | null>(null);
+  const [electronicContract, setElectronicContract] = useState<ElectronicContractSummary | null>(null);
   const [paymentData, setPaymentData] = useState<{
     qrCodeUrl?: string;
     paymentId?: string;
@@ -189,9 +195,31 @@ export function PackageRenewForm({
     setSalesEmployeeId('');
     setNote('');
     setPaymentData(null);
+    setCreatedTicketId(null);
+    setElectronicContract(null);
     setToastMessage(null);
     setFieldErrors({});
   };
+
+  useContractSigningSync({
+    memberPackageId: createdTicketId,
+    enabled: Boolean(createdTicketId && paymentDialogOpen),
+    onSigned: (payload) => {
+      setElectronicContract((previous) =>
+        previous
+          ? {
+              ...previous,
+              status: 'SIGNED',
+              signedAtUtc: payload.signedAtUtc,
+              documentHashSha256: payload.documentHashSha256,
+              hasSignedPdf: true,
+            }
+          : previous
+      );
+      queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    },
+  });
 
   const handleOpenSubmit = () => {
     setToastMessage(null);
@@ -224,45 +252,87 @@ export function PackageRenewForm({
     setFieldErrors({});
     setPaymentData(null);
     setCreatedTicketId(null);
+    setElectronicContract(null);
     setPaymentDialogOpen(true);
   };
 
-  const handleConfirmPayment = async (paymentMethod: 'CASH' | 'VIETQR', paidAmount?: number) => {
+  const handleStartSigning = async () => {
     if (!selectedContract) return;
+    setIsInitiatingSigning(true);
+    try {
+      const payload: RenewPackageRequest = {
+        packageId: selectedContract.id,
+        renewalType,
+        extensionMonths: extensionMonths > 0 ? extensionMonths : undefined,
+        extensionDays: extensionDays > 0 ? extensionDays : undefined,
+        additionalSessions: isSessionPackage ? (additionalSessions > 0 ? additionalSessions : undefined) : undefined,
+        extensionDate,
+        newEndDate,
+        ticketCode: ticketCode.trim() || undefined,
+        price: renewPrice,
+        discountAmount,
+        applyVat,
+        vatPercent: applyVat ? vatPercent : 0,
+        priceIncludesVat: applyVat ? priceIncludesVat : false,
+        activateImmediately,
+        paymentMethod: 'CASH',
+        paidAmount: 0,
+        salesEmployeeId: salesEmployeeId || undefined,
+        note: note.trim() || undefined,
+      };
+
+      const res = await adminMemberPackageService.renewPackage(selectedContract.memberId, payload);
+      const data = ((res as unknown as Record<string, unknown>)?.data ?? res) as Record<string, unknown> | undefined;
+      const ticketId = typeof data?.ticketId === 'string' ? data.ticketId : null;
+      const eContract = (data?.electronicContract as ElectronicContractSummary | undefined) ?? null;
+
+      if (ticketId) {
+        setCreatedTicketId(ticketId);
+      }
+      if (eContract) {
+        setElectronicContract(eContract);
+      }
+
+      queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    } catch (err) {
+      const errMsg = getErrorMessage(err) || 'Không thể khởi tạo phiếu gia hạn và gửi liên kết ký.';
+      setToastMessage({ type: 'error', text: errMsg });
+      showFlashToast('error', errMsg);
+      setPaymentDialogOpen(false);
+    } finally {
+      setIsInitiatingSigning(false);
+    }
+  };
+
+  const handleResendSigningLink = async () => {
+    if (!createdTicketId) return;
+    setIsResendingSigningLink(true);
+    try {
+      const res = await electronicContractService.resendSigningLinkByReference('RENEWAL', createdTicketId);
+      if (res.data) {
+        setElectronicContract(res.data);
+      }
+      setToastMessage({ type: 'success', text: 'Đã gửi lại Email mời ký phụ lục gia hạn.' });
+    } catch (err) {
+      setToastMessage({
+        type: 'error',
+        text: getErrorMessage(err) || 'Không thể gửi lại liên kết ký lúc này.',
+      });
+    } finally {
+      setIsResendingSigningLink(false);
+    }
+  };
+
+  const handleConfirmPayment = async (paymentMethod: 'CASH' | 'VIETQR', paidAmount?: number) => {
+    if (!selectedContract || !createdTicketId) return;
     setIsSubmitting(true);
     try {
-      let data: Record<string, unknown> | undefined;
-      if (createdTicketId) {
-        const payRes = await adminMemberPackageService.payRenewalTicket(createdTicketId, {
-          paymentMethod,
-          paidAmount: paidAmount ?? totalAmount,
-        });
-        data = ((payRes as unknown as Record<string, unknown>)?.data ?? payRes) as Record<string, unknown> | undefined;
-      } else {
-        const payload: RenewPackageRequest = {
-          packageId: selectedContract.id,
-          renewalType,
-          extensionMonths: extensionMonths > 0 ? extensionMonths : undefined,
-          extensionDays: extensionDays > 0 ? extensionDays : undefined,
-          additionalSessions: isSessionPackage ? (additionalSessions > 0 ? additionalSessions : undefined) : undefined,
-          extensionDate,
-          newEndDate,
-          ticketCode: ticketCode.trim() || undefined,
-          price: renewPrice,
-          discountAmount,
-          applyVat,
-          vatPercent: applyVat ? vatPercent : 0,
-          priceIncludesVat: applyVat ? priceIncludesVat : false,
-          activateImmediately,
-          paymentMethod,
-          paidAmount: paidAmount ?? totalAmount,
-          salesEmployeeId: salesEmployeeId || undefined,
-          note: note.trim() || undefined,
-        };
-
-        const res = await adminMemberPackageService.renewPackage(selectedContract.memberId, payload);
-        data = ((res as unknown as Record<string, unknown>)?.data ?? res) as Record<string, unknown> | undefined;
-      }
+      const payRes = await adminMemberPackageService.payRenewalTicket(createdTicketId, {
+        paymentMethod,
+        paidAmount: paidAmount ?? totalAmount,
+      });
+      const data = ((payRes as unknown as Record<string, unknown>)?.data ?? payRes) as Record<string, unknown> | undefined;
       const gatewayInfo = (data?.paymentInfo as Record<string, unknown> | undefined) ?? data;
 
       if (
@@ -275,9 +345,6 @@ export function PackageRenewForm({
           gatewayInfo.paymentId ||
           gatewayInfo.orderCode)
       ) {
-        if (typeof data?.ticketId === 'string' && data.ticketId) {
-          setCreatedTicketId(data.ticketId);
-        }
         setPaymentData(gatewayInfo as typeof paymentData);
         queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
         queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
@@ -286,7 +353,8 @@ export function PackageRenewForm({
 
       setPaymentDialogOpen(false);
       setCreatedTicketId(null);
-      const successMsg = `Đã tạo phiếu gia hạn cho hội viên ${selectedContract.memberName} thành công!`;
+      setElectronicContract(null);
+      const successMsg = `Đã thanh toán và kích hoạt phiếu gia hạn cho hội viên ${selectedContract.memberName} thành công!`;
       setToastMessage({ type: 'success', text: successMsg });
       if (!onSuccess) showFlashToast('success', successMsg);
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
@@ -297,10 +365,9 @@ export function PackageRenewForm({
       handleReset();
       onSuccess?.();
     } catch (err) {
-      const errMsg = getErrorMessage(err) || 'Không thể tạo phiếu gia hạn. Vui lòng thử lại.';
+      const errMsg = getErrorMessage(err) || 'Không thể thanh toán phiếu gia hạn. Vui lòng thử lại.';
       setToastMessage({ type: 'error', text: errMsg });
       showFlashToast('error', errMsg);
-      setPaymentDialogOpen(false);
     } finally {
       setIsSubmitting(false);
     }
@@ -649,21 +716,54 @@ export function PackageRenewForm({
           if (!nextOpen) {
             setPaymentData(null);
             setCreatedTicketId(null);
+            setElectronicContract(null);
           }
           setPaymentDialogOpen(nextOpen);
         }}
-        title="Xác nhận & Thanh toán gia hạn"
-        subtitle="Kiểm tra thông tin phiếu gia hạn trước khi hoàn tất"
+        title="Xác nhận & Ký phụ lục gia hạn"
+        subtitle="Kiểm tra thông tin phiếu gia hạn trước khi gửi ký điện tử"
         summaryItems={summaryItems}
         totalAmount={totalAmount}
         isSubmitting={isSubmitting}
         paymentData={paymentData}
         onConfirm={handleConfirmPayment}
         onResetPaymentData={() => setPaymentData(null)}
+        signingConfig={{
+          enabled: true,
+          contract: electronicContract,
+          memberFullName: selectedContract?.memberName || 'Hội viên',
+          packageName: selectedContract?.packageName || 'Gói tập GymX',
+          isInitiatingSigning,
+          isResendingSigningLink,
+          onStartSigning: handleStartSigning,
+          onResendLink: handleResendSigningLink,
+          onDeferSigning: () => {
+            setPaymentDialogOpen(false);
+            setPaymentData(null);
+            setCreatedTicketId(null);
+            setElectronicContract(null);
+            queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+            queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+            handleReset();
+            onPendingPaymentClose?.();
+          },
+          onSignedZeroFeeComplete: () => {
+            setPaymentDialogOpen(false);
+            setPaymentData(null);
+            setCreatedTicketId(null);
+            setElectronicContract(null);
+            queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+            queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+            queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
+            handleReset();
+            onSuccess?.();
+          },
+        }}
         onPaymentSuccess={() => {
           setPaymentDialogOpen(false);
           setPaymentData(null);
           setCreatedTicketId(null);
+          setElectronicContract(null);
           setToastMessage({
             type: 'success',
             text: `Đã thanh toán và kích hoạt phiếu gia hạn cho ${selectedContract?.memberName}!`,
@@ -680,6 +780,7 @@ export function PackageRenewForm({
           setPaymentDialogOpen(false);
           setPaymentData(null);
           setCreatedTicketId(null);
+          setElectronicContract(null);
           queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
           queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
           queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });

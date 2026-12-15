@@ -28,8 +28,9 @@ interface RenewalTicketsTableProps {
 
 const STATUS_BADGE: Record<
   string,
-  { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'processing' | 'muted' }
+  { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'processing' | 'muted' | 'planning' }
 > = {
+  PENDING_SIGNATURE: { label: 'Chờ ký', variant: 'planning' },
   ACTIVE: { label: 'Hiệu lực', variant: 'success' },
   SCHEDULED: { label: 'Lên lịch', variant: 'processing' },
   PENDING_PAYMENT: { label: 'Chờ thanh toán', variant: 'warning' },
@@ -262,9 +263,10 @@ export function RenewalTicketsTable({ onSelectTicket }: RenewalTicketsTableProps
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
+              <SelectItem value="PENDING_SIGNATURE">Chờ ký</SelectItem>
+              <SelectItem value="PENDING_PAYMENT">Chờ thanh toán</SelectItem>
               <SelectItem value="ACTIVE">Hiệu lực</SelectItem>
               <SelectItem value="SCHEDULED">Lên lịch</SelectItem>
-              <SelectItem value="PENDING_PAYMENT">Chờ thanh toán</SelectItem>
               <SelectItem value="CANCELLED">Đã hủy</SelectItem>
             </SelectContent>
           </Select>
