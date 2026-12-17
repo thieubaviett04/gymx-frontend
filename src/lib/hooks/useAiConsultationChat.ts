@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { aiChatService } from '@/lib/api';
 import type { AiChatHistoryItem } from '@/types/aiChat';
+import type { ConsultationRequestItem } from '@/types/consultation';
 
 export interface AiChatMessageItem {
   id: string;
   role: 'user' | 'model';
   text: string;
   quickReplies?: string[];
+  createdConsultation?: ConsultationRequestItem | null;
   thinkingTimeMs?: number;
   isStreaming?: boolean;
   statusText?: string;
@@ -153,6 +155,7 @@ export function useAiConsultationChat() {
                 ...current,
                 text: finalData.reply || current.text,
                 quickReplies: finalData.quickReplies ?? [],
+                createdConsultation: finalData.createdConsultation ?? null,
                 thinkingTimeMs: finalData.meta?.latencyMs ?? Date.now() - startedAt,
                 isStreaming: false,
               }));
@@ -189,8 +192,9 @@ export function useAiConsultationChat() {
               ...current,
               text:
                 data?.reply ||
-                'Hệ thống đang bận, bạn vui lòng để lại SĐT tại trang Đặt lịch quầy hoặc gọi 0334841260 nhé.',
+                'Hệ thống đang bận, bạn vui lòng đặt lịch tại trang Đặt lịch tư vấn hoặc gọi 0334841260 nhé.',
               quickReplies: data?.quickReplies ?? INITIAL_QUICK_REPLIES,
+              createdConsultation: data?.createdConsultation ?? null,
               thinkingTimeMs: data?.meta?.latencyMs ?? Date.now() - startedAt,
               isStreaming: false,
             }));
@@ -254,8 +258,9 @@ export function useAiConsultationChat() {
 
   const latestMessage = messages[messages.length - 1];
   const hasUserAsked = messages.some((item) => item.role === 'user');
+  const shouldShowQuickReplies = !hasUserAsked || Boolean(latestMessage?.createdConsultation);
   const activeQuickReplies =
-    !hasUserAsked &&
+    shouldShowQuickReplies &&
     !sending &&
     latestMessage?.role === 'model' &&
     !latestMessage.isStreaming &&

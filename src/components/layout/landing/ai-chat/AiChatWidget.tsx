@@ -50,6 +50,7 @@ export default function AiChatWidget() {
                 <AiMessage
                   key={item.id}
                   content={item.text}
+                  createdConsultation={item.createdConsultation}
                   thinkingTimeMs={item.thinkingTimeMs}
                   isStreaming={item.isStreaming}
                   statusText={item.statusText}

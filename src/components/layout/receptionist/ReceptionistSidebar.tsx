@@ -14,10 +14,10 @@ import {
   ContractPauseIcon,
   ContractReloadIcon,
   KpiTargetIcon,
+  PopAlarmMinimalIcon,
   PopBagShoppingIcon,
   PopBoxIcon,
   PopCalendarIcon,
-  PopClipboardTextIcon,
   PopClockIcon,
   PopFaceIdIcon,
   PopFileCheckIcon,
@@ -60,6 +60,11 @@ export const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
     icon: VuesaxBuildingIcon,
     items: [
       {
+        label: 'Lịch hẹn tư vấn',
+        href: '/receptionist/consultations',
+        icon: PopAlarmMinimalIcon,
+      },
+      {
         label: 'Bán vé lẻ',
         href: '/receptionist/pos',
         icon: PopBagShoppingIcon,
@@ -76,11 +81,6 @@ export const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
     label: 'Hội viên & HĐ',
     icon: VuesaxPeopleIcon,
     items: [
-      {
-        label: 'Lịch hẹn tư vấn',
-        href: '/receptionist/consultations',
-        icon: PopClipboardTextIcon,
-      },
       {
         label: 'Hội viên',
         href: '/receptionist/members',

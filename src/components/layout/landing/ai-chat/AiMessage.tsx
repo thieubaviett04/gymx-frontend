@@ -3,10 +3,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import {
+  formatAppointmentDateTime,
+  type ConsultationRequestItem,
+} from '@/types/consultation';
 import CopyIconButton from './CopyIconButton';
 
 interface AiMessageProps {
   content: string;
+  createdConsultation?: ConsultationRequestItem | null;
   thinkingTimeMs?: number;
   isStreaming?: boolean;
   statusText?: string;
@@ -21,6 +26,7 @@ function formatThinkingSeconds(durationMs: number): string {
 
 export default function AiMessage({
   content,
+  createdConsultation,
   thinkingTimeMs,
   isStreaming = false,
   statusText,
@@ -97,6 +103,51 @@ export default function AiMessage({
             >
               {visibleContent}
             </ReactMarkdown>
+          </div>
+        </div>
+      )}
+
+      {!isRevealing && createdConsultation && (
+        <div className="mt-2 w-full bg-white border border-[#064343]/30 px-3.5 py-3 text-[12.5px] space-y-1.5">
+          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#E2E8F0]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#064343]">
+              Phiếu hẹn đã ghi nhận
+            </span>
+            <span className="font-semibold text-[#064343]">
+              {createdConsultation.requestCode}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#64748B]">Khách hàng</span>
+            <span className="text-[#0F172A] text-right">{createdConsultation.fullName}</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#64748B]">Số điện thoại</span>
+            <span className="text-[#0F172A] text-right">{createdConsultation.phoneNumber}</span>
+          </div>
+          {createdConsultation.email && (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[#64748B]">Email</span>
+              <span className="text-[#0F172A] text-right">{createdConsultation.email}</span>
+            </div>
+          )}
+          {createdConsultation.interestedPackageName && (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[#64748B]">Gói tập</span>
+              <span className="text-[#0F172A] text-right">{createdConsultation.interestedPackageName}</span>
+            </div>
+          )}
+          {createdConsultation.interestedTrainerName && (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[#64748B]">HLV</span>
+              <span className="text-[#0F172A] text-right">{createdConsultation.interestedTrainerName}</span>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[#64748B]">Ngày giờ hẹn</span>
+            <span className="font-medium text-[#064343] text-right">
+              {formatAppointmentDateTime(createdConsultation.appointmentAt)}
+            </span>
           </div>
         </div>
       )}
