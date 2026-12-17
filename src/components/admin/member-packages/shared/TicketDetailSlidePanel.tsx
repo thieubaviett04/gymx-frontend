@@ -5,20 +5,18 @@ import { Link } from '@/i18n/routing';
 import { useRoleBasePath } from '@/lib/hooks';
 import {
   X,
-  FileText,
-  ArrowRight,
-  Receipt,
   Edit3,
   RotateCcw,
-  Ban,
   PlayCircle,
+  Loader2,
 } from 'lucide-react';
-import { Badge, ContractDocumentIcon, DataTable, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
-import { formatDate, formatVND } from '@/lib/utils/formatters';
+import { Badge, ContractDocumentIcon, DataTable, EditPencilIcon, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
+import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import type {
   AdminMemberPackageInvoiceDto,
   TicketImpactSnapshotDto,
 } from '@/types/memberPackage';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 import { MEMBER_PACKAGE_STATUS_LABELS } from '@/types/member';
 import { cn } from '@/lib/utils';
 
@@ -71,6 +69,15 @@ interface TicketDetailSlidePanelProps {
   canRevoke?: boolean;
   canPayRemaining?: boolean;
   payButtonLabel?: string;
+  electronicContract?: ElectronicContractSummary | null;
+  isLoadingContract?: boolean;
+  canSignContract?: boolean;
+  signButtonLabel?: string;
+  isResendingSignLink?: boolean;
+  resendSignCooldown?: number;
+  onSignContract?: () => void;
+  isOpeningPdf?: boolean;
+  onOpenPdf?: () => void;
 }
 
 export function TicketDetailSlidePanel({
@@ -97,14 +104,26 @@ export function TicketDetailSlidePanel({
   canRevoke = false,
   canPayRemaining = false,
   payButtonLabel = 'Thanh toán nốt',
+  electronicContract,
+  isLoadingContract = false,
+  canSignContract = false,
+  signButtonLabel = 'Ký hợp đồng',
+  isResendingSignLink = false,
+  resendSignCooldown = 0,
+  onSignContract,
+  isOpeningPdf = false,
+  onOpenPdf,
 }: TicketDetailSlidePanelProps) {
   const [activeTab, setActiveTab] = useState<'info' | 'impact' | 'invoices'>('info');
   const { isAdmin } = useRoleBasePath();
 
   if (!open) return null;
 
+  const showSignPrimary = Boolean(!isLoadingContract && canSignContract && onSignContract);
+  const showOpenPdf = Boolean(!isLoadingContract && electronicContract?.hasSignedPdf && onOpenPdf);
+  const showPayPrimary = Boolean(!isLoadingContract && canPayRemaining && onPayRemaining);
   const hasPrimaryAction = Boolean(
-    (canPayRemaining && onPayRemaining) || (canReinstate && onReinstate)
+    showSignPrimary || showPayPrimary || (canReinstate && onReinstate)
   );
 
   const statusColors: Record<string, string> = {
@@ -215,29 +234,136 @@ export function TicketDetailSlidePanel({
 
         <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-2 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-6">
           {activeTab === 'info' && (
-            <div className="bg-white">
-              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
-                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                  THÔNG TIN PHIẾU
-                </h4>
-              </div>
-              <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
-                {infoItems.map((item, idx) => (
-                  <div key={idx} className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                    <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                      {item.label}
-                    </span>
-                    <div
-                      className={cn(
-                        'text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words',
-                        item.isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
-                      )}
-                    >
-                      {item.value || '—'}
+            <div className="space-y-6">
+              <div className="bg-white">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                    THÔNG TIN PHIẾU
+                  </h4>
+                </div>
+                <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
+                  {infoItems.map((item, idx) => (
+                    <div key={idx} className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                        {item.label}
+                      </span>
+                      <div
+                        className={cn(
+                          'text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words',
+                          item.isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
+                        )}
+                      >
+                        {item.value || '—'}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
+
+              {electronicContract && (
+                <div className="bg-white">
+                  <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                    <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                      VĂN BẢN ĐIỆN TỬ &amp; KÝ KẾT
+                    </h4>
+                  </div>
+                  <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                        Hình thức
+                      </span>
+                      <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
+                        {electronicContract.documentType === 'TRANSFER'
+                          ? 'Biên bản điện tử 3 bên'
+                          : 'Phụ lục điện tử (e-Contract)'}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                        Trạng thái ký
+                      </span>
+                      <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
+                        {electronicContract.status === 'SIGNED'
+                          ? 'Đã ký số X.509'
+                          : electronicContract.status === 'PARTIALLY_SIGNED'
+                            ? 'Đã ký 1/2 bên'
+                            : electronicContract.status === 'CANCELLED'
+                              ? 'Đã thu hồi'
+                              : electronicContract.status === 'EXPIRED'
+                                ? 'Hết hạn liên kết'
+                                : 'Chờ ký điện tử'}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                        {electronicContract.requiresDualSignature ? 'Email Bên chuyển' : 'Email nhận văn bản'}
+                      </span>
+                      <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] break-all">
+                        {electronicContract.memberEmail || '—'}
+                      </div>
+                    </div>
+
+                    {electronicContract.requiresDualSignature && (
+                      <>
+                        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                          <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                            Bên chuyển (Bên A)
+                          </span>
+                          <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
+                            {electronicContract.primarySignedAtUtc
+                              ? `Đã ký (${formatDateTime(electronicContract.primarySignedAtUtc)})`
+                              : 'Chờ ký'}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                          <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                            Bên nhận (Bên B)
+                          </span>
+                          <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
+                            {electronicContract.secondarySignedAtUtc
+                              ? `Đã ký (${formatDateTime(electronicContract.secondarySignedAtUtc)})`
+                              : 'Chờ ký'}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                          <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                            Email Bên nhận
+                          </span>
+                          <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] break-all">
+                            {electronicContract.secondaryMemberEmail || '—'}
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    {electronicContract.signedAtUtc && (
+                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                        <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                          Thời điểm đóng dấu X.509
+                        </span>
+                        <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
+                          {formatDateTime(electronicContract.signedAtUtc)}
+                        </div>
+                      </div>
+                    )}
+
+                    {electronicContract.certificateSerialNumber && (
+                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 sm:col-span-2">
+                        <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                          Số Serial chứng thư số
+                        </span>
+                        <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] break-all">
+                          {electronicContract.certificateSerialNumber}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -392,11 +518,26 @@ export function TicketDetailSlidePanel({
         </div>
 
         <div className="min-h-[64px] min-[1680px]:min-h-[72px] py-2.5 min-[1680px]:py-3 px-4 sm:px-6 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-nowrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0">
-          {onPrint && (
+          {showOpenPdf && (
+            <button
+              type="button"
+              onClick={onOpenPdf}
+              disabled={isOpeningPdf}
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50"
+            >
+              {isOpeningPdf ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
+              ) : (
+                <ContractDocumentIcon className="w-4 h-4 text-[#202939] shrink-0" />
+              )}
+              <span>Mở PDF</span>
+            </button>
+          )}
+          {onPrint && !electronicContract && (
             <button
               type="button"
               onClick={onPrint}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <ContractDocumentIcon className="w-4 h-4 text-[#202939] shrink-0" />
               <span>In phiếu</span>
@@ -406,7 +547,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onEdit}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <Edit3 className="w-4 h-4" />
               <span>Sửa phiếu</span>
@@ -416,7 +557,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onDelete}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <TrashBinIcon className="w-4 h-4" color="#EE464C" />
               <span>Xóa phiếu</span>
@@ -426,7 +567,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onCancel}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <TrashBinIcon className="w-4 h-4" color="#EE464C" />
               <span>Hủy phiếu</span>
@@ -436,7 +577,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onRevoke}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Thu hồi phiếu hủy</span>
@@ -446,7 +587,7 @@ export function TicketDetailSlidePanel({
             type="button"
             onClick={onClose}
             className={cn(
-              'h-[36px] min-[1680px]:h-[40px] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] leading-[20px] font-medium transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap',
+              'h-[36px] min-[1680px]:h-[40px] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] leading-[20px] font-normal transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap',
               hasPrimaryAction
                 ? 'px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] text-[#202939] hover:bg-slate-50'
                 : 'px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-[#064343] hover:bg-[#053737] text-white shadow-xs'
@@ -454,11 +595,28 @@ export function TicketDetailSlidePanel({
           >
             Đóng
           </button>
-          {canPayRemaining && onPayRemaining && (
+          {showSignPrimary && (
+            <button
+              type="button"
+              onClick={onSignContract}
+              disabled={isResendingSignLink || resendSignCooldown > 0}
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0 disabled:opacity-60"
+            >
+              {isResendingSignLink ? (
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
+              ) : (
+                <EditPencilIcon className="w-4 h-4 text-white" color="currentColor" />
+              )}
+              <span>
+                {resendSignCooldown > 0 ? `Đã gửi (${resendSignCooldown}s)` : signButtonLabel}
+              </span>
+            </button>
+          )}
+          {showPayPrimary && (
             <button
               type="button"
               onClick={onPayRemaining}
-              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
             >
               <VietQRIcon className="w-4 h-4 text-white" />
               <span>{payButtonLabel}</span>
@@ -468,7 +626,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onReinstate}
-              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
             >
               <PlayCircle className="w-4 h-4" />
               <span>Mở bảo lưu</span>

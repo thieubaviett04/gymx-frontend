@@ -283,16 +283,36 @@ export function ContractVerificationView({ initialContractCode = '' }: ContractV
             </div>
 
             <div className="rounded-xl bg-white/95 border border-[#E2E8F0] p-4 space-y-2 text-xs text-[#334155]">
+              {result.documentType && (
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="text-[#64748B]">Loại văn bản:</span>
+                  <span className="font-semibold text-[#0F172A]">
+                    {result.documentType === 'RENEWAL'
+                      ? 'Phụ lục gia hạn hợp đồng'
+                      : result.documentType === 'TRANSFER'
+                        ? 'Biên bản chuyển nhượng hợp đồng (3 bên)'
+                        : 'Hợp đồng hội viên điện tử'}
+                  </span>
+                </div>
+              )}
               {result.contractNumber && (
                 <div className="flex flex-wrap justify-between gap-2">
-                  <span className="text-[#64748B]">Số hợp đồng:</span>
+                  <span className="text-[#64748B]">Số văn bản:</span>
                   <span className="font-semibold text-[#0F172A]">{result.contractNumber}</span>
                 </div>
               )}
               {result.memberFullName && (
                 <div className="flex flex-wrap justify-between gap-2">
-                  <span className="text-[#64748B]">Hội viên:</span>
+                  <span className="text-[#64748B]">
+                    {result.documentType === 'TRANSFER' ? 'Bên chuyển nhượng:' : 'Hội viên:'}
+                  </span>
                   <span className="font-semibold text-[#0F172A]">{result.memberFullName}</span>
+                </div>
+              )}
+              {result.secondaryMemberFullName && (
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="text-[#64748B]">Bên nhận chuyển nhượng:</span>
+                  <span className="font-semibold text-[#0F172A]">{result.secondaryMemberFullName}</span>
                 </div>
               )}
               {result.packageName && (

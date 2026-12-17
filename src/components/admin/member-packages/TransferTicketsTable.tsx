@@ -27,9 +27,10 @@ interface TransferTicketsTableProps {
 
 const STATUS_BADGE: Record<
   string,
-  { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' }
+  { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'planning' }
 > = {
-  AUTO_APPROVED: { label: 'Tự động duyệt', variant: 'success' },
+  PENDING_SIGNATURE: { label: 'Chờ ký', variant: 'planning' },
+  AUTO_APPROVED: { label: 'Đã duyệt', variant: 'success' },
   APPROVED: { label: 'Đã duyệt', variant: 'success' },
   PENDING_PAYMENT: { label: 'Chờ thanh toán', variant: 'warning' },
   CANCELLED: { label: 'Đã hủy', variant: 'destructive' },
@@ -238,9 +239,9 @@ export function TransferTicketsTable({ onSelectTicket }: TransferTicketsTablePro
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
-              <SelectItem value="AUTO_APPROVED">Tự động duyệt</SelectItem>
-              <SelectItem value="APPROVED">Đã duyệt</SelectItem>
+              <SelectItem value="PENDING_SIGNATURE">Chờ ký</SelectItem>
               <SelectItem value="PENDING_PAYMENT">Chờ thanh toán</SelectItem>
+              <SelectItem value="APPROVED">Đã duyệt</SelectItem>
               <SelectItem value="CANCELLED">Đã hủy</SelectItem>
             </SelectContent>
           </Select>

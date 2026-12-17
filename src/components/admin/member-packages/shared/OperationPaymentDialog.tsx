@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Banknote, Loader2, X } from 'lucide-react';
 import {
   Dialog,
+  PopPaperPlaneIcon,
   Select,
   SelectContent,
   SelectItem,
@@ -12,14 +13,30 @@ import {
   VietQRIcon,
 } from '@/components/ui';
 import { GatewayPaymentPanel } from '@/components/shared/GatewayPaymentPanel';
+import { ContractSigningStepPanel } from '@/components/electronic-contracts/ContractSigningStepPanel';
 import { showFlashToast } from '@/lib/payments';
 import { formatSalaryNumber } from '@/lib/utils/formatters';
 import { cn } from '@/lib/utils';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 
 export interface OperationSummaryItem {
   label: string;
   value: React.ReactNode;
   highlight?: boolean;
+}
+
+export interface OperationSigningConfig {
+  enabled: boolean;
+  contract: ElectronicContractSummary | null;
+  memberFullName: string;
+  secondaryMemberFullName?: string;
+  packageName: string;
+  isInitiatingSigning?: boolean;
+  isResendingSigningLink?: boolean;
+  onStartSigning: () => Promise<void> | void;
+  onResendLink: (signerRole?: 'PRIMARY' | 'SECONDARY') => void;
+  onDeferSigning: () => void;
+  onSignedZeroFeeComplete?: () => void;
 }
 
 interface OperationPaymentDialogProps {
@@ -46,6 +63,7 @@ interface OperationPaymentDialogProps {
   onPaymentSuccess?: () => void;
   onDeferClose?: () => void;
   onResetPaymentData?: () => void;
+  signingConfig?: OperationSigningConfig;
 }
 
 export function OperationPaymentDialog({
@@ -63,8 +81,9 @@ export function OperationPaymentDialog({
   onPaymentSuccess,
   onDeferClose,
   onResetPaymentData,
+  signingConfig,
 }: OperationPaymentDialogProps) {
-  const [step, setStep] = useState<'summary' | 'payment'>(initialStep);
+  const [step, setStep] = useState<'summary' | 'signing' | 'payment'>(initialStep);
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'VIETQR' | ''>(initialMethod);
   const [cashGiven, setCashGiven] = useState<number | ''>('');
   const [cashError, setCashError] = useState<string | null>(null);
@@ -80,11 +99,26 @@ export function OperationPaymentDialog({
     }
   }, [open, totalAmount, initialStep, initialMethod]);
 
+  useEffect(() => {
+    if (open && signingConfig?.enabled && signingConfig.contract && step === 'summary') {
+      setStep('signing');
+    }
+  }, [open, signingConfig?.enabled, signingConfig?.contract, step]);
+
   const isQrView = step === 'payment' && Boolean(paymentData) && paymentMethod === 'VIETQR';
+  const effectiveBusy = isSubmitting || Boolean(signingConfig?.isInitiatingSigning);
 
   const handleCloseDialog = () => {
-    if (isSubmitting) return;
-    if (isQrView && onDeferClose) {
+    if (effectiveBusy) return;
+    if (step === 'signing' && signingConfig?.enabled) {
+      if (signingConfig.contract?.status === 'SIGNED' && totalAmount <= 0 && signingConfig.onSignedZeroFeeComplete) {
+        signingConfig.onSignedZeroFeeComplete();
+        return;
+      }
+      signingConfig.onDeferSigning();
+      return;
+    }
+    if (step === 'payment' && (isQrView || signingConfig?.contract) && onDeferClose) {
       onDeferClose();
       return;
     }
@@ -112,7 +146,12 @@ export function OperationPaymentDialog({
   }, [totalAmount]);
 
   const handlePrimaryAction = async () => {
-    if (isSubmitting) return;
+    if (effectiveBusy) return;
+
+    if (step === 'summary' && signingConfig?.enabled) {
+      await signingConfig.onStartSigning();
+      return;
+    }
 
     if (totalAmount <= 0) {
       await onConfirm('CASH', 0);
@@ -202,7 +241,7 @@ export function OperationPaymentDialog({
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isSubmitting}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
               >
                 Đóng
               </button>
@@ -210,18 +249,71 @@ export function OperationPaymentDialog({
               <button
                 type="button"
                 onClick={handlePrimaryAction}
-                disabled={isSubmitting}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-6 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0 active:scale-[0.98] disabled:opacity-50"
+                disabled={effectiveBusy}
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-6 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-none transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0 active:scale-[0.98] disabled:opacity-50"
               >
-                {isSubmitting ? (
+                {effectiveBusy ? (
                   <Loader2 className="w-4 h-4 animate-spin text-white" />
+                ) : signingConfig?.enabled ? (
+                  <PopPaperPlaneIcon size={16} className="text-white" />
                 ) : totalAmount > 0 ? (
                   <VietQRIcon className="w-4 h-4 text-white" />
                 ) : null}
-                <span>{totalAmount <= 0 ? 'Xác nhận hoàn tất' : 'Thanh toán'}</span>
+                <span>
+                  {signingConfig?.enabled
+                    ? 'Gửi ký điện tử'
+                    : totalAmount <= 0
+                      ? 'Xác nhận hoàn tất'
+                      : 'Thanh toán'}
+                </span>
               </button>
             </div>
           </div>
+        </>
+      ) : step === 'signing' && signingConfig?.contract ? (
+        <>
+          <div className="flex items-start justify-between gap-4 px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-5 pb-3.5 min-[1680px]:pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
+            <div>
+              <h3 className="text-[16px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight">
+                {signingConfig.contract.documentType === 'TRANSFER'
+                  ? 'Ký điện tử biên bản sang nhượng'
+                  : 'Ký điện tử phụ lục gia hạn'}
+              </h3>
+              <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
+                {totalAmount <= 0
+                  ? 'Bước 1/2 · Ký điện tử để hoàn tất hồ sơ'
+                  : 'Bước 1/2 · Ký điện tử trước khi chuyển sang Thanh toán'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCloseDialog}
+              disabled={effectiveBusy}
+              className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+              aria-label="Đóng"
+            >
+              <X className="w-5 h-5 text-[#64748B]" />
+            </button>
+          </div>
+
+          <ContractSigningStepPanel
+            contract={signingConfig.contract}
+            memberFullName={signingConfig.memberFullName}
+            secondaryMemberFullName={signingConfig.secondaryMemberFullName}
+            packageName={signingConfig.packageName}
+            isResending={Boolean(signingConfig.isResendingSigningLink)}
+            onResendLink={signingConfig.onResendLink}
+            onProceedToPayment={() => {
+              if (totalAmount <= 0) {
+                signingConfig.onSignedZeroFeeComplete?.();
+                return;
+              }
+              setStep('payment');
+            }}
+            onDeferSigning={signingConfig.onDeferSigning}
+            proceedButtonLabel={totalAmount <= 0 ? 'Hoàn tất' : 'Chuyển sang Thanh toán'}
+            isZeroFee={totalAmount <= 0}
+          />
         </>
       ) : (
         <>
@@ -231,7 +323,9 @@ export function OperationPaymentDialog({
                 Phương thức thanh toán
               </h3>
               <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
-                Chọn phương thức để hoàn tất giao dịch
+                {signingConfig?.enabled && signingConfig.contract
+                  ? 'Bước 2/2 · Chọn phương thức để hoàn tất giao dịch'
+                  : 'Chọn phương thức để hoàn tất giao dịch'}
               </p>
             </div>
             <button
@@ -419,7 +513,7 @@ export function OperationPaymentDialog({
                 <button
                   type="button"
                   onClick={handleCloseDialog}
-                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
                   Đóng chờ thanh toán
                 </button>
@@ -447,11 +541,17 @@ export function OperationPaymentDialog({
               <div className="flex flex-nowrap items-center justify-end gap-2 min-[1680px]:gap-3 ml-auto">
                 <button
                   type="button"
-                  onClick={() => (initialStep === 'payment' ? handleCloseDialog() : setStep('summary'))}
+                  onClick={() => {
+                    if (initialStep === 'payment' || signingConfig?.contract) {
+                      handleCloseDialog();
+                    } else {
+                      setStep('summary');
+                    }
+                  }}
                   disabled={isSubmitting}
-                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 min-w-[82px] min-[1680px]:min-w-[90px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 min-w-[82px] min-[1680px]:min-w-[90px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
-                  {initialStep === 'payment' ? 'Đóng chờ thanh toán' : 'Quay lại'}
+                  {initialStep === 'payment' || signingConfig?.contract ? 'Đóng chờ thanh toán' : 'Quay lại'}
                 </button>
 
                 <button

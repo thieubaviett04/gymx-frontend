@@ -247,6 +247,7 @@ export function MemberPackageDetailSlidePanel({
               },
             })
           );
+          onClose();
         }
       } catch (error) {
         window.dispatchEvent(
@@ -272,7 +273,7 @@ export function MemberPackageDetailSlidePanel({
   const isActiveNow = Boolean(pkg && pkg.status === 'ACTIVE' && !isFutureStartDate(pkg.startDate));
   const isNotYetActive = Boolean(pkg && (pkg.status === 'PENDING' || (pkg.status === 'ACTIVE' && isFutureStartDate(pkg.startDate))));
   const secondaryBtnClass =
-    'h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs';
+    'h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs';
   const primaryBtnClass =
     'h-[36px] min-[1680px]:h-[40px] px-3 min-[1680px]:px-4.5 min-w-0 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]';
 
@@ -378,7 +379,7 @@ export function MemberPackageDetailSlidePanel({
                 type="button"
                 onClick={() => setIsEditing(false)}
                 disabled={isSavingEdit}
-                className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap disabled:opacity-50"
               >
                 <span className="truncate">Hủy bỏ</span>
               </button>
@@ -410,7 +411,7 @@ export function MemberPackageDetailSlidePanel({
                   type="button"
                   onClick={() => navigateAndClose('cancel')}
                   title="Hủy hợp đồng"
-                  className="h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="h-[36px] min-[1680px]:h-[40px] px-2.5 min-[1680px]:px-3.5 min-w-0 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] rounded-[10px] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
                   <TrashBinIcon className="w-4 h-4 text-rose-600 shrink-0" color="currentColor" />
                   <span className="truncate">Hủy hợp đồng</span>

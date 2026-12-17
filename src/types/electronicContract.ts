@@ -1,9 +1,18 @@
 export type ElectronicContractStatus =
   | 'PENDING_SIGNATURE'
+  | 'PARTIALLY_SIGNED'
   | 'SIGNED'
   | 'EXPIRED'
   | 'CANCELLED'
   | string;
+
+export type ElectronicContractDocumentType =
+  | 'REGISTRATION'
+  | 'RENEWAL'
+  | 'TRANSFER'
+  | string;
+
+export type ElectronicContractSignerRole = 'PRIMARY' | 'SECONDARY' | string;
 
 export interface ElectronicContractClause {
   heading: string;
@@ -12,7 +21,7 @@ export interface ElectronicContractClause {
 
 export interface ElectronicContractSnapshot {
   templateVersion: string;
-  documentType: string;
+  documentType: ElectronicContractDocumentType;
   contractNumber: string;
   contractDate: string;
   organizationName: string;
@@ -56,11 +65,36 @@ export interface ElectronicContractSnapshot {
   memberGender?: string | null;
   finalTotalAmountInWords?: string | null;
   legalBases?: string[] | null;
+  originalContractNumber?: string | null;
+  newContractNumber?: string | null;
+  renewalNumber?: number | null;
+  previousStartDate?: string | null;
+  previousEndDate?: string | null;
+  addedMonths?: number | null;
+  addedDays?: number | null;
+  addedSessions?: number | null;
+  extensionDate?: string | null;
+  transferDate?: string | null;
+  remainingDays?: number | null;
+  remainingSessions?: number | null;
+  transferFee?: number | null;
+  trainerUpgradeFee?: number | null;
+  transferredDebtAmount?: number | null;
+  feePayer?: string | null;
+  sourceTrainerName?: string | null;
+  targetTrainerName?: string | null;
+  secondaryMemberCode?: string | null;
+  secondaryMemberFullName?: string | null;
+  secondaryMemberEmail?: string | null;
+  secondaryMemberPhone?: string | null;
+  secondaryMemberNationalId?: string | null;
+  secondaryMemberAddress?: string | null;
+  secondaryMemberHealthNote?: string | null;
 }
 
 export interface ElectronicContractSummary {
   id: string;
-  documentType: string;
+  documentType: ElectronicContractDocumentType;
   referenceId: string;
   memberId: string;
   contractNumber: string;
@@ -70,9 +104,17 @@ export interface ElectronicContractSummary {
   signingTokenExpiresAtUtc: string;
   signingUrl?: string | null;
   otpVerifiedAtUtc?: string | null;
+  primarySignedAtUtc?: string | null;
   signedAtUtc?: string | null;
   signerIpAddress?: string | null;
   signerUserAgent?: string | null;
+  requiresDualSignature?: boolean;
+  secondaryMemberId?: string | null;
+  secondaryMemberEmail?: string | null;
+  secondarySigningTokenExpiresAtUtc?: string | null;
+  secondarySigningUrl?: string | null;
+  secondaryOtpVerifiedAtUtc?: string | null;
+  secondarySignedAtUtc?: string | null;
   hasSignedPdf: boolean;
   documentHashSha256?: string | null;
   certificateSubject?: string | null;
@@ -86,8 +128,13 @@ export interface ElectronicContractSummary {
 export interface PublicContractSigningData {
   contractId: string;
   contractNumber: string;
-  documentType: string;
+  documentType: ElectronicContractDocumentType;
   status: ElectronicContractStatus;
+  signerRole?: ElectronicContractSignerRole;
+  requiresDualSignature?: boolean;
+  currentPartySigned?: boolean;
+  primarySignedAtUtc?: string | null;
+  secondarySignedAtUtc?: string | null;
   maskedMemberEmail: string;
   signingTokenExpiresAtUtc: string;
   isExpired: boolean;
@@ -100,14 +147,7 @@ export interface PublicContractSigningData {
   snapshot?: ElectronicContractSnapshot | null;
 }
 
-export interface ContractOtpResponse {
-  maskedEmail: string;
-  expiresAtUtc: string;
-  cooldownSeconds: number;
-}
-
 export interface SignElectronicContractPayload {
-  otpCode: string;
   signatureImageBase64: string;
   acceptedTerms: boolean;
 }
@@ -115,7 +155,12 @@ export interface SignElectronicContractPayload {
 export interface SignElectronicContractResult {
   contractId: string;
   contractNumber: string;
+  documentType?: ElectronicContractDocumentType;
   status: ElectronicContractStatus;
+  signerRole?: ElectronicContractSignerRole;
+  isFullySigned?: boolean;
+  primarySignedAtUtc?: string | null;
+  secondarySignedAtUtc?: string | null;
   signedAtUtc: string;
   documentHashSha256: string;
   certificateSubject: string;
@@ -139,7 +184,9 @@ export interface ContractVerificationResult {
   computedHashSha256?: string | null;
   storedHashSha256?: string | null;
   contractNumber?: string | null;
+  documentType?: ElectronicContractDocumentType | null;
   memberFullName?: string | null;
+  secondaryMemberFullName?: string | null;
   packageName?: string | null;
   signedAtUtc?: string | null;
   certificateSubject?: string | null;
@@ -159,6 +206,12 @@ export interface ContractSigningDisplayPayload {
   finalTotalAmount: number;
   signingUrl: string;
   expiresAtUtc: string;
+  documentType?: ElectronicContractDocumentType;
+  secondaryMemberFullName?: string | null;
+  secondaryMemberCode?: string | null;
+  secondarySigningUrl?: string | null;
+  primarySignedAtUtc?: string | null;
+  secondarySignedAtUtc?: string | null;
 }
 
 export interface ContractSignedRealtimePayload {
@@ -168,4 +221,9 @@ export interface ContractSignedRealtimePayload {
   memberFullName: string;
   signedAtUtc: string;
   documentHashSha256: string;
+  documentType?: ElectronicContractDocumentType;
+  status?: ElectronicContractStatus;
+  signedByRole?: ElectronicContractSignerRole | null;
+  primarySignedAtUtc?: string | null;
+  secondarySignedAtUtc?: string | null;
 }

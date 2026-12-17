@@ -257,6 +257,7 @@ export const ENDPOINTS = {
     list:         `${V1}/admin/package-cancellations`,
     byId:         (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}`,
     revoke:       (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}/revoke`,
+    pay:          (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}/pay`,
   },
 
   adminSchedules: {
@@ -358,14 +359,16 @@ export const ENDPOINTS = {
   },
 
   electronicContracts: {
-    publicByToken:     (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}`,
-    requestOtp:        (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/request-otp`,
-    sign:              (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/sign`,
-    publicPdf:         (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/pdf`,
-    verifyByCode:      (contractNumber: string) => `${V1}/public/electronic-contracts/verify/${encodeURIComponent(contractNumber)}`,
-    verifyPdf:         `${V1}/public/electronic-contracts/verify-pdf`,
-    adminByPackage:    (memberPackageId: string) => `${V1}/admin/electronic-contracts/by-package/${memberPackageId}`,
-    adminResendLink:   (memberPackageId: string) => `${V1}/admin/electronic-contracts/by-package/${memberPackageId}/resend-link`,
-    adminDownloadPdf:  (contractId: string) => `${V1}/admin/electronic-contracts/${contractId}/pdf`,
+    publicByToken:             (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}`,
+    sign:                      (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/sign`,
+    publicPdf:                 (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/pdf`,
+    verifyByCode:              (contractNumber: string) => `${V1}/public/electronic-contracts/verify/${encodeURIComponent(contractNumber)}`,
+    verifyPdf:                 `${V1}/public/electronic-contracts/verify-pdf`,
+    adminByPackage:            (memberPackageId: string) => `${V1}/admin/electronic-contracts/by-package/${memberPackageId}`,
+    adminByReference:          (documentType: string, referenceId: string) => `${V1}/admin/electronic-contracts/by-reference/${encodeURIComponent(documentType)}/${referenceId}`,
+    adminResendLink:           (memberPackageId: string) => `${V1}/admin/electronic-contracts/by-package/${memberPackageId}/resend-link`,
+    adminResendLinkByReference:(documentType: string, referenceId: string, signerRole?: string) =>
+      `${V1}/admin/electronic-contracts/by-reference/${encodeURIComponent(documentType)}/${referenceId}/resend-link${signerRole ? `?signerRole=${encodeURIComponent(signerRole)}` : ''}`,
+    adminDownloadPdf:          (contractId: string) => `${V1}/admin/electronic-contracts/${contractId}/pdf`,
   },
 } as const;

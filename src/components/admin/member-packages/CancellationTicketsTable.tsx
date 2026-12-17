@@ -30,6 +30,7 @@ const STATUS_BADGE: Record<
   string,
   { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'muted' }
 > = {
+  PENDING_PAYMENT: { label: 'Chờ thanh toán', variant: 'warning' },
   ACTIVE: { label: 'Còn hiệu lực', variant: 'success' },
   REVOKED: { label: 'Đã thu hồi', variant: 'destructive' },
 };
@@ -245,6 +246,7 @@ export function CancellationTicketsTable({ onSelectTicket }: CancellationTickets
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
+              <SelectItem value="PENDING_PAYMENT">Chờ thanh toán</SelectItem>
               <SelectItem value="ACTIVE">Còn hiệu lực</SelectItem>
               <SelectItem value="REVOKED">Đã thu hồi</SelectItem>
             </SelectContent>

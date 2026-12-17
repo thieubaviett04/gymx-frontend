@@ -2,12 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import {
-  AlertCircle,
-  Download,
-  Loader2,
-} from 'lucide-react';
-import { Alert, Button, Checkbox, Input, PopPaperPlaneIcon } from '@/components/ui';
+import { AlertCircle, CheckCircle2, Download, Loader2 } from 'lucide-react';
+import { Alert, Button, Checkbox } from '@/components/ui';
 import { electronicContractService } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type {
@@ -32,22 +28,28 @@ function triggerBlobDownload(blob: Blob, fileName: string) {
   URL.revokeObjectURL(objectUrl);
 }
 
+function getDocumentLabel(documentType?: string) {
+  switch ((documentType || '').toUpperCase()) {
+    case 'RENEWAL':
+      return 'Phụ lục gia hạn điện tử';
+    case 'TRANSFER':
+      return 'Biên bản chuyển nhượng điện tử';
+    default:
+      return 'Hợp đồng điện tử';
+  }
+}
+
 export function PublicContractSigningView({ token }: PublicContractSigningViewProps) {
   const [contractData, setContractData] = useState<PublicContractSigningData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
-  const [otpRequestedEmail, setOtpRequestedEmail] = useState<string | null>(null);
-  const [otpCooldown, setOtpCooldown] = useState(0);
-  const [isRequestingOtp, setIsRequestingOtp] = useState(false);
   const [signatureDataUrl, setSignatureDataUrl] = useState<string | null>(null);
 
   const [isSigning, setIsSigning] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [actionInfo, setActionInfo] = useState<string | null>(null);
   const [signedResult, setSignedResult] = useState<SignElectronicContractResult | null>(null);
 
   useEffect(() => {
@@ -77,74 +79,47 @@ export function PublicContractSigningView({ token }: PublicContractSigningViewPr
     };
   }, [token]);
 
-  useEffect(() => {
-    if (otpCooldown <= 0) return;
-    const timer = setInterval(() => {
-      setOtpCooldown((previous) => (previous <= 1 ? 0 : previous - 1));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [otpCooldown]);
-
-  const handleRequestOtp = async () => {
-    setActionError(null);
-    setActionInfo(null);
-    setIsRequestingOtp(true);
-    try {
-      const response = await electronicContractService.requestContractOtp(token);
-      const data = response.data;
-      setOtpRequestedEmail(data.maskedEmail);
-      setOtpCooldown(data.cooldownSeconds || 60);
-      setActionInfo(`Đã gửi mã OTP 6 chữ số tới ${data.maskedEmail}. Vui lòng kiểm tra hộp thư.`);
-    } catch (error) {
-      setActionError(getErrorMessage(error) || 'Không thể gửi mã OTP. Vui lòng thử lại.');
-    } finally {
-      setIsRequestingOtp(false);
-    }
-  };
-
   const handleSubmitSignature = async () => {
     setActionError(null);
-    setActionInfo(null);
 
     if (!acceptedTerms) {
-      setActionError('Vui lòng xác nhận đồng ý với toàn bộ nội dung hợp đồng.');
-      return;
-    }
-
-    if (otpCode.trim().length !== 6) {
-      setActionError('Vui lòng nhập đầy đủ 6 chữ số mã OTP đã gửi về Email.');
+      setActionError('Vui lòng xác nhận đồng ý với toàn bộ nội dung văn bản.');
       return;
     }
 
     if (!signatureDataUrl) {
-      setActionError('Vui lòng ký tay vào ô chữ ký của Bên B trên văn bản hợp đồng.');
+      setActionError('Vui lòng ký tay vào ô chữ ký của bạn trên văn bản.');
       return;
     }
 
     setIsSigning(true);
     try {
       const response = await electronicContractService.signContract(token, {
-        otpCode: otpCode.trim(),
         signatureImageBase64: signatureDataUrl,
         acceptedTerms,
       });
-      setSignedResult(response.data);
+      const resData = response.data;
+      const isNowFullySigned = resData.isFullySigned ?? resData.status === 'SIGNED';
+      setSignedResult(resData);
       setContractData((previous) =>
         previous
           ? {
               ...previous,
-              status: 'SIGNED',
-              isSigned: true,
-              signedAtUtc: response.data.signedAtUtc,
-              documentHashSha256: response.data.documentHashSha256,
-              certificateSubject: response.data.certificateSubject,
-              certificateSerialNumber: response.data.certificateSerialNumber,
-              verifyUrl: response.data.verifyUrl,
+              status: resData.status,
+              isSigned: isNowFullySigned,
+              currentPartySigned: true,
+              primarySignedAtUtc: resData.primarySignedAtUtc ?? previous.primarySignedAtUtc,
+              secondarySignedAtUtc: resData.secondarySignedAtUtc ?? previous.secondarySignedAtUtc,
+              signedAtUtc: isNowFullySigned ? resData.signedAtUtc : previous.signedAtUtc,
+              documentHashSha256: resData.documentHashSha256 || previous.documentHashSha256,
+              certificateSubject: resData.certificateSubject || previous.certificateSubject,
+              certificateSerialNumber: resData.certificateSerialNumber || previous.certificateSerialNumber,
+              verifyUrl: resData.verifyUrl || previous.verifyUrl,
             }
           : previous
       );
     } catch (error) {
-      setActionError(getErrorMessage(error) || 'Không thể hoàn tất ký hợp đồng. Vui lòng kiểm tra mã OTP và thử lại.');
+      setActionError(getErrorMessage(error) || 'Không thể hoàn tất ký. Vui lòng thử lại.');
     } finally {
       setIsSigning(false);
     }
@@ -155,10 +130,16 @@ export function PublicContractSigningView({ token }: PublicContractSigningViewPr
     setActionError(null);
     try {
       const blob = await electronicContractService.downloadPublicSignedPdf(token);
-      const fileName = `HopDong_${contractData?.contractNumber || 'GymX'}.pdf`;
+      const prefix =
+        (contractData?.documentType || '').toUpperCase() === 'RENEWAL'
+          ? 'PhuLucGiaHan'
+          : (contractData?.documentType || '').toUpperCase() === 'TRANSFER'
+            ? 'BienBanChuyenNhuong'
+            : 'HopDong';
+      const fileName = `${prefix}_${contractData?.contractNumber || 'GymX'}.pdf`;
       triggerBlobDownload(blob, fileName);
     } catch (error) {
-      setActionError(getErrorMessage(error) || 'Không thể tải tệp PDF hợp đồng lúc này.');
+      setActionError(getErrorMessage(error) || 'Không thể tải tệp PDF lúc này.');
     } finally {
       setIsDownloadingPdf(false);
     }
@@ -169,7 +150,7 @@ export function PublicContractSigningView({ token }: PublicContractSigningViewPr
       <div className="min-h-screen bg-[#ECEFF3] flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3 text-[#475569]">
           <Loader2 className="w-7 h-7 animate-spin text-[#064343]" />
-          <p className="text-sm">Đang tải văn bản hợp đồng...</p>
+          <p className="text-sm">Đang tải văn bản điện tử...</p>
         </div>
       </div>
     );
@@ -187,109 +168,129 @@ export function PublicContractSigningView({ token }: PublicContractSigningViewPr
     );
   }
 
-  const isCompleted = contractData.isSigned || Boolean(signedResult);
-  const finalSerial = signedResult?.certificateSerialNumber || contractData.certificateSerialNumber;
-  const finalSignedAt = signedResult?.signedAtUtc || contractData.signedAtUtc;
+  const isTransfer = (contractData.documentType || '').toUpperCase() === 'TRANSFER';
+  const currentRole = (contractData.signerRole || 'PRIMARY').toUpperCase();
+  const isSecondarySigner = isTransfer && currentRole === 'SECONDARY';
+  const isFullySigned = contractData.isSigned || signedResult?.status === 'SIGNED';
+  const hasCurrentPartySigned = Boolean(
+    contractData.currentPartySigned ||
+      isFullySigned ||
+      Boolean(signedResult)
+  );
+  const isWaitingForOtherParty = isTransfer && hasCurrentPartySigned && !isFullySigned;
 
-  const partyBSignatureSlot = isCompleted ? (
-    <div className="py-2 flex flex-col items-center justify-center min-h-[110px]">
-      {signatureDataUrl ? (
-        <Image
-          src={signatureDataUrl}
-          alt="Chữ ký hội viên"
-          width={240}
-          height={104}
-          unoptimized
-          className="max-h-[104px] max-w-[240px] w-auto h-auto object-contain"
-        />
-      ) : (
-        <p className="text-[13px] italic text-[#064343] font-sans">
-          Đã ký tay điện tử &amp; lưu vào bản PDF gốc
+  const finalSerial = signedResult?.certificateSerialNumber || contractData.certificateSerialNumber;
+  const finalSignedAt = isFullySigned ? (signedResult?.signedAtUtc || contractData.signedAtUtc) : null;
+  const primarySignedAt = signedResult?.primarySignedAtUtc || contractData.primarySignedAtUtc;
+  const secondarySignedAt = signedResult?.secondarySignedAtUtc || contractData.secondarySignedAtUtc;
+  const documentLabel = getDocumentLabel(contractData.documentType);
+
+  const renderSignedPreview = (
+    isCurrentSignerSlot: boolean,
+    partySignedAt?: string | null,
+    waitingPartyLabel = 'bên còn lại'
+  ) => {
+    if (isCurrentSignerSlot && signatureDataUrl) {
+      return (
+        <div className="flex flex-col items-center justify-center h-[116px]">
+          <Image
+            src={signatureDataUrl}
+            alt="Chữ ký hội viên"
+            width={220}
+            height={96}
+            unoptimized
+            className="max-h-[96px] max-w-[220px] w-auto h-auto object-contain"
+          />
+        </div>
+      );
+    }
+
+    if (partySignedAt || isFullySigned) {
+      return (
+        <div className="px-2 flex flex-col items-center justify-center h-[118px] w-full rounded-lg border border-emerald-200 bg-emerald-50/60 font-sans gap-1">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+          <p className="text-[12px] font-medium text-[#064343]">Đã ký xác nhận điện tử</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="px-2 flex items-center justify-center h-[118px] w-full rounded-lg border border-dashed border-[#CBD5E1] bg-white text-center">
+        <span className="text-[13px] italic text-[#9CA3AF]">Chờ {waitingPartyLabel} ký</span>
+      </div>
+    );
+  };
+
+  const renderActiveSignerSlot = () => {
+    if (hasCurrentPartySigned) {
+      return renderSignedPreview(true, isSecondarySigner ? secondarySignedAt : primarySignedAt);
+    }
+    if (contractData.isExpired) {
+      return (
+        <div className="px-2 flex items-center justify-center h-[118px] w-full rounded-lg border border-dashed border-[#CBD5E1] bg-white text-center">
+          <span className="text-[13px] italic text-[#9CA3AF]">Liên kết ký đã hết hạn</span>
+        </div>
+      );
+    }
+    return <SignaturePadCanvas onChange={setSignatureDataUrl} disabled={isSigning} />;
+  };
+
+  const partyBSignatureSlot = isTransfer
+    ? isSecondarySigner
+      ? renderSignedPreview(false, primarySignedAt, 'Bên A')
+      : renderActiveSignerSlot()
+    : renderActiveSignerSlot();
+
+  const partyCSignatureSlot = isTransfer
+    ? isSecondarySigner
+      ? renderActiveSignerSlot()
+      : renderSignedPreview(false, secondarySignedAt, 'Bên B')
+    : undefined;
+
+  const footerActionSlot = isFullySigned ? null : isWaitingForOtherParty ? (
+    <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5 flex items-start gap-3 font-sans">
+      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+      <div className="space-y-1 text-sm text-emerald-950">
+        <p className="font-semibold">Bạn đã hoàn tất ký xác nhận biên bản chuyển nhượng!</p>
+        <p className="text-[13px] text-emerald-800 leading-relaxed">
+          Hệ thống đang chờ {isSecondarySigner ? 'Bên A (Bên chuyển nhượng)' : 'Bên B (Bên nhận chuyển nhượng)'} ký
+          xác nhận. Ngay khi đủ 2/2 chữ ký, GymX sẽ tự động đóng dấu chứng thư số X.509 và gửi bản PDF chính thức về
+          Email của cả hai bên.
         </p>
-      )}
+      </div>
     </div>
   ) : contractData.isExpired ? (
-    <div className="py-6 border border-dashed border-[#D1D5DB] text-xs italic text-[#9CA3AF] font-sans">
-      Liên kết ký đã hết hạn
-    </div>
-  ) : (
-    <SignaturePadCanvas onChange={setSignatureDataUrl} disabled={isSigning} />
-  );
-
-  const footerActionSlot = isCompleted ? null : contractData.isExpired ? (
     <Alert variant="warning" size="sm" isDismissible={false}>
-      Liên kết ký hợp đồng này đã hết hạn. Vui lòng yêu cầu quầy lễ tân GymX gửi lại liên kết mới.
+      Liên kết ký này đã hết hạn. Vui lòng yêu cầu quầy lễ tân GymX gửi lại liên kết mới.
     </Alert>
   ) : (
-    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5 space-y-4 font-sans">
+    <div className="pt-5 border-t border-[#E5E7EB] space-y-3 font-sans">
       {actionError && (
         <Alert variant="error" size="sm" onClose={() => setActionError(null)}>
           {actionError}
         </Alert>
       )}
 
-      {actionInfo && (
-        <Alert variant="success" size="sm" onClose={() => setActionInfo(null)}>
-          {actionInfo}
-        </Alert>
-      )}
-
-      <Checkbox
-        checked={acceptedTerms}
-        onCheckedChange={setAcceptedTerms}
-        className="items-start [&>div]:mt-0.5"
-        label={
-          <span className="text-sm font-normal text-[#1F2937] leading-5">
-            Tôi đã đọc, kiểm tra chính xác thông tin và đồng ý ký kết Hợp đồng điện tử số{' '}
-            <strong className="font-semibold text-[#111827]">{contractData.contractNumber}</strong>.
-          </span>
-        }
-      />
-
-      <div className="pt-3.5 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div className="space-y-1.5">
-          <p className="text-[13px] font-normal text-[#525252] leading-5">
-            Mã xác thực OTP gửi về{' '}
-            <span className="text-[#111827]">
-              {otpRequestedEmail || contractData.maskedMemberEmail}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <Checkbox
+          checked={acceptedTerms}
+          onCheckedChange={setAcceptedTerms}
+          className="items-center"
+          label={
+            <span className="text-sm font-normal text-[#1F2937] leading-5">
+              Tôi đã đọc và đồng ý với toàn bộ nội dung văn bản trên.
             </span>
-          </p>
-          <div className="flex items-center gap-2">
-            <Input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              placeholder="Nhập mã OTP 6 số"
-              value={otpCode}
-              onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-              containerClassName="flex-1 sm:w-[172px] sm:flex-none"
-              className={`h-10 bg-white font-sans text-sm font-normal ${
-                otpCode.length > 0 ? 'font-mono tracking-[0.26em] text-center font-medium' : ''
-              }`}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="default"
-              disabled={isRequestingOtp || otpCooldown > 0}
-              isLoading={isRequestingOtp}
-              leftIcon={!isRequestingOtp ? <PopPaperPlaneIcon size={16} className="text-secondary" /> : undefined}
-              onClick={handleRequestOtp}
-              className="!text-sm !font-normal shadow-none border border-[#D1D5DB] bg-white"
-            >
-              {otpCooldown > 0 ? `Gửi lại (${otpCooldown}s)` : 'Gửi OTP'}
-            </Button>
-          </div>
-        </div>
+          }
+        />
 
         <Button
           type="button"
           variant="secondary"
           size="default"
-          disabled={isSigning || !acceptedTerms || otpCode.trim().length !== 6 || !signatureDataUrl}
+          disabled={isSigning || !acceptedTerms || !signatureDataUrl}
           isLoading={isSigning}
           onClick={handleSubmitSignature}
-          className="w-full sm:w-auto px-6 !text-sm !font-normal !text-white shadow-none"
+          className="w-full sm:w-auto shrink-0 px-6 !text-sm !font-normal !text-white !shadow-none hover:!shadow-none active:!shadow-none"
         >
           {isSigning ? 'Đang ký số...' : 'Xác nhận & Ký'}
         </Button>
@@ -299,12 +300,17 @@ export function PublicContractSigningView({ token }: PublicContractSigningViewPr
 
   return (
     <div className="min-h-screen bg-[#ECEFF3] py-6 sm:py-10 px-3 sm:px-6">
-      <div className="max-w-[840px] mx-auto space-y-3">
+      <div className="max-w-[880px] mx-auto space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5563] px-1">
           <span>
-            Văn bản Hợp đồng điện tử · <strong className="text-[#111827]">{contractData.contractNumber}</strong>
+            {documentLabel} · <strong className="text-[#111827]">{contractData.contractNumber}</strong>
+            {isTransfer && (
+              <span className="ml-1.5 text-[#064343] font-medium">
+                ({isSecondarySigner ? 'Bên B: Nhận chuyển nhượng' : 'Bên A: Chuyển nhượng'})
+              </span>
+            )}
           </span>
-          {isCompleted && (
+          {isFullySigned && (
             <button
               type="button"
               onClick={handleDownloadPdf}
@@ -320,10 +326,13 @@ export function PublicContractSigningView({ token }: PublicContractSigningViewPr
         {contractData.snapshot && (
           <ContractDocumentPreview
             snapshot={contractData.snapshot}
-            isSigned={isCompleted}
+            isSigned={isFullySigned}
             signedAtUtc={finalSignedAt}
+            primarySignedAtUtc={primarySignedAt}
+            secondarySignedAtUtc={secondarySignedAt}
             certificateSerialNumber={finalSerial}
             partyBSignatureSlot={partyBSignatureSlot}
+            partyCSignatureSlot={partyCSignatureSlot}
             footerActionSlot={footerActionSlot}
           />
         )}

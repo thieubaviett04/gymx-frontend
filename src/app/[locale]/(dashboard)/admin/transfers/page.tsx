@@ -15,10 +15,13 @@ import { TransferTicketsTable } from '@/components/admin/member-packages/Transfe
 import { TicketDetailSlidePanel, type TicketInfoItem } from '@/components/admin/member-packages/shared/TicketDetailSlidePanel';
 import { PendingTicketPaymentDialog } from '@/components/admin/member-packages/shared/PendingTicketPaymentDialog';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { electronicContractService } from '@/lib/api';
+import { useContractSigningSync } from '@/lib/hooks';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { cn } from '@/lib/utils';
 import type { TransferTicketSummaryDto } from '@/types/memberPackage';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 
 export default function TransfersPage() {
   const queryClient = useQueryClient();
@@ -42,7 +45,23 @@ export default function TransfersPage() {
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [payDialogOpen, setPayDialogOpen] = useState(false);
+  const [isOpeningPdf, setIsOpeningPdf] = useState(false);
+  const [isResendingSignLink, setIsResendingSignLink] = useState(false);
+  const [resendCooldownUntilMs, setResendCooldownUntilMs] = useState<number>(0);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const resendCooldown = Math.max(0, Math.ceil((resendCooldownUntilMs - nowMs) / 1000));
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  useEffect(() => {
+    setResendCooldownUntilMs(0);
+  }, [selectedTicketId]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -60,18 +79,86 @@ export default function TransfersPage() {
     enabled: Boolean(selectedTicketId),
   });
 
+  const { data: electronicContract, isLoading: isLoadingContract } = useQuery<ElectronicContractSummary | null>({
+    queryKey: ['electronic-contract', 'TRANSFER', selectedTicketId],
+    queryFn: async () => {
+      if (!selectedTicketId) return null;
+      const res = await electronicContractService.getByReference('TRANSFER', selectedTicketId);
+      return res.data ?? null;
+    },
+    enabled: Boolean(selectedTicketId),
+  });
+
+  useContractSigningSync({
+    memberPackageId: selectedTicketId,
+    enabled: Boolean(selectedTicketId && ticketDetail?.status === 'PENDING_SIGNATURE'),
+    onPartiallySigned: () => {
+      queryClient.invalidateQueries({ queryKey: ['electronic-contract', 'TRANSFER', selectedTicketId] });
+      setToastMessage({ type: 'success', text: 'Một bên đã hoàn tất ký biên bản sang nhượng (1/2)!' });
+    },
+    onSigned: () => {
+      queryClient.invalidateQueries({ queryKey: ['transfer-ticket-detail', selectedTicketId] });
+      queryClient.invalidateQueries({ queryKey: ['electronic-contract', 'TRANSFER', selectedTicketId] });
+      queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      setToastMessage({ type: 'success', text: 'Cả 2 bên đã hoàn tất ký số biên bản sang nhượng!' });
+    },
+  });
+
+  const handleOpenPdf = async () => {
+    if (!electronicContract?.id) return;
+    setIsOpeningPdf(true);
+    try {
+      const blob = await electronicContractService.downloadAdminSignedPdf(electronicContract.id);
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (error) {
+      setToastMessage({
+        type: 'error',
+        text: getErrorMessage(error) || 'Không thể mở tệp PDF biên bản sang nhượng.',
+      });
+    } finally {
+      setIsOpeningPdf(false);
+    }
+  };
+
+  const handleResendSignLink = async () => {
+    if (!selectedTicketId) return;
+    setIsResendingSignLink(true);
+    try {
+      await electronicContractService.resendSigningLinkByReference('TRANSFER', selectedTicketId);
+      setResendCooldownUntilMs(Date.now() + 60_000);
+      setNowMs(Date.now());
+      queryClient.invalidateQueries({ queryKey: ['electronic-contract', 'TRANSFER', selectedTicketId] });
+      setToastMessage({
+        type: 'success',
+        text:
+          electronicContract?.status === 'PARTIALLY_SIGNED'
+            ? 'Đã gửi lại Email mời ký cho bên chưa ký xác nhận.'
+            : 'Đã gửi lại Email mời ký biên bản sang nhượng cho cả hai bên.',
+      });
+      setSelectedTicketId(null);
+    } catch (error) {
+      setToastMessage({
+        type: 'error',
+        text: getErrorMessage(error) || 'Không thể gửi lại liên kết ký lúc này.',
+      });
+    } finally {
+      setIsResendingSignLink(false);
+    }
+  };
+
   const { data: transferStats } = useQuery({
     queryKey: ['transfer-tickets', 'top-stats'],
     queryFn: async () => {
-      const [allRes, approvedRes, autoApprovedRes, pendingRes] = await Promise.all([
+      const [allRes, approvedRes, pendingRes] = await Promise.all([
         adminMemberPackageService.getTransferTickets({ page: 1, pageSize: 1 }),
         adminMemberPackageService.getTransferTickets({ status: 'APPROVED', page: 1, pageSize: 1 }),
-        adminMemberPackageService.getTransferTickets({ status: 'AUTO_APPROVED', page: 1, pageSize: 1 }),
         adminMemberPackageService.getTransferTickets({ status: 'PENDING_PAYMENT', page: 1, pageSize: 1 }),
       ]);
       return {
         total: extractPagedTotal(allRes),
-        approved: extractPagedTotal(approvedRes) + extractPagedTotal(autoApprovedRes),
+        approved: extractPagedTotal(approvedRes),
         pending: extractPagedTotal(pendingRes),
       };
     },
@@ -134,12 +221,12 @@ export default function TransfersPage() {
   return (
     <div className="w-full flex-1 flex flex-col min-[1680px]:min-h-[calc(100vh-140px)] space-y-3.5 min-[1680px]:space-y-5">
       {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[220] max-w-[calc(100vw-24px)] sm:max-w-[560px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
             size="sm"
             variant={toastMessage.type === 'success' ? 'success' : 'danger'}
             onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[560px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
             <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
               {toastMessage.text}
@@ -174,7 +261,7 @@ export default function TransfersPage() {
             onPendingPaymentClose={() => {
               setToastMessage({
                 type: 'success',
-                text: 'Phiếu sang nhượng đã được lưu ở trạng thái Chờ thanh toán.',
+                text: 'Phiếu sang nhượng đã được lưu. Bạn có thể gửi lại link ký hoặc thanh toán trong danh sách phiếu.',
               });
               setActiveTab('list');
             }}
@@ -192,22 +279,38 @@ export default function TransfersPage() {
         title="Chi tiết phiếu sang nhượng"
         ticketCode={ticketDetail?.ticketCode ?? ''}
         statusLabel={
-          ticketDetail?.status === 'CANCELLED'
-            ? 'Đã hủy'
-            : ticketDetail?.status === 'PENDING_PAYMENT'
-              ? 'Chờ thanh toán'
-              : 'Đã duyệt'
+          ticketDetail?.status === 'PENDING_SIGNATURE'
+            ? 'Chờ ký'
+            : ticketDetail?.status === 'CANCELLED'
+              ? 'Đã hủy'
+              : ticketDetail?.status === 'PENDING_PAYMENT'
+                ? 'Chờ thanh toán'
+                : 'Đã duyệt'
         }
         statusVariant={
-          ticketDetail?.status === 'CANCELLED'
-            ? 'danger'
-            : ticketDetail?.status === 'PENDING_PAYMENT'
-              ? 'warning'
-              : 'success'
+          ticketDetail?.status === 'PENDING_SIGNATURE'
+            ? 'planning'
+            : ticketDetail?.status === 'CANCELLED'
+              ? 'danger'
+              : ticketDetail?.status === 'PENDING_PAYMENT'
+                ? 'warning'
+                : 'success'
         }
         infoItems={infoItems}
         impact={ticketDetail?.contractImpact ?? ticketDetail?.impact}
         invoices={ticketDetail?.invoices ?? []}
+        electronicContract={electronicContract}
+        isLoadingContract={isLoadingContract}
+        canSignContract={ticketDetail?.status === 'PENDING_SIGNATURE'}
+        signButtonLabel={
+          electronicContract?.status === 'PARTIALLY_SIGNED' ? 'Gửi lại bên chưa ký' : 'Gửi link ký'
+        }
+        isResendingSignLink={isResendingSignLink}
+        resendSignCooldown={resendCooldown}
+        onSignContract={handleResendSignLink}
+        isOpeningPdf={isOpeningPdf}
+        onOpenPdf={handleOpenPdf}
+        canEdit={false}
         canPayRemaining={Boolean(
           ticketDetail &&
             ticketDetail.status === 'PENDING_PAYMENT' &&
