@@ -13,9 +13,7 @@ import {
   PopCalculatorIcon,
   PopCalendarIcon,
   PopChartLineUpIcon,
-  PopClipboardTextIcon,
   PopClockIcon,
-  PopFaceIdIcon,
   PopFileCheckIcon,
   PopFileMinusIcon,
   PopHomeAltIcon,
@@ -58,11 +56,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         label: 'Bán vé lẻ',
         href: '/admin/pos',
         icon: PopBagShoppingIcon,
-      },
-      {
-        label: 'Chấm FaceID',
-        href: '/admin/face-enrollment',
-        icon: PopFaceIdIcon,
       },
       {
         label: 'Lịch sử công',
