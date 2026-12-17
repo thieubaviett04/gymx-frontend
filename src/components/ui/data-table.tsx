@@ -127,7 +127,7 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="text-[12.5px] min-[1680px]:text-[14px] leading-[17px] min-[1680px]:leading-[18px]">
+        <tbody className="text-[12.5px] min-[1680px]:text-[14px] leading-[17px] min-[1680px]:leading-[18px] [&_td]:!font-normal [&_td_*]:!font-normal">
           {data.map((item, itemIdx) => {
             const rowKey = keyExtractor ? keyExtractor(item, itemIdx) : itemIdx;
             return (

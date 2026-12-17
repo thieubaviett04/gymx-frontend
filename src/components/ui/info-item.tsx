@@ -25,13 +25,13 @@ export function InfoItem({
 
   return (
     <div className={cn('flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0', className)}>
-      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+      <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] leading-none">
         {label}
       </span>
       <div
         className={cn(
-          'text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words',
-          isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]',
+          'text-[13px] min-[1680px]:text-[14px] font-medium leading-relaxed break-words',
+          isHighlight ? 'text-[#064343]' : 'text-[#011010]',
           valueClassName
         )}
       >
