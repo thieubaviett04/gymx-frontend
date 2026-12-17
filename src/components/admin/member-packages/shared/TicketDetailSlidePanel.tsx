@@ -9,9 +9,8 @@ import {
   RotateCcw,
   PlayCircle,
   Loader2,
-  PenTool,
 } from 'lucide-react';
-import { Badge, ContractDocumentIcon, DataTable, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
+import { Badge, ContractDocumentIcon, DataTable, EditPencilIcon, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import type {
   AdminMemberPackageInvoiceDto,
@@ -310,7 +309,7 @@ export function TicketDetailSlidePanel({
                       <>
                         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                           <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                            Bên chuyển (Bên B)
+                            Bên chuyển (Bên A)
                           </span>
                           <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
                             {electronicContract.primarySignedAtUtc
@@ -321,7 +320,7 @@ export function TicketDetailSlidePanel({
 
                         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                           <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                            Bên nhận (Bên C)
+                            Bên nhận (Bên B)
                           </span>
                           <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
                             {electronicContract.secondarySignedAtUtc
@@ -538,7 +537,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onPrint}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <ContractDocumentIcon className="w-4 h-4 text-[#202939] shrink-0" />
               <span>In phiếu</span>
@@ -548,7 +547,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onEdit}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#202939] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <Edit3 className="w-4 h-4" />
               <span>Sửa phiếu</span>
@@ -558,7 +557,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onDelete}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <TrashBinIcon className="w-4 h-4" color="#EE464C" />
               <span>Xóa phiếu</span>
@@ -568,7 +567,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onCancel}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <TrashBinIcon className="w-4 h-4" color="#EE464C" />
               <span>Hủy phiếu</span>
@@ -578,7 +577,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onRevoke}
-              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 rounded-[10px] border border-red-200 bg-white hover:bg-red-50 text-[#EE464C] text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Thu hồi phiếu hủy</span>
@@ -588,7 +587,7 @@ export function TicketDetailSlidePanel({
             type="button"
             onClick={onClose}
             className={cn(
-              'h-[36px] min-[1680px]:h-[40px] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] leading-[20px] font-medium transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap',
+              'h-[36px] min-[1680px]:h-[40px] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] leading-[20px] font-normal transition-colors cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap',
               hasPrimaryAction
                 ? 'px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] text-[#202939] hover:bg-slate-50'
                 : 'px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-[#064343] hover:bg-[#053737] text-white shadow-xs'
@@ -601,12 +600,12 @@ export function TicketDetailSlidePanel({
               type="button"
               onClick={onSignContract}
               disabled={isResendingSignLink || resendSignCooldown > 0}
-              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0 disabled:opacity-60"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0 disabled:opacity-60"
             >
               {isResendingSignLink ? (
                 <Loader2 className="w-4 h-4 animate-spin text-white" />
               ) : (
-                <PenTool className="w-4 h-4 text-white" />
+                <EditPencilIcon className="w-4 h-4 text-white" color="currentColor" />
               )}
               <span>
                 {resendSignCooldown > 0 ? `Đã gửi (${resendSignCooldown}s)` : signButtonLabel}
@@ -617,7 +616,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onPayRemaining}
-              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
             >
               <VietQRIcon className="w-4 h-4 text-white" />
               <span>{payButtonLabel}</span>
@@ -627,7 +626,7 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onReinstate}
-              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
             >
               <PlayCircle className="w-4 h-4" />
               <span>Mở bảo lưu</span>

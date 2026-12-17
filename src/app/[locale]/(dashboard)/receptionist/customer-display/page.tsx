@@ -13,9 +13,10 @@ import {
   Sparkles,
   Dumbbell,
   Clock,
+  Mail,
   Radio,
-  PenTool,
 } from 'lucide-react';
+import { EditPencilIcon } from '@/components/ui';
 import { useOrderPaymentSync } from '@/lib/payments';
 import { useContractSigningSync } from '@/lib/hooks';
 import { formatSalaryNumber } from '@/lib/utils';
@@ -278,7 +279,7 @@ export default function CustomerDisplayPage() {
               <div className="lg:col-span-7 space-y-6">
                 <div>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[12px] font-semibold border border-emerald-500/30">
-                    <PenTool className="w-4 h-4 text-emerald-400" />
+                    <EditPencilIcon className="w-4 h-4 text-emerald-400" color="currentColor" />
                     <span>
                       {contractSigningData.documentType === 'RENEWAL'
                         ? 'Ký phụ lục gia hạn X.509'
@@ -324,61 +325,71 @@ export default function CustomerDisplayPage() {
                 </div>
 
                 <div className="p-4 rounded-[12px] bg-[#021B1B]/70 border border-emerald-500/20 text-[13.5px] text-emerald-100/85 space-y-1.5">
-                  <p className="font-semibold text-white">Hướng dẫn ký nhanh trong 30 giây:</p>
-                  <p>1. Quét mã QR bên cạnh bằng Camera điện thoại (hoặc mở Email mời ký).</p>
-                  <p>2. Đọc điều khoản, nhập mã OTP 6 chữ số gửi về Email cá nhân.</p>
-                  <p>3. Vẽ chữ ký tay xác nhận để hệ thống niêm phong PDF bằng chứng thư số X.509.</p>
+                  <p className="font-semibold text-white">Hướng dẫn ký nhanh qua Email:</p>
+                  <p>1. Mở Email mời ký điện tử từ GymX trên điện thoại của Quý khách.</p>
+                  <p>2. Đọc kỹ điều khoản, vẽ chữ ký tay và tick xác nhận đồng ý.</p>
+                  <p>3. Bấm Xác nhận &amp; Ký để hệ thống niêm phong PDF bằng chứng thư số X.509.</p>
                 </div>
               </div>
 
               <div className="lg:col-span-5 flex flex-col items-center justify-center">
-                {contractSigningData.documentType === 'TRANSFER' && contractSigningData.secondarySigningUrl ? (
+                {contractSigningData.documentType === 'TRANSFER' ? (
                   <div className="grid grid-cols-2 gap-3 w-full">
-                    <div className="p-3.5 rounded-[14px] bg-white text-slate-900 flex flex-col items-center shadow-xl">
-                      <span className="text-[11px] font-bold text-[#064343] uppercase mb-2">
-                        Bên B · Chuyển nhượng
+                    <div className="p-4 rounded-[14px] bg-white text-slate-900 flex flex-col items-center justify-center shadow-xl min-h-[210px] text-center">
+                      <span className="text-[11px] font-bold text-[#064343] uppercase mb-3">
+                        Bên A · Chuyển nhượng
                       </span>
                       {contractSigningData.primarySignedAtUtc ? (
-                        <div className="h-[156px] flex flex-col items-center justify-center text-emerald-700 gap-1">
-                          <CheckCircle2 className="w-9 h-9 text-emerald-600" />
-                          <span className="text-xs font-bold">Đã ký xong</span>
-                        </div>
-                      ) : contractSigningData.signingUrl ? (
-                        <QRCodeSVG value={contractSigningData.signingUrl} size={156} level="M" includeMargin />
-                      ) : null}
-                      <p className="text-[11px] font-semibold text-slate-800 mt-2 truncate max-w-full">
-                        {contractSigningData.memberFullName}
-                      </p>
-                    </div>
-                    <div className="p-3.5 rounded-[14px] bg-white text-slate-900 flex flex-col items-center shadow-xl">
-                      <span className="text-[11px] font-bold text-[#064343] uppercase mb-2">
-                        Bên C · Nhận chuyển
-                      </span>
-                      {contractSigningData.secondarySignedAtUtc ? (
-                        <div className="h-[156px] flex flex-col items-center justify-center text-emerald-700 gap-1">
-                          <CheckCircle2 className="w-9 h-9 text-emerald-600" />
+                        <div className="flex flex-col items-center justify-center text-emerald-700 gap-1.5">
+                          <CheckCircle2 className="w-10 h-10 text-emerald-600" />
                           <span className="text-xs font-bold">Đã ký xong</span>
                         </div>
                       ) : (
-                        <QRCodeSVG value={contractSigningData.secondarySigningUrl} size={156} level="M" includeMargin />
+                        <div className="flex flex-col items-center justify-center text-slate-600 gap-1.5">
+                          <Mail className="w-9 h-9 text-[#064343]" />
+                          <span className="text-xs font-semibold text-slate-800">Kiểm tra Email để ký</span>
+                        </div>
                       )}
-                      <p className="text-[11px] font-semibold text-slate-800 mt-2 truncate max-w-full">
+                      <p className="text-[11px] font-semibold text-slate-800 mt-3 truncate max-w-full">
+                        {contractSigningData.memberFullName}
+                      </p>
+                    </div>
+                    <div className="p-4 rounded-[14px] bg-white text-slate-900 flex flex-col items-center justify-center shadow-xl min-h-[210px] text-center">
+                      <span className="text-[11px] font-bold text-[#064343] uppercase mb-3">
+                        Bên B · Nhận chuyển
+                      </span>
+                      {contractSigningData.secondarySignedAtUtc ? (
+                        <div className="flex flex-col items-center justify-center text-emerald-700 gap-1.5">
+                          <CheckCircle2 className="w-10 h-10 text-emerald-600" />
+                          <span className="text-xs font-bold">Đã ký xong</span>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center text-slate-600 gap-1.5">
+                          <Mail className="w-9 h-9 text-[#064343]" />
+                          <span className="text-xs font-semibold text-slate-800">Kiểm tra Email để ký</span>
+                        </div>
+                      )}
+                      <p className="text-[11px] font-semibold text-slate-800 mt-3 truncate max-w-full">
                         {contractSigningData.secondaryMemberFullName}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full max-w-[340px] p-5 rounded-[16px] bg-white text-slate-900 flex flex-col items-center shadow-2xl ring-4 ring-emerald-500/30">
-                    <div className="w-full flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+                  <div className="w-full max-w-[340px] p-6 rounded-[16px] bg-white text-slate-900 flex flex-col items-center text-center shadow-2xl ring-4 ring-emerald-500/30 space-y-4">
+                    <div className="w-full flex items-center justify-between pb-3 border-b border-slate-200">
                       <span className="text-[12px] font-bold text-slate-700 uppercase tracking-wider">GymX e-Contract</span>
                       <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-[4px]">
-                        X.509 + OTP
+                        X.509 Email Link
                       </span>
                     </div>
-                    <QRCodeSVG value={contractSigningData.signingUrl} size={236} level="M" includeMargin />
-                    <div className="w-full text-center mt-4 pt-3 border-t border-slate-200">
-                      <p className="text-[13px] font-bold text-slate-900">Quét QR để đọc &amp; ký điện tử</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Không cần đăng nhập tài khoản GymX</p>
+                    <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+                      <Mail className="w-8 h-8 text-[#064343]" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[15px] font-bold text-slate-900">Vui lòng kiểm tra Email để ký</p>
+                      <p className="text-[12px] text-slate-500 leading-relaxed">
+                        Liên kết ký bảo mật đã được gửi riêng tới hộp thư cá nhân của Quý khách.
+                      </p>
                     </div>
                   </div>
                 )}

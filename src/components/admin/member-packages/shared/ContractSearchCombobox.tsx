@@ -102,12 +102,15 @@ export function ContractSearchCombobox({
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  const allowedStatusesKey = allowedStatuses && allowedStatuses.length > 0 ? allowedStatuses.join(',') : '';
+
   const { data, isLoading } = useQuery({
-    queryKey: ['contract-slide-panel-search', debouncedSearch, statusFilter, page, pageSize, prioritizeExpiring],
+    queryKey: ['contract-slide-panel-search', debouncedSearch, allowedStatusesKey, statusFilter, page, pageSize, prioritizeExpiring],
     queryFn: async () => {
+      const apiStatus = allowedStatusesKey || (prioritizeExpiring ? 'ACTIVE,EXPIRED,SUSPENDED' : 'ACTIVE');
       const res = await adminMemberPackageService.getMemberPackages({
         search: debouncedSearch || undefined,
-        status: prioritizeExpiring ? undefined : 'ACTIVE',
+        status: apiStatus,
         page,
         pageSize,
       });
@@ -129,9 +132,15 @@ export function ContractSearchCombobox({
     }
   }
 
-  const filteredItems = rawItems.filter(
-    (pkg) => pkg.status !== 'CANCELLED' && pkg.status !== 'TRANSFERRED_OUT' && pkg.status !== 'LOCKED'
-  );
+  const filteredItems = rawItems.filter((pkg) => {
+    if (pkg.status === 'CANCELLED' || pkg.status === 'TRANSFERRED_OUT' || pkg.status === 'LOCKED') {
+      return false;
+    }
+    if (allowedStatuses && allowedStatuses.length > 0 && !allowedStatuses.includes(pkg.status)) {
+      return false;
+    }
+    return true;
+  });
   const items = prioritizeExpiring
     ? [...filteredItems].sort((a, b) => {
         const getPriority = (pkg: AdminMemberPackageSummaryDto) => {
@@ -168,14 +177,11 @@ export function ContractSearchCombobox({
   const columns: ColumnDef<AdminMemberPackageSummaryDto>[] = [
     {
       key: 'select',
-      header: (
-        <div className="flex items-center justify-center">
-          <Checkbox checked={false} disabled aria-label="Chọn hợp đồng" />
-        </div>
-      ),
+      header: '',
       align: 'center',
-      width: 'w-[5%]',
-      className: 'w-[5%] text-center',
+      width: 'w-[44px]',
+      headerClassName: 'w-[44px] !px-2 text-center',
+      className: 'w-[44px] !px-2 text-center',
       render: (pkg) => {
         const reason = getDisabledMessage(pkg);
         const isDisabled = Boolean(reason);
@@ -221,8 +227,8 @@ export function ContractSearchCombobox({
     {
       key: 'memberName',
       header: 'Tên hội viên',
-      width: 'w-[21%]',
-      className: 'w-[21%] whitespace-nowrap',
+      width: 'w-[19%]',
+      className: 'w-[19%] whitespace-nowrap',
       render: (pkg) => {
         const reason = getDisabledMessage(pkg);
         return (
@@ -263,8 +269,8 @@ export function ContractSearchCombobox({
     {
       key: 'endDate',
       header: 'Hạn kết thúc',
-      width: 'w-[14%]',
-      className: 'w-[14%] whitespace-nowrap',
+      width: 'w-[13%]',
+      className: 'w-[13%] whitespace-nowrap',
       render: (pkg) => {
         const reason = getDisabledMessage(pkg);
         return (
@@ -284,8 +290,8 @@ export function ContractSearchCombobox({
     {
       key: 'status',
       header: 'Trạng thái',
-      width: 'w-[17%]',
-      className: 'w-[17%] whitespace-nowrap',
+      width: 'w-[19%]',
+      className: 'w-[19%] whitespace-nowrap',
       render: (pkg) => (
         <div className="h-[37px] min-[1680px]:h-[43px] flex items-center max-w-full">
           <Badge variant={getPackageStatusBadgeVariant(pkg.status)}>
@@ -354,7 +360,7 @@ export function ContractSearchCombobox({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Hủy
                 </button>
@@ -364,7 +370,7 @@ export function ContractSearchCombobox({
                     onChange(pendingSelected);
                     setOpen(false);
                   }}
-                  className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] transition-colors cursor-pointer"
+                  className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] transition-colors cursor-pointer"
                 >
                   Xác nhận
                 </button>

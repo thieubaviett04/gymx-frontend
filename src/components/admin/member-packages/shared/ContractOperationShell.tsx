@@ -40,7 +40,7 @@ export function ContractOperationShell({
             type="button"
             onClick={onReset}
             disabled={isSubmitting}
-            className="flex-1 sm:flex-none h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center"
+            className="flex-1 sm:flex-none h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center"
           >
             Đặt lại
           </button>

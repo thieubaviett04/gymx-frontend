@@ -417,7 +417,6 @@ export function PackageTransferForm({
     } catch (error) {
       const errMsg = getErrorMessage(error) || 'Không thể khởi tạo phiếu sang nhượng và gửi liên kết ký.';
       setPaymentDialogOpen(false);
-      setErrorMessage(errMsg);
       showFlashToast('error', errMsg);
     } finally {
       setIsInitiatingSigning(false);
@@ -491,7 +490,6 @@ export function PackageTransferForm({
       onSuccess?.();
     } catch (error) {
       const errMsg = getErrorMessage(error) || 'Không thể thanh toán phiếu sang nhượng. Vui lòng thử lại.';
-      setErrorMessage(errMsg);
       showFlashToast('error', errMsg);
     } finally {
       setIsSubmitting(false);

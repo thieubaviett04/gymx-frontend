@@ -257,6 +257,7 @@ export const ENDPOINTS = {
     list:         `${V1}/admin/package-cancellations`,
     byId:         (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}`,
     revoke:       (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}/revoke`,
+    pay:          (ticketId: string) => `${V1}/admin/package-cancellations/${ticketId}/pay`,
   },
 
   adminSchedules: {
@@ -359,7 +360,6 @@ export const ENDPOINTS = {
 
   electronicContracts: {
     publicByToken:             (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}`,
-    requestOtp:                (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/request-otp`,
     sign:                      (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/sign`,
     publicPdf:                 (token: string) => `${V1}/public/electronic-contracts/${encodeURIComponent(token)}/pdf`,
     verifyByCode:              (contractNumber: string) => `${V1}/public/electronic-contracts/verify/${encodeURIComponent(contractNumber)}`,

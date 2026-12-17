@@ -58,6 +58,11 @@ export interface AdminMemberPackageSummaryDto {
   feePayer?: string | null;
   note?: string | null;
   createdDate: string;
+  packageDurationMonths?: number;
+  packageDurationDays?: number;
+  packageTotalSessions?: number | null;
+  packageBasePrice?: number | null;
+  trainerPricePerSession?: number | null;
 }
 
 export interface AdminMemberPackageDetailDto {
@@ -85,7 +90,7 @@ export interface AdminMemberPackageDetailDto {
 
 export interface AdminMemberPackageQueryParams {
   search?: string;
-  status?: MemberPackageStatus | 'ALL' | '';
+  status?: MemberPackageStatus | 'ALL' | '' | (string & {});
   expiringInDays?: number;
   includeExpired?: boolean;
   page?: number;

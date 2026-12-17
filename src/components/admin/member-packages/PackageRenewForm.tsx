@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import {
-  Alert,
   Checkbox,
   DatePicker,
   Select,
@@ -58,6 +57,55 @@ function addCalendarMonthsAndDays(baseDateStr: string, months: number, days: num
   return `${yyyy}-${mm}-${dd}`;
 }
 
+function checkIsSessionPackage(pkg: AdminMemberPackageSummaryDto | null): boolean {
+  if (!pkg) return false;
+  if ((pkg.packageTotalSessions ?? 0) > 0 || (pkg.totalSessions ?? 0) > 0) return true;
+  const cat = (pkg.categoryName || '').toLowerCase();
+  const name = (pkg.packageName || '').toLowerCase();
+  const code = (pkg.packageCode || '').toLowerCase();
+  return (
+    cat.includes('pt') ||
+    cat.includes('huấn luyện') ||
+    name.includes('pt ') ||
+    name.startsWith('pt') ||
+    name.includes('1-1') ||
+    name.includes('1 kèm 1') ||
+    code.includes('pt')
+  );
+}
+
+function resolvePtExtensionDuration(
+  pkg: AdminMemberPackageSummaryDto | null,
+  sessions: number
+): { months: number; days: number } {
+  if (!pkg || sessions <= 0) return { months: 0, days: 0 };
+  const baseSessions = Math.max(1, pkg.packageTotalSessions ?? pkg.totalSessions ?? 1);
+  const pkgMonths = pkg.packageDurationMonths ?? 0;
+  if (pkgMonths > 0 && (sessions * pkgMonths) % baseSessions === 0) {
+    return { months: (sessions * pkgMonths) / baseSessions, days: 0 };
+  }
+  const baseDays =
+    (pkg.packageDurationDays ?? 0) > 0
+      ? pkg.packageDurationDays!
+      : pkgMonths > 0
+        ? pkgMonths * 30
+        : 30;
+  return { months: 0, days: Math.max(1, Math.ceil((sessions * baseDays) / baseSessions)) };
+}
+
+function resolvePtUnitPrice(pkg: AdminMemberPackageSummaryDto | null): number {
+  if (!pkg) return 0;
+  if ((pkg.trainerPricePerSession ?? 0) > 0) return pkg.trainerPricePerSession!;
+  const baseSessions = pkg.packageTotalSessions ?? pkg.totalSessions ?? 0;
+  if (baseSessions > 0 && (pkg.packageBasePrice ?? 0) > 0) {
+    return Math.round(pkg.packageBasePrice! / baseSessions);
+  }
+  if ((pkg.totalSessions ?? 0) > 0 && pkg.price > 0) {
+    return Math.round(pkg.price / pkg.totalSessions!);
+  }
+  return 0;
+}
+
 export function PackageRenewForm({
   onSuccess,
   onPendingPaymentClose,
@@ -98,7 +146,6 @@ export function PackageRenewForm({
     amount?: number;
     expiresAt?: string;
   } | null>(null);
-  const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     contract?: string;
     extensionDate?: string;
@@ -117,10 +164,37 @@ export function PackageRenewForm({
     enabled: Boolean(preselectedPackageId),
   });
 
+  const applySelectedContract = (pkg: AdminMemberPackageSummaryDto | null) => {
+    setSelectedContract(pkg);
+    if (!pkg) {
+      setAdditionalSessions(0);
+      setExtensionMonths(1);
+      setExtensionDays(0);
+      setRenewPrice(0);
+      return;
+    }
+
+    if (checkIsSessionPackage(pkg)) {
+      const defaultSessions = pkg.packageTotalSessions ?? pkg.totalSessions ?? 10;
+      const { months, days } = resolvePtExtensionDuration(pkg, defaultSessions);
+      const unitPrice = resolvePtUnitPrice(pkg);
+      setAdditionalSessions(defaultSessions);
+      setExtensionMonths(months);
+      setExtensionDays(days);
+      setRenewPrice(unitPrice > 0 ? defaultSessions * unitPrice : (pkg.price || 0));
+    } else {
+      const defaultMonths = (pkg.packageDurationMonths ?? 0) > 0 ? pkg.packageDurationMonths! : 1;
+      const basePrice = (pkg.packageBasePrice ?? 0) > 0 ? pkg.packageBasePrice! : (pkg.price || 0);
+      setAdditionalSessions(0);
+      setExtensionMonths(defaultMonths);
+      setExtensionDays(0);
+      setRenewPrice(basePrice);
+    }
+  };
+
   useEffect(() => {
     if (preselectedDetail?.package && (!selectedContract || selectedContract.id !== preselectedDetail.package.id)) {
-      setSelectedContract(preselectedDetail.package);
-      setRenewPrice(preselectedDetail.package.price || 0);
+      applySelectedContract(preselectedDetail.package);
     }
   }, [preselectedDetail]);
 
@@ -158,22 +232,17 @@ export function PackageRenewForm({
     };
   }, [renewPrice, discountAmount, applyVat, vatPercent, priceIncludesVat]);
 
-  const isSessionPackage = useMemo(() => {
-    if (!selectedContract) return false;
-    if (selectedContract.totalSessions && selectedContract.totalSessions > 0) return true;
-    const cat = (selectedContract.categoryName || '').toLowerCase();
-    const name = (selectedContract.packageName || '').toLowerCase();
-    const code = (selectedContract.packageCode || '').toLowerCase();
-    return (
-      cat.includes('pt') ||
-      cat.includes('huấn luyện') ||
-      name.includes('pt ') ||
-      name.startsWith('pt') ||
-      name.includes('1-1') ||
-      name.includes('1 kèm 1') ||
-      code.includes('pt')
-    );
-  }, [selectedContract]);
+  const isSessionPackage = useMemo(() => checkIsSessionPackage(selectedContract), [selectedContract]);
+  const ptUnitPrice = useMemo(
+    () => (isSessionPackage ? resolvePtUnitPrice(selectedContract) : 0),
+    [isSessionPackage, selectedContract]
+  );
+  const ptDurationLabel = useMemo(() => {
+    if (!isSessionPackage || additionalSessions <= 0) return '';
+    if (extensionMonths > 0) return `+${extensionMonths} tháng`;
+    if (extensionDays > 0) return `+${extensionDays} ngày`;
+    return '';
+  }, [isSessionPackage, additionalSessions, extensionMonths, extensionDays]);
 
   useEffect(() => {
     setNewEndDate(addCalendarMonthsAndDays(newStartDate, extensionMonths, extensionDays));
@@ -197,7 +266,6 @@ export function PackageRenewForm({
     setPaymentData(null);
     setCreatedTicketId(null);
     setElectronicContract(null);
-    setToastMessage(null);
     setFieldErrors({});
   };
 
@@ -222,7 +290,6 @@ export function PackageRenewForm({
   });
 
   const handleOpenSubmit = () => {
-    setToastMessage(null);
     const errors: { contract?: string; extensionDate?: string; newStartDate?: string; duration?: string; salesEmployeeId?: string } = {};
     if (!selectedContract) {
       errors.contract = 'Vui lòng chọn hợp đồng cần gia hạn.';
@@ -297,9 +364,8 @@ export function PackageRenewForm({
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
     } catch (err) {
       const errMsg = getErrorMessage(err) || 'Không thể khởi tạo phiếu gia hạn và gửi liên kết ký.';
-      setToastMessage({ type: 'error', text: errMsg });
-      showFlashToast('error', errMsg);
       setPaymentDialogOpen(false);
+      showFlashToast('error', errMsg);
     } finally {
       setIsInitiatingSigning(false);
     }
@@ -313,12 +379,9 @@ export function PackageRenewForm({
       if (res.data) {
         setElectronicContract(res.data);
       }
-      setToastMessage({ type: 'success', text: 'Đã gửi lại Email mời ký phụ lục gia hạn.' });
+      showFlashToast('success', 'Đã gửi lại Email mời ký phụ lục gia hạn.');
     } catch (err) {
-      setToastMessage({
-        type: 'error',
-        text: getErrorMessage(err) || 'Không thể gửi lại liên kết ký lúc này.',
-      });
+      showFlashToast('error', getErrorMessage(err) || 'Không thể gửi lại liên kết ký lúc này.');
     } finally {
       setIsResendingSigningLink(false);
     }
@@ -355,7 +418,6 @@ export function PackageRenewForm({
       setCreatedTicketId(null);
       setElectronicContract(null);
       const successMsg = `Đã thanh toán và kích hoạt phiếu gia hạn cho hội viên ${selectedContract.memberName} thành công!`;
-      setToastMessage({ type: 'success', text: successMsg });
       if (!onSuccess) showFlashToast('success', successMsg);
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
@@ -366,7 +428,6 @@ export function PackageRenewForm({
       onSuccess?.();
     } catch (err) {
       const errMsg = getErrorMessage(err) || 'Không thể thanh toán phiếu gia hạn. Vui lòng thử lại.';
-      setToastMessage({ type: 'error', text: errMsg });
       showFlashToast('error', errMsg);
     } finally {
       setIsSubmitting(false);
@@ -379,7 +440,7 @@ export function PackageRenewForm({
     {
       label: 'Thời gian gia hạn',
       value: isSessionPackage
-        ? `${additionalSessions} buổi`
+        ? `${additionalSessions} buổi${ptDurationLabel ? ` (${ptDurationLabel})` : ''}`
         : `${extensionMonths} tháng${extensionDays > 0 ? ` ${extensionDays} ngày` : ''}`,
     },
     { label: 'Hạn kết thúc mới', value: formatDate(newEndDate) },
@@ -388,21 +449,6 @@ export function PackageRenewForm({
 
   return (
     <div className="space-y-4">
-      {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
-          <Alert
-            size="sm"
-            variant={toastMessage.type === 'success' ? 'success' : 'danger'}
-            onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
-          >
-            <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
-              {toastMessage.text}
-            </p>
-          </Alert>
-        </div>
-      )}
-
       <ContractOperationShell
         title="Tạo phiếu gia hạn"
         submitLabel="Gia hạn"
@@ -417,11 +463,9 @@ export function PackageRenewForm({
                 <ContractSearchCombobox
                   value={selectedContract}
                   prioritizeExpiring
+                  allowedStatuses={['ACTIVE', 'EXPIRED', 'SUSPENDED']}
                   onChange={(pkg) => {
-                    setSelectedContract(pkg);
-                    if (pkg) {
-                      setRenewPrice(pkg.price || 0);
-                    }
+                    applySelectedContract(pkg);
                     if (fieldErrors.contract) {
                       setFieldErrors((prev) => ({ ...prev, contract: undefined }));
                     }
@@ -503,7 +547,7 @@ export function PackageRenewForm({
                 )}
               </div>
 
-              {isSessionPackage && (
+              {isSessionPackage ? (
                 <div className="space-y-1 min-[1680px]:space-y-1.5">
                   <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Số buổi gia hạn thêm <span className="text-red-500">*</span>
@@ -515,7 +559,14 @@ export function PackageRenewForm({
                       value={additionalSessions === 0 ? '' : additionalSessions}
                       onChange={(e) => {
                         const raw = e.target.value.replace(/\D/g, '');
-                        setAdditionalSessions(raw ? Number(raw) : 0);
+                        const nextSessions = raw ? Number(raw) : 0;
+                        setAdditionalSessions(nextSessions);
+                        const { months, days } = resolvePtExtensionDuration(selectedContract, nextSessions);
+                        setExtensionMonths(months);
+                        setExtensionDays(days);
+                        if (ptUnitPrice > 0) {
+                          setRenewPrice(nextSessions * ptUnitPrice);
+                        }
                         setFieldErrors((prev) => ({ ...prev, duration: undefined }));
                       }}
                       placeholder="0"
@@ -526,38 +577,52 @@ export function PackageRenewForm({
                       <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Buổi</span>
                     </div>
                   </div>
-                  {fieldErrors.duration && additionalSessions <= 0 && (
+                  {fieldErrors.duration && additionalSessions <= 0 ? (
+                    <p className="text-xs text-[#E53E3E]">{fieldErrors.duration}</p>
+                  ) : ptDurationLabel ? (
+                    <p className="text-[11.5px] text-[#64748B] leading-none">
+                      Thời hạn theo gói: {ptDurationLabel}
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                    Số tháng gia hạn <span className="text-red-500">*</span>
+                  </label>
+                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration && extensionMonths <= 0 && extensionDays <= 0 ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={extensionMonths === 0 ? '' : extensionMonths}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, '');
+                        const nextMonths = raw ? Number(raw) : 0;
+                        setExtensionMonths(nextMonths);
+                        if (selectedContract) {
+                          const pkgMonths = selectedContract.packageDurationMonths ?? 0;
+                          const basePrice = (selectedContract.packageBasePrice ?? 0) > 0
+                            ? selectedContract.packageBasePrice!
+                            : (selectedContract.price || 0);
+                          if (pkgMonths > 0 && basePrice > 0) {
+                            setRenewPrice(Math.round((basePrice / pkgMonths) * nextMonths));
+                          }
+                        }
+                        setFieldErrors((prev) => ({ ...prev, duration: undefined }));
+                      }}
+                      placeholder="0"
+                      className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    />
+                    <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
+                      <span className="w-[1px] h-4 bg-[#CDD5DF]" />
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Tháng</span>
+                    </div>
+                  </div>
+                  {fieldErrors.duration && extensionMonths <= 0 && extensionDays <= 0 && (
                     <p className="text-xs text-[#E53E3E]">{fieldErrors.duration}</p>
                   )}
                 </div>
               )}
-
-              <div className="space-y-1 min-[1680px]:space-y-1.5">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
-                  {isSessionPackage ? 'Thời hạn sử dụng thêm' : 'Số tháng gia hạn'} <span className="text-red-500">*</span>
-                </label>
-                <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration && extensionMonths <= 0 && extensionDays <= 0 ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={extensionMonths === 0 ? '' : extensionMonths}
-                    onChange={(e) => {
-                      const raw = e.target.value.replace(/\D/g, '');
-                      setExtensionMonths(raw ? Number(raw) : 0);
-                      setFieldErrors((prev) => ({ ...prev, duration: undefined }));
-                    }}
-                    placeholder="0"
-                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
-                  />
-                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
-                    <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">Tháng</span>
-                  </div>
-                </div>
-                {fieldErrors.duration && extensionMonths <= 0 && extensionDays <= 0 && (
-                  <p className="text-xs text-[#E53E3E]">{fieldErrors.duration}</p>
-                )}
-              </div>
 
               <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
@@ -615,23 +680,38 @@ export function PackageRenewForm({
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                   Giá gia hạn <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+                <div
+                  className={`flex items-center h-[38px] min-[1680px]:h-[42px] border border-slate-200 rounded-[8px] overflow-hidden ${
+                    isSessionPackage && ptUnitPrice > 0
+                      ? 'bg-slate-100'
+                      : 'bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                  }`}
+                >
                   <input
                     type="text"
                     inputMode="numeric"
+                    readOnly={isSessionPackage && ptUnitPrice > 0}
                     value={renewPrice === 0 ? '' : formatSalaryNumber(renewPrice)}
                     onChange={(e) => {
+                      if (isSessionPackage && ptUnitPrice > 0) return;
                       const raw = e.target.value.replace(/\D/g, '');
                       setRenewPrice(raw ? Number(raw) : 0);
                     }}
                     placeholder="0"
-                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    className={`w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none ${
+                      isSessionPackage && ptUnitPrice > 0 ? 'cursor-default' : ''
+                    }`}
                   />
                   <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
                     <span className="w-[1px] h-4 bg-[#CDD5DF]" />
                     <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
                   </div>
                 </div>
+                {isSessionPackage && ptUnitPrice > 0 && (
+                  <p className="text-[11.5px] text-[#64748B] leading-none">
+                    {formatVND(ptUnitPrice)}/buổi × {additionalSessions} buổi
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1 min-[1680px]:space-y-1.5">
@@ -764,10 +844,9 @@ export function PackageRenewForm({
           setPaymentData(null);
           setCreatedTicketId(null);
           setElectronicContract(null);
-          setToastMessage({
-            type: 'success',
-            text: `Đã thanh toán và kích hoạt phiếu gia hạn cho ${selectedContract?.memberName}!`,
-          });
+          if (!onSuccess) {
+            showFlashToast('success', `Đã thanh toán và kích hoạt phiếu gia hạn cho ${selectedContract?.memberName}!`);
+          }
           queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
           queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
           queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });

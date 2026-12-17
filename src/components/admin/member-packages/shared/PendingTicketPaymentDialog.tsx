@@ -12,7 +12,7 @@ import { OperationPaymentDialog, type OperationSummaryItem } from './OperationPa
 interface PendingTicketPaymentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  ticketType: 'RENEWAL' | 'FREEZE' | 'TRANSFER' | 'DAY_TICKET';
+  ticketType: 'RENEWAL' | 'FREEZE' | 'TRANSFER' | 'CANCELLATION' | 'DAY_TICKET';
   ticketId: string;
   ticketCode: string;
   title: string;
@@ -50,6 +50,8 @@ export function PendingTicketPaymentDialog({
       queryClient.invalidateQueries({ queryKey: ['admin-freeze-ticket-detail', ticketId] }),
       queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] }),
       queryClient.invalidateQueries({ queryKey: ['transfer-ticket-detail', ticketId] }),
+      queryClient.invalidateQueries({ queryKey: ['cancellation-tickets'] }),
+      queryClient.invalidateQueries({ queryKey: ['cancellation-ticket-detail', ticketId] }),
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] }),
       queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail'] }),
       queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] }),
@@ -74,6 +76,8 @@ export function PendingTicketPaymentDialog({
           ? await adminMemberPackageService.payRenewalTicket(ticketId, payload)
           : ticketType === 'FREEZE'
           ? await adminMemberPackageService.payFreezeTicket(ticketId, payload)
+          : ticketType === 'CANCELLATION'
+          ? await adminMemberPackageService.payCancellationTicket(ticketId, payload)
           : await adminMemberPackageService.payTransferTicket(ticketId, payload);
 
       const data = ((res as unknown as Record<string, unknown>)?.data ?? res) as

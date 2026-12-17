@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Banknote, Loader2, ShieldCheck, X } from 'lucide-react';
+import { Banknote, Loader2, X } from 'lucide-react';
 import {
   Dialog,
+  PopPaperPlaneIcon,
   Select,
   SelectContent,
   SelectItem,
@@ -185,10 +186,7 @@ export function OperationPaymentDialog({
       size="xl"
       showCloseButton={false}
       className={cn(
-        step === 'signing' && signingConfig?.contract?.requiresDualSignature
-          ? 'max-w-[780px]'
-          : 'max-w-[680px]',
-        'w-full max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[12px] bg-white',
+        'max-w-[680px] w-full max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[12px] bg-white',
         step === 'payment' && !paymentData && paymentMethod !== 'CASH' && 'min-h-[380px]'
       )}
     >
@@ -243,7 +241,7 @@ export function OperationPaymentDialog({
                 type="button"
                 onClick={handleCloseDialog}
                 disabled={isSubmitting}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
               >
                 Đóng
               </button>
@@ -252,18 +250,18 @@ export function OperationPaymentDialog({
                 type="button"
                 onClick={handlePrimaryAction}
                 disabled={effectiveBusy}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-6 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0 active:scale-[0.98] disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-6 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-none transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0 active:scale-[0.98] disabled:opacity-50"
               >
                 {effectiveBusy ? (
                   <Loader2 className="w-4 h-4 animate-spin text-white" />
                 ) : signingConfig?.enabled ? (
-                  <ShieldCheck className="w-4 h-4 text-white" />
+                  <PopPaperPlaneIcon size={16} className="text-white" />
                 ) : totalAmount > 0 ? (
                   <VietQRIcon className="w-4 h-4 text-white" />
                 ) : null}
                 <span>
                   {signingConfig?.enabled
-                    ? 'Tạo phiếu & Ký điện tử'
+                    ? 'Gửi ký điện tử'
                     : totalAmount <= 0
                       ? 'Xác nhận hoàn tất'
                       : 'Thanh toán'}
@@ -282,9 +280,9 @@ export function OperationPaymentDialog({
                   : 'Ký điện tử phụ lục gia hạn'}
               </h3>
               <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
-                {signingConfig.contract.documentType === 'TRANSFER'
-                  ? 'Cả Bên chuyển và Bên nhận xác thực OTP & ký trước khi hoàn tất'
-                  : 'Hội viên xác thực OTP Email và ký điện tử trước khi thanh toán'}
+                {totalAmount <= 0
+                  ? 'Bước 1/2 · Ký điện tử để hoàn tất hồ sơ'
+                  : 'Bước 1/2 · Ký điện tử trước khi chuyển sang Thanh toán'}
               </p>
             </div>
             <button
@@ -313,7 +311,8 @@ export function OperationPaymentDialog({
               setStep('payment');
             }}
             onDeferSigning={signingConfig.onDeferSigning}
-            proceedButtonLabel={totalAmount <= 0 ? 'Hoàn tất' : 'Tiếp tục sang bước Thanh toán'}
+            proceedButtonLabel={totalAmount <= 0 ? 'Hoàn tất' : 'Chuyển sang Thanh toán'}
+            isZeroFee={totalAmount <= 0}
           />
         </>
       ) : (
@@ -324,7 +323,9 @@ export function OperationPaymentDialog({
                 Phương thức thanh toán
               </h3>
               <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
-                Chọn phương thức để hoàn tất giao dịch
+                {signingConfig?.enabled && signingConfig.contract
+                  ? 'Bước 2/2 · Chọn phương thức để hoàn tất giao dịch'
+                  : 'Chọn phương thức để hoàn tất giao dịch'}
               </p>
             </div>
             <button
@@ -512,7 +513,7 @@ export function OperationPaymentDialog({
                 <button
                   type="button"
                   onClick={handleCloseDialog}
-                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
                   Đóng chờ thanh toán
                 </button>
@@ -548,7 +549,7 @@ export function OperationPaymentDialog({
                     }
                   }}
                   disabled={isSubmitting}
-                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 min-w-[82px] min-[1680px]:min-w-[90px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
+                  className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 min-w-[82px] min-[1680px]:min-w-[90px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
                 >
                   {initialStep === 'payment' || signingConfig?.contract ? 'Đóng chờ thanh toán' : 'Quay lại'}
                 </button>

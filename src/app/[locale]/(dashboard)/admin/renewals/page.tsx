@@ -136,6 +136,7 @@ export default function RenewalsPage() {
       setNowMs(Date.now());
       queryClient.invalidateQueries({ queryKey: ['electronic-contract', 'RENEWAL', selectedTicketId] });
       setToastMessage({ type: 'success', text: 'Đã gửi lại Email mời ký phụ lục gia hạn cho hội viên.' });
+      setSelectedTicketId(null);
     } catch (err) {
       setToastMessage({
         type: 'error',
@@ -207,12 +208,12 @@ export default function RenewalsPage() {
   return (
     <div className="w-full flex-1 flex flex-col min-[1680px]:min-h-[calc(100vh-140px)] space-y-3.5 min-[1680px]:space-y-5">
       {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[220] max-w-[calc(100vw-24px)] sm:max-w-[560px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
             size="sm"
             variant={toastMessage.type === 'success' ? 'success' : 'danger'}
             onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[560px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
             <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
               {toastMessage.text}

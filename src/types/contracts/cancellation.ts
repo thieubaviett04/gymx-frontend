@@ -1,4 +1,5 @@
 import type { AdminMemberPackageInvoiceDto, TicketImpactSnapshotDto } from './common';
+import type { PaymentGatewayInfo } from '@/types/payment';
 
 export interface CancelPreviewDto {
   totalPaid: number;
@@ -22,6 +23,10 @@ export interface CancellationTicketSummaryDto {
   totalPaidSnapshot: number;
   usedValueSnapshot: number;
   cancelFee: number;
+  netCollectableFee?: number;
+  paidAmount?: number;
+  paymentMethod?: string | null;
+  invoiceId?: string | null;
   refundAmount: number;
   refundDate?: string | null;
   refundPaymentMethod?: string | null;
@@ -43,6 +48,7 @@ export interface CancellationTicketDetailDto extends CancellationTicketSummaryDt
   impact?: TicketImpactSnapshotDto | null;
   contractImpact?: TicketImpactSnapshotDto | null;
   invoices: AdminMemberPackageInvoiceDto[];
+  paymentInfo?: PaymentGatewayInfo | null;
 }
 
 export interface UpdateCancellationTicketPayload {

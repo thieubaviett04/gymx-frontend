@@ -2,7 +2,6 @@ import apiClient from '../core/client';
 import { ENDPOINTS } from '../endpoints';
 import type { ApiResponse } from '@/types/api';
 import type {
-  ContractOtpResponse,
   ContractVerificationResult,
   ElectronicContractSummary,
   PublicContractSigningData,
@@ -14,11 +13,6 @@ export const electronicContractService = {
   getPublicContractByToken: (token: string) =>
     apiClient.get<unknown, ApiResponse<PublicContractSigningData>>(
       ENDPOINTS.electronicContracts.publicByToken(token)
-    ),
-
-  requestContractOtp: (token: string) =>
-    apiClient.post<unknown, ApiResponse<ContractOtpResponse>>(
-      ENDPOINTS.electronicContracts.requestOtp(token)
     ),
 
   signContract: (token: string, payload: SignElectronicContractPayload) =>

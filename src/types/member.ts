@@ -308,6 +308,8 @@ export interface CreateCancellationTicketRequest {
   note?: string;
   ticketCode?: string;
   salesEmployeeId?: string;
+  paymentMethod?: 'CASH' | 'VIETQR';
+  paidAmount?: number;
 }
 
 export interface MemberQueryParams extends PaginationParams {

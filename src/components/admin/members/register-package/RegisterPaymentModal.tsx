@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Banknote, Loader2, ShieldCheck, X } from 'lucide-react';
+import { Banknote, Loader2, X } from 'lucide-react';
 import {
   Dialog,
+  PopPaperPlaneIcon,
   Select,
   SelectContent,
   SelectItem,
@@ -281,7 +282,7 @@ export function RegisterPaymentModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
               >
                 Đóng
               </button>
@@ -290,20 +291,20 @@ export function RegisterPaymentModal({
                 type="button"
                 disabled={isInitiatingSigning}
                 onClick={onStartElectronicSigning}
-                className="h-[36px] min-[1680px]:h-[40px] px-5 min-[1680px]:px-6 min-w-[160px] bg-[#064343] hover:bg-[#053737] disabled:opacity-60 rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[130px] bg-[#064343] hover:bg-[#053737] disabled:opacity-60 rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]"
               >
                 {isInitiatingSigning ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    <span>Đang gửi hợp đồng...</span>
+                    <span>Đang gửi...</span>
                   </>
                 ) : (
                   <>
-                    <ShieldCheck className="w-4 h-4 text-white" />
+                    <PopPaperPlaneIcon size={16} className="text-white" />
                     <span>
                       {electronicContract?.status === 'SIGNED'
                         ? 'Tiếp tục thanh toán'
-                        : 'Gửi ký điện tử & Tiếp tục'}
+                        : 'Gửi ký hợp đồng'}
                     </span>
                   </>
                 )}
@@ -316,10 +317,10 @@ export function RegisterPaymentModal({
           <div className="flex items-start justify-between gap-4 px-5 py-3.5 min-[1680px]:px-6 min-[1680px]:pt-5 min-[1680px]:pb-4 border-b border-[#F1F5F9] bg-white shrink-0">
             <div>
               <h3 className="text-[16px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-tight">
-                Ký hợp đồng điện tử (X.509)
+                Ký hợp đồng điện tử
               </h3>
               <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
-                Bước bắt buộc trước khi thu tiền và kích hoạt gói tập
+                Bước 1/2 · Ký điện tử trước khi chuyển sang Thanh toán
               </p>
             </div>
             <button
@@ -350,7 +351,9 @@ export function RegisterPaymentModal({
                 Phương thức thanh toán
               </h3>
               <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
-                Chọn phương thức để hoàn tất đăng ký hợp đồng
+                {electronicContract
+                  ? 'Bước 2/2 · Chọn phương thức để hoàn tất đăng ký hợp đồng'
+                  : 'Chọn phương thức để hoàn tất đăng ký hợp đồng'}
               </p>
             </div>
             <button
@@ -515,7 +518,7 @@ export function RegisterPaymentModal({
                   <button
                     type="button"
                     onClick={onCloseDeferredPayment}
-                    className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
+                    className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap active:scale-[0.98]"
                   >
                     Đóng chờ thanh toán
                   </button>
@@ -534,7 +537,7 @@ export function RegisterPaymentModal({
                     type="button"
                     onClick={() => setPaymentStep('invoice')}
                     disabled={isSubmitting}
-                    className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
+                    className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center whitespace-nowrap disabled:opacity-50 active:scale-[0.98]"
                   >
                     Quay lại
                   </button>

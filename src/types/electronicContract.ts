@@ -147,14 +147,7 @@ export interface PublicContractSigningData {
   snapshot?: ElectronicContractSnapshot | null;
 }
 
-export interface ContractOtpResponse {
-  maskedEmail: string;
-  expiresAtUtc: string;
-  cooldownSeconds: number;
-}
-
 export interface SignElectronicContractPayload {
-  otpCode: string;
   signatureImageBase64: string;
   acceptedTerms: boolean;
 }

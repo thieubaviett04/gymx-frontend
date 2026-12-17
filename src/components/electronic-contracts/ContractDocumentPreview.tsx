@@ -180,11 +180,11 @@ export function ContractDocumentPreview({
       : `Số: ${snapshot.contractNumber}`;
 
   const introPartyPhrase = isTransfer
-    ? ', tại Cơ sở Hệ thống phòng tập GymX, ba bên tham gia ký kết gồm:'
+    ? ', tại Cơ sở Hệ thống phòng tập GymX, các bên tham gia ký kết gồm:'
     : ', tại Cơ sở Hệ thống phòng tập GymX, hai bên tham gia ký kết gồm:';
 
   const agreementLead = isTransfer
-    ? 'Ba Bên thống nhất ký kết Biên bản thỏa thuận chuyển nhượng Hợp đồng Hội viên GymX với các điều khoản cụ thể sau:'
+    ? 'Các Bên thống nhất ký kết Biên bản thỏa thuận chuyển nhượng Hợp đồng Hội viên GymX với các điều khoản cụ thể sau:'
     : isRenewal
       ? 'Hai Bên thống nhất ký kết Phụ lục gia hạn Hợp đồng Hội viên phòng tập GymX với các điều khoản cụ thể sau:'
       : 'Hai Bên thống nhất giao kết Hợp đồng Hội viên phòng tập GymX với các điều khoản cụ thể sau:';
@@ -241,7 +241,7 @@ export function ContractDocumentPreview({
       ) : (
         <p className="text-[12.5px] italic text-[#9CA3AF]">
           {isTransfer
-            ? '(Chữ ký số Bên A được đóng khi cả Bên B và Bên C hoàn tất ký)'
+            ? '(Chữ ký số GymX được đóng khi hai hội viên hoàn tất ký)'
             : '(Chữ ký số Bên A được đóng khi Bên B hoàn tất ký)'}
         </p>
       )}
@@ -281,61 +281,44 @@ export function ContractDocumentPreview({
         </p>
 
         {isTransfer ? (
-          <div className="border-y border-[#E5E7EB] py-4 space-y-4">
-            <section className="border-b border-[#E5E7EB] pb-3.5 space-y-1.5">
-              <h2 className="text-[14.5px] font-bold uppercase text-black tracking-normal">
-                BÊN A: ĐƠN VỊ CUNG CẤP DỊCH VỤ
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1">
-                <ContractFieldRow label="Đơn vị" value={formatShortOrganizationName(snapshot.organizationName)} boldValue />
-                <ContractFieldRow label="Điện thoại" value={snapshot.organizationHotline} />
-                <ContractFieldRow label="Đại diện" value={snapshot.representativeName} />
-                <ContractFieldRow label="Email" value={snapshot.organizationEmail} />
-                <ContractFieldRow label="Mã số thuế" value={snapshot.organizationTaxCode || '0109886688'} />
-                <ContractFieldRow label="Địa chỉ" value={snapshot.organizationAddress} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-0 border-y border-[#E5E7EB] py-4">
+            <section className="flex flex-col justify-between md:border-r md:border-[#E5E7EB] md:pr-8">
+              <div className="space-y-1.5">
+                <h2 className="text-[14.5px] font-bold uppercase text-black tracking-normal pb-0.5">
+                  BÊN A: BÊN CHUYỂN NHƯỢNG
+                </h2>
+                <div className="space-y-1">
+                  <ContractFieldRow label="Họ và tên" value={snapshot.memberFullName} boldValue />
+                  <ContractFieldRow label="Mã hội viên" value={snapshot.memberCode} />
+                  <ContractFieldRow label="Hợp đồng gốc" value={snapshot.originalContractNumber} />
+                  <ContractFieldRow label="Điện thoại" value={snapshot.memberPhone} />
+                  <ContractFieldRow label="Email" value={snapshot.memberEmail} />
+                  <ContractFieldRow label="CCCD/CMND" value={snapshot.memberNationalId} />
+                </div>
               </div>
-              <p className="text-[13px] italic text-[#4B5563]">(Sau đây gọi tắt là Bên A)</p>
+              <p className="text-[13px] italic text-[#4B5563] pt-2">(Sau đây gọi tắt là Bên A)</p>
             </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-0">
-              <section className="flex flex-col justify-between md:border-r md:border-[#E5E7EB] md:pr-8">
-                <div className="space-y-1.5">
-                  <h2 className="text-[14.5px] font-bold uppercase text-black tracking-normal pb-0.5">
-                    BÊN B: BÊN CHUYỂN NHƯỢNG
-                  </h2>
-                  <div className="space-y-1">
-                    <ContractFieldRow label="Họ và tên" value={snapshot.memberFullName} boldValue />
-                    <ContractFieldRow label="Mã hội viên" value={snapshot.memberCode} />
-                    <ContractFieldRow label="Hợp đồng gốc" value={snapshot.originalContractNumber} />
-                    <ContractFieldRow label="Điện thoại" value={snapshot.memberPhone} />
-                    <ContractFieldRow label="Email" value={snapshot.memberEmail} />
-                    <ContractFieldRow label="CCCD/CMND" value={snapshot.memberNationalId} />
-                  </div>
+            <section className="flex flex-col justify-between md:pl-10">
+              <div className="space-y-1.5">
+                <h2 className="text-[14.5px] font-bold uppercase text-black tracking-normal pb-0.5">
+                  BÊN B: BÊN NHẬN CHUYỂN NHƯỢNG
+                </h2>
+                <div className="space-y-1">
+                  <ContractFieldRow label="Họ và tên" value={snapshot.secondaryMemberFullName} boldValue />
+                  <ContractFieldRow label="Mã hội viên" value={snapshot.secondaryMemberCode} />
+                  <ContractFieldRow label="Hợp đồng mới" value={snapshot.newContractNumber} />
+                  <ContractFieldRow label="Điện thoại" value={snapshot.secondaryMemberPhone} />
+                  <ContractFieldRow label="Email" value={snapshot.secondaryMemberEmail} />
+                  <ContractFieldRow label="CCCD/CMND" value={snapshot.secondaryMemberNationalId} />
+                  <ContractFieldRow
+                    label="Sức khỏe"
+                    value={snapshot.secondaryMemberHealthNote || 'Bình thường'}
+                  />
                 </div>
-                <p className="text-[13px] italic text-[#4B5563] pt-2">(Sau đây gọi tắt là Bên B)</p>
-              </section>
-
-              <section className="flex flex-col justify-between md:pl-10">
-                <div className="space-y-1.5">
-                  <h2 className="text-[14.5px] font-bold uppercase text-black tracking-normal pb-0.5">
-                    BÊN C: BÊN NHẬN CHUYỂN NHƯỢNG
-                  </h2>
-                  <div className="space-y-1">
-                    <ContractFieldRow label="Họ và tên" value={snapshot.secondaryMemberFullName} boldValue />
-                    <ContractFieldRow label="Mã hội viên" value={snapshot.secondaryMemberCode} />
-                    <ContractFieldRow label="Hợp đồng mới" value={snapshot.newContractNumber} />
-                    <ContractFieldRow label="Điện thoại" value={snapshot.secondaryMemberPhone} />
-                    <ContractFieldRow label="Email" value={snapshot.secondaryMemberEmail} />
-                    <ContractFieldRow label="CCCD/CMND" value={snapshot.secondaryMemberNationalId} />
-                    <ContractFieldRow
-                      label="Sức khỏe"
-                      value={snapshot.secondaryMemberHealthNote || 'Bình thường'}
-                    />
-                  </div>
-                </div>
-                <p className="text-[13px] italic text-[#4B5563] pt-2">(Sau đây gọi tắt là Bên C)</p>
-              </section>
-            </div>
+              </div>
+              <p className="text-[13px] italic text-[#4B5563] pt-2">(Sau đây gọi tắt là Bên B)</p>
+            </section>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-0 border-y border-[#E5E7EB] py-4">
@@ -415,7 +398,7 @@ export function ContractDocumentPreview({
         {isTransfer ? (
           <section className="pt-8 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="text-center space-y-1">
-              <p className="text-[14px] font-bold uppercase text-black">ĐẠI DIỆN BÊN A</p>
+              <p className="text-[14px] font-bold uppercase text-black">XÁC NHẬN CỦA GYMX</p>
               <p className="text-[13px] italic text-[#333333]">(Ký số và đóng dấu)</p>
               {renderPartyAStamp(true)}
               {isSigned && (
@@ -424,7 +407,7 @@ export function ContractDocumentPreview({
             </div>
 
             <div className="text-center space-y-1">
-              <p className="text-[14px] font-bold uppercase text-black">BÊN B (CHUYỂN NHƯỢNG)</p>
+              <p className="text-[14px] font-bold uppercase text-black">BÊN A (CHUYỂN NHƯỢNG)</p>
               <p className="text-[13px] italic text-[#333333]">(Ký và ghi rõ họ tên)</p>
               <div className="mx-auto max-w-[260px] py-2">{partyBSignatureSlot}</div>
               {(isSigned || primarySignedAtUtc) && (
@@ -432,13 +415,13 @@ export function ContractDocumentPreview({
               )}
               {formattedPrimarySignedTime && (
                 <p className="text-[12px] italic text-[#4B5563]">
-                  Đã xác thực OTP lúc {formattedPrimarySignedTime}
+                  Đã xác thực Email lúc {formattedPrimarySignedTime}
                 </p>
               )}
             </div>
 
             <div className="text-center space-y-1">
-              <p className="text-[14px] font-bold uppercase text-black">BÊN C (NHẬN CHUYỂN)</p>
+              <p className="text-[14px] font-bold uppercase text-black">BÊN B (NHẬN CHUYỂN)</p>
               <p className="text-[13px] italic text-[#333333]">(Ký và ghi rõ họ tên)</p>
               <div className="mx-auto max-w-[260px] py-2">{partyCSignatureSlot}</div>
               {(isSigned || secondarySignedAtUtc) && (
@@ -446,7 +429,7 @@ export function ContractDocumentPreview({
               )}
               {formattedSecondarySignedTime && (
                 <p className="text-[12px] italic text-[#4B5563]">
-                  Đã xác thực OTP lúc {formattedSecondarySignedTime}
+                  Đã xác thực Email lúc {formattedSecondarySignedTime}
                 </p>
               )}
             </div>
@@ -471,7 +454,7 @@ export function ContractDocumentPreview({
               )}
               {formattedSignedTime && (
                 <p className="text-[12.5px] italic text-[#4B5563]">
-                  Đã xác thực OTP lúc {formattedSignedTime}
+                  Đã xác thực Email lúc {formattedSignedTime}
                 </p>
               )}
             </div>

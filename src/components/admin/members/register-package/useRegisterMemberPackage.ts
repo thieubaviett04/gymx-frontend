@@ -256,7 +256,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
   const [createdPendingPackageId, setCreatedPendingPackageId] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState('');
-  const [toast, setToast] = useState<RegisterToast | null>(null);
 
   const channelRef = useRef<BroadcastChannel | null>(null);
 
@@ -335,12 +334,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   }, [routeMemberId, todayStr]);
 
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 4000);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  useEffect(() => {
     setHeaderRightContent(null);
     return () => setHeaderRightContent(null);
   }, [setHeaderRightContent]);
@@ -406,7 +399,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
         const activeItems = items.filter((p) => p.status === 'ACTIVE');
         setPackages(activeItems.length > 0 ? activeItems : items);
       } catch {
-        if (!cancelled) setToast({ type: 'error', message: 'Không thể tải danh sách gói tập.' });
+        if (!cancelled) emitFlashToast('error', 'Không thể tải danh sách gói tập.');
       } finally {
         if (!cancelled) setIsLoadingPackages(false);
       }
@@ -621,9 +614,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
       if (createdPendingPackageId) {
         queryClient.invalidateQueries({ queryKey: ['admin-electronic-contract', createdPendingPackageId] });
       }
-      const signedMsg = `Hội viên ${payload.memberFullName} đã ký số hợp đồng ${payload.contractNumber}! Đã mở khóa Thanh toán.`;
-      setToast({ type: 'success', message: signedMsg });
-      emitFlashToast('success', signedMsg);
       try {
         channelRef.current?.postMessage({
           type: 'CONTRACT_SIGNED',
@@ -692,13 +682,9 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
           },
         });
       } catch {}
-
-      const infoMsg = `Đã gửi Email mời ký hợp đồng ${created.electronicContract.contractNumber} tới ${created.electronicContract.memberEmail}.`;
-      setToast({ type: 'success', message: infoMsg });
-      emitFlashToast('success', infoMsg);
     } catch (error: unknown) {
       const message = getErrorMessage(error) || 'Không thể khởi tạo hợp đồng điện tử.';
-      setToast({ type: 'error', message });
+      setShowPaymentModal(false);
       emitFlashToast('error', message);
     } finally {
       setIsInitiatingSigning(false);
@@ -752,12 +738,10 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
           });
         } catch {}
         const msg = `Đã gửi lại liên kết ký mới tới ${response.data.memberEmail}.`;
-        setToast({ type: 'success', message: msg });
         emitFlashToast('success', msg);
       }
     } catch (error: unknown) {
       const msg = getErrorMessage(error) || 'Không thể gửi lại liên kết ký.';
-      setToast({ type: 'error', message: msg });
       emitFlashToast('error', msg);
     } finally {
       setIsResendingSigningLink(false);
@@ -776,7 +760,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
 
     queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
     const deferredMsg = 'Hợp đồng đã được lưu ở trạng thái Chờ hội viên ký điện tử.';
-    setToast({ type: 'success', message: deferredMsg });
     emitFlashToast('success', deferredMsg, true);
     handleCompleteAndNavigate();
   }, [queryClient, handleCompleteAndNavigate]);
@@ -794,7 +777,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
 
     const deferredMsg = 'Hợp đồng đã được lưu ở trạng thái Chờ thanh toán.';
-    setToast({ type: 'success', message: deferredMsg });
     emitFlashToast('success', deferredMsg, true);
     handleCompleteAndNavigate();
   }, [queryClient, handleCompleteAndNavigate]);
@@ -811,7 +793,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
       } catch { }
 
       const successMsg = 'Thanh toán VietQR thành công! Hợp đồng gói tập đã được kích hoạt.';
-      setToast({ type: 'success', message: successMsg });
       emitFlashToast('success', successMsg, true);
 
       queryClient.invalidateQueries({ queryKey: ['admin-member', activeMemberId] });
@@ -866,7 +847,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
             ? 'Thanh toán thất bại. Vui lòng thử lại phương thức khác.'
             : 'Giao dịch thanh toán đã bị hủy.';
 
-      setToast({ type: 'error', message: msg });
       emitFlashToast('error', msg);
     },
     [queryClient, activeMemberId, pendingPayment]
@@ -930,7 +910,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
           );
         } catch { }
         broadcastPaymentPending(selectedPackage, 'VIETQR', '', created.paymentInfo);
-        setToast({ type: 'success', message: `Đã tạo giao dịch #${created.paymentInfo.orderCode}.` });
         return;
       }
 
@@ -956,13 +935,11 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
       } catch { }
 
       const successMsg = 'Đăng ký và thanh toán gói tập thành công!';
-      setToast({ type: 'success', message: successMsg });
       emitFlashToast('success', successMsg, true);
       setShowPaymentModal(false);
       setTimeout(() => handleCompleteAndNavigate(), 800);
     } catch (err: unknown) {
       const msg = getErrorMessage(err) || 'Đăng ký gói tập thất bại.';
-      setToast({ type: 'error', message: msg });
       emitFlashToast('error', msg);
     } finally {
       setIsSubmitting(false);
@@ -1057,8 +1034,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     isResendingSigningLink,
     electronicContract,
     pendingPayment,
-    toast,
-    setToast,
     handleResetForm,
     handleOpenPaymentPopup,
     handleStartElectronicSigning,
