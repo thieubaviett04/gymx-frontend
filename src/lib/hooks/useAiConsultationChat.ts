@@ -18,7 +18,7 @@ export interface AiChatMessageItem {
 const INITIAL_QUICK_REPLIES = [
   'Bảng giá các gói tập?',
   'Người mới nên chọn gói nào?',
-  'HLV nào có chứng chỉ?',
+  'Huấn luyện viên nào có chứng chỉ?',
   'Đặt lịch ghé phòng tập',
 ];
 
@@ -31,7 +31,7 @@ function createInitialMessages(): AiChatMessageItem[] {
     {
       id: 'welcome',
       role: 'model',
-      text: 'Chào bạn đến với **GymX Training Club**. Mình hỗ trợ tra cứu bảng gói tập, chứng chỉ HLV và ghi nhận lịch hẹn ghé quầy — bạn đang quan tâm nội dung nào?',
+      text: 'Chào bạn đến với **GymX Training Club**. Mình hỗ trợ tra cứu bảng gói tập, chứng chỉ huấn luyện viên và ghi nhận lịch hẹn ghé quầy — bạn đang quan tâm nội dung nào?',
       quickReplies: INITIAL_QUICK_REPLIES,
       animateReveal: false,
     },

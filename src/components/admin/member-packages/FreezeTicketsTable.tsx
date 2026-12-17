@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from '@/i18n/routing';
 import { useQuery } from '@tanstack/react-query';
-import { PlayCircle, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type { FreezeTicketSummaryDto } from '@/types/memberPackage';
@@ -11,17 +11,16 @@ import {
   Badge,
   DataTable,
   type ColumnDef,
-  DatePicker,
   EyeViewIcon,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import { TicketEmptyState } from './shared/TicketEmptyState';
+import { ConnectionErrorState } from '@/components/shared';
 
 interface FreezeTicketsTableProps {
   onSelectTicket: (ticket: FreezeTicketSummaryDto) => void;
@@ -45,8 +44,6 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [status, setStatus] = useState<string>('ALL');
-  const [fromDate, setFromDate] = useState<string>('');
-  const [toDate, setToDate] = useState<string>('');
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
@@ -58,14 +55,12 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin-freeze-tickets', debouncedSearch, status, fromDate, toDate, page, pageSize],
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['admin-freeze-tickets', debouncedSearch, status, page, pageSize],
     queryFn: async () => {
       const res = await adminMemberPackageService.getFreezeTickets({
         search: debouncedSearch || undefined,
         status: status !== 'ALL' ? status : undefined,
-        fromDate: fromDate || undefined,
-        toDate: toDate || undefined,
         page,
         pageSize,
       });
@@ -76,14 +71,12 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
   const items = data?.items ?? [];
   const totalCount = data?.totalCount ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-  const hasFilters = Boolean(searchInput || status !== 'ALL' || fromDate || toDate);
+  const hasFilters = Boolean(searchInput || status !== 'ALL');
 
   const handleResetFilters = () => {
     setSearchInput('');
     setDebouncedSearch('');
     setStatus('ALL');
-    setFromDate('');
-    setToDate('');
     setPage(1);
   };
 
@@ -195,7 +188,7 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
       width: 'w-[7%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#202939] truncate block w-full">{formatVND(item.totalAmount)}</span>
+        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] truncate block w-full">{formatVND(item.totalAmount)}</span>
       ),
     },
     {
@@ -204,14 +197,7 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
       width: 'w-[9%]',
       render: (item) => {
         const cfg = STATUS_BADGE[item.status] || { label: item.status, variant: 'default' as const };
-        return (
-          <Badge
-            variant={cfg.variant}
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 py-0.5 rounded-[6px] whitespace-nowrap"
-          >
-            {cfg.label}
-          </Badge>
-        );
+        return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
       },
     },
     {
@@ -234,7 +220,7 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-5 relative overflow-hidden">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col space-y-4 min-[1680px]:space-y-5 relative overflow-hidden">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4">
         <div>
           <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
@@ -258,6 +244,19 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
               placeholder="Tìm mã phiếu, mã HĐ, hội viên..."
               className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
             />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput('');
+                  setDebouncedSearch('');
+                  setPage(1);
+                }}
+                className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
+              >
+                <X className="w-3.5 h-3.5 stroke-[2.2]" />
+              </button>
+            )}
           </div>
 
         <Select
@@ -276,58 +275,60 @@ export function FreezeTicketsTable({ onSelectTicket, onReinstate }: FreezeTicket
             <SelectItem value="SCHEDULED">Lên lịch</SelectItem>
             <SelectItem value="EARLY_RESUMED">Mở lại sớm</SelectItem>
             <SelectItem value="RESUMED">Đã mở lại</SelectItem>
+            <SelectItem value="COMPLETED">Đã hoàn thành</SelectItem>
             <SelectItem value="PENDING_PAYMENT">Chờ thanh toán</SelectItem>
             <SelectItem value="CANCELLED">Đã hủy</SelectItem>
           </SelectContent>
         </Select>
-
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="w-full sm:w-auto h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-              title="Xóa bộ lọc"
-            >
-              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-              <span>Xóa bộ lọc</span>
-            </button>
-          )}
         </div>
       </div>
 
       <div className="w-full flex-1 flex flex-col">
-        <DataTable
-          columns={columns}
-          data={items}
-          isLoading={isLoading}
-          onClearFilter={handleResetFilters}
-          rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
-          tableClassName="w-full min-w-[760px] lg:min-w-full"
-          emptyState={
-            <TicketEmptyState
-              title={hasFilters ? 'Không tìm thấy phiếu bảo lưu phù hợp' : 'Chưa có phiếu bảo lưu nào'}
-              subtitle={
-                hasFilters
-                  ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.'
-                  : 'Danh sách phiếu bảo lưu hợp đồng sẽ hiển thị tại đây sau khi được tạo.'
-              }
+        {isError ? (
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <ConnectionErrorState
+              error={error}
+              resourceLabel="danh sách phiếu bảo lưu"
+              onRetry={() => refetch()}
             />
-          }
-        />
+          </div>
+        ) : (
+          <DataTable
+            columns={columns}
+            data={items}
+            isLoading={isLoading}
+            onClearFilter={handleResetFilters}
+            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+            tableClassName="w-full min-w-[760px] lg:min-w-full"
+            emptyState={
+              <TicketEmptyState
+                illustration={hasFilters ? 'search' : 'calendar'}
+                title={hasFilters ? 'Không tìm thấy phiếu bảo lưu phù hợp' : 'Chưa có phiếu bảo lưu nào'}
+                subtitle={
+                  hasFilters
+                    ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.'
+                    : 'Danh sách phiếu bảo lưu hợp đồng sẽ hiển thị tại đây sau khi được tạo.'
+                }
+              />
+            }
+          />
+        )}
       </div>
 
-      <div className="mt-auto pt-2">
-        <ViolationPagination
-          pageIndex={page}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          hasPreviousPage={page > 1}
-          hasNextPage={page < totalPages}
-          onPageChange={setPage}
-          onPageSizeChange={() => {}}
-        />
-      </div>
+      {!isError && (
+        <div className="mt-auto pt-2">
+          <ViolationPagination
+            pageIndex={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            totalPages={totalPages}
+            hasPreviousPage={page > 1}
+            hasNextPage={page < totalPages}
+            onPageChange={setPage}
+            onPageSizeChange={() => {}}
+          />
+        </div>
+      )}
     </div>
   );
 }

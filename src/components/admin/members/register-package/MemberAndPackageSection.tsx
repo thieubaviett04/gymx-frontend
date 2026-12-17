@@ -193,14 +193,24 @@ export function MemberAndPackageSection({
                   <span className={cn('truncate', !member ? 'text-slate-400' : 'text-[#202939] font-medium')}>
                     {member ? member.fullName : 'Chọn hội viên'}
                   </span>
-                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                  <div className="flex items-center gap-1 shrink-0 ml-2">
                     {member && (
                       <span
+                        role="button"
+                        tabIndex={-1}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
                         onClick={onClearMember}
-                        className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                        className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
                         title="Bỏ chọn hội viên"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5 stroke-[2.2]" />
                       </span>
                     )}
                     <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
@@ -342,14 +352,24 @@ export function MemberAndPackageSection({
                       ? `${selectedPackage.name} (${selectedPackage.packageCode})`
                       : 'Chọn'}
                   </span>
-                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                  <div className="flex items-center gap-1 shrink-0 ml-2">
                     {selectedPackage && (
                       <span
+                        role="button"
+                        tabIndex={-1}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
                         onClick={onClearPackage}
-                        className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                        className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
                         title="Bỏ chọn gói tập"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5 stroke-[2.2]" />
                       </span>
                     )}
                     <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
@@ -413,7 +433,7 @@ export function MemberAndPackageSection({
                           <div className="flex items-center gap-2 shrink-0">
                             <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
                               {isPtPackage(pkg) && pkg.totalSessions && pkg.totalSessions > 0 && pkg.price === 0
-                                ? 'Theo giá HLV'
+                                ? 'Theo giá huấn luyện viên'
                                 : `${formatSalaryNumber(pkg.price)}đ`}
                             </span>
                             {isCurrent && <Check className="w-4 h-4 text-[#064343]" />}

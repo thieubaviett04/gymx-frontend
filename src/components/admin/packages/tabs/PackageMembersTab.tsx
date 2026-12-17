@@ -24,7 +24,7 @@ export function PackageMembersTab({ packageData }: PackageMembersTabProps) {
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-package-active-members', packageData.id, pageIndex, pageSize],
     queryFn: async () => {
       const res = await packageService.activeMembers(packageData.id, { pageIndex, pageSize });
@@ -134,7 +134,12 @@ export function PackageMembersTab({ packageData }: PackageMembersTabProps) {
 
       {isError ? (
         <div className="min-h-[220px] flex flex-col justify-center">
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            size="sm"
+            resourceLabel="danh sách hội viên sử dụng gói tập"
+            onRetry={() => refetch()}
+          />
         </div>
       ) : (
         <>
@@ -147,8 +152,10 @@ export function PackageMembersTab({ packageData }: PackageMembersTabProps) {
             skeletonRowCount={4}
             emptyState={
               <TicketEmptyState
+                illustration="users"
+                size="sm"
                 title="Chưa có hội viên nào sử dụng gói tập này"
-                subtitle="Khi có hội viên đăng ký và kích hoạt thẻ, thông tin sẽ được cập nhật tự động tại đây."
+                subtitle="Khi có hội viên đăng ký và kích hoạt thẻ, thông tin sẽ hiển thị tại đây."
               />
             }
           />

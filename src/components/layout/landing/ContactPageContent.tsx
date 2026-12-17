@@ -75,7 +75,7 @@ function getDefaultAppointmentDateAndTime(): { date: string; time: string } {
 function formatPackageOptionLabel(pkg: PackageSummary): string {
   const durationLabel = pkg.durationMonths > 0 ? `${pkg.durationMonths} tháng` : `${pkg.durationDays} ngày`;
   if ((pkg.totalSessions ?? 0) > 0 && pkg.price <= 0) {
-    return `${pkg.name} - ${pkg.totalSessions} buổi · Theo đơn giá HLV (${durationLabel})`;
+    return `${pkg.name} - ${pkg.totalSessions} buổi · Theo đơn giá huấn luyện viên (${durationLabel})`;
   }
   const formattedPrice = `${new Intl.NumberFormat('vi-VN').format(pkg.price)} ₫`;
   return `${pkg.name} - ${formattedPrice} (${durationLabel})`;
@@ -386,7 +386,7 @@ export default function ContactPageContent() {
               )}
               {submittedRequest.interestedTrainerName && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#94A3B8]">HLV quan tâm</span>
+                  <span className="text-[#94A3B8]">Huấn luyện viên quan tâm</span>
                   <span className="text-white text-right">{submittedRequest.interestedTrainerName}</span>
                 </div>
               )}
@@ -706,14 +706,14 @@ export default function ContactPageContent() {
                       disabled={loadingOptions}
                     >
                       <SelectTrigger className="h-11 rounded-none bg-[#121614] border-[#2A302C] hover:border-[#2DD4BF] focus:border-[#2DD4BF] focus:ring-0 data-[state=open]:border-[#2DD4BF] data-[state=open]:ring-0 text-white [&_svg]:text-[#2DD4BF]">
-                        <SelectValue placeholder="Chưa chọn HLV cụ thể" />
+                        <SelectValue placeholder="Chưa chọn huấn luyện viên cụ thể" />
                       </SelectTrigger>
                       <SelectContent className="bg-[#121614] border-[#2A302C] text-white rounded-none">
                         <SelectItem
                           value="NONE"
                           className="text-[#E2E8F0] hover:bg-[#1E2420] focus:bg-[#064343] focus:text-white data-[state=checked]:bg-[#064343]/60 data-[state=checked]:text-[#2DD4BF] rounded-none"
                         >
-                          Chưa chọn HLV cụ thể
+                          Chưa chọn huấn luyện viên cụ thể
                         </SelectItem>
                         {trainers.map((trainer) => (
                           <SelectItem

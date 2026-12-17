@@ -52,7 +52,7 @@ export default function AdminPackageCategoriesPage() {
     }, 4000);
   };
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-package-categories', { search, status, pageIndex, pageSize }],
     queryFn: async () => {
       const res = await packageCategoryService.list({
@@ -207,37 +207,45 @@ export default function AdminPackageCategoriesPage() {
         onAddNew={readOnly ? undefined : handleOpenAdd}
       />
 
-      {isError ? (
-        <ConnectionErrorState onRetry={() => refetch()} />
-      ) : (
-        <div className="w-full bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
-          <CategoryTable
-            items={data?.items || []}
-            isLoading={isLoading}
-            pageIndex={pageIndex}
-            pageSize={pageSize}
-            onView={handleOpenView}
-            onEdit={readOnly ? undefined : handleOpenEdit}
-            onDelete={readOnly ? undefined : handleOpenDelete}
-            onClearFilter={() => {
-              setSearch('');
-              setStatus('ALL');
-              setPageIndex(1);
-            }}
+      <div className="w-full bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
+        {isError ? (
+          <ConnectionErrorState
+            error={error}
+            resourceLabel="danh mục gói tập"
+            onRetry={() => refetch()}
           />
+        ) : (
+          <>
+            <div className="flex-1 flex flex-col">
+              <CategoryTable
+                items={data?.items || []}
+                isLoading={isLoading}
+                pageIndex={pageIndex}
+                pageSize={pageSize}
+                onView={handleOpenView}
+                onEdit={readOnly ? undefined : handleOpenEdit}
+                onDelete={readOnly ? undefined : handleOpenDelete}
+                onClearFilter={() => {
+                  setSearch('');
+                  setStatus('ALL');
+                  setPageIndex(1);
+                }}
+              />
+            </div>
 
-          <CategoryPagination
-            pageIndex={data?.pageIndex || pageIndex}
-            pageSize={data?.pageSize || pageSize}
-            totalCount={data?.totalCount || 0}
-            totalPages={data?.totalPages || 0}
-            hasPreviousPage={data?.hasPreviousPage || false}
-            hasNextPage={data?.hasNextPage || false}
-            onPageChange={(page) => setPageIndex(page)}
-            onPageSizeChange={(size) => setPageSize(size)}
-          />
-        </div>
-      )}
+            <CategoryPagination
+              pageIndex={data?.pageIndex || pageIndex}
+              pageSize={data?.pageSize || pageSize}
+              totalCount={data?.totalCount || 0}
+              totalPages={data?.totalPages || 0}
+              hasPreviousPage={data?.hasPreviousPage || false}
+              hasNextPage={data?.hasNextPage || false}
+              onPageChange={(page) => setPageIndex(page)}
+              onPageSizeChange={(size) => setPageSize(size)}
+            />
+          </>
+        )}
+      </div>
 
       <CategoryFormDialog
         key={isFormOpen ? 'open' : 'closed'}

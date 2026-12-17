@@ -116,7 +116,7 @@ export function PricingAndPromoSection({
                   ? formatSalaryNumber(basePrice)
                   : ''
             }
-            placeholder={hasPtDynamicPricing && !selectedTrainer ? 'Chọn HLV để tính giá' : 'Chưa chọn'}
+            placeholder={hasPtDynamicPricing && !selectedTrainer ? 'Chọn huấn luyện viên để tính giá' : 'Chưa chọn'}
             suffix={hasPtDynamicPricing && !selectedTrainer ? undefined : 'VND'}
             highlight={Boolean(selectedPackage) && !(hasPtDynamicPricing && !selectedTrainer)}
           />
@@ -177,17 +177,28 @@ export function PricingAndPromoSection({
                   <span className={cn('truncate', !promotionName ? 'text-slate-400' : 'text-[#202939] font-medium')}>
                     {promotionName || 'Chọn chương trình khuyến mãi'}
                   </span>
-                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                  <div className="flex items-center gap-1 shrink-0 ml-2">
                     {promotionName && (
                       <span
+                        role="button"
+                        tabIndex={-1}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
                         onClick={(e) => {
+                          e.preventDefault();
                           e.stopPropagation();
                           setPromotionName('');
                         }}
-                        className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                        className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
                         title="Bỏ chọn"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5 stroke-[2.2]" />
                       </span>
                     )}
                     <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
@@ -289,7 +300,32 @@ export function PricingAndPromoSection({
                     )}
                   >
                     <span className="truncate text-[#202939] font-medium">{vatPercent}%</span>
-                    <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2] shrink-0 ml-2" />
+                    <div className="flex items-center gap-1 shrink-0 ml-2">
+                      {vatPercent !== 0 && (
+                        <span
+                          role="button"
+                          tabIndex={-1}
+                          onPointerDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setVatPercent(0);
+                          }}
+                          className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
+                          title="Đặt về 0%"
+                        >
+                          <X className="w-3.5 h-3.5 stroke-[2.2]" />
+                        </span>
+                      )}
+                      <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2] shrink-0" />
+                    </div>
                   </button>
                 </PopoverTrigger>
 

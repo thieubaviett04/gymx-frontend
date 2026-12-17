@@ -180,7 +180,7 @@ export function PackageInfoSection({
               </p>
             )}
             <p className="text-[11px] min-[1680px]:text-[11.5px] text-[#64748B] leading-snug mt-0.5">
-              Giá gói tự động tính theo Số buổi × Giá/buổi của HLV
+              Giá gói tự động tính theo Số buổi × Giá/buổi của huấn luyện viên
             </p>
           </div>
         ) : (

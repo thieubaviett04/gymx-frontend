@@ -220,12 +220,12 @@ export function ConsultationDetailSlidePanel({
                     </h4>
                   </div>
                   <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-3.5 min-[1680px]:gap-y-5">
-                    <InfoItem label="Mã lịch hẹn" value={consultation.requestCode} isHighlight />
-                    <InfoItem label="Thời điểm gửi" value={formatDateTime(consultation.createdDate)} />
-                    <InfoItem label="Nguồn đặt lịch" value={sourceInfo.sourceLabel} />
                     <InfoItem label="Họ và tên" value={consultation.fullName} />
                     <InfoItem label="Số điện thoại" value={consultation.phoneNumber} isHighlight />
                     <InfoItem label="Email" value={consultation.email || 'Chưa cung cấp'} />
+                    <InfoItem label="Mã lịch hẹn" value={consultation.requestCode} isHighlight />
+                    <InfoItem label="Nguồn đặt lịch" value={sourceInfo.sourceLabel} />
+                    <InfoItem label="Thời điểm gửi" value={formatDateTime(consultation.createdDate)} />
                   </div>
                 </div>
 
@@ -241,7 +241,7 @@ export function ConsultationDetailSlidePanel({
                       value={consultation.interestedPackageName || 'Chưa xác định'}
                     />
                     <InfoItem
-                      label="HLV quan tâm"
+                      label="Huấn luyện viên quan tâm"
                       value={consultation.interestedTrainerName || 'Chưa chọn'}
                     />
                     <InfoItem

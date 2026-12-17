@@ -67,7 +67,7 @@ export default function AdminPackagesPage() {
   };
 
   // ─── 1. Query danh sách gói tập ───────────────────────────────────────────
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [
       'admin-packages',
       { search, durationFilter, status, sortBy, pageIndex, pageSize },
@@ -317,7 +317,11 @@ export default function AdminPackagesPage() {
       {/* DataTable Container */}
       <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
         {isError ? (
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+                error={error}
+                resourceLabel="danh sách gói tập"
+                onRetry={() => refetch()}
+              />
         ) : (
           <>
             <div className="flex-1 flex flex-col">

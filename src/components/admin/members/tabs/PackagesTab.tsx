@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { adminMemberService } from '@/lib/api';
 import { DataTable, StatusDot, type ColumnDef } from '@/components/ui';
-import { ConnectionErrorState } from '@/components/shared';
+import { ConnectionErrorState, EmptyState } from '@/components/shared';
 import {
   MEMBER_PACKAGE_STATUS_LABELS,
   getMemberPackageStatusBadgeVariant,
@@ -48,7 +48,7 @@ export function PackagesTab({
   const { basePath } = useRoleBasePath();
   const registerPackagePath = `${basePath}/register-package`;
 
-  const { data: res, isLoading, isError, refetch } = useQuery({
+  const { data: res, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-member-packages', memberId],
     queryFn: () => adminMemberService.packages(memberId),
     enabled: !!memberId,
@@ -67,30 +67,34 @@ export function PackagesTab({
   if (isError) {
     return (
       <div className="min-h-[220px] flex flex-col justify-center">
-        <ConnectionErrorState onRetry={() => refetch()} />
+        <ConnectionErrorState
+          error={error}
+          size="sm"
+          resourceLabel="danh sách gói tập của hội viên"
+          onRetry={() => refetch()}
+        />
       </div>
     );
   }
 
   if (!isLoading && packages.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[260px] p-8 text-center bg-[#F8FAFC] rounded-[12px] border border-dashed border-[#CBD5E1]">
-        <div className="w-12 h-12 rounded-full bg-[#064343]/10 text-[#064343] flex items-center justify-center mb-3">
-          <PackageIcon className="w-6 h-6" />
-        </div>
-        <h4 className="text-[15px] font-bold text-[#011010]">Hội viên chưa có gói tập nào</h4>
-        <p className="text-[13px] text-[#64748B] max-w-sm mt-1 mb-5">
-          Đăng ký gói tập mới ngay để kích hoạt quyền vào phòng tập và phân bổ buổi tập cho hội viên.
-        </p>
-        <button
-          type="button"
-          onClick={handleOpenRegister}
-          className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-semibold rounded-[8px] inline-flex items-center gap-2 transition-all shadow-xs cursor-pointer active:scale-[0.98]"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Đăng ký gói tập ngay</span>
-        </button>
-      </div>
+      <EmptyState
+        illustration="box"
+        size="sm"
+        title="Hội viên chưa có gói tập nào"
+        description="Đăng ký gói tập mới để kích hoạt quyền vào phòng tập và phân bổ buổi tập cho hội viên."
+        action={
+          <button
+            type="button"
+            onClick={handleOpenRegister}
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-[#064343] hover:bg-[#053737] text-white text-[13px] min-[1680px]:text-[14px] font-normal rounded-[8px] inline-flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Đăng ký gói tập ngay</span>
+          </button>
+        }
+      />
     );
   }
 
@@ -170,7 +174,7 @@ export function PackagesTab({
       width: 'w-[11%]',
       className: 'whitespace-nowrap',
       render: (pkg) => (
-        <span className="text-[#064343] font-medium">
+        <span className="text-[#064343] font-normal">
           {formatSalaryNumber(pkg.price)} ₫
         </span>
       ),

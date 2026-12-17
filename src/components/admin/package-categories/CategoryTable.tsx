@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Badge, DataTable, EditPencilIcon, EyeViewIcon, TrashBinIcon } from '@/components/ui';
+import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatDate } from '@/lib/utils/formatters';
 import type { PackageCategorySummary } from '@/types/packageCategory';
@@ -86,17 +87,6 @@ export function CategoryTable({
         ),
     },
     {
-      key: 'status',
-      header: 'Trạng thái',
-      width: 'w-[11%]',
-      className: 'whitespace-nowrap',
-      render: (cat) => (
-        <Badge variant={cat.status === 'ACTIVE' ? 'active' : 'inactive'}>
-          {cat.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}
-        </Badge>
-      ),
-    },
-    {
       key: 'createdDate',
       header: 'Ngày tạo',
       width: 'w-[9%]',
@@ -109,6 +99,17 @@ export function CategoryTable({
       width: 'w-[9%]',
       className: 'whitespace-nowrap',
       render: (cat) => formatDate(cat.lastModifiedDate) || '—',
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      width: 'w-[11%]',
+      className: 'whitespace-nowrap',
+      render: (cat) => (
+        <Badge variant={cat.status === 'ACTIVE' ? 'active' : 'inactive'}>
+          {cat.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}
+        </Badge>
+      ),
     },
     {
       key: 'actions',
@@ -164,6 +165,18 @@ export function CategoryTable({
       keyExtractor={(cat) => cat.id}
       onClearFilter={onClearFilter}
       rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+      emptyState={
+        <EmptySearchState
+          illustration={onClearFilter ? 'search' : 'box'}
+          title={onClearFilter ? 'Không tìm thấy danh mục phù hợp' : 'Chưa có danh mục gói tập nào'}
+          description={
+            onClearFilter
+              ? 'Thử thay đổi từ khóa hoặc bộ lọc trạng thái.'
+              : 'Danh sách danh mục gói tập sẽ hiển thị tại đây sau khi được tạo.'
+          }
+          onClearFilter={onClearFilter}
+        />
+      }
     />
   );
 }
