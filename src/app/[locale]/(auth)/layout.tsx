@@ -3,7 +3,8 @@
 import React from 'react';
 import { usePathname } from 'next/navigation';
 import { Link } from '@/i18n/routing';
-import { Dumbbell, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { GymXLogo } from '@/components/shared';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -35,17 +36,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       )}
 
       <header className="px-4 sm:px-6 min-[1680px]:px-8 py-3 sm:py-3.5 min-[1680px]:py-4 max-w-7xl mx-auto w-full flex items-center justify-between z-10 shrink-0">
-        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 min-[1680px]:w-10 min-[1680px]:h-10 rounded-xl bg-[#064343] border border-white/15 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-            <Dumbbell className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-          </div>
-          <span
-            className={`text-lg sm:text-xl min-[1680px]:text-2xl font-bold tracking-tight font-heading transition-colors ${
-              isAuthBg ? 'text-white drop-shadow-sm' : 'text-[#0F172A]'
-            }`}
-          >
-            GYM<span className={isAuthBg ? 'text-[#5EEAD4]' : 'text-[#064343]'}>X</span>
-          </span>
+        <Link href="/" className="flex items-center group" title="GYMX">
+          <GymXLogo
+            variant={isAuthBg ? 'dark' : 'light'}
+            size="md"
+            className="group-hover:opacity-90 transition-opacity"
+          />
         </Link>
 
         <Link

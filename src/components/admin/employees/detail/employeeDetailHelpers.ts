@@ -148,14 +148,14 @@ export function validateEmployeeForm(
 
   if (form.position === "TRAINER") {
     if (!form.specializationId) {
-      newErrors.specializationId = "Vui lòng chọn chuyên môn HLV.";
+      newErrors.specializationId = "Vui lòng chọn chuyên môn huấn luyện viên.";
     }
     if (
       form.experienceYears === "" ||
       isNaN(Number(form.experienceYears)) ||
       Number(form.experienceYears) <= 0
     ) {
-      newErrors.experienceYears = "Năm kinh nghiệm của HLV phải lớn hơn 0.";
+      newErrors.experienceYears = "Năm kinh nghiệm của huấn luyện viên phải lớn hơn 0.";
     }
   }
 

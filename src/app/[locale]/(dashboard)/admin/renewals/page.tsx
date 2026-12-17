@@ -302,20 +302,21 @@ export default function RenewalsPage() {
               : 'warning'
           }
           infoItems={[
-            { label: 'Mã hợp đồng', value: ticketDetail.contractNumber || '—' },
+            { label: 'Mã phiếu', value: ticketDetail.ticketCode || '—', isHighlight: true },
+            { label: 'Mã hợp đồng', value: ticketDetail.contractNumber || '—', isHighlight: true },
             { label: 'Hội viên', value: ticketDetail.memberName },
             { label: 'Gói tập', value: ticketDetail.packageName },
-            { label: 'Ngày gia hạn', value: formatDate(ticketDetail.extensionDate) },
             { label: 'Hạn cũ', value: formatDate(ticketDetail.previousEndDate) },
-            { label: 'Hạn mới', value: formatDate(ticketDetail.newEndDate) },
-            { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount) },
+            { label: 'Hạn mới', value: formatDate(ticketDetail.newEndDate), isHighlight: true },
+            { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount), isHighlight: true },
             { label: 'Đã thanh toán', value: formatVND(ticketDetail.paidAmount) },
             { label: 'Còn nợ', value: formatVND(ticketDetail.remainingDebt) },
+            { label: 'Ngày gia hạn', value: formatDate(ticketDetail.extensionDate) },
             {
               label: 'Nhân viên thực hiện',
               value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
             },
-            { label: 'Ghi chú', value: ticketDetail.note || '—' },
+            ...(ticketDetail.note ? [{ label: 'Ghi chú', value: ticketDetail.note, fullWidth: true }] : []),
           ]}
           impact={
             ticketDetail.contractImpact ??

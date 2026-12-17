@@ -107,26 +107,27 @@ export default function CancellationsPage() {
 
   const infoItems: TicketInfoItem[] = ticketDetail
     ? [
-        { label: 'Mã phiếu', value: ticketDetail.ticketCode },
+        { label: 'Mã phiếu', value: ticketDetail.ticketCode, isHighlight: true },
         {
           label: 'Mã hợp đồng',
           value: ticketDetail.contractNumber || ticketDetail.memberPackageId.slice(0, 8),
+          isHighlight: true,
         },
         { label: 'Hội viên', value: ticketDetail.memberName },
         { label: 'Gói tập', value: ticketDetail.packageName },
+        { label: 'Tổng đã thu', value: formatVND(ticketDetail.totalPaidSnapshot) },
+        { label: 'Phí hủy', value: formatVND(ticketDetail.cancelFee), isHighlight: true },
+        ...((ticketDetail.netCollectableFee ?? 0) > 0
+          ? [{ label: 'Phí hủy cần thu thêm', value: formatVND(ticketDetail.netCollectableFee), isHighlight: true }]
+          : []),
+        { label: 'Số tiền hoàn', value: formatVND(ticketDetail.refundAmount), isHighlight: (ticketDetail.refundAmount ?? 0) > 0 },
         { label: 'Ngày hủy', value: formatDate(ticketDetail.cancelDate) },
         {
           label: 'Nhân viên thực hiện',
           value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
         },
-        { label: 'Tổng đã thu', value: formatVND(ticketDetail.totalPaidSnapshot) },
-        { label: 'Phí hủy', value: formatVND(ticketDetail.cancelFee) },
-        ...((ticketDetail.netCollectableFee ?? 0) > 0
-          ? [{ label: 'Phí hủy cần thu thêm', value: formatVND(ticketDetail.netCollectableFee) }]
-          : []),
-        { label: 'Số tiền hoàn', value: formatVND(ticketDetail.refundAmount) },
-        { label: 'Lý do hủy', value: ticketDetail.reason || '—' },
-        { label: 'Ghi chú', value: ticketDetail.note || '—' },
+        { label: 'Lý do hủy', value: ticketDetail.reason || '—', fullWidth: true },
+        ...(ticketDetail.note ? [{ label: 'Ghi chú', value: ticketDetail.note, fullWidth: true }] : []),
       ]
     : [];
 

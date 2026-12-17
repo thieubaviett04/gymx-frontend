@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { InfoItem } from '@/components/ui';
+import { EmptyState } from '@/components/shared';
 import { formatDate } from '@/lib/utils/formatters';
 import type { PackageCategoryDetail, PackageCategorySummary } from '@/types/packageCategory';
 
@@ -34,17 +35,6 @@ export function CategoryDetailInfo({ category }: CategoryDetailInfoProps) {
           />
 
           <InfoItem
-            label="Trạng thái"
-            value={
-              category.status === 'ACTIVE' ? (
-                <span className="text-emerald-700 font-semibold">Đang hoạt động</span>
-              ) : (
-                <span className="text-slate-500 font-medium">Ngừng hoạt động</span>
-              )
-            }
-          />
-
-          <InfoItem
             label="Số gói tập liên kết"
             value={`${category.packagesCount} gói`}
             isHighlight={category.packagesCount > 0}
@@ -53,6 +43,12 @@ export function CategoryDetailInfo({ category }: CategoryDetailInfoProps) {
           <InfoItem
             label="Ngày tạo"
             value={formatDate(category.createdDate)}
+          />
+
+          <InfoItem
+            label="Trạng thái"
+            value={category.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}
+            valueClassName={category.status === 'ACTIVE' ? 'text-emerald-700' : 'text-slate-500'}
           />
 
           <InfoItem
@@ -76,16 +72,12 @@ export function CategoryDetailInfo({ category }: CategoryDetailInfoProps) {
             </p>
           </div>
         ) : (
-          <div className="w-full flex flex-col items-center justify-center py-8 sm:py-10 min-[1680px]:py-14">
-            <img
-              src="/images/empty-rating.svg"
-              alt="Chưa có mô tả chi tiết"
-              className="w-[82px] h-[95px] min-[1680px]:w-[104px] min-[1680px]:h-[121px] object-contain mb-3 min-[1680px]:mb-4"
-            />
-            <p className="text-[14px] min-[1680px]:text-[16px] text-[#000000] font-normal leading-6 min-[1680px]:leading-7 text-center">
-              Chưa có mô tả chi tiết cho danh mục này
-            </p>
-          </div>
+          <EmptyState
+            illustration="box"
+            size="sm"
+            title="Chưa có mô tả chi tiết"
+            description="Danh mục gói tập này chưa được bổ sung nội dung mô tả."
+          />
         )}
       </div>
     </div>

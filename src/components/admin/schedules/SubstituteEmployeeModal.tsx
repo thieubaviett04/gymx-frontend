@@ -336,10 +336,7 @@ export function SubstituteEmployeeModal({
                         </SelectTrigger>
                         <SelectContent>
                           {employeeOptions.map(({ emp, disabled, availabilityText }) => {
-                            const roleLabel =
-                              (emp.position || '').toUpperCase() === 'TRAINER'
-                                ? 'PT'
-                                : formatEmployeePosition(emp.position);
+                            const roleLabel = formatEmployeePosition(emp.position);
                             return (
                               <SelectItem
                                 key={emp.id}

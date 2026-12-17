@@ -139,7 +139,7 @@ export default function AiMessage({
           )}
           {createdConsultation.interestedTrainerName && (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[#64748B]">HLV</span>
+              <span className="text-[#64748B]">Huấn luyện viên</span>
               <span className="text-[#0F172A] text-right">{createdConsultation.interestedTrainerName}</span>
             </div>
           )}

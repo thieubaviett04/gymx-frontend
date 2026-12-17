@@ -8,7 +8,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
 } from '@/components/ui';
 import type { TargetRole, FormulaStatus } from '@/types/payroll';
 import { TARGET_ROLE_LABELS, FORMULA_STATUS_LABELS } from '@/types/payroll';
@@ -20,7 +19,6 @@ interface FormulaToolbarProps {
   onRoleChange: (role: TargetRole | 'ALL') => void;
   selectedStatus: FormulaStatus | 'ALL';
   onStatusChange: (status: FormulaStatus | 'ALL') => void;
-  onAddNew?: () => void;
 }
 
 export function FormulaToolbar({
@@ -46,18 +44,6 @@ export function FormulaToolbar({
     setLocalSearch(searchValue);
   }, [searchValue]);
 
-  const hasFilter =
-    !!localSearch ||
-    selectedRole !== 'ALL' ||
-    selectedStatus !== 'ALL';
-
-  const handleResetFilters = () => {
-    setLocalSearch('');
-    onSearchChange('');
-    onRoleChange('ALL');
-    onStatusChange('ALL');
-  };
-
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full xl:w-auto">
       <div className="relative w-full sm:w-[230px] min-[1680px]:w-[340px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
@@ -76,9 +62,9 @@ export function FormulaToolbar({
               setLocalSearch('');
               onSearchChange('');
             }}
-            className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
         )}
       </div>
@@ -126,18 +112,6 @@ export function FormulaToolbar({
           </SelectContent>
         </Select>
       </div>
-
-      {hasFilter && (
-        <button
-          type="button"
-          onClick={handleResetFilters}
-          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          title="Xóa bộ lọc"
-        >
-          <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-          <span>Xóa bộ lọc</span>
-        </button>
-      )}
     </div>
   );
 }

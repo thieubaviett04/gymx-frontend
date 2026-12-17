@@ -587,6 +587,7 @@ export function PackageFreezeForm({
                   <div className="space-y-1 min-[1680px]:space-y-1.5">
                     <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Mức thuế VAT</label>
                     <Select
+                      clearValue="0"
                       value={String(vatPercent)}
                       onValueChange={(val) => setVatPercent(Number(val))}
                     >

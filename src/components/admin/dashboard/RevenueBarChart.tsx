@@ -20,7 +20,7 @@ import {
   Skeleton,
   type ChartConfig,
 } from '@/components/ui';
-import { PopArrowRightIcon } from '@/components/ui/icons';
+import { PopArrowUpRightIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { formatVND } from '@/lib/utils/formatters';
 import type { DashboardChartPeriod, DashboardChartPointDto } from '@/types/revenue';
@@ -157,7 +157,7 @@ export function RevenueBarChart({
 
             {activeFilter === 'month' && onMonthChange && (
               <div className="w-[138px] min-[1680px]:w-[152px] shrink-0">
-                <Select value={selectedMonth} onValueChange={onMonthChange}>
+                <Select allowClear={false} value={selectedMonth} onValueChange={onMonthChange}>
                   <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
                     <SelectValue placeholder="Chọn tháng" />
                   </SelectTrigger>
@@ -178,7 +178,7 @@ export function RevenueBarChart({
 
             {activeFilter === 'year' && onYearChange && (
               <div className="w-[116px] min-[1680px]:w-[128px] shrink-0">
-                <Select value={resolvedYear} onValueChange={onYearChange}>
+                <Select allowClear={false} value={resolvedYear} onValueChange={onYearChange}>
                   <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
                     <SelectValue placeholder="Chọn năm" />
                   </SelectTrigger>
@@ -221,14 +221,13 @@ export function RevenueBarChart({
 
             <Link
               href="/admin/finance/analytics"
-              className="h-[34px] min-[1680px]:h-[38px] px-3 rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:text-[#064343] text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              title="Phân tích chi tiết"
+              aria-label="Phân tích chi tiết"
+              className="w-[34px] h-[34px] min-[1680px]:w-[38px] min-[1680px]:h-[38px] rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:text-[#064343] hover:bg-[#F0F5F5]/60 text-[#475569] inline-flex items-center justify-center transition-colors shrink-0"
             >
-              <span>Phân tích chi tiết</span>
-              <PopArrowRightIcon
-                size={14}
-                stroke="currentColor"
-                strokeWidth={0.35}
-                className="w-3.5 h-3.5 shrink-0"
+              <PopArrowUpRightIcon
+                size={16}
+                className="w-4 h-4 shrink-0"
               />
             </Link>
           </div>

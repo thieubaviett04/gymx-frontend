@@ -24,8 +24,11 @@ export function RegisterMemberPackagePage({
 
   if (state.activeMemberId && state.isMemberError) {
     return (
-      <div className="w-full bg-white rounded-[12px] p-8 border border-[#E2E8F0] min-h-[460px] flex flex-col justify-center">
-        <ConnectionErrorState onRetry={() => state.refetchMember()} />
+      <div className="w-full bg-white rounded-[12px] p-5 sm:p-6 min-[1680px]:p-8 border border-[#E2E8F0] flex flex-col justify-center">
+        <ConnectionErrorState
+          resourceLabel="thông tin hội viên"
+          onRetry={() => state.refetchMember()}
+        />
       </div>
     );
   }

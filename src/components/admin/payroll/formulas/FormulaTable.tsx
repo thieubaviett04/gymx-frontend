@@ -3,6 +3,7 @@
 import React from 'react';
 import { Power } from 'lucide-react';
 import { Badge, DataTable, EditPencilIcon, EyeViewIcon } from '@/components/ui';
+import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type { SalaryFormulaDto } from '@/types/payroll';
@@ -74,7 +75,7 @@ export function FormulaTable({
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (formula) => (
-        <span className="font-medium text-[#064343]">
+        <span className="font-normal text-[#064343]">
           {formatVND(formula.baseRate)}
           <span className="text-[12px] font-normal text-[#64748B] ml-1">
             {BASE_RATE_TYPE_UNITS[formula.baseRateType] || ''}
@@ -179,6 +180,18 @@ export function FormulaTable({
         keyExtractor={(formula) => formula.id}
         onClearFilter={onClearFilter}
         rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+        emptyState={
+          <EmptySearchState
+            illustration={onClearFilter ? 'search' : 'finance'}
+            title={onClearFilter ? 'Không tìm thấy công thức lương phù hợp' : 'Chưa có công thức lương nào'}
+            description={
+              onClearFilter
+                ? 'Thử thay đổi từ khóa, chức vụ hoặc trạng thái lọc.'
+                : 'Tạo công thức lương để hệ thống tự động tính lương theo kỳ.'
+            }
+            onClearFilter={onClearFilter}
+          />
+        }
       />
     </div>
   );

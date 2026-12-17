@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import { Link } from '@/i18n/routing';
 import { Badge, Card, CardContent, CardHeader, DataTable, type ColumnDef } from '@/components/ui';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
-import { PopArrowRightIcon } from '@/components/ui/icons';
+import { PopArrowUpRightIcon } from '@/components/ui/icons';
 import { formatVND } from '@/lib/utils/formatters';
 import type { DashboardRecentTransactionDto } from '@/types/revenue';
 
@@ -31,24 +31,33 @@ export function RecentTransactionsCard({
   const columns: ColumnDef<DashboardRecentTransactionDto>[] = useMemo(
     () => [
       {
-        key: 'customer',
-        header: 'Khách hàng',
-        width: 'w-[28%]',
+        key: 'code',
+        header: 'Mã hóa đơn',
+        width: 'w-[18%]',
         truncate: true,
         pr: 'pr-2',
         render: (tx) => (
-          <div className="min-w-0">
-            <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#202939] truncate">
-              {tx.customerName}
-            </p>
-            <p className="text-[11px] text-[#64748B] truncate">{tx.code}</p>
-          </div>
+          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] tabular-nums truncate block">
+            {tx.code}
+          </span>
+        ),
+      },
+      {
+        key: 'customer',
+        header: 'Khách hàng',
+        width: 'w-[22%]',
+        truncate: true,
+        pr: 'pr-2',
+        render: (tx) => (
+          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block">
+            {tx.customerName}
+          </span>
         ),
       },
       {
         key: 'packageName',
         header: 'Gói / Dịch vụ',
-        width: 'w-[28%]',
+        width: 'w-[24%]',
         truncate: true,
         pr: 'pr-2',
         render: (tx) => (
@@ -60,7 +69,7 @@ export function RecentTransactionsCard({
       {
         key: 'time',
         header: 'Thời gian',
-        width: 'w-[14%]',
+        width: 'w-[12%]',
         className: 'whitespace-nowrap',
         render: (tx) => (
           <span className="text-[12px] min-[1680px]:text-[12.5px] text-[#64748B] tabular-nums">
@@ -71,11 +80,11 @@ export function RecentTransactionsCard({
       {
         key: 'amount',
         header: 'Số tiền',
-        width: 'w-[16%]',
+        width: 'w-[12%]',
         align: 'right',
         className: 'whitespace-nowrap',
         render: (tx) => (
-          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#064343] tabular-nums">
+          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] tabular-nums">
             {formatVND(tx.amount)}
           </span>
         ),
@@ -83,7 +92,7 @@ export function RecentTransactionsCard({
       {
         key: 'status',
         header: 'Trạng thái',
-        width: 'w-[14%]',
+        width: 'w-[12%]',
         align: 'center',
         className: 'whitespace-nowrap',
         render: (tx) => (
@@ -95,7 +104,6 @@ export function RecentTransactionsCard({
                 ? 'inactive'
                 : 'destructive'
             }
-            className="text-[11px] px-2 py-0.5"
           >
             {tx.statusText}
           </Badge>
@@ -118,14 +126,13 @@ export function RecentTransactionsCard({
           </h3>
           <Link
             href="/admin/finance"
-            className="text-[12px] min-[1680px]:text-[13px] text-[#064343] hover:underline font-medium inline-flex items-center gap-1 shrink-0"
+            title="Xem tất cả giao dịch"
+            aria-label="Xem tất cả giao dịch"
+            className="w-8 h-8 rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:bg-[#F0F5F5]/60 text-[#064343] inline-flex items-center justify-center transition-colors shrink-0"
           >
-            <span>Xem tất cả</span>
-            <PopArrowRightIcon
-              size={14}
-              stroke="currentColor"
-              strokeWidth={0.35}
-              className="w-3.5 h-3.5 shrink-0"
+            <PopArrowUpRightIcon
+              size={16}
+              className="w-4 h-4 shrink-0"
             />
           </Link>
         </div>
@@ -139,10 +146,15 @@ export function RecentTransactionsCard({
             isLoading={isLoading}
             keyExtractor={(tx) => tx.id}
             skeletonRowCount={5}
-            rowHeightClass="h-[42px] min-[1680px]:h-[48px]"
+            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
             tableClassName="min-w-[600px] lg:min-w-full"
             emptyState={
-              <TicketEmptyState title="Chưa có giao dịch nào được ghi nhận" />
+              <TicketEmptyState
+                illustration="finance"
+                size="sm"
+                title="Chưa có giao dịch nào"
+                subtitle="Các giao dịch thanh toán mới nhất sẽ hiển thị tại đây."
+              />
             }
           />
         </div>

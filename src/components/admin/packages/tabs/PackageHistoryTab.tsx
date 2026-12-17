@@ -3,6 +3,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { InfoItem } from '@/components/ui';
+import { EmptyState } from '@/components/shared';
 import { formatDateTime } from '@/lib/utils/formatters';
 import type { PackageDetail, PackageSummary } from '@/types/package';
 
@@ -25,11 +26,12 @@ export function PackageHistoryTab({ packageData }: PackageHistoryTabProps) {
             <InfoItem
               label="Gói tiền nhiệm thay thế"
               value={
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#064343]">
+                <span className="inline-flex items-center gap-1.5 text-[#064343]">
                   <span>{packageData.previousPackageCode}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#064343]" />
                 </span>
               }
+              isHighlight
             />
 
             <InfoItem
@@ -46,19 +48,12 @@ export function PackageHistoryTab({ packageData }: PackageHistoryTabProps) {
           </div>
         </div>
       ) : (
-        <div className="w-full flex-1 flex flex-col items-center justify-center py-8 sm:py-10 min-[1680px]:py-16">
-          <img
-            src="/images/empty-rating.svg"
-            alt="Chưa có thay đổi nào gần đây"
-            className="w-[82px] h-[95px] min-[1680px]:w-[104px] min-[1680px]:h-[121px] object-contain mb-3 min-[1680px]:mb-4"
-          />
-          <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
-            Chưa có thay đổi nào gần đây
-          </p>
-          <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
-            Gói tập đang ở phiên bản ban đầu được tạo lúc {formatDateTime(packageData.createdDate)}.
-          </p>
-        </div>
+        <EmptyState
+          illustration="clipboard"
+          size="sm"
+          title="Chưa có lịch sử chỉnh sửa"
+          description={`Gói tập đang ở phiên bản ban đầu được tạo lúc ${formatDateTime(packageData.createdDate)}.`}
+        />
       )}
     </div>
   );

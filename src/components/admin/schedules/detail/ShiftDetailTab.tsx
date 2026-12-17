@@ -105,8 +105,8 @@ export function ShiftDetailTab({
                 className={cn(
                   'text-[13px] truncate',
                   r.employeeId === reg.employeeId
-                    ? 'font-semibold text-[#064343]'
-                    : 'font-medium text-[#011010]'
+                    ? 'font-normal text-[#064343]'
+                    : 'font-normal text-[#011010]'
                 )}
               >
                 {r.employeeName}
@@ -132,9 +132,7 @@ export function ShiftDetailTab({
         className: 'whitespace-nowrap',
         render: (r) => (
           <span className="text-[13px] text-[#202939]">
-            {(r.position || '').toUpperCase() === 'TRAINER'
-              ? 'PT trực sàn'
-              : formatEmployeePosition(r.position)}
+            {formatEmployeePosition(r.position)}
           </span>
         ),
       },
@@ -144,10 +142,7 @@ export function ShiftDetailTab({
         width: 'w-[20%]',
         className: 'whitespace-nowrap',
         render: (r) => (
-          <Badge
-            variant={getBadgeVariant(r.status)}
-            className="text-[12px] font-normal px-2.5 py-0.5 rounded-[6px]"
-          >
+          <Badge variant={getBadgeVariant(r.status)}>
             {SCHEDULE_STATUS_LABELS[r.status] || r.status}
           </Badge>
         ),
@@ -182,7 +177,7 @@ export function ShiftDetailTab({
               Chọn ngày/ca khác của {reg.employeeName} để kiểm tra nhanh
             </span>
           </div>
-          <Select value={reg.scheduleId} onValueChange={onSelectScheduleId}>
+          <Select allowClear={false} value={reg.scheduleId} onValueChange={onSelectScheduleId}>
             <SelectTrigger className="w-full sm:w-[310px] h-[38px] bg-white border-[#CBD5E1] text-[13px] text-[#011010] rounded-[8px]">
               <SelectValue />
             </SelectTrigger>
@@ -211,7 +206,7 @@ export function ShiftDetailTab({
             THÔNG TIN CA ĐANG CHỌN ({shiftName} · {formatFullDateSlash(workDate)})
           </h4>
         </div>
-        <div className="px-2 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-6 gap-y-4 min-[1680px]:gap-y-5">
+        <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-6 gap-y-4 min-[1680px]:gap-y-5">
           <InfoItem label="Nhân viên" value={reg.employeeName} isHighlight />
           <InfoItem label="Ca làm việc" value={shiftName} />
           <InfoItem
@@ -227,20 +222,14 @@ export function ShiftDetailTab({
           />
           <InfoItem label="Ngày làm việc" value={formatFullDateSlash(workDate)} />
           <InfoItem
-            label="Đăng ký lúc"
-            value={reg.registeredAt ? formatDateTime(reg.registeredAt) : '—'}
+            label="Tình trạng chấm công"
+            value={reg.hasAttendance ? 'Đã ghi nhận chấm công' : 'Chưa chấm công'}
+            isHighlight={reg.hasAttendance}
+            valueClassName={!reg.hasAttendance ? 'text-[#64748B]' : undefined}
           />
           <InfoItem
-            label="Tình trạng chấm công"
-            value={
-              reg.hasAttendance ? (
-                <span className="text-[#064343] font-semibold">
-                  Đã ghi nhận chấm công
-                </span>
-              ) : (
-                <span className="text-[#64748B] font-normal">Chưa chấm công</span>
-              )
-            }
+            label="Đăng ký lúc"
+            value={reg.registeredAt ? formatDateTime(reg.registeredAt) : '—'}
           />
           {reg.approvedAt && (
             <InfoItem label="Đã duyệt lúc" value={formatDateTime(reg.approvedAt)} />
@@ -251,14 +240,13 @@ export function ShiftDetailTab({
           <InfoItem
             label="Ghi chú"
             value={reg.note || '—'}
-            className={cn(
-              !reg.approvedAt && !reg.rejectedAt ? 'sm:col-span-3' : 'sm:col-span-2'
-            )}
+            className="sm:col-span-3"
           />
           {reg.rejectionReason && (
             <InfoItem
               label="Lý do từ chối"
-              value={<span className="text-[#DC2626]">{reg.rejectionReason}</span>}
+              value={reg.rejectionReason}
+              valueClassName="text-[#DC2626]"
               className="sm:col-span-3"
             />
           )}
@@ -268,10 +256,10 @@ export function ShiftDetailTab({
       <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-[12.5px] min-[1680px]:text-[13px] font-semibold text-[#011010]">
+            <span className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#64748B]">
               Định biên ca {shiftName}:
             </span>
-            <span className="text-[13px] min-[1680px]:text-[14px] font-bold text-[#064343] tabular-nums">
+            <span className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#064343] tabular-nums">
               {approvedCount} / {maxEmployees > 0 ? maxEmployees : '—'} nhân sự
             </span>
           </div>
@@ -284,7 +272,6 @@ export function ShiftDetailTab({
                   ? 'active'
                   : 'upcoming'
               }
-              className="text-[12px] font-normal px-2.5 py-0.5 rounded-[6px]"
             >
               {isOverCapacity
                 ? 'Vượt định biên'
@@ -331,7 +318,7 @@ export function ShiftDetailTab({
             Lễ tân đã duyệt: <strong className="text-[#064343]">{approvedReceptionists}</strong>
           </span>
           <span className="px-2.5 py-1 rounded-[6px] bg-white border border-[#E2E8F0] text-[#202939] font-medium">
-            PT trực sàn đã duyệt: <strong className="text-[#064343]">{approvedTrainers}</strong>
+            Huấn luyện viên đã duyệt: <strong className="text-[#064343]">{approvedTrainers}</strong>
           </span>
           {pendingInShift > 0 && (
             <span className="px-2.5 py-1 rounded-[6px] bg-[#FEF9C3]/70 border border-[#FDE68A] text-[#92400E] font-medium">

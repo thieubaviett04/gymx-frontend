@@ -33,7 +33,7 @@ function getTrainerRouteMetadata(pathname: string): {
 
   if (cleanPath.includes('/trainer/certificates')) {
     return {
-      title: 'Chứng chỉ PT',
+      title: 'Chứng chỉ huấn luyện viên',
       breadcrumbs: [
         { label: 'Huấn luyện', href: '/trainer/certificates' },
         { label: 'Quản lý chứng chỉ' },

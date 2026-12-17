@@ -36,7 +36,7 @@ export function MemberViolationsTab({
     null
   );
 
-  const { data: res, isLoading, isError, refetch } = useQuery({
+  const { data: res, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-member-violations', memberId, page, pageSize],
     queryFn: () =>
       memberViolationService.getMemberViolations({
@@ -60,7 +60,12 @@ export function MemberViolationsTab({
           </h4>
         </div>
         <div className="min-h-[200px] flex flex-col justify-center">
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            size="sm"
+            resourceLabel="lịch sử vi phạm"
+            onRetry={() => refetch()}
+          />
         </div>
       </div>
     );
@@ -79,6 +84,8 @@ export function MemberViolationsTab({
         </div>
         <div className="flex-1 flex flex-col items-center justify-center">
           <TicketEmptyState
+            illustration="clipboard"
+            size="sm"
             title="Chưa có ghi nhận vi phạm"
             subtitle="Lịch sử vi phạm hoặc cảnh báo của hội viên sẽ hiển thị tại đây."
           />

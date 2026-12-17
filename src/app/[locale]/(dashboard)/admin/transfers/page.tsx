@@ -193,24 +193,24 @@ export default function TransfersPage() {
 
   const infoItems: TicketInfoItem[] = ticketDetail
     ? [
-        { label: 'Mã phiếu', value: ticketDetail.ticketCode },
+        { label: 'Mã phiếu', value: ticketDetail.ticketCode, isHighlight: true },
         { label: 'Gói tập', value: ticketDetail.packageName },
-        { label: 'Ngày chuyển', value: formatDate(ticketDetail.transferDate) },
-        { label: 'Bên chuyển', value: ticketDetail.sourceMemberName },
-        { label: 'Bên nhận', value: ticketDetail.targetMemberName },
         {
           label: 'HĐ mới',
           value: `${formatDate(ticketDetail.newStartDate)} → ${formatDate(ticketDetail.newEndDate)}`,
         },
-        { label: 'Phí sang nhượng', value: formatVND(ticketDetail.transferFee ?? 0) },
-        ...(Number(ticketDetail.trainerUpgradeFee ?? 0) > 0
-          ? [{ label: 'Chênh lệch nâng PT', value: formatVND(ticketDetail.trainerUpgradeFee ?? 0) }]
-          : []),
+        { label: 'Bên chuyển', value: ticketDetail.sourceMemberName },
+        { label: 'Bên nhận', value: ticketDetail.targetMemberName },
         {
           label: 'Người chịu phí',
           value: ticketDetail.feePayer === 'SENDER' ? 'Người chuyển' : 'Người nhận',
         },
-        { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount) },
+        { label: 'Phí sang nhượng', value: formatVND(ticketDetail.transferFee ?? 0) },
+        ...(Number(ticketDetail.trainerUpgradeFee ?? 0) > 0
+          ? [{ label: 'Chênh lệch nâng hạng huấn luyện viên', value: formatVND(ticketDetail.trainerUpgradeFee ?? 0) }]
+          : []),
+        { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount), isHighlight: true },
+        { label: 'Ngày chuyển', value: formatDate(ticketDetail.transferDate) },
         {
           label: 'Nhân viên thực hiện',
           value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',

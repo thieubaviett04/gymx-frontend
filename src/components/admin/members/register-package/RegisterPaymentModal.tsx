@@ -178,7 +178,7 @@ export function RegisterPaymentModal({
 
               {isPt && (
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[#64748B]">PT phụ trách</span>
+                  <span className="text-[#64748B]">Huấn luyện viên phụ trách</span>
                   <span className="font-normal text-[#0A0A0A] text-right truncate max-w-[280px]">
                     {selectedTrainer?.fullName || 'Chưa chọn'}
                   </span>

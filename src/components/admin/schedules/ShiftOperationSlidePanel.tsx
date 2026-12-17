@@ -14,7 +14,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
   type ColumnDef,
 } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
@@ -54,52 +53,36 @@ function formatFullDateSlash(dateStr?: string): string {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-export function ShiftOperationSlidePanel({
+export function ShiftOperationSlidePanel(props: ShiftOperationSlidePanelProps) {
+  if (!props.target) return null;
+  const resetKey = `${props.target.mode}-${props.target.workDate}-${props.target.shiftId}`;
+  return (
+    <ShiftOperationSlidePanelContent
+      key={resetKey}
+      target={props.target}
+      grid={props.grid}
+      onClose={props.onClose}
+      onSuccess={props.onSuccess}
+      onError={props.onError}
+    />
+  );
+}
+
+interface ShiftOperationSlidePanelContentProps extends Omit<ShiftOperationSlidePanelProps, 'target'> {
+  target: ShiftCellOperationTarget;
+}
+
+function ShiftOperationSlidePanelContent({
   target,
   grid,
   onClose,
   onSuccess,
   onError,
-}: ShiftOperationSlidePanelProps) {
+}: ShiftOperationSlidePanelContentProps) {
   const queryClient = useQueryClient();
-  const open = Boolean(target);
-
-  const [searchInput, setSearchInput] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState<string>('ALL');
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
-  const [selectedAddIds, setSelectedAddIds] = useState<string[]>([]);
-  const [replacingScheduleId, setReplacingScheduleId] = useState<string>('');
-  const [replacementEmpId, setReplacementEmpId] = useState<string>('');
-  const [formError, setFormError] = useState<string | null>(null);
-
-  const { data: empRes, isLoading: isLoadingEmps } = useQuery({
-    queryKey: ['admin-employees-active-for-schedule'],
-    queryFn: () => employeeService.list({ pageIndex: 1, pageSize: 100 }),
-    enabled: open,
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [open, onClose]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput.trim().toLowerCase());
-      setPage(1);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
 
   const { currentShift, activeInShift, busyByEmployeeId } = useMemo(() => {
-    if (!target || !grid?.days) {
+    if (!grid?.days) {
       return {
         currentShift: null,
         activeInShift: [],
@@ -133,31 +116,49 @@ export function ShiftOperationSlidePanel({
     };
   }, [target, grid]);
 
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState<string>('ALL');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const [selectedAddIds, setSelectedAddIds] = useState<string[]>([]);
+  const [replacingScheduleId, setReplacingScheduleId] = useState<string>(() => {
+    if (target.mode !== 'replace') return '';
+    const firstReplaceable = activeInShift.find(
+      (r) => !r.hasAttendance && (r.status === 'APPROVED' || r.status === 'REGISTERED')
+    );
+    return firstReplaceable?.scheduleId || '';
+  });
+  const [replacementEmpId, setReplacementEmpId] = useState<string>('');
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const { data: empRes, isLoading: isLoadingEmps } = useQuery({
+    queryKey: ['admin-employees-active-for-schedule'],
+    queryFn: () => employeeService.list({ pageIndex: 1, pageSize: 100 }),
+  });
+
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim().toLowerCase());
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
   const approvedCount = activeInShift.filter(
     (r) => r.status === 'APPROVED' || r.status === 'COMPLETED'
   ).length;
-  const maxEmployees = target?.maxEmployees ?? currentShift?.maxEmployees ?? 0;
+  const maxEmployees = target.maxEmployees ?? currentShift?.maxEmployees ?? 0;
   const remainingSlots = Math.max(0, maxEmployees - approvedCount);
-
-  useEffect(() => {
-    if (!open || !target) return;
-    setSearchInput('');
-    setDebouncedSearch('');
-    setRoleFilter('ALL');
-    setPage(1);
-    setSelectedAddIds([]);
-    setReplacementEmpId('');
-    setFormError(null);
-
-    if (target.mode === 'replace') {
-      const firstReplaceable = activeInShift.find(
-        (r) => !r.hasAttendance && (r.status === 'APPROVED' || r.status === 'REGISTERED')
-      );
-      setReplacingScheduleId(firstReplaceable?.scheduleId || '');
-    } else {
-      setReplacingScheduleId('');
-    }
-  }, [open, target?.mode, target?.workDate, target?.shiftId]);
 
   const replacingTargetItem = activeInShift.find(
     (r) => r.scheduleId === replacingScheduleId
@@ -293,8 +294,6 @@ export function ShiftOperationSlidePanel({
     },
   });
 
-  if (!open || !target) return null;
-
   const isSubmitting = assignMutation.isPending || replaceMutation.isPending;
 
   const handleToggleRow = (empId: string) => {
@@ -343,8 +342,6 @@ export function ShiftOperationSlidePanel({
     setPage(1);
   };
 
-  const hasActiveFilter = searchInput.trim() !== '' || roleFilter !== 'ALL';
-
   const columns: ColumnDef<CandidateRow>[] = [
     {
       key: 'select',
@@ -379,59 +376,71 @@ export function ShiftOperationSlidePanel({
       key: 'employeeCode',
       header: 'Mã NV',
       width: 'w-[14%]',
-      className: 'w-[14%] whitespace-nowrap',
+      truncate: true,
+      pr: 'pr-2',
+      className: 'w-[14%]',
       render: (row) => (
-        <div
+        <span
           onClick={() => handleToggleRow(row.emp.id)}
-          className="h-[43px] flex items-center text-[13px] font-medium text-[#064343] whitespace-nowrap cursor-pointer"
+          title={row.emp.employeeCode || undefined}
+          className="block w-full truncate h-[43px] leading-[43px] text-[13px] font-normal text-[#064343] cursor-pointer"
         >
           {row.emp.employeeCode || '—'}
-        </div>
+        </span>
       ),
     },
     {
       key: 'fullName',
       header: 'Tên nhân viên',
       width: 'w-[25%]',
-      className: 'w-[25%] whitespace-nowrap',
+      truncate: true,
+      pr: 'pr-2',
+      className: 'w-[25%]',
       render: (row) => (
-        <div
+        <span
           onClick={() => handleToggleRow(row.emp.id)}
-          className="h-[43px] flex items-center text-[13px] font-normal text-[#202939] whitespace-nowrap truncate max-w-[220px] cursor-pointer"
+          className="block w-full truncate h-[43px] leading-[43px] text-[13px] font-normal text-[#202939] cursor-pointer"
           title={row.emp.fullName}
         >
           {row.emp.fullName}
-        </div>
+        </span>
       ),
     },
     {
       key: 'position',
       header: 'Chức vụ',
       width: 'w-[16%]',
-      className: 'w-[16%] whitespace-nowrap',
-      render: (row) => (
-        <div
-          onClick={() => handleToggleRow(row.emp.id)}
-          className="h-[43px] flex items-center text-[13px] font-normal text-[#202939] whitespace-nowrap cursor-pointer"
-        >
-          {row.emp.position.toUpperCase() === 'TRAINER'
-            ? 'PT (HLV)'
-            : formatEmployeePosition(row.emp.position)}
-        </div>
-      ),
+      truncate: true,
+      pr: 'pr-2',
+      className: 'w-[16%]',
+      render: (row) => {
+        const posLabel = formatEmployeePosition(row.emp.position);
+        return (
+          <span
+            onClick={() => handleToggleRow(row.emp.id)}
+            title={posLabel}
+            className="block w-full truncate h-[43px] leading-[43px] text-[13px] font-normal text-[#202939] cursor-pointer"
+          >
+            {posLabel}
+          </span>
+        );
+      },
     },
     {
       key: 'phoneNumber',
       header: 'Số điện thoại',
       width: 'w-[16%]',
-      className: 'w-[16%] whitespace-nowrap',
+      truncate: true,
+      pr: 'pr-2',
+      className: 'w-[16%]',
       render: (row) => (
-        <div
+        <span
           onClick={() => handleToggleRow(row.emp.id)}
-          className="h-[43px] flex items-center text-[13px] font-normal text-[#202939] whitespace-nowrap cursor-pointer"
+          title={row.emp.phoneNumber || undefined}
+          className="block w-full truncate h-[43px] leading-[43px] text-[13px] font-normal text-[#202939] cursor-pointer"
         >
           {row.emp.phoneNumber || '—'}
-        </div>
+        </span>
       ),
     },
     {
@@ -444,10 +453,7 @@ export function ShiftOperationSlidePanel({
           onClick={() => handleToggleRow(row.emp.id)}
           className="h-[43px] flex items-center cursor-pointer"
         >
-          <Badge
-            variant={row.isCompletelyFree ? 'active' : 'upcoming'}
-            className="text-[12.5px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
+          <Badge variant={row.isCompletelyFree ? 'active' : 'upcoming'}>
             {row.isCompletelyFree
               ? 'Sẵn sàng'
               : `Bận ${row.otherShifts.join(', ')}`}
@@ -526,9 +532,9 @@ export function ShiftOperationSlidePanel({
                 <button
                   type="button"
                   onClick={() => setSearchInput('')}
-                  className="text-[#697586] hover:text-[#202939] cursor-pointer"
+                  className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5 stroke-[2.2]" />
                 </button>
               )}
             </div>
@@ -545,22 +551,10 @@ export function ShiftOperationSlidePanel({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">Tất cả chức vụ</SelectItem>
-                <SelectItem value="TRAINER">PT (Huấn luyện viên)</SelectItem>
+                <SelectItem value="TRAINER">Huấn luyện viên</SelectItem>
                 <SelectItem value="RECEPTIONIST">Lễ tân</SelectItem>
               </SelectContent>
             </Select>
-
-            {hasActiveFilter && (
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className="h-[38px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-                title="Xóa bộ lọc"
-              >
-                <TrashBinIcon className="w-4 h-4" color="#EE464C" />
-                <span>Xóa bộ lọc</span>
-              </button>
-            )}
           </div>
 
           <div className="flex items-center gap-3 ml-auto">

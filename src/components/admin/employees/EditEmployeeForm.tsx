@@ -4,7 +4,8 @@ import React, { useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from '@/i18n/routing';
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { ConnectionErrorState } from '@/components/shared';
 import { employeeService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
 import { Alert } from '@/components/ui';
@@ -177,6 +178,7 @@ export function EditEmployeeForm({ id: propId, onSuccess, onCancel }: EditEmploy
     data: employeeRes,
     isLoading,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['admin-employee', employeeId],
@@ -203,26 +205,23 @@ export function EditEmployeeForm({ id: propId, onSuccess, onCancel }: EditEmploy
 
   if (isError || !employeeRes?.data) {
     return (
-      <div className="w-full flex-1 min-h-[400px] flex flex-col items-center justify-center bg-white rounded-[12px] border border-[#E2E8F0] p-12 text-center">
-        <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
-        <h3 className="text-lg font-semibold text-[#202939] mb-1">Không thể tải thông tin nhân viên</h3>
-        <p className="text-sm text-[#697586] mb-4">Vui lòng thử tải lại hoặc quay lại danh sách.</p>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="px-4 py-2 bg-[#064343] text-white rounded-lg text-sm inline-flex items-center gap-2 cursor-pointer"
-          >
-            <RefreshCw className="w-4 h-4" /> Thử lại
-          </button>
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="px-4 py-2 bg-white border border-[#E5E5E5] text-slate-700 rounded-lg text-sm cursor-pointer hover:bg-slate-50"
-          >
-            Quay lại
-          </button>
-        </div>
+      <div className="w-full flex-1 flex flex-col items-center justify-center bg-white rounded-[12px] border border-[#E2E8F0] p-5 sm:p-6 min-[1680px]:p-8">
+        <ConnectionErrorState
+          error={error}
+          variant={!isError && !employeeRes?.data ? 'not-found' : undefined}
+          resourceLabel="thông tin nhân viên"
+          retryLabel="Thử lại"
+          onRetry={() => refetch()}
+          action={
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#E2E8F0] text-[#202939] rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal cursor-pointer hover:bg-[#F8FAFC] transition-colors"
+            >
+              Quay lại
+            </button>
+          }
+        />
       </div>
     );
   }

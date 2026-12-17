@@ -8,9 +8,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
 } from '@/components/ui';
-import type { KpiRole, KpiStatus } from '@/types/kpi';
+import type { KpiStatus } from '@/types/kpi';
 
 interface KpiProgressToolbarProps {
   month: number;
@@ -21,8 +20,6 @@ interface KpiProgressToolbarProps {
   onSearchChange: (search: string) => void;
   status: 'ALL' | KpiStatus;
   onStatusChange: (status: 'ALL' | KpiStatus) => void;
-  position?: 'ALL' | KpiRole;
-  onPositionChange?: (pos: 'ALL' | KpiRole) => void;
 }
 
 export function KpiProgressToolbar({
@@ -34,7 +31,6 @@ export function KpiProgressToolbar({
   onSearchChange,
   status,
   onStatusChange,
-  onPositionChange,
 }: KpiProgressToolbarProps) {
   const [localSearch, setLocalSearch] = useState(search);
 
@@ -51,7 +47,9 @@ export function KpiProgressToolbar({
     setLocalSearch(search);
   }, [search]);
 
-  const currentYear = new Date().getFullYear();
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getFullYear();
   const periodOptions: Array<{ value: string; month: number; year: number; label: string }> = [];
 
   for (let y = currentYear + 1; y >= currentYear - 1; y--) {
@@ -66,17 +64,7 @@ export function KpiProgressToolbar({
   }
 
   const selectedPeriodValue = `${month}-${year}`;
-
-  const hasFilter = Boolean(localSearch || status !== 'ALL');
-
-  const handleResetFilters = () => {
-    setLocalSearch('');
-    onSearchChange('');
-    onStatusChange('ALL');
-    if (onPositionChange) {
-      onPositionChange('ALL');
-    }
-  };
+  const defaultPeriodValue = `${currentMonth}-${currentYear}`;
 
   const handlePeriodChange = (val: string) => {
     const [mStr, yStr] = val.split('-');
@@ -106,10 +94,10 @@ export function KpiProgressToolbar({
               setLocalSearch('');
               onSearchChange('');
             }}
-            className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
             title="Xóa tìm kiếm"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
         )}
       </div>
@@ -117,6 +105,7 @@ export function KpiProgressToolbar({
       <div className="w-full sm:w-[165px] shrink-0">
         <Select
           value={selectedPeriodValue}
+          clearValue={defaultPeriodValue}
           onValueChange={handlePeriodChange}
         >
           <SelectTrigger className="h-[40px] min-[1680px]:h-[44px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
@@ -153,18 +142,6 @@ export function KpiProgressToolbar({
           </SelectContent>
         </Select>
       </div>
-
-      {hasFilter && (
-        <button
-          type="button"
-          onClick={handleResetFilters}
-          className="h-[40px] min-[1680px]:h-[44px] px-3.5 min-[1680px]:px-4 min-w-[116px] min-[1680px]:min-w-[120px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          title="Xóa bộ lọc"
-        >
-          <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-          <span>Xóa bộ lọc</span>
-        </button>
-      )}
     </div>
   );
 }

@@ -214,7 +214,7 @@ export function NotificationBell({ className }: { className?: string } = {}) {
       >
         <PopNotificationBellIcon size={20} className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-0.5 right-0.5 min-w-[17px] h-[17px] min-[1680px]:min-w-[18px] min-[1680px]:h-[18px] px-1 rounded-full bg-[#EE464C] text-white text-[10px] leading-none font-bold inline-flex items-center justify-center text-center border border-white/90 shadow-xs tabular-nums">
+          <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-[#EE464C] text-white text-[9px] leading-none font-semibold inline-flex items-center justify-center text-center ring-[1.5px] ring-white tabular-nums">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}

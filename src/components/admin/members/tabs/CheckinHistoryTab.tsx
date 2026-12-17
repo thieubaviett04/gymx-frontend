@@ -43,7 +43,7 @@ export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const { data: res, isLoading, isError, refetch } = useQuery({
+  const { data: res, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-member-checkins', memberId, page, pageSize],
     queryFn: () => adminMemberService.checkins(memberId, { page, pageSize }),
     enabled: !!memberId,
@@ -56,7 +56,12 @@ export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
   if (isError) {
     return (
       <div className="min-h-[200px] flex flex-col justify-center">
-        <ConnectionErrorState onRetry={() => refetch()} />
+        <ConnectionErrorState
+          error={error}
+          size="sm"
+          resourceLabel="lịch sử check-in"
+          onRetry={() => refetch()}
+        />
       </div>
     );
   }
@@ -65,6 +70,8 @@ export function CheckinHistoryTab({ memberId }: CheckinHistoryTabProps) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center">
         <TicketEmptyState
+          illustration="calendar"
+          size="sm"
           title="Chưa có lịch sử check-in"
           subtitle="Các lượt check-in tập luyện của hội viên sẽ hiển thị tại đây."
         />

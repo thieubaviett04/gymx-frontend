@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Loader2, X } from 'lucide-react';
+import { EmptyState } from '@/components/shared';
 import {
   Badge,
   ConfirmDialog,
@@ -216,7 +217,6 @@ export function TrainerDocumentDetailSlidePanel({
                 <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-6 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
                   <InfoItem label="Huấn luyện viên" value={item.trainerName} />
                   <InfoItem label="Mã nhân viên" value={item.employeeCode} isHighlight />
-                  <InfoItem label="Loại chứng chỉ" value={item.documentTypeLabel} />
                 </div>
               </div>
 
@@ -227,9 +227,8 @@ export function TrainerDocumentDetailSlidePanel({
                   </h4>
                 </div>
                 <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-6 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
-                  <div className="sm:col-span-2 min-w-0">
-                    <InfoItem label="Tên chứng chỉ" value={item.documentName} isHighlight />
-                  </div>
+                  <InfoItem label="Tên chứng chỉ" value={item.documentName} isHighlight />
+                  <InfoItem label="Loại chứng chỉ" value={item.documentTypeLabel} />
                   <InfoItem label="Tổ chức cấp" value={item.issuingOrganization || '—'} />
                   <InfoItem label="Ngày cấp" value={formatDateOnly(item.issuedDate)} />
                   <InfoItem
@@ -262,19 +261,12 @@ export function TrainerDocumentDetailSlidePanel({
               </div>
 
               {!resolvedFileUrl ? (
-                <div className="w-full flex flex-col items-center justify-center py-8 sm:py-10 min-[1680px]:py-12">
-                  <img
-                    src="/images/empty-rating.svg"
-                    alt="Chưa có tệp đính kèm"
-                    className="w-[104px] h-[121px] object-contain mb-4"
-                  />
-                  <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
-                    Chưa có tệp đính kèm
-                  </p>
-                  <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
-                    Hồ sơ chứng chỉ này chưa đính kèm văn bản hay hình ảnh minh chứng.
-                  </p>
-                </div>
+                <EmptyState
+                  illustration="clipboard"
+                  size="sm"
+                  title="Chưa có tệp đính kèm"
+                  description="Hồ sơ chứng chỉ này chưa đính kèm văn bản hay hình ảnh minh chứng."
+                />
               ) : isImageUrl(resolvedFileUrl) ? (
                 <a
                   href={resolvedFileUrl}
@@ -314,19 +306,12 @@ export function TrainerDocumentDetailSlidePanel({
 
           {activeTab === 'approval' &&
             (isPending ? (
-              <div className="w-full flex flex-col items-center justify-center py-8 sm:py-10 min-[1680px]:py-12">
-                <img
-                  src="/images/empty-rating.svg"
-                  alt="Chưa có kết quả phê duyệt"
-                  className="w-[104px] h-[121px] object-contain mb-4"
-                />
-                <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
-                  Chưa có kết quả phê duyệt
-                </p>
-                <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
-                  Chứng chỉ đang chờ Quản trị viên xem xét và xác minh.
-                </p>
-              </div>
+              <EmptyState
+                illustration="clipboard"
+                size="sm"
+                title="Chưa có kết quả phê duyệt"
+                description="Chứng chỉ đang chờ Quản trị viên xem xét và xác minh."
+              />
             ) : (
               <div className="bg-white rounded-xl">
                 <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
@@ -429,7 +414,7 @@ export function TrainerDocumentDetailSlidePanel({
                 Từ chối chứng chỉ
               </h3>
               <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
-                Phản hồi cho HLV{' '}
+                Phản hồi cho huấn luyện viên{' '}
                 <span className="font-semibold text-[#064343]">{item.trainerName}</span>
               </p>
             </div>

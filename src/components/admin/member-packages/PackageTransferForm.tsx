@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { Search, Check, ChevronDown, Loader2 } from 'lucide-react';
+import { Search, Check, ChevronDown, Loader2, X } from 'lucide-react';
 import {
   Alert,
   Checkbox,
@@ -514,8 +514,8 @@ export function PackageTransferForm({
     ...(effectiveIsPtPackage
       ? [
           {
-            label: 'HLV phụ trách',
-            value: selectedTrainerName || transferPreview?.sourceTrainerName || 'Chưa gán HLV',
+            label: 'Huấn luyện viên phụ trách',
+            value: selectedTrainerName || transferPreview?.sourceTrainerName || 'Chưa gán huấn luyện viên',
           },
         ]
       : []),
@@ -530,7 +530,7 @@ export function PackageTransferForm({
     ...(trainerUpgradeFee > 0
       ? [
           {
-            label: 'Chênh lệch nâng PT',
+            label: 'Chênh lệch nâng hạng huấn luyện viên',
             value: formatVND(trainerUpgradeFee),
           },
         ]
@@ -679,7 +679,32 @@ export function PackageTransferForm({
                         ? `${targetMember.fullName} (${targetMember.memberCode})`
                         : 'Chọn hội viên nhận...'}
                     </span>
-                    <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2] shrink-0 ml-2" />
+                    <div className="flex items-center gap-1 shrink-0 ml-2">
+                      {targetMember && (
+                        <span
+                          role="button"
+                          tabIndex={-1}
+                          onPointerDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setTargetMember(null);
+                          }}
+                          className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
+                          title="Bỏ chọn hội viên nhận"
+                        >
+                          <X className="w-3.5 h-3.5 stroke-[2.2]" />
+                        </span>
+                      )}
+                      <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2] shrink-0" />
+                    </div>
                   </button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -741,12 +766,12 @@ export function PackageTransferForm({
             {effectiveIsPtPackage && (
               <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
-                  HLV phụ trách (PT)
+                  Huấn luyện viên phụ trách
                 </label>
                 {isLoadingTrainers ? (
                   <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
                     <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
-                    <span>Đang tải HLV...</span>
+                    <span>Đang tải danh sách huấn luyện viên...</span>
                   </div>
                 ) : (
                   <Select
@@ -757,10 +782,10 @@ export function PackageTransferForm({
                     }}
                   >
                     <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
-                      <SelectValue placeholder="Chưa gán HLV" />
+                      <SelectValue placeholder="Chưa gán huấn luyện viên" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="NONE">Chưa gán HLV</SelectItem>
+                      <SelectItem value="NONE">Chưa gán huấn luyện viên</SelectItem>
                       {trainerList.map((tr) => (
                         <SelectItem key={tr.id} value={tr.id}>
                           {tr.fullName}
@@ -788,14 +813,14 @@ export function PackageTransferForm({
                   <SelectItem value="NONE" disabled={requireSequential}>
                     {requireSequential
                       ? effectiveIsPtPackage
-                        ? 'Không nối tiếp (đang trùng gói & HLV)'
+                        ? 'Không nối tiếp (đang trùng gói & huấn luyện viên)'
                         : 'Không nối tiếp (đang có gói cùng loại)'
                       : 'Không nối tiếp'}
                   </SelectItem>
                   {(!targetMember || matchingSequentialPackages.length === 0) ? (
                     <SelectItem value="__EMPTY__" disabled className="text-[#94A3B8]">
                       {hasDifferentTrainerPackage
-                        ? 'Không có hợp đồng trùng HLV'
+                        ? 'Không có hợp đồng trùng huấn luyện viên'
                         : 'Không có gói giống nhau'}
                     </SelectItem>
                   ) : (
@@ -810,7 +835,7 @@ export function PackageTransferForm({
               {requireSequential && (
                 <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#064343] font-medium leading-snug">
                   {effectiveIsPtPackage
-                    ? 'Trùng gói PT & HLV — tự động nối tiếp sau khi hết hạn.'
+                    ? 'Trùng gói PT & huấn luyện viên — tự động nối tiếp sau khi hết hạn.'
                     : 'Trùng gói đang có — tự động nối tiếp sau khi hết hạn.'}
                 </p>
               )}
@@ -923,6 +948,7 @@ export function PackageTransferForm({
                     Mức thuế VAT
                   </label>
                   <Select
+                    clearValue="0"
                     value={String(vatPercent)}
                     onValueChange={(v) => setVatPercent(Number(v))}
                   >

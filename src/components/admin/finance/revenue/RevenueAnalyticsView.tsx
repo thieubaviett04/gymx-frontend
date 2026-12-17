@@ -147,10 +147,13 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
 
   if (isError) {
     return (
-      <ConnectionErrorState
-        onRetry={() => refetch()}
-        message={getErrorMessage(error)}
-      />
+      <div className="w-full flex-1 flex flex-col bg-white rounded-[8px] border border-[#E2E8F0] p-4 sm:p-6 shadow-xs justify-center">
+        <ConnectionErrorState
+          error={error}
+          resourceLabel="báo cáo doanh thu"
+          onRetry={() => refetch()}
+        />
+      </div>
     );
   }
 
@@ -202,12 +205,13 @@ export function RevenueAnalyticsView({ onShowToast }: RevenueAnalyticsViewProps)
       />
 
       {!isLoading && !hasData && chartSlots.length === 0 ? (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-6 min-[1680px]:p-8 shadow-xs">
+        <div className="flex-1 flex flex-col justify-center bg-white rounded-[8px] border border-[#E2E8F0] p-6 min-[1680px]:p-8 shadow-xs">
           <EmptySearchState
-            title="Không có dữ liệu doanh thu phù hợp"
-            message="Không tìm thấy giao dịch thanh toán hoặc khoản chi nào trong khoảng thời gian đã chọn."
+            illustration="finance"
+            title="Chưa có dữ liệu doanh thu"
+            description="Không tìm thấy giao dịch thanh toán hoặc khoản chi nào trong khoảng thời gian đã chọn."
             onClearFilter={handleResetFilters}
-            clearFilterText="Xem dữ liệu tháng này"
+            clearLabel="Xem dữ liệu tháng này"
           />
         </div>
       ) : viewMode === 'table' ? (

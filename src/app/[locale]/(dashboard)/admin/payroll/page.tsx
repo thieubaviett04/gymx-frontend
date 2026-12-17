@@ -38,7 +38,6 @@ export default function AdminPayrollPage() {
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const [periodSearch, setPeriodSearch] = useState('');
   const [periodYear, setPeriodYear] = useState(today.getFullYear());
   const [periodStatusFilter, setPeriodStatusFilter] = useState<PayrollPeriodStatus | 'ALL'>('ALL');
   const [periodPageIndex, setPeriodPageIndex] = useState(1);
@@ -65,6 +64,7 @@ export default function AdminPayrollPage() {
     data: periodsData,
     isLoading: isLoadingPeriods,
     isError: isErrorPeriods,
+    error: errorPeriods,
     refetch: refetchPeriods,
   } = useQuery({
     queryKey: ['admin-payroll-periods', { year: periodYear, status: periodStatusFilter, pageIndex: periodPageIndex, pageSize: periodPageSize }],
@@ -82,11 +82,18 @@ export default function AdminPayrollPage() {
   const {
     data: currentPeriodDetail,
     isLoading: isLoadingCurrentPeriod,
+    isError: isErrorCurrentPeriod,
+    error: errorCurrentPeriod,
     refetch: refetchCurrentPeriod,
   } = useQuery({
     queryKey: ['admin-payroll-current-month', { month: selectedMonth, year: selectedYear }],
     queryFn: async () => {
-      const periods = periodsData?.items || [];
+      const listRes = await payrollPeriodService.getPeriods({
+        year: selectedYear,
+        pageIndex: 1,
+        pageSize: 20,
+      });
+      const periods = listRes.data?.items || [];
       const matched = periods.find((p) => {
         const d = new Date(p.periodStart);
         return d.getMonth() + 1 === selectedMonth && d.getFullYear() === selectedYear;
@@ -95,7 +102,6 @@ export default function AdminPayrollPage() {
       const res = await payrollPeriodService.getPeriodById(matched.id);
       return res.data;
     },
-    enabled: Boolean(periodsData?.items),
   });
 
   const calculateMutation = useMutation({
@@ -164,22 +170,14 @@ export default function AdminPayrollPage() {
 
   const filteredPeriodItems = useMemo(() => {
     const items = periodsData?.items || [];
-    const term = periodSearch.trim().toLowerCase();
     return items.filter((p) => {
-      const date = new Date(p.periodStart);
-      const label = `tháng ${date.getMonth() + 1}/${date.getFullYear()}`;
-      const matchSearch = !term
-        ? true
-        : label.includes(term) ||
-          (p.salaryFormulaName && p.salaryFormulaName.toLowerCase().includes(term));
-      const matchStatus = periodStatusFilter === 'ALL'
-        ? true
-        : periodStatusFilter === 'CONFIRMED' || periodStatusFilter === 'LOCKED'
-        ? p.status === 'CONFIRMED' || p.status === 'LOCKED'
-        : p.status === periodStatusFilter;
-      return matchSearch && matchStatus;
+      if (periodStatusFilter === 'ALL') return true;
+      if (periodStatusFilter === 'CONFIRMED' || periodStatusFilter === 'LOCKED') {
+        return p.status === 'CONFIRMED' || p.status === 'LOCKED';
+      }
+      return p.status === periodStatusFilter;
     });
-  }, [periodsData?.items, periodSearch, periodStatusFilter]);
+  }, [periodsData?.items, periodStatusFilter]);
 
   return (
     <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-7">
@@ -238,18 +236,18 @@ export default function AdminPayrollPage() {
       />
 
       {activeTab === 'attendance' && (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
           <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
             <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1 shrink-0">
                 <div>
-                  <div className="flex items-center">
+                  <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                    <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
                     <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                       Bảng chấm công
                     </h2>
                   </div>
-                  <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+                  <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
                     Dữ liệu giờ công, ca trực, buổi dạy PT và khấu trừ vi phạm thực tế trong tháng
                   </p>
                 </div>
@@ -273,39 +271,49 @@ export default function AdminPayrollPage() {
               </div>
 
               <div className="flex-1 flex flex-col">
-                <AttendanceTable
-                  items={filteredAttendanceItems}
-                  isLoading={isLoadingCurrentPeriod}
-                  pageIndex={pageIndex}
-                  pageSize={pageSize}
-                  onClearFilter={
-                    search || role !== 'ALL'
-                      ? () => {
-                          setSearch('');
-                          setRole('ALL');
-                          setPageIndex(1);
-                        }
-                      : undefined
-                  }
-                  onViewPayslip={(payslip) => setActivePayslip(payslip)}
-                />
+                {isErrorCurrentPeriod ? (
+                  <ConnectionErrorState
+                    error={errorCurrentPeriod}
+                    resourceLabel="bảng tổng hợp công & doanh số"
+                    onRetry={() => refetchCurrentPeriod()}
+                  />
+                ) : (
+                  <AttendanceTable
+                    items={filteredAttendanceItems}
+                    isLoading={isLoadingCurrentPeriod}
+                    pageIndex={pageIndex}
+                    pageSize={pageSize}
+                    onClearFilter={
+                      search || role !== 'ALL'
+                        ? () => {
+                            setSearch('');
+                            setRole('ALL');
+                            setPageIndex(1);
+                          }
+                        : undefined
+                    }
+                    onViewPayslip={(payslip) => setActivePayslip(payslip)}
+                  />
+                )}
               </div>
             </div>
 
-            <PayrollPagination
-              pageIndex={pageIndex}
-              pageSize={pageSize}
-              totalCount={filteredAttendanceItems.length}
-              totalPages={Math.ceil(filteredAttendanceItems.length / pageSize) || 1}
-              hasPreviousPage={pageIndex > 1}
-              hasNextPage={pageIndex * pageSize < filteredAttendanceItems.length}
-              onPageChange={(p) => setPageIndex(p)}
-              onPageSizeChange={(sz) => {
-                setPageSize(sz);
-                setPageIndex(1);
-              }}
-              itemUnit="nhân viên"
-            />
+            {!isErrorCurrentPeriod && (
+              <PayrollPagination
+                pageIndex={pageIndex}
+                pageSize={pageSize}
+                totalCount={filteredAttendanceItems.length}
+                totalPages={Math.ceil(filteredAttendanceItems.length / pageSize) || 1}
+                hasPreviousPage={pageIndex > 1}
+                hasNextPage={pageIndex * pageSize < filteredAttendanceItems.length}
+                onPageChange={(p) => setPageIndex(p)}
+                onPageSizeChange={(sz) => {
+                  setPageSize(sz);
+                  setPageIndex(1);
+                }}
+                itemUnit="nhân viên"
+              />
+            )}
           </div>
         </div>
       )}
@@ -320,32 +328,30 @@ export default function AdminPayrollPage() {
           isLocking={lockMutation.isPending}
         />
       ) : activeTab === 'periods' && (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
-
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
           {isErrorPeriods ? (
-            <ConnectionErrorState onRetry={() => refetchPeriods()} />
+            <ConnectionErrorState
+              error={errorPeriods}
+              resourceLabel="danh sách kỳ lương"
+              onRetry={() => refetchPeriods()}
+            />
           ) : (
             <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
               <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1 shrink-0">
                   <div>
-                    <div className="flex items-center">
+                    <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                      <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
                       <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                         Danh sách các kỳ tính lương
                       </h2>
                     </div>
-                    <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+                    <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
                       Lịch sử các kỳ tính lương, tổng quỹ lương thực chi và trạng thái khóa sổ kế toán
                     </p>
                   </div>
 
                   <PeriodToolbar
-                    search={periodSearch}
-                    onSearchChange={(val) => {
-                      setPeriodSearch(val);
-                      setPeriodPageIndex(1);
-                    }}
                     year={periodYear}
                     onYearChange={(y) => {
                       setPeriodYear(y);
@@ -366,9 +372,9 @@ export default function AdminPayrollPage() {
                     pageIndex={periodPageIndex}
                     pageSize={periodPageSize}
                     onClearFilter={
-                      periodSearch || periodStatusFilter !== 'ALL'
+                      periodStatusFilter !== 'ALL' || periodYear !== today.getFullYear()
                         ? () => {
-                            setPeriodSearch('');
+                            setPeriodYear(today.getFullYear());
                             setPeriodStatusFilter('ALL');
                             setPeriodPageIndex(1);
                           }

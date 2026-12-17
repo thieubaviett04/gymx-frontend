@@ -17,10 +17,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { ConnectionErrorState } from '@/components/shared';
 
 interface DayTicketsTableProps {
   onSelectTicket: (ticket: DayTicket) => void;
@@ -41,7 +41,6 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
   const [localSearch, setLocalSearch] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<string>('ALL');
-  const [customerType, setCustomerType] = useState<string>('ALL');
   const [filterDate, setFilterDate] = useState<string>('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -54,13 +53,12 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
     return () => clearTimeout(timer);
   }, [localSearch]);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin-pos-tickets', search, status, customerType, filterDate, page, pageSize],
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['admin-pos-tickets', search, status, filterDate, page, pageSize],
     queryFn: async () => {
       const res = await adminPosService.getTickets({
         search: search || undefined,
         status: status !== 'ALL' ? status : undefined,
-        customerType: customerType !== 'ALL' ? customerType : undefined,
         date: filterDate || undefined,
         page,
         pageSize,
@@ -72,15 +70,12 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
   const items: DayTicket[] = (data as { items?: DayTicket[] })?.items ?? [];
   const totalCount: number = (data as { totalCount?: number })?.totalCount ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-  const hasActiveFilter = Boolean(
-    localSearch.trim() || status !== 'ALL' || customerType !== 'ALL' || filterDate
-  );
+  const hasActiveFilter = Boolean(localSearch.trim() || status !== 'ALL' || filterDate);
 
   const handleResetFilters = () => {
     setLocalSearch('');
     setSearch('');
     setStatus('ALL');
-    setCustomerType('ALL');
     setFilterDate('');
     setPage(1);
   };
@@ -211,14 +206,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
           label: item.status,
           variant: 'secondary' as const,
         };
-        return (
-          <Badge
-            variant={cfg.variant}
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 py-0.5 rounded-[6px] whitespace-nowrap"
-          >
-            {cfg.label}
-          </Badge>
-        );
+        return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
       },
     },
     {
@@ -243,7 +231,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-5 relative overflow-hidden">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col space-y-4 min-[1680px]:space-y-5 relative overflow-hidden">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4">
         <div>
           <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
@@ -275,14 +263,14 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
                   setSearch('');
                   setPage(1);
                 }}
-                className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+                className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5 stroke-[2.2]" />
               </button>
             )}
           </div>
 
-          <div className="relative w-full sm:w-[175px] shrink-0">
+          <div className="w-full sm:w-[175px] shrink-0">
             <DatePicker
               value={filterDate}
               onChange={(val) => {
@@ -292,37 +280,7 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
               placeholder="Ngày hiệu lực"
               className="h-[40px] min-[1680px]:h-[48px] text-[13px] min-[1680px]:text-[14px]"
             />
-            {filterDate && (
-              <button
-                type="button"
-                onClick={() => {
-                  setFilterDate('');
-                  setPage(1);
-                }}
-                className="absolute right-8 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
-                title="Bỏ lọc ngày"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
           </div>
-
-          <Select
-            value={customerType}
-            onValueChange={(val) => {
-              setCustomerType(val);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger className="w-full sm:w-[155px] min-[1680px]:w-[170px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
-              <SelectValue placeholder="Đối tượng" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Tất cả đối tượng</SelectItem>
-              <SelectItem value="GUEST">Khách vãng lai</SelectItem>
-              <SelectItem value="MEMBER">Hội viên</SelectItem>
-            </SelectContent>
-          </Select>
 
           <Select
             value={status}
@@ -339,32 +297,30 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
               <SelectItem value="ACTIVE">Đang hiệu lực</SelectItem>
               <SelectItem value="USED">Đã sử dụng</SelectItem>
               <SelectItem value="PENDING_PAYMENT">Chờ thanh toán</SelectItem>
+              <SelectItem value="EXPIRED">Đã hết hạn</SelectItem>
               <SelectItem value="CANCELLED">Đã hủy</SelectItem>
             </SelectContent>
           </Select>
-
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-              title="Xóa bộ lọc"
-            >
-              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-              <span>Xóa bộ lọc</span>
-            </button>
-          )}
         </div>
       </div>
 
       <div className="w-full flex-1 flex flex-col">
-        {!isLoading && items.length === 0 ? (
+        {isError ? (
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <ConnectionErrorState
+              error={error}
+              resourceLabel="danh sách vé ngày"
+              onRetry={() => refetch()}
+            />
+          </div>
+        ) : !isLoading && items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center">
             <TicketEmptyState
-              title="Chưa có vé ngày nào"
+              illustration={hasActiveFilter ? 'search' : 'box'}
+              title={hasActiveFilter ? 'Không tìm thấy vé ngày phù hợp' : 'Chưa có vé ngày nào'}
               subtitle={
                 hasActiveFilter
-                  ? 'Không tìm thấy vé ngày nào phù hợp với bộ lọc hiện tại.'
+                  ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.'
                   : 'Các vé ngày đã bán sẽ hiển thị tại đây.'
               }
             />
@@ -383,21 +339,23 @@ export function DayTicketsTable({ onSelectTicket }: DayTicketsTableProps) {
         )}
       </div>
 
-      <div className="mt-auto pt-2">
-        <ViolationPagination
-          pageIndex={page}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          hasPreviousPage={page > 1}
-          hasNextPage={page < totalPages}
-          onPageChange={(p) => setPage(p)}
-          onPageSizeChange={(sz) => {
-            setPageSize(sz);
-            setPage(1);
-          }}
-        />
-      </div>
+      {!isError && (
+        <div className="mt-auto pt-2">
+          <ViolationPagination
+            pageIndex={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            totalPages={totalPages}
+            hasPreviousPage={page > 1}
+            hasNextPage={page < totalPages}
+            onPageChange={(p) => setPage(p)}
+            onPageSizeChange={(sz) => {
+              setPageSize(sz);
+              setPage(1);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

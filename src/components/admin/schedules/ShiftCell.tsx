@@ -157,9 +157,7 @@ export function ShiftCell({
                       {reg.employeeName}
                     </p>
                     <p className="text-[11px] text-[#5C6169] truncate leading-tight mt-0.5">
-                      {(reg.position || '').toUpperCase() === 'TRAINER'
-                        ? 'PT'
-                        : formatEmployeePosition(reg.position)}
+                      {formatEmployeePosition(reg.position)}
                       {' · '}
                       <span className={cn('font-medium', getStatusTextClass(reg.status))}>
                         {reg.hasAttendance

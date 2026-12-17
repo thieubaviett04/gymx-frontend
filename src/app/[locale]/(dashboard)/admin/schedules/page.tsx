@@ -79,8 +79,10 @@ function formatWeekTitle(weekStartStr: string): string {
   const mon = new Date(y, m - 1, d);
   const sun = new Date(y, m - 1, d + 6);
   const monStr = `${String(mon.getDate()).padStart(2, '0')}/${String(mon.getMonth() + 1).padStart(2, '0')}`;
-  const sunStr = `${String(sun.getDate()).padStart(2, '0')}/${String(sun.getMonth() + 1).padStart(2, '0')}`;
-  return `Tháng ${sun.getMonth() + 1} / ${sun.getFullYear()} (${monStr} - ${sunStr})`;
+  const sunStr = `${String(sun.getDate()).padStart(2, '0')}/${String(sun.getMonth() + 1).padStart(2, '0')}/${sun.getFullYear()}`;
+  return mon.getFullYear() !== sun.getFullYear()
+    ? `${monStr}/${mon.getFullYear()} - ${sunStr}`
+    : `${monStr} - ${sunStr}`;
 }
 
 export default function AdminSchedulesPage() {
@@ -136,6 +138,7 @@ export default function AdminSchedulesPage() {
     data: gridData,
     isLoading,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['admin-schedules-weekly', weekStart],
@@ -330,10 +333,10 @@ export default function AdminSchedulesPage() {
       />
 
       {activeTab === 'schedule' ? (
-        <div className="relative w-full bg-white rounded-[8px] px-4 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-12 border border-[#E2E8F0] shadow-xs flex flex-col gap-4 min-[1680px]:gap-6">
+        <div className="relative w-full flex-1 bg-white rounded-[8px] px-4 sm:px-5 min-[1680px]:px-8 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-12 border border-[#E2E8F0] shadow-xs flex flex-col gap-4 min-[1680px]:gap-6">
           {/* Card Header */}
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[1680px]:gap-4">
-            <div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4">
+            <div className="min-w-0">
               <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
                 <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-8 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] pointer-events-none" />
                 <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
@@ -341,12 +344,12 @@ export default function AdminSchedulesPage() {
                 </h2>
               </div>
               <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
-                Theo dõi lịch làm việc đã duyệt và chấm công hàng tuần của PT, lễ tân
+                Theo dõi lịch làm việc đã duyệt và chấm công hàng tuần
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 min-[1680px]:gap-3 self-start xl:self-auto">
-              <div className="relative w-full sm:w-[210px] min-[1680px]:w-[240px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0">
+              <div className="relative w-full sm:w-[195px] min-[1680px]:w-[240px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                 <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] shrink-0 stroke-[2.2]" />
                 <input
                   type="text"
@@ -359,20 +362,20 @@ export default function AdminSchedulesPage() {
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="text-[#697586] hover:text-[#202939] cursor-pointer"
+                    className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer shrink-0"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3.5 h-3.5 stroke-[2.2]" />
                   </button>
                 )}
               </div>
 
               <Select value={positionFilter} onValueChange={setPositionFilter}>
-                <SelectTrigger className="w-full sm:w-[165px] min-[1680px]:w-[185px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939]">
+                <SelectTrigger className="w-full sm:w-[155px] min-[1680px]:w-[180px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939]">
                   <SelectValue placeholder="Chức vụ" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">Tất cả chức vụ</SelectItem>
-                  <SelectItem value="TRAINER">PT (Huấn luyện viên)</SelectItem>
+                  <SelectItem value="TRAINER">Huấn luyện viên</SelectItem>
                   <SelectItem value="RECEPTIONIST">Lễ tân</SelectItem>
                 </SelectContent>
               </Select>
@@ -381,13 +384,13 @@ export default function AdminSchedulesPage() {
                 <button
                   type="button"
                   onClick={() => setWeekStart(currentWeekMonday)}
-                  className="h-[40px] min-[1680px]:h-[48px] px-3.5 min-[1680px]:px-4 rounded-[8px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[13px] min-[1680px]:text-[14px] font-medium text-[#064343] transition-colors cursor-pointer"
+                  className="h-[40px] min-[1680px]:h-[48px] px-3.5 min-[1680px]:px-4 rounded-[8px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[13px] min-[1680px]:text-[14px] font-medium text-[#064343] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Tuần này
                 </button>
               )}
 
-              <div className="inline-flex items-center h-[40px] min-[1680px]:h-[48px] rounded-[8px] border border-slate-200 bg-slate-50 divide-x divide-slate-200 overflow-hidden">
+              <div className="inline-flex items-center h-[40px] min-[1680px]:h-[48px] rounded-[8px] border border-slate-200 bg-slate-50 divide-x divide-slate-200 overflow-hidden shrink-0">
                 <button
                   type="button"
                   onClick={() => setWeekStart(offsetWeek(weekStart, -1))}
@@ -396,7 +399,7 @@ export default function AdminSchedulesPage() {
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <div className="px-3 min-[1680px]:px-4 h-full inline-flex items-center gap-2 text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] tabular-nums select-none">
+                <div className="px-3 min-[1680px]:px-4 h-full inline-flex items-center gap-2 text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] tabular-nums whitespace-nowrap select-none">
                   <FigmaCalendarIcon className="w-4 h-4 min-[1680px]:w-[18px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
                   <span>{formatWeekTitle(weekStart)}</span>
                 </div>
@@ -412,25 +415,24 @@ export default function AdminSchedulesPage() {
             </div>
           </div>
 
-          <div className="border border-[#E2E8F0] rounded-[8px] overflow-hidden bg-white">
-            <EmployeeWeeklyScheduleView
-              grid={grid}
-              isLoading={isLoading}
-              isError={isError}
-              searchQuery={searchQuery}
-              statusFilter="ALL"
-              positionFilter={positionFilter}
-              processingId={processingId}
-              onRetry={() => refetch()}
-              onApprove={(id) => approveMutation.mutate(id)}
-              onReject={handleOpenReject}
-              onSelectSchedule={handleSelectBoardSchedule}
-              onInspectUnapprovedSlot={handleInspectUnapprovedSlot}
-            />
-          </div>
+          <EmployeeWeeklyScheduleView
+            grid={grid}
+            isLoading={isLoading}
+            isError={isError}
+            error={error}
+            searchQuery={searchQuery}
+            statusFilter="ALL"
+            positionFilter={positionFilter}
+            processingId={processingId}
+            onRetry={() => refetch()}
+            onApprove={(id) => approveMutation.mutate(id)}
+            onReject={handleOpenReject}
+            onSelectSchedule={handleSelectBoardSchedule}
+            onInspectUnapprovedSlot={handleInspectUnapprovedSlot}
+          />
         </div>
       ) : activeTab === 'assign' ? (
-        <div className="relative w-full bg-white rounded-[8px] px-4 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-12 border border-[#E2E8F0] shadow-xs flex flex-col gap-4 min-[1680px]:gap-6">
+        <div className="relative w-full flex-1 bg-white rounded-[8px] px-4 sm:px-5 min-[1680px]:px-8 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-12 border border-[#E2E8F0] shadow-xs flex flex-col gap-4 min-[1680px]:gap-6">
           {/* Card Header */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4">
             <div>
@@ -496,16 +498,15 @@ export default function AdminSchedulesPage() {
             </div>
           </div>
 
-          <div className="border border-[#E2E8F0] rounded-[8px] overflow-hidden bg-white">
-            <ShiftAssignmentMatrixTab
-              grid={grid}
-              isLoading={isLoading}
-              isError={isError}
-              todayIso={todayIso}
-              onRetry={() => refetch()}
-              onOpenCellOperation={(target) => setShiftOperationTarget(target)}
-            />
-          </div>
+          <ShiftAssignmentMatrixTab
+            grid={grid}
+            isLoading={isLoading}
+            isError={isError}
+            error={error}
+            todayIso={todayIso}
+            onRetry={() => refetch()}
+            onOpenCellOperation={(target) => setShiftOperationTarget(target)}
+          />
         </div>
       ) : (
         <PendingSchedulesTable

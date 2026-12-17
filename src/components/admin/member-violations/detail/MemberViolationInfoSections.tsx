@@ -4,6 +4,7 @@ import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { InfoItem, LinkChainIcon } from '@/components/ui';
+import { EmptyState } from '@/components/shared';
 import { formatVND } from '@/lib/utils/formatters';
 import {
   formatMemberViolationPolicyLabel,
@@ -61,19 +62,12 @@ export function MemberViolationInfoSections({
   if (activeTab === 'approval') {
     if (isPending) {
       return (
-        <div className="w-full flex flex-col items-center justify-center py-8 sm:py-10 min-[1680px]:py-12">
-          <img
-            src="/images/empty-rating.svg"
-            alt="Chưa có kết quả phê duyệt"
-            className="w-[104px] h-[121px] object-contain mb-4"
-          />
-          <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
-            Chưa có kết quả phê duyệt
-          </p>
-          <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
-            Biên bản đang chờ Admin xem xét và phê duyệt.
-          </p>
-        </div>
+        <EmptyState
+          illustration="clipboard"
+          size="sm"
+          title="Chưa có kết quả phê duyệt"
+          description="Biên bản đang chờ Quản trị viên xem xét và phê duyệt."
+        />
       );
     }
 
@@ -119,7 +113,7 @@ export function MemberViolationInfoSections({
                 <Link
                   href={memberProfileHref}
                   onClick={onNavigateMember}
-                  className="inline-flex items-center gap-1 text-[13px] min-[1680px]:text-[14px] font-semibold text-[#064343] hover:underline underline-offset-2"
+                  className="inline-flex items-center gap-1 text-[13px] min-[1680px]:text-[14px] font-medium text-[#064343] hover:underline underline-offset-2"
                   title="Xem hồ sơ hội viên"
                 >
                   <span>{item.memberCode}</span>
@@ -134,7 +128,7 @@ export function MemberViolationInfoSections({
           <InfoItem
             label="Số lần vi phạm"
             value={`${approvedCount} lần`}
-            valueClassName={approvedCount >= 2 ? 'text-[#DC2626] font-semibold' : undefined}
+            valueClassName={approvedCount >= 2 ? 'text-[#DC2626]' : undefined}
           />
         </div>
       </div>
@@ -146,14 +140,14 @@ export function MemberViolationInfoSections({
           </h4>
         </div>
         <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-3.5 min-[1680px]:gap-y-5">
-          <InfoItem label="Mã biên bản" value={item.violationCode} />
+          <InfoItem label="Mã biên bản" value={item.violationCode} isHighlight />
+          <InfoItem label="Quy định vi phạm" value={item.ruleName} />
           <InfoItem
             label="Mức phạt tham chiếu"
             value={item.fineAmount > 0 ? formatVND(item.fineAmount) : 'Nhắc nhở'}
             isHighlight
             valueClassName={item.fineAmount > 0 ? 'text-[#EE0033]' : 'text-[#064343]'}
           />
-          <InfoItem label="Quy định vi phạm" value={item.ruleName} />
           <InfoItem label="Thời gian xảy ra" value={formatDateTime(item.occurredAt)} />
           <InfoItem label="Người ghi nhận" value={item.recordedByName || '—'} />
           <InfoItem
@@ -192,16 +186,12 @@ export function MemberViolationInfoSections({
             </p>
           </div>
         ) : (
-          <div className="w-full flex flex-col items-center justify-center py-2 sm:py-3 min-[1680px]:py-6">
-            <img
-              src="/images/empty-rating.svg"
-              alt="Chưa có ghi chú"
-              className="w-[90px] h-[105px] object-contain mb-2.5 min-[1680px]:mb-3"
-            />
-            <p className="text-[13.5px] min-[1680px]:text-[15px] text-[#64748B] font-normal leading-6 text-center">
-              Chưa có ghi chú
-            </p>
-          </div>
+          <EmptyState
+            illustration="clipboard"
+            size="sm"
+            title="Chưa có ghi chú"
+            description="Không có ghi chú bổ sung cho biên bản vi phạm này."
+          />
         )}
       </div>
     </>

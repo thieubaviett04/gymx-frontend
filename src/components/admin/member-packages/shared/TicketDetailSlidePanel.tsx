@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { EmptyState } from '@/components/shared';
 import { Link } from '@/i18n/routing';
 import { useRoleBasePath } from '@/lib/hooks';
 import {
@@ -10,7 +11,7 @@ import {
   PlayCircle,
   Loader2,
 } from 'lucide-react';
-import { Badge, ContractDocumentIcon, DataTable, EditPencilIcon, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
+import { Badge, ContractDocumentIcon, DataTable, EditPencilIcon, InfoItem, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import type {
   AdminMemberPackageInvoiceDto,
@@ -24,6 +25,7 @@ export interface TicketInfoItem {
   label: string;
   value: React.ReactNode;
   isHighlight?: boolean;
+  fullWidth?: boolean;
 }
 
 function calculateDurationDays(startStr?: string, endStr?: string): number | null {
@@ -243,19 +245,13 @@ export function TicketDetailSlidePanel({
                 </div>
                 <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
                   {infoItems.map((item, idx) => (
-                    <div key={idx} className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                        {item.label}
-                      </span>
-                      <div
-                        className={cn(
-                          'text-[13px] min-[1680px]:text-[14px] leading-relaxed break-words',
-                          item.isHighlight ? 'font-semibold text-[#064343]' : 'font-medium text-[#011010]'
-                        )}
-                      >
-                        {item.value || '—'}
-                      </div>
-                    </div>
+                    <InfoItem
+                      key={idx}
+                      label={item.label}
+                      value={item.value}
+                      isHighlight={item.isHighlight}
+                      className={item.fullWidth ? 'sm:col-span-3' : undefined}
+                    />
                   ))}
                 </div>
               </div>
@@ -268,23 +264,18 @@ export function TicketDetailSlidePanel({
                     </h4>
                   </div>
                   <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
-                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                        Hình thức
-                      </span>
-                      <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
-                        {electronicContract.documentType === 'TRANSFER'
+                    <InfoItem
+                      label="Hình thức"
+                      value={
+                        electronicContract.documentType === 'TRANSFER'
                           ? 'Biên bản điện tử 3 bên'
-                          : 'Phụ lục điện tử (e-Contract)'}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                        Trạng thái ký
-                      </span>
-                      <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
-                        {electronicContract.status === 'SIGNED'
+                          : 'Phụ lục điện tử (e-Contract)'
+                      }
+                    />
+                    <InfoItem
+                      label="Trạng thái ký"
+                      value={
+                        electronicContract.status === 'SIGNED'
                           ? 'Đã ký số X.509'
                           : electronicContract.status === 'PARTIALLY_SIGNED'
                             ? 'Đã ký 1/2 bên'
@@ -292,74 +283,72 @@ export function TicketDetailSlidePanel({
                               ? 'Đã thu hồi'
                               : electronicContract.status === 'EXPIRED'
                                 ? 'Hết hạn liên kết'
-                                : 'Chờ ký điện tử'}
-                      </div>
-                    </div>
+                                : 'Chờ ký điện tử'
+                      }
+                      isHighlight={electronicContract.status === 'SIGNED'}
+                    />
 
-                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                        {electronicContract.requiresDualSignature ? 'Email Bên chuyển' : 'Email nhận văn bản'}
-                      </span>
-                      <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] break-all">
-                        {electronicContract.memberEmail || '—'}
-                      </div>
-                    </div>
+                    {!electronicContract.requiresDualSignature && (
+                      <InfoItem
+                        label="Email nhận văn bản"
+                        value={electronicContract.memberEmail || '—'}
+                        valueClassName="break-all"
+                      />
+                    )}
 
                     {electronicContract.requiresDualSignature && (
                       <>
-                        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                          <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                            Bên chuyển (Bên A)
-                          </span>
-                          <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
-                            {electronicContract.primarySignedAtUtc
+                        {electronicContract.signedAtUtc && (
+                          <InfoItem
+                            label="Thời điểm đóng dấu X.509"
+                            value={formatDateTime(electronicContract.signedAtUtc)}
+                          />
+                        )}
+                        <InfoItem
+                          label="Bên chuyển (Bên A)"
+                          value={
+                            electronicContract.primarySignedAtUtc
                               ? `Đã ký (${formatDateTime(electronicContract.primarySignedAtUtc)})`
-                              : 'Chờ ký'}
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                          <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                            Bên nhận (Bên B)
-                          </span>
-                          <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
-                            {electronicContract.secondarySignedAtUtc
+                              : 'Chờ ký'
+                          }
+                        />
+                        <InfoItem
+                          label="Email Bên chuyển"
+                          value={electronicContract.memberEmail || '—'}
+                          valueClassName="break-all"
+                          className="sm:col-span-2"
+                        />
+                        <InfoItem
+                          label="Bên nhận (Bên B)"
+                          value={
+                            electronicContract.secondarySignedAtUtc
                               ? `Đã ký (${formatDateTime(electronicContract.secondarySignedAtUtc)})`
-                              : 'Chờ ký'}
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                          <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                            Email Bên nhận
-                          </span>
-                          <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] break-all">
-                            {electronicContract.secondaryMemberEmail || '—'}
-                          </div>
-                        </div>
+                              : 'Chờ ký'
+                          }
+                        />
+                        <InfoItem
+                          label="Email Bên nhận"
+                          value={electronicContract.secondaryMemberEmail || '—'}
+                          valueClassName="break-all"
+                          className="sm:col-span-2"
+                        />
                       </>
                     )}
 
-                    {electronicContract.signedAtUtc && (
-                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                        <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                          Thời điểm đóng dấu X.509
-                        </span>
-                        <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010]">
-                          {formatDateTime(electronicContract.signedAtUtc)}
-                        </div>
-                      </div>
+                    {!electronicContract.requiresDualSignature && electronicContract.signedAtUtc && (
+                      <InfoItem
+                        label="Thời điểm đóng dấu X.509"
+                        value={formatDateTime(electronicContract.signedAtUtc)}
+                      />
                     )}
 
                     {electronicContract.certificateSerialNumber && (
-                      <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 sm:col-span-2">
-                        <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                          Số Serial chứng thư số
-                        </span>
-                        <div className="text-[13px] min-[1680px]:text-[14px] font-medium text-[#011010] break-all">
-                          {electronicContract.certificateSerialNumber}
-                        </div>
-                      </div>
+                      <InfoItem
+                        label="Số Serial chứng thư số"
+                        value={electronicContract.certificateSerialNumber}
+                        valueClassName="break-all"
+                        className="sm:col-span-2"
+                      />
                     )}
                   </div>
                 </div>
@@ -375,19 +364,12 @@ export function TicketDetailSlidePanel({
                 </h4>
               </div>
               {!impact ? (
-                <div className="w-full flex flex-col items-center justify-center py-12 sm:py-16">
-                  <img
-                    src="/images/empty-rating.svg"
-                    alt="Chưa có dữ liệu tác động lên hợp đồng"
-                    className="w-[104px] h-[121px] object-contain mb-4"
-                  />
-                  <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
-                    Chưa có dữ liệu tác động lên hợp đồng
-                  </p>
-                  <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
-                    Chưa có thông tin đối chiếu thay đổi trước và sau khi lập phiếu.
-                  </p>
-                </div>
+                <EmptyState
+                  illustration="clipboard"
+                  size="sm"
+                  title="Chưa có dữ liệu tác động lên hợp đồng"
+                  description="Chưa có thông tin đối chiếu thay đổi trước và sau khi lập phiếu."
+                />
               ) : (
                 <DataTable
                   columns={[
@@ -491,19 +473,12 @@ export function TicketDetailSlidePanel({
                 </h4>
               </div>
               {invoices.length === 0 ? (
-                <div className="w-full flex flex-col items-center justify-center py-12 sm:py-16">
-                  <img
-                    src="/images/empty-rating.svg"
-                    alt="Chưa có hóa đơn thanh toán"
-                    className="w-[104px] h-[121px] object-contain mb-4"
-                  />
-                  <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
-                    Chưa có hóa đơn thanh toán
-                  </p>
-                  <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
-                    Chưa có biên lai thanh toán nào được ghi nhận cho phiếu này.
-                  </p>
-                </div>
+                <EmptyState
+                  illustration="finance"
+                  size="sm"
+                  title="Chưa có hóa đơn thanh toán"
+                  description="Chưa có biên lai thanh toán nào được ghi nhận cho phiếu này."
+                />
               ) : (
                 <DataTable
                   columns={invoiceColumns}

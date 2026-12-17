@@ -6,7 +6,6 @@ import { usePathname } from '@/i18n/routing';
 import {
   ChevronLeft,
   ChevronRight,
-  Search,
   Send,
   Users,
   X,
@@ -15,11 +14,6 @@ import {
   Alert,
   Checkbox,
   ConfirmDialog,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from '@/components/ui';
 import {
   PopCalendarIcon,
@@ -29,6 +23,7 @@ import {
 import { FigmaCalendarIcon } from '@/components/ui/date-picker';
 import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { ScheduleGridSkeleton } from '@/components/admin/schedules/ScheduleGridSkeleton';
 import { MemberPackageTopTabs } from '@/components/admin/member-packages/MemberPackageTopTabs';
 import { staffSelfService } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
@@ -94,8 +89,10 @@ function formatWeekTitle(weekStartStr: string): string {
   const sunStr = `${String(sun.getDate()).padStart(2, '0')}/${String(sun.getMonth() + 1).padStart(
     2,
     '0'
-  )}`;
-  return `Tháng ${sun.getMonth() + 1} / ${sun.getFullYear()} (${monStr} - ${sunStr})`;
+  )}/${sun.getFullYear()}`;
+  return mon.getFullYear() !== sun.getFullYear()
+    ? `${monStr}/${mon.getFullYear()} - ${sunStr}`
+    : `${monStr} - ${sunStr}`;
 }
 
 function formatCheckInTime(value?: string | null): string | null {
@@ -127,11 +124,6 @@ export function MyScheduleView() {
   const [activeTab, setActiveTab] = useState<MyScheduleTab>('schedule');
   const [weekStart, setWeekStart] = useState(currentWeekMonday);
 
-  // Filters for Tab 1 (Lịch làm việc tuần)
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-
-  // Selection for Tab 2 (Đăng ký ca làm việc)
   const [selectedSlots, setSelectedSlots] = useState<
     Record<string, { shiftId: string; workDate: string; shiftName: string }>
   >({});
@@ -154,6 +146,7 @@ export function MyScheduleView() {
     data: myGrid,
     isLoading: isLoadingMyGrid,
     isError: isErrorMyGrid,
+    error: errorMyGrid,
     refetch: refetchMyGrid,
   } = useQuery({
     queryKey: ['staff-my-weekly-schedule', weekStart],
@@ -171,6 +164,7 @@ export function MyScheduleView() {
     data: matrixGrid,
     isLoading: isLoadingMatrix,
     isError: isErrorMatrix,
+    error: errorMatrix,
     refetch: refetchMatrix,
   } = useQuery({
     queryKey: ['staff-my-weekly-schedule-matrix', weekStart],
@@ -326,13 +320,6 @@ export function MyScheduleView() {
     };
   }, [matrixGrid, myGrid?.currentEmployeeId]);
 
-  const hasScheduleFilter = Boolean(searchQuery.trim() || statusFilter !== 'ALL');
-
-  const handleResetScheduleFilter = () => {
-    setSearchQuery('');
-    setStatusFilter('ALL');
-  };
-
   const selectedCount = Object.keys(selectedSlots).length;
 
   const toggleSlot = (workDate: string, shiftId: string, shiftName: string) => {
@@ -398,7 +385,7 @@ export function MyScheduleView() {
       />
 
       {activeTab === 'schedule' ? (
-        <div className="relative w-full bg-white rounded-[8px] px-3.5 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-7 border border-[#E2E8F0] shadow-xs flex flex-col gap-3.5 min-[1680px]:gap-5">
+        <div className="relative w-full flex-1 bg-white rounded-[8px] px-3.5 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-7 border border-[#E2E8F0] shadow-xs flex flex-col gap-3.5 min-[1680px]:gap-5">
           {/* Card Header */}
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 min-[1680px]:gap-4">
             <div className="min-w-0">
@@ -414,50 +401,6 @@ export function MyScheduleView() {
             </div>
 
             <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 min-[1680px]:gap-2.5 self-start xl:self-auto w-full xl:w-auto">
-              <div className="relative w-full sm:w-[185px] min-[1680px]:w-[225px] h-[34px] sm:h-[36px] min-[1680px]:h-[42px] px-2.5 sm:px-3 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 min-[1680px]:w-[18px] min-[1680px]:h-[18px] text-[#697586] shrink-0 stroke-[2.2]" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm tên ca làm việc..."
-                  className="w-full h-full bg-transparent text-[11.5px] sm:text-[12px] min-[1680px]:text-[13px] text-[#202939] placeholder:text-[#697586] outline-none"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="text-[#697586] hover:text-[#202939] cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[148px] min-[1680px]:w-[168px] h-[34px] sm:h-[36px] min-[1680px]:h-[42px] px-2.5 sm:px-3 bg-slate-50 border border-slate-200 rounded-[8px] text-[11.5px] sm:text-[12px] min-[1680px]:text-[13px] text-[#202939]">
-                  <SelectValue placeholder="Trạng thái" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
-                  <SelectItem value="APPROVED">Đã duyệt</SelectItem>
-                  <SelectItem value="REGISTERED">Chờ duyệt</SelectItem>
-                  <SelectItem value="COMPLETED">Hoàn thành</SelectItem>
-                  <SelectItem value="REJECTED">Từ chối</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {hasScheduleFilter && (
-                <button
-                  type="button"
-                  onClick={handleResetScheduleFilter}
-                  className="h-[34px] sm:h-[36px] min-[1680px]:h-[42px] px-2.5 sm:px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] active:scale-[0.98] font-sans text-[12px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <TrashBinIcon className="w-3.5 h-3.5 min-[1680px]:w-4 min-[1680px]:h-4" color="#EE464C" />
-                  <span>Xóa bộ lọc</span>
-                </button>
-              )}
-
               {!isCurrentWeek && (
                 <button
                   type="button"
@@ -493,20 +436,24 @@ export function MyScheduleView() {
             </div>
           </div>
 
-          {/* Weekly Schedule Board — Fill full khối stroke, không highlight ngày hiện tại */}
-          <div className="flex flex-col border border-[#E2E8F0] rounded-[8px] overflow-hidden bg-white">
+          {/* Weekly Schedule Board — frameless khi lỗi/trống, chỉ bo viền khi có bảng lịch */}
+          <div className="flex flex-col bg-white">
             {isErrorMyGrid ? (
-              <div className="p-8">
-                <ConnectionErrorState onRetry={() => refetchMyGrid()} />
-              </div>
+              <ConnectionErrorState
+                error={errorMyGrid}
+                resourceLabel="lịch làm việc tuần"
+                onRetry={() => refetchMyGrid()}
+              />
             ) : isLoadingMyGrid ? (
-              <div className="p-8 text-center text-[13px] text-[#64748B]">
-                Đang tải lịch làm việc tuần...
-              </div>
+              <ScheduleGridSkeleton variant="employee" rows={2} />
             ) : myDays.length === 0 ? (
-              <TicketEmptyState title="Chưa có dữ liệu lịch tuần" />
+              <TicketEmptyState
+                illustration="calendar"
+                title="Chưa có dữ liệu lịch tuần"
+                subtitle="Chưa có ca làm việc nào được xếp cho bạn trong tuần này."
+              />
             ) : (
-              <div className="flex flex-col overflow-auto scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
+              <div className="flex flex-col border border-[#E2E8F0] rounded-[8px] overflow-auto scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
                 <div className="min-w-[960px] min-[1680px]:min-w-[1280px] flex flex-col">
                   {/* Day Header — plain white, không active */}
                   <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(150px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white shrink-0">
@@ -554,7 +501,6 @@ export function MyScheduleView() {
                     </div>
 
                     {myDays.map((day) => {
-                      const kw = searchQuery.trim().toLowerCase();
                       const daySlots: Array<{
                         reg: ScheduleRegistration;
                         shiftName: string;
@@ -564,8 +510,6 @@ export function MyScheduleView() {
 
                       for (const sh of day.shifts) {
                         for (const reg of sh.registrations) {
-                          if (kw && !sh.shiftName.toLowerCase().includes(kw)) continue;
-                          if (statusFilter !== 'ALL' && reg.status !== statusFilter) continue;
                           daySlots.push({
                             reg,
                             shiftName: sh.shiftName,
@@ -603,7 +547,7 @@ export function MyScheduleView() {
                         >
                           {daySlots.length === 0 ? (
                             <span className="text-[12px] font-semibold text-[#64748B]">
-                              {hasScheduleFilter ? 'Đã lọc' : 'Trống'}
+                              Trống
                             </span>
                           ) : (
                             daySlots.map(({ reg, shiftName, startTime, endTime }) => {
@@ -774,19 +718,23 @@ export function MyScheduleView() {
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col border border-[#E2E8F0] rounded-[8px] overflow-hidden bg-white">
+          <div className="flex-1 flex flex-col bg-white">
             {isErrorMatrix ? (
-              <div className="p-8">
-                <ConnectionErrorState onRetry={() => refetchMatrix()} />
-              </div>
+              <ConnectionErrorState
+                error={errorMatrix}
+                resourceLabel="bảng định biên ca làm việc"
+                onRetry={() => refetchMatrix()}
+              />
             ) : isLoadingMatrix ? (
-              <div className="p-10 text-center text-[13px] text-[#64748B]">
-                Đang tải bảng định biên ca làm việc...
-              </div>
+              <ScheduleGridSkeleton variant="matrix" rows={3} />
             ) : matrixShiftRows.length === 0 ? (
-              <TicketEmptyState title="Chưa có định nghĩa ca làm việc" />
+              <TicketEmptyState
+                illustration="calendar"
+                title="Chưa có định nghĩa ca làm việc"
+                subtitle="Quản trị viên chưa thiết lập khung ca làm việc để đăng ký."
+              />
             ) : (
-              <div className="flex-1 overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
+              <div className="flex-1 border border-[#E2E8F0] rounded-[8px] overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
                 <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
                   <div className="grid grid-cols-[170px_repeat(7,minmax(112px,1fr))] min-[1680px]:grid-cols-[200px_repeat(7,minmax(160px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
                     <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
@@ -883,10 +831,7 @@ export function MyScheduleView() {
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0 flex-1 space-y-1.5 min-[1680px]:space-y-2">
                                     {activeStaff.slice(0, 4).map((s) => {
-                                      const roleText =
-                                        (s.position || '').toUpperCase() === 'TRAINER'
-                                          ? 'PT trực sàn'
-                                          : formatEmployeePosition(s.position);
+                                      const roleText = formatEmployeePosition(s.position);
                                       const isMe = currentEmployeeId && s.employeeId === currentEmployeeId;
                                       return (
                                         <div key={s.scheduleId} className="min-w-0 leading-tight">
@@ -907,10 +852,7 @@ export function MyScheduleView() {
                                     })}
                                     {activeStaff.length < 4 &&
                                       pendingStaff.slice(0, 4 - activeStaff.length).map((s) => {
-                                        const roleText =
-                                          (s.position || '').toUpperCase() === 'TRAINER'
-                                            ? 'PT trực sàn'
-                                            : formatEmployeePosition(s.position);
+                                        const roleText = formatEmployeePosition(s.position);
                                         const isMe = currentEmployeeId && s.employeeId === currentEmployeeId;
                                         return (
                                           <div key={s.scheduleId} className="min-w-0 leading-tight">

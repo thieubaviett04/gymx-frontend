@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { InfoItem } from '@/components/ui';
+import { EmptyState } from '@/components/shared';
 import {
   formatVND,
   formatDate,
@@ -35,19 +36,8 @@ export function PackageGeneralTab({ packageData }: PackageGeneralTabProps) {
           </h4>
         </div>
 
-        <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 sm:gap-y-5 min-[1680px]:gap-y-8">
+        <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 sm:gap-y-5 min-[1680px]:gap-y-6">
           <InfoItem label="Tên gói tập" value={packageData.name} />
-
-          <InfoItem
-            label="Loại hình gói tập"
-            value={packageData.categoryName || 'Chưa phân loại'}
-          />
-
-          <InfoItem
-            label="Giá niêm yết"
-            value={isDynamicPt ? 'Theo giá/buổi của HLV' : formatVND(packageData.price)}
-            isHighlight
-          />
 
           <InfoItem
             label="Mã gói tập"
@@ -56,27 +46,46 @@ export function PackageGeneralTab({ packageData }: PackageGeneralTabProps) {
           />
 
           <InfoItem
+            label="Loại hình gói tập"
+            value={packageData.categoryName || 'Chưa phân loại'}
+          />
+
+          <InfoItem
+            label="Giá niêm yết"
+            value={isDynamicPt ? 'Theo giá/buổi của huấn luyện viên' : formatVND(packageData.price)}
+            isHighlight
+          />
+
+          <InfoItem
             label={packageData.totalSessions && packageData.totalSessions > 0 ? 'Hạn sử dụng' : 'Thời hạn'}
             value={durationText}
           />
 
-          {packageData.totalSessions && packageData.totalSessions > 0 && (
+          {packageData.totalSessions && packageData.totalSessions > 0 ? (
             <InfoItem
               label="Số buổi tập"
               value={`${packageData.totalSessions} buổi`}
               isHighlight
+            />
+          ) : (
+            <InfoItem
+              label="Số hội viên đang dùng"
+              value={`${packageData.activeMembersCount} hội viên`}
+              isHighlight={packageData.activeMembersCount > 0}
+            />
+          )}
+
+          {packageData.totalSessions && packageData.totalSessions > 0 && (
+            <InfoItem
+              label="Số hội viên đang dùng"
+              value={`${packageData.activeMembersCount} hội viên`}
+              isHighlight={packageData.activeMembersCount > 0}
             />
           )}
 
           <InfoItem
             label="Thời gian bắt đầu"
             value={formatDate(packageData.effectiveStartDate)}
-          />
-
-          <InfoItem
-            label="Số hội viên đang dùng"
-            value={`${packageData.activeMembersCount} hội viên`}
-            isHighlight={packageData.activeMembersCount > 0}
           />
 
           <InfoItem
@@ -109,16 +118,12 @@ export function PackageGeneralTab({ packageData }: PackageGeneralTabProps) {
             </p>
           </div>
         ) : (
-          <div className="w-full flex flex-col items-center justify-center py-8 sm:py-10 min-[1680px]:py-14">
-            <img
-              src="/images/empty-rating.svg"
-              alt="Chưa có mô tả chi tiết"
-              className="w-[82px] h-[95px] min-[1680px]:w-[104px] min-[1680px]:h-[121px] object-contain mb-3 min-[1680px]:mb-4"
-            />
-            <p className="text-[14px] min-[1680px]:text-[16px] text-[#000000] font-normal leading-6 min-[1680px]:leading-7 text-center">
-              Chưa có mô tả chi tiết cho gói tập này
-            </p>
-          </div>
+          <EmptyState
+            illustration="box"
+            size="sm"
+            title="Chưa có mô tả chi tiết"
+            description="Gói tập này chưa được bổ sung nội dung mô tả quyền lợi."
+          />
         )}
       </div>
     </>

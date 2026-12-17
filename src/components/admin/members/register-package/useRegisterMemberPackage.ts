@@ -571,7 +571,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     const errors: RegisterFieldErrors = {};
     if (!activeMemberId || !member) errors.member = 'Vui lòng chọn hội viên';
     if (!selectedPackage) errors.package = 'Vui lòng chọn gói tập';
-    if (isPt && !selectedTrainerId) errors.trainer = 'Vui lòng chọn huấn luyện viên (PT)';
+    if (isPt && !selectedTrainerId) errors.trainer = 'Vui lòng chọn huấn luyện viên';
     if (!startDate) errors.startDate = 'Vui lòng chọn ngày bắt đầu hiệu lực';
     if (isDeskAccount && !creatorEmployeeId) errors.creator = 'Vui lòng chọn người tạo hợp đồng';
 

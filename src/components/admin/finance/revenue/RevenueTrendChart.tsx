@@ -68,7 +68,7 @@ export function RevenueTrendChart({
 
   if (isLoading) {
     return (
-      <div className="w-full h-full min-h-[340px] min-[1680px]:min-h-[460px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden animate-pulse flex flex-col justify-between">
+      <div className="w-full h-full min-h-[340px] min-[1680px]:min-h-[460px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs relative overflow-hidden animate-pulse flex flex-col justify-between">
         <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
           <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
           <div className="h-6 w-48 bg-slate-100 rounded" />
@@ -87,7 +87,7 @@ export function RevenueTrendChart({
   const totalRevenue = slots.reduce((acc, s) => acc + s.revenue, 0);
 
   return (
-    <div className="w-full h-full min-h-[340px] min-[1680px]:min-h-[460px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
+    <div className="w-full h-full min-h-[340px] min-[1680px]:min-h-[460px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-[1680px]:gap-3 pb-2.5 min-[1680px]:pb-3">
         <div>
           <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">

@@ -319,16 +319,16 @@ export function MemberPackageDetailSlidePanel({
           </div>
         </div>
 
-        {!isEditing && (
-          <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
-            <Tabs
-              tabs={DETAIL_TABS as unknown as { id: DetailTabKey; label: string }[]}
-              activeTab={activeTab}
-              onChange={(tab) => setActiveTab(tab as DetailTabKey)}
-              className="gap-1.5 min-[1680px]:gap-2"
-            />
-          </div>
-        )}
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
+          <Tabs
+            tabs={DETAIL_TABS as unknown as { id: DetailTabKey; label: string }[]}
+            activeTab={activeTab}
+            onChange={(tab) => {
+              if (!isEditing) setActiveTab(tab as DetailTabKey);
+            }}
+            className="gap-1.5 min-[1680px]:gap-2"
+          />
+        </div>
 
         <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
           {isLoading ? (

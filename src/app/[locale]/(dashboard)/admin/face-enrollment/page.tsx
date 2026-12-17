@@ -1,6 +1,11 @@
-import { FaceEnrollmentStationView } from '@/components/admin/employees/face';
+import { redirect } from '@/i18n/routing';
 
-export default function AdminFaceEnrollmentPage() {
-  return <FaceEnrollmentStationView />;
+export default async function AdminFaceEnrollmentPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  redirect({ href: '/admin/attendance', locale });
 }
 

@@ -71,7 +71,7 @@ export function splitActorAndAction(content?: string): {
   detail: string;
 } {
   const raw = (content || '').trim();
-  const prefixes = ['Quản trị viên ', 'Lễ tân ', 'HLV ', 'Hội viên ', 'Nhân sự ', 'Hệ thống:'];
+  const prefixes = ['Quản trị viên ', 'Lễ tân ', 'Huấn luyện viên ', 'HLV ', 'Hội viên ', 'Nhân sự ', 'Hệ thống:'];
 
   if (raw.startsWith('Hệ thống:')) {
     return {
@@ -98,6 +98,60 @@ export function splitActorAndAction(content?: string): {
   }
 
   return { actorRole: null, actorName: null, detail: raw };
+}
+
+export function formatNotificationDisplay(content?: string): string {
+  let text = (content || '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+
+  // 1. Đổi tiền tố "Tên (Vai trò)" -> chỉ giữ vai trò gọn (Quản trị viên, Lễ tân, Huấn luyện viên...)
+  text = text.replace(
+    /^[^()]{1,60}\s*\((Quản trị viên|Lễ tân|Huấn luyện viên|Hội viên|Nhân sự)\)/i,
+    '$1',
+  );
+  text = text.replace(/^Hệ thống\s+hệ thống\b/i, 'Hệ thống');
+  text = text.replace(
+    /^Hệ thống\s+(hội viên|nhân viên|huấn luyện viên|lễ tân)\b/i,
+    (_, role: string) => role.charAt(0).toUpperCase() + role.slice(1),
+  );
+
+  // 2. Bỏ các cụm mã kỹ thuật trong dấu ngoặc: (GYM), (HD-...), (HĐ ...), (INV-...), (NV...), (HV...), (Mã GD: ...)
+  text = text.replace(
+    /\s*\((?:(?:HĐ|HD|INV|GH|BL|CN|HUY|NV|HV|TV|PT|GYM|POS|VP|HVVP|Mã\s*GD)[A-Za-z0-9\-:\s]*|[A-Z0-9]{2,8}(?:-[A-Z0-9]+)*)\)/gi,
+    '',
+  );
+
+  // 3. Chuyển các cụm trong ngoặc sang câu tự nhiên, không lồng ngoặc
+  text = text.replace(/\s*\(\s*Lý do:\s*([^)]+?)\s*\)/gi, ' — lý do: $1');
+  text = text.replace(/\s*\(\s*Phạt\s+([^)]+?)\s*\)/gi, ' — phạt $1');
+  text = text.replace(/\s*\(\s*Chờ\s+([^)]+?)\s*\)/gi, ', chờ $1');
+  text = text.replace(
+    /\s*\(\s*(\d{2}\/\d{2}\/\d{4})\s*-\s*(\d{2}\/\d{2}\/\d{4})\s*\)/g,
+    ' từ $1 đến $2',
+  );
+  text = text.replace(/\s*\(([^()]+)\)/g, (_, inner: string) => {
+    const clean = inner.trim();
+    return clean ? `, ${clean}` : '';
+  });
+
+  // 4. Lược bỏ mã phiếu / mã hợp đồng dài dư thừa sau danh từ nghiệp vụ
+  text = text.replace(
+    /\b(phiếu\s+(?:gia hạn|bảo lưu|chuyển nhượng|sang nhượng|hủy(?:\s+hợp đồng)?)|hợp đồng|hóa đơn(?:\s+thu|\s+thanh toán)?|phiếu\s+(?:thu|chi)|biên bản(?:\s+vi phạm)?|vé(?:\s+ngày)?)\s+(?:GH|BL|CN|HUY|HD|INV|PC|PT|VP|HVVP|POS|VN|TK)-[A-Za-z0-9\-]+(?:\s*-\s*)?/gi,
+    '$1 ',
+  );
+
+  // 5. Dọn dấu câu & khoảng trắng
+  text = text
+    .replace(/([,;])\s*[,;]+/g, '$1')
+    .replace(/\s+([.,;!?])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (text && !/[.!?…]$/.test(text)) {
+    text = `${text}.`;
+  }
+
+  return text;
 }
 
 export function formatRelativeNotificationTime(dateString?: string): string {

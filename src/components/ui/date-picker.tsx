@@ -99,6 +99,8 @@ export function DatePicker({
     return undefined;
   }, [value]);
 
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+
   const handleSelect = (date: Date | undefined) => {
     if (date) {
       const year = date.getFullYear();
@@ -109,12 +111,14 @@ export function DatePicker({
       onChange('');
     }
     setOpen(false);
+    triggerRef.current?.blur();
   };
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
     onChange('');
     setOpen(false);
+    triggerRef.current?.blur();
   };
 
   const displayValue = React.useMemo(() => {
@@ -132,11 +136,14 @@ export function DatePicker({
         setOpen(nextOpen);
         if (nextOpen) {
           onFocus?.();
+        } else {
+          triggerRef.current?.blur();
         }
       }}
     >
       <PopoverTrigger asChild>
         <button
+          ref={triggerRef}
           id={id}
           type="button"
           disabled={disabled}
@@ -155,10 +162,10 @@ export function DatePicker({
                 ? 'border-[#F87171] bg-[#121614]'
                 : open
                   ? 'border-[#2DD4BF] bg-[#121614]'
-                  : 'border-[#2A302C] bg-[#121614] hover:border-[#2DD4BF] focus:border-[#2DD4BF]'
+                  : 'border-[#2A302C] bg-[#121614] hover:border-[#2DD4BF] focus-visible:border-[#2DD4BF]'
               : isError
-                ? 'border-[#EE464C] bg-[#FFF5F5] hover:border-[#EE464C] focus:border-[#EE464C]'
-                : 'border-[#E2E8F0] bg-slate-50 hover:border-[#064343] focus:border-[#064343] focus:bg-white',
+                ? 'border-[#EE464C] bg-[#FFF5F5] hover:border-[#EE464C] focus-visible:border-[#EE464C]'
+                : 'border-[#E2E8F0] bg-slate-50 hover:border-[#CBD5E1] focus-visible:border-[#064343] focus-visible:bg-white',
             !isLandingDark && open && !isError && 'border-[#064343] bg-white ring-1 ring-[#064343]',
             !isLandingDark && open && isError && 'border-[#EE464C] bg-[#FFF5F5]',
             className
@@ -175,16 +182,26 @@ export function DatePicker({
           <div className="flex items-center gap-1.5 shrink-0 ml-2">
             {allowClear && displayValue && !disabled && (
               <span
+                role="button"
+                tabIndex={-1}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
                 onClick={handleClear}
                 className={cn(
-                  'p-0.5 transition-colors',
+                  'w-5 h-5 inline-flex items-center justify-center transition-colors cursor-pointer',
                   isLandingDark
                     ? 'rounded-none hover:bg-[#1E2420] text-[#94A3B8] hover:text-white'
-                    : 'rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600'
+                    : 'rounded-[6px] text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033]'
                 )}
                 title="Xóa ngày đã chọn"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 stroke-[2.2]" />
               </span>
             )}
             <FigmaCalendarIcon

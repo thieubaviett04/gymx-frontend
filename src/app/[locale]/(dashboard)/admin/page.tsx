@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@/i18n/routing';
-import { PopBagShoppingIcon, PopFaceIdIcon, PopPlusIcon } from '@/components/ui/icons';
+import { PopBagShoppingIcon, PopPlusIcon } from '@/components/ui/icons';
 import {
   adminMemberPackageService,
   adminMemberService,
@@ -20,9 +20,9 @@ import {
 import {
   DashboardStatCards,
   RevenueBarChart,
-  TopPackagesCard,
   RecentTransactionsCard,
 } from '@/components/admin/dashboard';
+import { ConnectionErrorState } from '@/components/shared';
 import type {
   AnalyticsPeriod,
   DashboardChartPeriod,
@@ -87,7 +87,7 @@ export default function AdminDashboardPage() {
         ? chartMonth !== vnToday.month || chartYear !== vnToday.year
         : chartYear !== vnToday.year;
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['admin-dashboard-overview', chartPeriod],
     queryFn: async () => {
       const res = await financeService.getDashboardOverview(chartPeriod);
@@ -238,10 +238,6 @@ export default function AdminDashboardPage() {
         />
 
         <div className="flex flex-wrap items-center gap-2 justify-end">
-          <Link href="/admin/face-enrollment" className={TOP_BAR_SECONDARY_ACTION_CLASS}>
-            <PopFaceIdIcon size={16} className="w-4 h-4 text-[#064343] shrink-0" />
-            <span>Chấm công FaceID</span>
-          </Link>
           <Link href="/admin/pos" className={TOP_BAR_SECONDARY_ACTION_CLASS}>
             <PopBagShoppingIcon size={16} className="w-4 h-4 text-[#064343] shrink-0" />
             <span>Bán vé lẻ</span>
@@ -258,47 +254,53 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* 4 KPI Stat Cards */}
-      <DashboardStatCards
-        kpiStats={data?.kpiStats}
-        extraStats={{
-          activeMembersCount: operationalCounts?.activeMembers,
-          totalMembersCount: operationalCounts?.totalMembers,
-          pendingSchedulesCount: operationalCounts?.pendingSchedules,
-          expiringContractsCount: operationalCounts?.expiringContracts,
-        }}
-        isLoading={isLoading}
-      />
-
-      {/* Main Revenue Chart */}
-      <RevenueBarChart
-        activeFilter={chartPeriod}
-        onFilterChange={setChartPeriod}
-        selectedDate={chartDate}
-        onDateChange={setChartDate}
-        selectedMonth={chartMonth}
-        onMonthChange={setChartMonth}
-        selectedYear={chartYear}
-        onYearChange={setChartYear}
-        totalRevenue={resolvedChartTotal}
-        slots={resolvedChartSlots}
-        isLoading={hasCustomTimeSelection ? isDateChartLoading : isLoading}
-        isFetching={(hasCustomTimeSelection ? isDateChartFetching : isFetching) && !isLoading}
-      />
-
-      {/* Bottom 2 Widgets Grid: Top Packages & Recent Transactions Table */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-[1680px]:gap-6 items-stretch">
-        <div className="lg:col-span-5">
-          <TopPackagesCard packages={data?.topPackages} isLoading={isLoading} />
-        </div>
-
-        <div className="lg:col-span-7">
-          <RecentTransactionsCard
-            transactions={data?.recentTransactions}
-            isLoading={isLoading}
+      {isError && !data ? (
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-4 sm:p-6 shadow-xs flex-1 flex items-center justify-center">
+          <ConnectionErrorState
+            error={error}
+            resourceLabel="dữ liệu tổng quan hệ thống"
+            onRetry={() => refetch()}
           />
         </div>
-      </div>
+      ) : (
+        <>
+          {/* 4 KPI Stat Cards */}
+          <DashboardStatCards
+            kpiStats={data?.kpiStats}
+            extraStats={{
+              activeMembersCount: operationalCounts?.activeMembers,
+              totalMembersCount: operationalCounts?.totalMembers,
+              pendingSchedulesCount: operationalCounts?.pendingSchedules,
+              expiringContractsCount: operationalCounts?.expiringContracts,
+            }}
+            isLoading={isLoading}
+          />
+
+          {/* Main Revenue Chart */}
+          <RevenueBarChart
+            activeFilter={chartPeriod}
+            onFilterChange={setChartPeriod}
+            selectedDate={chartDate}
+            onDateChange={setChartDate}
+            selectedMonth={chartMonth}
+            onMonthChange={setChartMonth}
+            selectedYear={chartYear}
+            onYearChange={setChartYear}
+            totalRevenue={resolvedChartTotal}
+            slots={resolvedChartSlots}
+            isLoading={hasCustomTimeSelection ? isDateChartLoading : isLoading}
+            isFetching={(hasCustomTimeSelection ? isDateChartFetching : isFetching) && !isLoading}
+          />
+
+          {/* Recent Transactions Table (full width) */}
+          <div className="w-full">
+            <RecentTransactionsCard
+              transactions={data?.recentTransactions}
+              isLoading={isLoading}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

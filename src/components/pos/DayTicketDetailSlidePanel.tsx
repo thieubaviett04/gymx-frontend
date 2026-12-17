@@ -239,7 +239,7 @@ export function DayTicketDetailSlidePanel({
           <Link
             href={`/admin/finance?tab=receipts&search=${encodeURIComponent(row.invoiceNumber)}&status=ALL&open=1`}
             onClick={onClose}
-            className="text-[13px] font-medium text-[#064343] hover:underline whitespace-nowrap"
+            className="text-[13px] font-normal text-[#064343] hover:underline whitespace-nowrap"
           >
             {row.invoiceNumber}
           </Link>
@@ -395,13 +395,19 @@ export function DayTicketDetailSlidePanel({
                       label="Quy cách xuất vé"
                       value={activeTicket.isGrouped ? 'Xuất một vé' : 'Xuất vé lẻ'}
                     />
-                    <InfoItem label="Nhân viên bán" value={activeTicket.soldByName || '—'} />
-                    <InfoItem label="Thời gian tạo" value={formatDateTime(activeTicket.createdDate)} />
                     <InfoItem
                       label="Thời gian check-in"
                       value={activeTicket.usedAt ? formatDateTime(activeTicket.usedAt) : 'Chưa sử dụng'}
                     />
-                    <InfoItem label="Ghi chú" value={activeTicket.note || '—'} />
+                    <InfoItem label="Nhân viên bán" value={activeTicket.soldByName || '—'} />
+                    <InfoItem label="Thời gian tạo" value={formatDateTime(activeTicket.createdDate)} />
+                    {activeTicket.note && (
+                      <InfoItem
+                        label="Ghi chú"
+                        value={activeTicket.note}
+                        className="sm:col-span-3"
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -413,12 +419,16 @@ export function DayTicketDetailSlidePanel({
                       </h4>
                     </div>
                     <div className="px-2 min-[1680px]:px-4 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-6 gap-y-3.5 min-[1680px]:gap-y-5">
+                      <InfoItem label="Người hủy" value={activeTicket.cancelledByName || '—'} />
                       <InfoItem
                         label="Thời gian hủy"
                         value={activeTicket.cancelledAt ? formatDateTime(activeTicket.cancelledAt) : '—'}
                       />
-                      <InfoItem label="Người hủy" value={activeTicket.cancelledByName || '—'} />
-                      <InfoItem label="Lý do hủy" value={activeTicket.cancelReason || '—'} />
+                      <InfoItem
+                        label="Lý do hủy"
+                        value={activeTicket.cancelReason || '—'}
+                        className="sm:col-span-3"
+                      />
                     </div>
                   </div>
                 )}
