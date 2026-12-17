@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
   Slider,
+  Tabs,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
@@ -40,6 +41,8 @@ interface SalaryFormulaDetailDialogProps {
   isSubmitting?: boolean;
 }
 
+const DETAIL_TABS = [{ id: 'general', label: 'Thông tin chung' }];
+
 export function SalaryFormulaDetailDialog({
   isOpen,
   onClose,
@@ -59,7 +62,6 @@ export function SalaryFormulaDetailDialog({
     pricePerPtSession: 0,
     salesCommissionPercent: 10,
     effectiveDate: '',
-    description: '',
   });
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -75,7 +77,6 @@ export function SalaryFormulaDetailDialog({
         pricePerPtSession: formula.pricePerPtSession,
         salesCommissionPercent: formula.salesCommissionPercent,
         effectiveDate: formula.effectiveDate?.split('T')[0] || '',
-        description: formula.description || '',
       });
       setFormErrors({});
     }
@@ -90,7 +91,6 @@ export function SalaryFormulaDetailDialog({
   if (!isOpen || !formula) return null;
 
   const isActive = formula.status === 'ACTIVE';
-  const hasDescription = Boolean(formula.description && formula.description.trim());
 
   const isHourly = formula.baseRateType === 'HOURLY';
   const isShift = formula.baseRateType === 'PER_SHIFT';
@@ -156,7 +156,6 @@ export function SalaryFormulaDetailDialog({
       await onSave(formula.id, {
         ...formData,
         name: formData.name.trim(),
-        description: formData.description?.trim() || undefined,
       });
     } catch (err: unknown) {
       const { fieldErrors } = parseSalaryFormulaBackendError(err);
@@ -178,7 +177,6 @@ export function SalaryFormulaDetailDialog({
         pricePerPtSession: formula.pricePerPtSession,
         salesCommissionPercent: formula.salesCommissionPercent,
         effectiveDate: formula.effectiveDate?.split('T')[0] || '',
-        description: formula.description || '',
       });
     }
     setFormErrors({});
@@ -230,7 +228,16 @@ export function SalaryFormulaDetailDialog({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
+          <Tabs
+            tabs={DETAIL_TABS}
+            activeTab="general"
+            onChange={() => {}}
+            className="gap-1.5 min-[1680px]:gap-2"
+          />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
           {formula.inUse && (
             <div className="p-3 min-[1680px]:p-3.5 bg-amber-50 border border-amber-200 rounded-[8px] flex items-start gap-2.5">
               <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
@@ -306,33 +313,6 @@ export function SalaryFormulaDetailDialog({
                     />
                   )}
                 </div>
-              </div>
-
-              <div className="bg-white rounded-xl pt-2">
-                <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
-                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                    MÔ TẢ CÔNG THỨC
-                  </h4>
-                </div>
-
-                {hasDescription ? (
-                  <div className="px-2 sm:px-4 min-[1680px]:px-5">
-                    <div className="text-[13px] min-[1680px]:text-[14px] text-[#202939] leading-relaxed whitespace-pre-line break-words">
-                      {formula.description}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="w-full flex flex-col items-center justify-center py-10 min-[1680px]:py-14">
-                    <img
-                      src="/images/empty-rating.svg"
-                      alt="Chưa có mô tả chi tiết"
-                      className="w-[104px] h-[121px] object-contain mb-4"
-                    />
-                    <p className="text-[14px] min-[1680px]:text-[16px] text-[#000000] font-normal leading-7 text-center">
-                      Chưa có mô tả chi tiết cho chính sách lương này
-                    </p>
-                  </div>
-                )}
               </div>
             </>
           ) : (
@@ -529,7 +509,7 @@ export function SalaryFormulaDetailDialog({
                   {formData.targetRole !== 'RECEPTIONIST' && (
                     <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                       <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                        Thù lao PT <span className="text-[#EE0033]">*</span>
+                        Thù lao dạy kèm <span className="text-[#EE0033]">*</span>
                       </label>
                       <div
                         className={cn(
@@ -620,25 +600,6 @@ export function SalaryFormulaDetailDialog({
                   </div>
                 </div>
               </div>
-
-              <div className="bg-white rounded-xl pt-2">
-                <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
-                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                    MÔ TẢ &amp; GHI CHÚ
-                  </h4>
-                </div>
-
-                <div className="px-2 sm:px-4 min-[1680px]:px-5">
-                  <textarea
-                    value={formData.description || ''}
-                    disabled={formula.inUse || isSubmitting}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                    placeholder="Nhập ghi chú hoặc mô tả về chính sách tính lương..."
-                    rows={3}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-[8px] p-2.5 min-[1680px]:p-3 text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-all resize-none disabled:cursor-not-allowed disabled:bg-slate-100"
-                  />
-                </div>
-              </div>
             </form>
           )}
         </div>
@@ -649,7 +610,7 @@ export function SalaryFormulaDetailDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
               >
                 <span>Đóng</span>
               </button>
@@ -658,7 +619,7 @@ export function SalaryFormulaDetailDialog({
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
                   <span>Chỉnh sửa</span>
@@ -671,7 +632,7 @@ export function SalaryFormulaDetailDialog({
                 type="button"
                 onClick={handleCancelEdit}
                 disabled={isSubmitting}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
               >
                 <span>Hủy</span>
               </button>
@@ -681,7 +642,7 @@ export function SalaryFormulaDetailDialog({
                   type="button"
                   onClick={handleSave}
                   disabled={isSubmitting}
-                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>

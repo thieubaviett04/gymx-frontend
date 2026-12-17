@@ -4,6 +4,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { Badge, InfoItem, LinkChainIcon, Tabs, TrashBinIcon } from '@/components/ui';
+import { EmptyState } from '@/components/shared';
 import { formatVND } from '@/lib/utils/formatters';
 import { staffSelfService } from '@/lib/api';
 import { violationService } from '@/lib/api/modules/violationService';
@@ -182,6 +183,12 @@ export function ViolationDetailSlidePanel({
               <InfoItem
                 label="Mã biên bản"
                 value={violationCode || '—'}
+                isHighlight
+              />
+
+              <InfoItem
+                label="Quy định vi phạm"
+                value={ruleName || '—'}
               />
 
               <InfoItem
@@ -193,11 +200,6 @@ export function ViolationDetailSlidePanel({
                 }
                 isHighlight
                 valueClassName="text-[#EE0033]"
-              />
-
-              <InfoItem
-                label="Quy định vi phạm"
-                value={ruleName || '—'}
               />
 
               <InfoItem
@@ -248,16 +250,12 @@ export function ViolationDetailSlidePanel({
                 </p>
               </div>
             ) : (
-              <div className="w-full flex flex-col items-center justify-center py-8 sm:py-10">
-                <img
-                  src="/images/empty-rating.svg"
-                  alt="Chưa có ghi chú"
-                  className="w-[90px] h-[105px] object-contain mb-3"
-                />
-                <p className="text-[13.5px] min-[1680px]:text-[15px] text-[#64748B] font-normal leading-6 text-center">
-                  Chưa có ghi chú
-                </p>
-              </div>
+              <EmptyState
+                illustration="clipboard"
+                size="sm"
+                title="Chưa có ghi chú"
+                description="Không có ghi chú bổ sung cho biên bản vi phạm này."
+              />
             )}
           </div>
         </div>

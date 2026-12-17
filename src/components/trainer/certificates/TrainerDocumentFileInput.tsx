@@ -100,7 +100,7 @@ export function TrainerDocumentFileInput({
             onClearError();
             onChange(event.target.value);
           }}
-          placeholder={isUploading ? 'Đang tải tệp lên...' : 'Chọn tệp ảnh, PDF hoặc nhập đường dẫn'}
+          placeholder={isUploading ? 'Đang tải tệp lên...' : 'Chọn tệp hoặc nhập liên kết'}
           className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none font-normal truncate disabled:opacity-60"
         />
 
@@ -121,10 +121,10 @@ export function TrainerDocumentFileInput({
               setUploadError('');
               if (fileInputRef.current) fileInputRef.current.value = '';
             }}
-            className="p-1 text-[#94A3B8] hover:text-[#EE0033] rounded transition-colors cursor-pointer shrink-0"
+            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer shrink-0"
             title="Xóa tệp đính kèm"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
         )}
 

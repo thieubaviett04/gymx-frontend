@@ -38,7 +38,7 @@ export function RuleViolatorsTab({ rule }: RuleViolatorsTabProps) {
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['penalty-rule-violators', isAdmin ? 'admin' : 'staff', rule.id, pageIndex, pageSize],
     queryFn: async () => {
       const res = isAdmin
@@ -129,7 +129,7 @@ export function RuleViolatorsTab({ rule }: RuleViolatorsTabProps) {
       width: 'w-[14%]',
       className: 'whitespace-nowrap tabular-nums',
       render: (item) => (
-        <span className="text-[#064343] font-medium">
+        <span className="text-[#064343] font-normal">
           {item.fineAmount > 0 ? formatVND(item.fineAmount) : 'Nhắc nhở'}
         </span>
       ),
@@ -169,7 +169,12 @@ export function RuleViolatorsTab({ rule }: RuleViolatorsTabProps) {
 
       {isError ? (
         <div className="min-h-[220px] flex flex-col justify-center">
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            size="sm"
+            resourceLabel="danh sách người vi phạm"
+            onRetry={() => refetch()}
+          />
         </div>
       ) : (
         <>
@@ -182,6 +187,8 @@ export function RuleViolatorsTab({ rule }: RuleViolatorsTabProps) {
             skeletonRowCount={4}
             emptyState={
               <TicketEmptyState
+                illustration="clipboard"
+                size="sm"
                 title="Chưa có người vi phạm quy định này"
                 subtitle="Khi phát sinh biên bản vi phạm áp dụng quy định này, danh sách sẽ hiển thị tại đây."
               />

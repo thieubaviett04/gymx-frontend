@@ -205,7 +205,7 @@ export function ViolationConfigCard({
   };
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-5 min-[1680px]:pb-8 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-[30px] min-[1680px]:pb-[38px] shadow-xs space-y-4 min-[1680px]:space-y-5 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-[1680px]:gap-4 pb-2.5 min-[1680px]:pb-3 border-b border-[#F1F5F9]">
         <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
           <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
@@ -229,7 +229,7 @@ export function ViolationConfigCard({
               type="button"
               onClick={onReset}
               disabled={isSubmitting}
-              className="h-[34px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+              className="h-[34px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
             >
               <span>Đặt lại</span>
             </button>
@@ -238,7 +238,7 @@ export function ViolationConfigCard({
               type="button"
               onClick={onSubmit}
               disabled={isSubmitting}
-              className="h-[34px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="h-[34px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[116px] min-[1680px]:min-w-[130px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -256,8 +256,7 @@ export function ViolationConfigCard({
         </div>
       </div>
 
-      <div className="space-y-4 min-[1680px]:space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 min-[1680px]:gap-x-6 gap-y-4 min-[1680px]:gap-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-5 gap-y-4 min-[1680px]:gap-y-5">
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Kỳ tính lương <span className="text-[#EE0033]">*</span>
@@ -483,38 +482,37 @@ export function ViolationConfigCard({
               <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.evidenceUrl || uploadError}</p>
             )}
           </div>
-        </div>
 
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
-          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-            Ghi chú
-          </label>
-          <div
-            className={cn(
-              'min-h-[68px] min-[1680px]:min-h-[76px] p-2.5 min-[1680px]:p-3 rounded-[8px] flex transition-colors border',
-              errors.note
-                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearErrors}>
+            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
+              Ghi chú
+            </label>
+            <div
+              className={cn(
+                'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border',
+                errors.note
+                  ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                  : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+              )}
+            >
+              <input
+                type="text"
+                maxLength={1000}
+                value={formData.note}
+                onFocus={clearErrors}
+                onChange={(e) => {
+                  clearErrors();
+                  onClearError('note');
+                  onChangeField('note', e.target.value);
+                }}
+                placeholder="Nhập ghi chú vi phạm..."
+                className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none font-normal truncate"
+              />
+            </div>
+            {errors.note && (
+              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.note}</p>
             )}
-          >
-            <textarea
-              rows={2}
-              maxLength={1000}
-              value={formData.note}
-              onFocus={clearErrors}
-              onChange={(e) => {
-                clearErrors();
-                onClearError('note');
-                onChangeField('note', e.target.value);
-              }}
-              placeholder="Nhập"
-              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none leading-relaxed font-normal"
-            />
           </div>
-          {errors.note && (
-            <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">{errors.note}</p>
-          )}
-        </div>
       </div>
     </div>
   );

@@ -30,7 +30,7 @@ interface ScheduleToolbarProps {
 
 const ROLE_TABS = [
   { key: 'ALL', label: 'Tất cả nhân sự' },
-  { key: 'TRAINER', label: 'PT (Huấn luyện viên)' },
+  { key: 'TRAINER', label: 'Huấn luyện viên' },
   { key: 'RECEPTIONIST', label: 'Lễ tân' },
   { key: 'STAFF', label: 'Nhân viên' },
 ];

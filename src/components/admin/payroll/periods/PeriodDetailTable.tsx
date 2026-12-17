@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { DataTable, EyeViewIcon } from '@/components/ui';
+import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
 import type { PayslipSummaryDto } from '@/types/payroll';
@@ -120,7 +121,7 @@ export function PeriodDetailTable({
         const diff = Math.max(0, (item.bonusAmount ?? 0) - (pt + comm));
         const bonus = kpi > 0 ? kpi : diff;
         return (
-          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${bonus > 0 ? 'text-[#064343] font-medium' : 'text-[#64748B]'}`}>
+          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${bonus > 0 ? 'text-[#064343] font-normal' : 'text-[#64748B]'}`}>
             {bonus > 0 ? `+${formatVND(bonus)}` : '—'}
           </span>
         );
@@ -132,7 +133,7 @@ export function PeriodDetailTable({
       width: 'w-[10%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className={`text-[12.5px] min-[1680px]:text-[14px] ${item.penaltyAmount && item.penaltyAmount > 0 ? 'text-[#EE0033] font-medium' : 'text-[#64748B]'}`}>
+        <span className={`text-[12.5px] min-[1680px]:text-[14px] ${item.penaltyAmount && item.penaltyAmount > 0 ? 'text-[#EE0033] font-normal' : 'text-[#64748B]'}`}>
           {item.penaltyAmount && item.penaltyAmount > 0 ? `-${formatVND(item.penaltyAmount)}` : '—'}
         </span>
       ),
@@ -143,7 +144,7 @@ export function PeriodDetailTable({
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
-        <span className="font-semibold text-[#064343] text-[12.5px] min-[1680px]:text-[14px]">
+        <span className="font-normal text-[#064343] text-[12.5px] min-[1680px]:text-[14px]">
           {item.totalSalary && item.totalSalary > 0 ? formatVND(item.totalSalary) : '—'}
         </span>
       ),
@@ -179,6 +180,18 @@ export function PeriodDetailTable({
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
         rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+        emptyState={
+          <EmptySearchState
+            illustration={onClearFilter ? 'search' : 'finance'}
+            title={onClearFilter ? 'Không tìm thấy bảng lương phù hợp' : 'Chưa có phiếu lương trong kỳ này'}
+            description={
+              onClearFilter
+                ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc chức vụ.'
+                : 'Bảng tính lương nhân sự cho kỳ lương này sẽ hiển thị tại đây.'
+            }
+            onClearFilter={onClearFilter}
+          />
+        }
       />
     </div>
   );

@@ -116,16 +116,27 @@ export function StaffPerformerSelect({
                 : effectivePlaceholder}
             </span>
             <div className="flex items-center gap-1 shrink-0 ml-2">
-              {selectedEmployee && !required && (
+              {selectedEmployee && (
                 <span
+                  role="button"
+                  tabIndex={-1}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
                   onClick={(e) => {
+                    e.preventDefault();
                     e.stopPropagation();
                     onChange('');
                   }}
-                  className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                  className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
                   title="Bỏ chọn"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-3.5 h-3.5 stroke-[2.2]" />
                 </span>
               )}
               <ChevronDown className="w-4 h-4 text-[#064343] shrink-0" />
@@ -202,7 +213,7 @@ export function StaffPerformerSelect({
                       </p>
                       <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
                         {emp.employeeCode}
-                        {emp.position ? ` · ${emp.position === 'TRAINER' ? 'PT' : 'Lễ tân'}` : ''}
+                        {emp.position ? ` · ${emp.position === 'TRAINER' ? 'Huấn luyện viên' : 'Lễ tân'}` : ''}
                       </p>
                     </div>
                     {isSelected && <Check className="w-4 h-4 text-[#064343] shrink-0" />}

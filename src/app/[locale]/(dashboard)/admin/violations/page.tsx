@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, ConfirmDialog } from '@/components/ui';
+import { ConnectionErrorState } from '@/components/shared';
 import { PopTriangleExclamationIcon, PopUsersIcon } from '@/components/ui/icons';
 import {
   extractPagedTotal,
@@ -98,7 +99,6 @@ export default function AdminViolationsPage() {
   );
 
   const [search, setSearch] = useState<string>('');
-  const [selectedRole, setSelectedRole] = useState<TargetRole | 'ALL'>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<'ALL' | 'ACTIVE' | 'CANCELLED'>('ALL');
   const [pageIndex, setPageIndex] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
@@ -208,13 +208,18 @@ export default function AdminViolationsPage() {
 
   const penaltyRulesLookup = penaltyRulesLookupData || [];
 
-  const { data: violationsData, isLoading: isLoadingViolations } = useQuery({
+  const {
+    data: violationsData,
+    isLoading: isLoadingViolations,
+    isError: isErrorViolations,
+    error: violationsError,
+    refetch: refetchViolations,
+  } = useQuery({
     queryKey: [
       'admin-violations-list',
       fromDate,
       toDate,
       search,
-      selectedRole,
       selectedStatus,
       pageIndex,
       pageSize,
@@ -239,12 +244,7 @@ export default function AdminViolationsPage() {
     },
   });
 
-  const rawViolationItems = violationsData?.items || [];
-
-  const violationItems = useMemo(() => {
-    if (selectedRole === 'ALL') return rawViolationItems;
-    return rawViolationItems.filter((item) => item.employeePosition === selectedRole);
-  }, [rawViolationItems, selectedRole]);
+  const violationItems = violationsData?.items || [];
 
   const totalCount = violationsData?.totalCount ?? violationItems.length;
   const totalPages = violationsData?.totalPages ?? (Math.ceil(totalCount / pageSize) || 1);
@@ -457,7 +457,6 @@ export default function AdminViolationsPage() {
   const hasActiveFilters =
     search.trim() !== '' ||
     selectedPeriodKey !== `${currentMonth}-${currentYear}` ||
-    selectedRole !== 'ALL' ||
     selectedStatus !== 'ALL';
 
   const isSubmitting = createViolationMutation.isPending;
@@ -568,17 +567,16 @@ export default function AdminViolationsPage() {
         isSubmitting={isSubmitting}
       />
 
-      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
-        <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
-
+      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
           <div>
-            <div className="flex items-center">
+            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
               <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                 Các biên bản vi phạm
               </h2>
             </div>
-            <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+            <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
               Danh sách các nhân viên bị xử phạt vi phạm qua các kỳ lương
             </p>
           </div>
@@ -588,16 +586,14 @@ export default function AdminViolationsPage() {
             selectedPeriodId={selectedPeriodKey}
             onPeriodChange={(key) => {
               setSelectedPeriodKey(key);
+              if (key !== 'ALL') {
+                handleChangeFormField('periodId', key);
+              }
               setPageIndex(1);
             }}
             searchValue={search}
             onSearchChange={(val) => {
               setSearch(val);
-              setPageIndex(1);
-            }}
-            selectedRole={selectedRole}
-            onRoleChange={(role) => {
-              setSelectedRole(role);
               setPageIndex(1);
             }}
             selectedStatus={selectedStatus}
@@ -609,43 +605,51 @@ export default function AdminViolationsPage() {
             onResetFilters={() => {
               setSearch('');
               setSelectedPeriodKey(`${currentMonth}-${currentYear}`);
-              setSelectedRole('ALL');
               setSelectedStatus('ALL');
               setPageIndex(1);
             }}
           />
         </div>
 
-        <ViolationTable
-          items={violationItems}
-          isLoading={isLoadingViolations}
-          pageIndex={pageIndex}
-          pageSize={pageSize}
-          isPeriodLocked={isSelectedPeriodLocked}
-          onView={handleOpenViewSlide}
-          onCancel={handleOpenCancelDialog}
-          onClearFilter={() => {
-            setSearch('');
-            setSelectedPeriodKey(`${currentMonth}-${currentYear}`);
-            setSelectedRole('ALL');
-            setSelectedStatus('ALL');
-            setPageIndex(1);
-          }}
-        />
+        {isErrorViolations ? (
+          <ConnectionErrorState
+            error={violationsError}
+            resourceLabel="danh sách biên bản vi phạm"
+            onRetry={() => refetchViolations()}
+          />
+        ) : (
+          <>
+            <ViolationTable
+              items={violationItems}
+              isLoading={isLoadingViolations}
+              pageIndex={pageIndex}
+              pageSize={pageSize}
+              isPeriodLocked={isSelectedPeriodLocked}
+              onView={handleOpenViewSlide}
+              onCancel={handleOpenCancelDialog}
+              onClearFilter={() => {
+                setSearch('');
+                setSelectedPeriodKey(`${currentMonth}-${currentYear}`);
+                setSelectedStatus('ALL');
+                setPageIndex(1);
+              }}
+            />
 
-        <ViolationPagination
-          pageIndex={pageIndex}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          hasPreviousPage={pageIndex > 1}
-          hasNextPage={pageIndex < totalPages}
-          onPageChange={(page) => setPageIndex(page)}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPageIndex(1);
-          }}
-        />
+            <ViolationPagination
+              pageIndex={pageIndex}
+              pageSize={pageSize}
+              totalCount={totalCount}
+              totalPages={totalPages}
+              hasPreviousPage={pageIndex > 1}
+              hasNextPage={pageIndex < totalPages}
+              onPageChange={(page) => setPageIndex(page)}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPageIndex(1);
+              }}
+            />
+          </>
+        )}
       </div>
 
       <ViolationDetailSlidePanel

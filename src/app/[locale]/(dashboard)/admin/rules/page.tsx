@@ -54,7 +54,7 @@ export default function AdminPenaltyRulesPage() {
     }, 4000);
   };
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [
       'admin-penalty-rules',
       { search, targetAudience, severity, status, pageIndex, pageSize },
@@ -228,7 +228,11 @@ export default function AdminPenaltyRulesPage() {
 
       <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
         {isError ? (
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+                error={error}
+                resourceLabel="danh sách quy định xử phạt"
+                onRetry={() => refetch()}
+              />
         ) : (
           <>
             <div className="flex-1 flex flex-col">

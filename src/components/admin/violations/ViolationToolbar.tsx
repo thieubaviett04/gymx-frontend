@@ -8,9 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
 } from '@/components/ui';
-import type { TargetRole } from '@/types/payroll';
 
 interface ViolationToolbarProps {
   periodOptions?: Array<{ id: string; label: string }>;
@@ -18,8 +16,6 @@ interface ViolationToolbarProps {
   onPeriodChange: (id: string) => void;
   searchValue: string;
   onSearchChange: (value: string) => void;
-  selectedRole: TargetRole | 'ALL';
-  onRoleChange: (role: TargetRole | 'ALL') => void;
   selectedStatus: 'ALL' | 'ACTIVE' | 'CANCELLED';
   onStatusChange: (status: 'ALL' | 'ACTIVE' | 'CANCELLED') => void;
   onResetFilters: () => void;
@@ -32,12 +28,8 @@ export function ViolationToolbar({
   onPeriodChange,
   searchValue,
   onSearchChange,
-  selectedRole,
-  onRoleChange,
   selectedStatus,
   onStatusChange,
-  onResetFilters,
-  hasActiveFilters,
 }: ViolationToolbarProps) {
   const [localSearch, setLocalSearch] = useState(searchValue);
 
@@ -92,9 +84,9 @@ export function ViolationToolbar({
               setLocalSearch('');
               onSearchChange('');
             }}
-            className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
         )}
       </div>
@@ -118,25 +110,6 @@ export function ViolationToolbar({
       </div>
 
       <div className="w-full sm:w-[160px] shrink-0">
-        <Select value={selectedRole} onValueChange={(val) => onRoleChange(val as TargetRole | 'ALL')}>
-          <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
-            <SelectValue placeholder="Tất cả chức vụ" />
-          </SelectTrigger>
-          <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50">
-            <SelectItem value="ALL" className="text-[13px] cursor-pointer">
-              Tất cả chức vụ
-            </SelectItem>
-            <SelectItem value="TRAINER" className="text-[13px] cursor-pointer">
-              Huấn luyện viên
-            </SelectItem>
-            <SelectItem value="RECEPTIONIST" className="text-[13px] cursor-pointer">
-              Lễ tân
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="w-full sm:w-[160px] shrink-0">
         <Select value={selectedStatus} onValueChange={(val) => onStatusChange(val as 'ALL' | 'ACTIVE' | 'CANCELLED')}>
           <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
             <SelectValue placeholder="Tất cả trạng thái" />
@@ -154,18 +127,6 @@ export function ViolationToolbar({
           </SelectContent>
         </Select>
       </div>
-
-      {hasActiveFilters && (
-        <button
-          type="button"
-          onClick={onResetFilters}
-          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          title="Xóa bộ lọc"
-        >
-          <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-          <span>Xóa bộ lọc</span>
-        </button>
-      )}
     </div>
   );
 }

@@ -220,13 +220,14 @@ export function TrainerDocumentTable({
       onClearFilter={onClearFilter}
       emptyState={
         <TicketEmptyState
-          title={hasFilter ? 'Không tìm thấy chứng chỉ phù hợp' : 'Chưa có chứng chỉ nào được ghi nhận'}
+          illustration={hasFilter ? 'search' : 'clipboard'}
+          title={hasFilter ? 'Không tìm thấy chứng chỉ phù hợp' : 'Chưa có chứng chỉ nào'}
           subtitle={
             hasFilter
-              ? 'Hãy thử thay đổi từ khóa tìm kiếm, loại chứng chỉ hoặc trạng thái duyệt.'
+              ? 'Thử thay đổi từ khóa tìm kiếm, loại chứng chỉ hoặc trạng thái duyệt.'
               : mode === 'admin'
-              ? 'Khi PT gửi chứng chỉ hoặc Admin thêm mới, hồ sơ sẽ hiển thị tại đây.'
-              : 'Bạn có thể tải lên chứng chỉ hành nghề ở biểu mẫu phía trên để gửi Admin phê duyệt.'
+              ? 'Khi huấn luyện viên gửi chứng chỉ hoặc Quản trị viên thêm mới, hồ sơ sẽ hiển thị tại đây.'
+              : 'Bạn có thể tải lên chứng chỉ hành nghề ở biểu mẫu phía trên để gửi phê duyệt.'
           }
         />
       }

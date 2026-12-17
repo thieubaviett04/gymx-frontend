@@ -22,7 +22,10 @@ import {
   FaceIdIcon,
   formatClockTime,
 } from '@/components/admin/attendance/attendanceUtils';
+import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { ConnectionErrorState } from '@/components/shared';
 import employeeService from '@/lib/api/modules/employeeService';
+import { useAuthStore } from '@/lib/store/authStore';
 import { useUiStore } from '@/lib/store/uiStore';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { captureNormalizedFaceBlobSync } from '@/lib/utils/face-capture';
@@ -47,6 +50,8 @@ interface FaceEnrollmentStationViewProps {
 
 function FaceEnrollmentStationContent({ mode = 'admin' }: FaceEnrollmentStationViewProps) {
   const isKioskMode = mode === 'kiosk';
+  const user = useAuthStore((s) => s.user);
+  const isDeskAccount = user?.hasEmployeeProfile === false;
   const queryClient = useQueryClient();
   const isSidebarOpen = useUiStore((s) => s.isSidebarOpen);
   const [sessionCheckins, setSessionCheckins] = useState<EmployeeCheckinItem[]>([]);
@@ -104,6 +109,8 @@ function FaceEnrollmentStationContent({ mode = 'admin' }: FaceEnrollmentStationV
   const {
     data: todayCheckinsRes,
     isLoading: isLoadingTodayCheckins,
+    isError: isTodayCheckinsError,
+    error: todayCheckinsError,
     refetch: refetchTodayCheckins,
   } = useQuery({
     queryKey: ['admin-employee-checkins-today', todayStr],
@@ -473,7 +480,7 @@ function FaceEnrollmentStationContent({ mode = 'admin' }: FaceEnrollmentStationV
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch flex-1">
         {/* Khối trái: Camera chấm công tự động (chiếm 8/12 cột) */}
-        <div className="xl:col-span-8 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col">
+        <div className="xl:col-span-8 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
             <div className="min-w-0">
               <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
@@ -482,8 +489,8 @@ function FaceEnrollmentStationContent({ mode = 'admin' }: FaceEnrollmentStationV
                   Camera chấm công
                 </h2>
               </div>
-              <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
-                Đưa khuôn mặt vào khung hình để tự động Check-in / Check-out
+              <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
+                Đưa khuôn mặt vào khung hình để tự động chấm công
               </p>
             </div>
 
@@ -683,48 +690,58 @@ function FaceEnrollmentStationContent({ mode = 'admin' }: FaceEnrollmentStationV
         </div>
 
         {/* Khối phải: Chấm công gần nhất dạng bảng 3 cột chuẩn DataTable (chiếm 4/12 cột) */}
-        <div className="xl:col-span-4 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col gap-4">
+        <div className="xl:col-span-4 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
               <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
               <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                {isKioskMode ? 'Vừa chấm công tại quầy' : 'Chấm công gần nhất'}
+                {isKioskMode ? 'Lượt chấm công hôm nay' : 'Chấm công gần nhất'}
               </h2>
             </div>
-            <Link
-              href={isKioskMode ? '/receptionist/my-attendance' : '/admin/attendance'}
-              className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
-            >
-              <span>{isKioskMode ? 'Công của tôi' : 'Xem tất cả'}</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
+            {(!isKioskMode || !isDeskAccount) && (
+              <Link
+                href={isKioskMode ? '/receptionist/my-attendance' : '/admin/attendance'}
+                className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
+              >
+                <span>{isKioskMode ? 'Lịch sử công' : 'Xem tất cả'}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
 
           {/* Bảng danh sách chấm công gần nhất theo GymX Design System */}
           <div className="flex-1 flex flex-col min-h-0">
-            <DataTable
-              columns={recentColumns}
-              data={recentCheckins}
-              isLoading={!isKioskMode && isLoadingTodayCheckins}
-              keyExtractor={(item) => item.id}
-              className="[scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80"
-              tableClassName="w-full min-w-[500px] sm:min-w-full"
-              maxHeightClassName="max-h-[420px]"
-              rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
-              skeletonRowCount={5}
-              onRowClick={isKioskMode ? undefined : (item) => setDetailRecord(item)}
-              emptyState={
-                <div className="py-12 flex flex-col items-center justify-center text-center text-[#64748B]">
-                  <ScanFace className="w-9 h-9 text-[#94A3B8] mb-2" />
-                  <p className="text-[13.5px] font-medium text-[#011010]">
-                    Chưa có lượt chấm công hôm nay
-                  </p>
-                  <p className="text-[12px] text-[#64748B] mt-1 max-w-[230px]">
-                    Các lượt Check-in / Check-out thành công sẽ xuất hiện tại đây.
-                  </p>
-                </div>
-              }
-            />
+            {!isKioskMode && isTodayCheckinsError ? (
+              <div className="flex-1 flex items-center justify-center">
+                <ConnectionErrorState
+                  error={todayCheckinsError}
+                  size="sm"
+                  resourceLabel="lịch sử chấm công hôm nay"
+                  onRetry={() => refetchTodayCheckins()}
+                />
+              </div>
+            ) : (
+              <DataTable
+                columns={recentColumns}
+                data={recentCheckins}
+                isLoading={!isKioskMode && isLoadingTodayCheckins}
+                keyExtractor={(item) => item.id}
+                className="[scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80"
+                tableClassName="w-full min-w-[500px] sm:min-w-full"
+                maxHeightClassName="max-h-[420px]"
+                rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                skeletonRowCount={5}
+                onRowClick={isKioskMode ? undefined : (item) => setDetailRecord(item)}
+                emptyState={
+                  <TicketEmptyState
+                    illustration="calendar"
+                    size="sm"
+                    title="Chưa có lượt chấm công hôm nay"
+                    subtitle="Các lượt chấm công thành công sẽ hiển thị tại đây."
+                  />
+                }
+              />
+            )}
           </div>
         </div>
       </div>

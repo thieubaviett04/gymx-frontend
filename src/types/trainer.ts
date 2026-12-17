@@ -177,7 +177,7 @@ export const TRAINER_DOCUMENT_TYPE_OPTIONS: Array<{
   value: TrainerDocumentType;
   label: string;
 }> = [
-  { value: 'PT_CERT', label: 'Chứng chỉ HLV chuyên môn' },
+  { value: 'PT_CERT', label: 'Chứng chỉ huấn luyện viên chuyên môn' },
   { value: 'NUTRITION', label: 'Dinh dưỡng thể thao' },
   { value: 'FIRST_AID', label: 'Sơ cấp cứu & CPR' },
   { value: 'SPECIALIZED', label: 'Chứng chỉ chuyên sâu' },

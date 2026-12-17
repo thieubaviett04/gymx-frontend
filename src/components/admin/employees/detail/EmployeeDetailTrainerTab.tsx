@@ -47,7 +47,7 @@ export function EmployeeDetailTrainerTab({
         </h4>
         {isTrainer && (
           <span className="text-[11.5px] min-[1680px]:text-[12px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-            HLV Đủ điều kiện
+            Huấn luyện viên đủ điều kiện
           </span>
         )}
       </div>
@@ -111,7 +111,7 @@ export function EmployeeDetailTrainerTab({
               .
             </p>
             <p className="text-[12px] min-[1680px]:text-[13px] mt-1 text-[#94A3B8]">
-              Hồ sơ chuyên môn chỉ áp dụng cho nhóm Huấn luyện viên (Trainer).
+              Hồ sơ chuyên môn chỉ áp dụng cho nhóm Huấn luyện viên.
             </p>
           </div>
         )
@@ -120,7 +120,7 @@ export function EmployeeDetailTrainerTab({
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-5">
             <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                Chuyên môn HLV <span className="text-[#EE0033]">*</span>
+                Chuyên môn huấn luyện viên <span className="text-[#EE0033]">*</span>
               </label>
               <Select
                 value={form.specializationId}
@@ -214,7 +214,7 @@ export function EmployeeDetailTrainerTab({
               rows={3}
               value={form.description}
               onChange={(e) => onFieldChange("description", e.target.value)}
-              placeholder="Nhập thông tin giới thiệu, chứng chỉ, giải thưởng của HLV..."
+              placeholder="Nhập thông tin giới thiệu, chứng chỉ, giải thưởng của huấn luyện viên..."
               className="w-full p-2.5 min-[1680px]:p-3 bg-white border border-[#CDD5DF] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] resize-none"
             />
           </div>

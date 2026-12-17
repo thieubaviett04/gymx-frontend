@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { Search, X } from 'lucide-react';
-import { Badge, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, TrashBinIcon } from '@/components/ui';
+import { Badge, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type { PayrollPeriodDetailDto, PayslipSummaryDto, TargetRole } from '@/types/payroll';
 import { TARGET_ROLE_LABELS } from '@/types/payroll';
@@ -70,7 +70,7 @@ export function PeriodDetailView({
 
   return (
     <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6">
-      <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 pb-4 min-[1680px]:pt-6 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-5 relative overflow-hidden shrink-0">
+      <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 pb-4 sm:pb-5 min-[1680px]:pt-6 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-5 relative overflow-hidden shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
           <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
             <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
@@ -130,7 +130,7 @@ export function PeriodDetailView({
         </div>
       </div>
 
-      <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 pb-4 min-[1680px]:pt-6 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
+      <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 pb-4 sm:pb-5 min-[1680px]:pt-6 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
         <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
           <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-1 shrink-0">
@@ -198,17 +198,6 @@ export function PeriodDetailView({
                   </Select>
                 </div>
 
-                {hasFilter && (
-                  <button
-                    type="button"
-                    onClick={handleClearFilter}
-                    className="h-[38px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-                    title="Xóa bộ lọc"
-                  >
-                    <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-                    <span>Xóa bộ lọc</span>
-                  </button>
-                )}
               </div>
             </div>
 

@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { employeeService } from '@/lib/api/modules/employeeService';
 import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { ScheduleGridSkeleton } from './ScheduleGridSkeleton';
 import { cn } from '@/lib/utils';
 import type { EmployeeSummary } from '@/types/employee';
 import {
@@ -22,6 +23,7 @@ interface EmployeeWeeklyScheduleViewProps {
   grid: WeeklyScheduleGrid | null | undefined;
   isLoading: boolean;
   isError: boolean;
+  error?: unknown;
   searchQuery?: string;
   statusFilter?: string;
   positionFilter?: string;
@@ -110,6 +112,7 @@ export function EmployeeWeeklyScheduleView({
   grid,
   isLoading,
   isError,
+  error,
   searchQuery = '',
   statusFilter = 'ALL',
   positionFilter = 'ALL',
@@ -228,26 +231,31 @@ export function EmployeeWeeklyScheduleView({
 
   if (isError) {
     return (
-      <div className="p-8">
-        <ConnectionErrorState onRetry={onRetry} />
-      </div>
+      <ConnectionErrorState
+        error={error}
+        resourceLabel="lịch làm việc nhân viên"
+        onRetry={onRetry}
+      />
     );
   }
 
   if (isLoading || isLoadingEmployees) {
-    return (
-      <div className="p-8 text-center text-[13px] text-[#64748B]">
-        Đang tải lịch làm việc nhân viên...
-      </div>
-    );
+    return <ScheduleGridSkeleton variant="employee" rows={4} />;
   }
 
   if (!grid?.days || grid.days.length === 0) {
-    return <TicketEmptyState title="Chưa có dữ liệu lịch tuần." />;
+    return (
+      <TicketEmptyState
+        illustration="calendar"
+        title="Chưa có dữ liệu lịch tuần"
+        subtitle="Chưa có lịch làm việc nào được ghi nhận cho tuần này."
+      />
+    );
   }
 
   return (
-    <div className="overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
+    <div className="border border-[#E2E8F0] rounded-[8px] overflow-hidden bg-white">
+      <div className="overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
       <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
         {/* Day Header */}
         <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
@@ -272,7 +280,11 @@ export function EmployeeWeeklyScheduleView({
         </div>
 
         {roster.length === 0 ? (
-          <TicketEmptyState title="Không có nhân viên phù hợp với bộ lọc hiện tại." />
+          <TicketEmptyState
+            illustration="search"
+            title="Không tìm thấy nhân viên phù hợp"
+            subtitle="Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc chức vụ."
+          />
         ) : (
           <div className="divide-y divide-[#E2E8F0]">
             {roster.map((emp) => {
@@ -283,7 +295,7 @@ export function EmployeeWeeklyScheduleView({
                   className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] items-stretch"
                 >
                   {/* Employee Column */}
-                  <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-2.5 min-[1680px]:px-3 py-3 min-[1680px]:py-4 flex items-center justify-center gap-2 min-[1680px]:gap-2.5 sticky left-0 z-10">
+                  <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 py-3 min-[1680px]:py-4 flex items-center justify-start gap-2.5 sticky left-0 z-10">
                     <div
                       className={cn(
                         'w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
@@ -303,7 +315,7 @@ export function EmployeeWeeklyScheduleView({
                       </p>
                       <p className="text-[10.5px] min-[1680px]:text-[11px] text-[#64748B] truncate mt-0.5">
                         {emp.employeeCode ? `${emp.employeeCode} · ` : ''}
-                        {isTrainer ? 'PT' : formatEmployeePosition(emp.position)}
+                        {formatEmployeePosition(emp.position)}
                       </p>
                     </div>
                   </div>
@@ -374,34 +386,33 @@ export function EmployeeWeeklyScheduleView({
                                   }
                                   className="p-2.5 min-[1680px]:p-3 flex-1 flex flex-col justify-between gap-1 cursor-pointer"
                                 >
-                                  <div className="flex items-start justify-between gap-1.5">
-                                    <div className="min-w-0">
-                                      <p className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] truncate leading-tight">
+                                  <div className="space-y-1">
+                                    <div className="flex items-center justify-between gap-1.5">
+                                      <p className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] truncate leading-tight min-w-0">
                                         {slot.shiftName}
                                       </p>
-                                      <p className="text-[11px] min-[1680px]:text-[12px] text-[#64748B] tabular-nums leading-tight mt-0.5">
-                                        {slot.startTime.slice(0, 5)}–{slot.endTime.slice(0, 5)}
-                                      </p>
+                                      <span
+                                        className={cn(
+                                          'text-[10.5px] min-[1680px]:text-[11.5px] font-semibold leading-tight whitespace-nowrap shrink-0',
+                                          reg.status === 'REGISTERED'
+                                            ? 'text-[#B45309]'
+                                            : reg.status === 'REJECTED' || reg.status === 'CANCELLED'
+                                            ? 'text-[#DC2626]'
+                                            : 'text-[#064343]'
+                                        )}
+                                      >
+                                        {reg.hasAttendance
+                                          ? `Vào ${checkInLabel}${
+                                              (reg.lateMinutes ?? 0) > 0
+                                                ? ` · ${reg.lateMinutes}p`
+                                                : ''
+                                            }`
+                                          : SCHEDULE_STATUS_LABELS[reg.status] || reg.status}
+                                      </span>
                                     </div>
-
-                                    <span
-                                      className={cn(
-                                        'text-[10.5px] min-[1680px]:text-[11.5px] font-semibold leading-tight whitespace-nowrap shrink-0',
-                                        reg.status === 'REGISTERED'
-                                          ? 'text-[#B45309]'
-                                          : reg.status === 'REJECTED' || reg.status === 'CANCELLED'
-                                          ? 'text-[#DC2626]'
-                                          : 'text-[#064343]'
-                                      )}
-                                    >
-                                      {reg.hasAttendance
-                                        ? `Vào ${checkInLabel}${
-                                            (reg.lateMinutes ?? 0) > 0
-                                              ? ` · ${reg.lateMinutes}p`
-                                              : ''
-                                          }`
-                                        : SCHEDULE_STATUS_LABELS[reg.status] || reg.status}
-                                    </span>
+                                    <p className="text-[11px] min-[1680px]:text-[12px] text-[#64748B] tabular-nums leading-tight whitespace-nowrap">
+                                      {slot.startTime.slice(0, 5)}–{slot.endTime.slice(0, 5)}
+                                    </p>
                                   </div>
 
                                   {reg.status === 'REGISTERED' && (
@@ -447,6 +458,7 @@ export function EmployeeWeeklyScheduleView({
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import React from 'react';
 import { TrainerDocumentBoard } from '@/components/trainer/certificates';
 
 export const metadata = {
-  title: 'Chứng chỉ PT | GymX Trainer',
+  title: 'Chứng chỉ huấn luyện viên | GymX',
   description: 'Quản lý chứng chỉ hành nghề và trạng thái phê duyệt',
 };
 

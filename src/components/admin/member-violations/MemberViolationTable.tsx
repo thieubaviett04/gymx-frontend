@@ -48,7 +48,7 @@ export function MemberViolationTable({
     {
       key: 'stt',
       header: 'STT',
-      width: 'w-[5%]',
+      width: 'w-[4%]',
       render: (_item, idx) => (pageIndex - 1) * pageSize + idx + 1,
     },
     {
@@ -109,7 +109,7 @@ export function MemberViolationTable({
     {
       key: 'ruleName',
       header: 'Quy định vi phạm',
-      width: 'w-[20%]',
+      width: 'w-[18%]',
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
@@ -165,7 +165,7 @@ export function MemberViolationTable({
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[5%]',
+      width: 'w-[8%]',
       render: (item) => (
         <button
           type="button"
@@ -192,11 +192,12 @@ export function MemberViolationTable({
       onClearFilter={onClearFilter}
       emptyState={
         <TicketEmptyState
+          illustration={hasFilter ? 'search' : 'clipboard'}
           title={hasFilter ? 'Không tìm thấy biên bản vi phạm phù hợp' : 'Chưa có biên bản vi phạm hội viên nào'}
           subtitle={
             hasFilter
-              ? 'Hãy thử thay đổi từ khóa tìm kiếm, khoảng ngày hoặc trạng thái duyệt.'
-              : 'Khi lễ tân ghi nhận vi phạm hội viên, biên bản sẽ hiển thị tại đây để Admin xem xét và phê duyệt.'
+              ? 'Thử thay đổi từ khóa tìm kiếm, khoảng ngày hoặc trạng thái duyệt.'
+              : 'Khi lễ tân ghi nhận vi phạm hội viên, biên bản sẽ hiển thị tại đây để Quản trị viên xem xét.'
           }
         />
       }

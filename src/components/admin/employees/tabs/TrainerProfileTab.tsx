@@ -90,7 +90,7 @@ export function TrainerProfileTab({
           <strong className="text-[#202939]">{formatPosition(employee.position)}</strong>.
         </p>
         <p className="text-[13px] text-[#94A3B8]">
-          Mục Chuyên môn chỉ áp dụng cho bộ phận Huấn luyện viên (Trainer).
+          Mục Chuyên môn chỉ áp dụng cho bộ phận Huấn luyện viên.
         </p>
       </div>
     );
@@ -102,7 +102,7 @@ export function TrainerProfileTab({
       <div className="bg-white">
         <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5 mr-2 sm:mr-5 flex items-center justify-between">
           <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-            HỒ SƠ HLV
+            HỒ SƠ HUẤN LUYỆN VIÊN
           </h4>
         </div>
 
@@ -273,7 +273,7 @@ export function TrainerProfileTab({
               href="/admin/trainer-certificates"
               className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343] hover:underline"
             >
-              Quản lý chứng chỉ PT
+              Quản lý chứng chỉ huấn luyện viên
             </Link>
           </div>
 

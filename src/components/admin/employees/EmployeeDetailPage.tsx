@@ -34,6 +34,7 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
     data: employeeRes,
     isLoading,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['admin-employee', employeeId],
@@ -208,8 +209,13 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
 
   if (isError || !employee) {
     return (
-      <div className="w-full bg-white rounded-[12px] p-8 border border-[#E2E8F0] shadow-xs min-h-[460px] flex flex-col justify-center">
-        <ConnectionErrorState onRetry={() => refetch()} />
+      <div className="w-full bg-white rounded-[12px] p-5 sm:p-6 min-[1680px]:p-8 border border-[#E2E8F0] shadow-xs flex flex-col justify-center">
+        <ConnectionErrorState
+          error={error}
+          variant={!isError && !employee ? 'not-found' : undefined}
+          resourceLabel="hồ sơ nhân viên"
+          onRetry={() => refetch()}
+        />
       </div>
     );
   }
@@ -357,6 +363,8 @@ export function EmployeeDetailPage({ id: propId }: EmployeeDetailPageProps) {
             {!hasFaceEnrolled && !isFaceLoading ? (
               <div className="flex-1 flex flex-col items-center justify-center">
                 <TicketEmptyState
+                  illustration="users"
+                  size="sm"
                   title="Chưa có dữ liệu sinh trắc học"
                   subtitle="Nhân viên chưa đăng ký khuôn mặt để chấm công tự động."
                 />

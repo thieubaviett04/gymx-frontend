@@ -139,7 +139,7 @@ export interface PagedEmployeeResult {
 }
 
 export const EMPLOYEE_POSITIONS = [
-  { value: 'TRAINER', label: 'Huấn luyện viên (Trainer)' },
+  { value: 'TRAINER', label: 'Huấn luyện viên' },
   { value: 'RECEPTIONIST', label: 'Lễ tân' },
 ] as const;
 

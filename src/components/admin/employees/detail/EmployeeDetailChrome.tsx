@@ -81,10 +81,10 @@ export function EmployeeDetailHeader({
 
       <div className="px-4 sm:px-5 min-[1680px]:px-6 mt-2.5 min-[1680px]:mt-3.5 mb-1.5 min-[1680px]:mb-2 flex items-center flex-wrap gap-x-4 min-[1680px]:gap-x-5 gap-y-2 shrink-0 bg-white">
         <div className="flex items-center gap-1.5">
-          <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#64748B]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#64748B]">
             Mã nhân viên:
           </span>
-          <span className="font-semibold text-[12.5px] min-[1680px]:text-[14px] text-[#064343]">
+          <span className="font-medium text-[12.5px] min-[1680px]:text-[14px] text-[#064343]">
             {employee.employeeCode}
           </span>
         </div>
@@ -92,7 +92,7 @@ export function EmployeeDetailHeader({
         <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#64748B]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#64748B]">
             Ngày tạo:
           </span>
           <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#202939]">
@@ -103,10 +103,10 @@ export function EmployeeDetailHeader({
         <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#64748B]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#64748B]">
             Chức danh:
           </span>
-          <span className="text-[12.5px] min-[1680px]:text-[14px] font-semibold text-[#064343]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#064343]">
             {formatPosition(isEditing ? positionValue : employee.position)}
           </span>
         </div>
@@ -114,7 +114,7 @@ export function EmployeeDetailHeader({
         <div className="hidden sm:block w-[1px] h-4 bg-[#E2E8F0]" />
 
         <div className="flex items-center gap-2">
-          <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#64748B]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#64748B]">
             Trạng thái:
           </span>
           <Badge variant={isStatusActive ? "active" : "discontinued"}>
@@ -130,15 +130,14 @@ export function EmployeeDetailHeader({
           tabs={[
             { id: "general", label: "Thông tin chung" },
             ...(isTrainer ? [{ id: "trainer", label: "Chuyên môn & Đánh giá" }] : []),
-            ...(!isEditing
-              ? [
-                  { id: "schedule", label: "Lịch sử" },
-                  { id: "notes", label: "Ghi chú" },
-                ]
-              : []),
+            { id: "schedule", label: "Lịch sử" },
+            { id: "notes", label: "Ghi chú" },
           ]}
           activeTab={activeTab}
-          onChange={(tabId) => onTabChange(tabId as EmployeeDetailTab)}
+          onChange={(tabId) => {
+            if (isEditing && (tabId === "schedule" || tabId === "notes")) return;
+            onTabChange(tabId as EmployeeDetailTab);
+          }}
         />
       </div>
     </>

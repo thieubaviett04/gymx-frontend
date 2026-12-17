@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Clock,
   Search,
+  X,
 } from 'lucide-react';
 import { employeeService } from '@/lib/api/modules/employeeService';
 import workScheduleService from '@/lib/api/modules/workScheduleService';
@@ -386,7 +387,33 @@ export function AssignScheduleForm({
                       ? `${selectedEmployee.fullName} (${selectedEmployee.employeeCode})`
                       : 'Chọn nhân viên phân công'}
                   </span>
-                  <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
+                  <div className="flex items-center gap-1 shrink-0 ml-2">
+                    {selectedEmployee && (
+                      <span
+                        role="button"
+                        tabIndex={-1}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setSelectedEmployee(null);
+                          setSelectedSlots(new Set());
+                        }}
+                        className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
+                        title="Bỏ chọn nhân viên"
+                      >
+                        <X className="w-3.5 h-3.5 stroke-[2.2]" />
+                      </span>
+                    )}
+                    <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2] shrink-0" />
+                  </div>
                 </button>
               </PopoverTrigger>
               <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg" align="start">

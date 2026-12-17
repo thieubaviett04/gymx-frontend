@@ -3,6 +3,7 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { InfoItem } from '@/components/ui';
+import { EmptyState } from '@/components/shared';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type { PenaltyRuleDetail, PenaltyRuleSummary } from '@/types/penaltyRule';
 import {
@@ -103,16 +104,12 @@ export function RuleDetailInfo({ rule }: RuleDetailInfoProps) {
             </div>
           </div>
         ) : (
-          <div className="w-full flex flex-col items-center justify-center py-10 min-[1680px]:py-14">
-            <img
-              src="/images/empty-rating.svg"
-              alt="Chưa có mô tả chi tiết"
-              className="w-[104px] h-[121px] object-contain mb-4"
-            />
-            <p className="text-[14px] min-[1680px]:text-[16px] text-[#000000] font-normal leading-7 text-center">
-              Chưa có mô tả chi tiết cho quy định này
-            </p>
-          </div>
+          <EmptyState
+            illustration="clipboard"
+            size="sm"
+            title="Chưa có mô tả chi tiết"
+            description="Quy định xử phạt này chưa có nội dung diễn giải bổ sung."
+          />
         )}
       </div>
     </div>

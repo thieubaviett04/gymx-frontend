@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { DataTable, EditPencilIcon, EyeViewIcon, TrashBinIcon } from '@/components/ui';
+import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
 import type { PayslipSummaryDto } from '@/types/payroll';
@@ -42,14 +43,14 @@ export function RewardTable({
     {
       key: 'employeeCode',
       header: 'Mã NV',
-      width: 'w-[10%]',
-      className: 'whitespace-nowrap font-medium text-[#064343]',
+      width: 'w-[12%]',
+      className: 'whitespace-nowrap font-normal text-[#064343]',
       render: (item) => item.employeeCode,
     },
     {
       key: 'employeeName',
       header: 'Họ và tên',
-      width: 'w-[18%]',
+      width: 'w-[23%]',
       truncate: true,
       pr: 'pr-4',
       render: (item) => (
@@ -65,7 +66,7 @@ export function RewardTable({
     {
       key: 'position',
       header: 'Vai trò',
-      width: 'w-[13%]',
+      width: 'w-[16%]',
       className: 'whitespace-nowrap',
       render: (item) => (
         <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
@@ -80,7 +81,7 @@ export function RewardTable({
     {
       key: 'bonusType',
       header: 'Hình thức thưởng',
-      width: 'w-[15%]',
+      width: 'w-[17%]',
       className: 'whitespace-nowrap',
       render: (item) => {
         const typeText =
@@ -99,36 +100,21 @@ export function RewardTable({
     {
       key: 'amount',
       header: 'Tiền thưởng',
-      width: 'w-[13%]',
+      width: 'w-[15%]',
       className: 'whitespace-nowrap',
       render: (item) => {
         const bonus = item.amount ?? item.kpiBonusAmount ?? item.kpiBonus ?? 0;
         return bonus > 0 ? (
-          <span className="font-medium text-[#064343]">+{formatVND(bonus)}</span>
+          <span className="font-normal text-[#064343]">+{formatVND(bonus)}</span>
         ) : (
           <span className="text-[#94A3B8]">0 ₫</span>
         );
       },
     },
     {
-      key: 'reason',
-      header: 'Nội dung',
-      width: 'w-[16%]',
-      truncate: true,
-      pr: 'pr-4',
-      render: (item) => {
-        const text = item.reason || item.note || '—';
-        return (
-          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#475569] truncate block" title={text}>
-            {text}
-          </span>
-        );
-      },
-    },
-    {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[10%]',
+      width: 'w-[12%]',
       headerClassName: 'text-left pl-[15px]',
       render: (item) => {
         const bonusAmount = item.amount ?? item.kpiBonusAmount ?? item.kpiBonus ?? 0;
@@ -188,6 +174,18 @@ export function RewardTable({
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
         rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+        emptyState={
+          <EmptySearchState
+            illustration={onClearFilter ? 'search' : 'finance'}
+            title={onClearFilter ? 'Không tìm thấy khoản khen thưởng phù hợp' : 'Chưa có khoản khen thưởng nào'}
+            description={
+              onClearFilter
+                ? 'Thử thay đổi kỳ lương, chức vụ hoặc hình thức thưởng.'
+                : 'Các khoản thưởng lễ và thưởng KPI cho nhân sự sẽ hiển thị tại đây.'
+            }
+            onClearFilter={onClearFilter}
+          />
+        }
       />
     </div>
   );

@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, ConfirmDialog } from '@/components/ui';
+import { ConnectionErrorState } from '@/components/shared';
 import { payrollBonusService } from '@/lib/api/modules/payrollBonusService';
 import { payrollPeriodService } from '@/lib/api/modules/payrollPeriodService';
 import { getErrorMessage } from '@/lib/utils/error-helper';
@@ -30,7 +31,6 @@ export default function AdminPayrollRewardsPage() {
     periodId: `${currentMonth}-${currentYear}`,
     targetId: '',
     amount: 0,
-    note: '',
   };
 
   const [formData, setFormData] = useState<RewardFormData>(defaultFormState);
@@ -138,6 +138,9 @@ export default function AdminPayrollRewardsPage() {
   const {
     data: bonusesData,
     isLoading: isLoadingBonuses,
+    isError: isErrorBonuses,
+    error: bonusesError,
+    refetch: refetchBonuses,
   } = useQuery({
     queryKey: [
       'admin-payroll-bonuses',
@@ -204,7 +207,6 @@ export default function AdminPayrollRewardsPage() {
       targetType: 'INDIVIDUAL' | 'ALL' | 'BY_POSITION';
       employeeId?: string;
       amount: number;
-      reason: string;
     }) => {
       return await payrollBonusService.createBonus(payload);
     },
@@ -236,17 +238,14 @@ export default function AdminPayrollRewardsPage() {
     mutationFn: async ({
       id,
       amount,
-      reason,
       bonusType,
     }: {
       id: string;
       amount: number;
-      reason: string;
       bonusType: 'KPI' | 'HOLIDAY';
     }) => {
       return await payrollBonusService.updateBonus(id, {
         amount,
-        reason,
         bonusType,
       });
     },
@@ -323,10 +322,6 @@ export default function AdminPayrollRewardsPage() {
       errors.amount = 'Số tiền khen thưởng phải lớn hơn 0.';
     }
 
-    if (formData.note && formData.note.length > 500) {
-      errors.note = 'Nội dung khen thưởng không vượt quá 500 ký tự.';
-    }
-
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
@@ -344,7 +339,6 @@ export default function AdminPayrollRewardsPage() {
       targetType,
       employeeId,
       amount: formData.amount,
-      reason: formData.note.trim(),
     });
   };
 
@@ -375,12 +369,11 @@ export default function AdminPayrollRewardsPage() {
 
   const handleSaveSlidePanel = async (
     id: string,
-    payload: { amount: number; note: string; bonusType: 'KPI' | 'HOLIDAY' }
+    payload: { amount: number; bonusType: 'KPI' | 'HOLIDAY' }
   ) => {
     await updateBonusMutation.mutateAsync({
       id,
       amount: payload.amount,
-      reason: payload.note,
       bonusType: payload.bonusType,
     });
   };
@@ -466,17 +459,16 @@ export default function AdminPayrollRewardsPage() {
         isSubmitting={isSubmitting}
       />
 
-      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
-        <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
-
+      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
           <div>
-            <div className="flex items-center">
+            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
               <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                 Các khoản khen thưởng
               </h2>
             </div>
-            <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+            <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
               Danh sách các nhân viên nhận thưởng qua các kỳ lương
             </p>
           </div>
@@ -517,41 +509,51 @@ export default function AdminPayrollRewardsPage() {
           />
         </div>
 
-        <RewardTable
-          items={bonusItems}
-          isLoading={isLoadingBonuses}
-          isPeriodLocked={isSelectedPeriodLocked}
-          pageIndex={pageIndex}
-          pageSize={pageSize}
-          onView={handleOpenViewSlide}
-          onEdit={handleOpenEditSlide}
-          onRevoke={handleOpenRevoke}
-          onClearFilter={
-            hasActiveFilters
-              ? () => {
-                  setSearch('');
-                  setSelectedPeriodKey(`${currentMonth}-${currentYear}`);
-                  setSelectedRole('ALL');
-                  setSelectedBonusType('ALL');
-                  setPageIndex(1);
-                }
-              : undefined
-          }
-        />
+        {isErrorBonuses ? (
+          <ConnectionErrorState
+            error={bonusesError}
+            resourceLabel="danh sách khen thưởng"
+            onRetry={() => refetchBonuses()}
+          />
+        ) : (
+          <>
+            <RewardTable
+              items={bonusItems}
+              isLoading={isLoadingBonuses}
+              isPeriodLocked={isSelectedPeriodLocked}
+              pageIndex={pageIndex}
+              pageSize={pageSize}
+              onView={handleOpenViewSlide}
+              onEdit={handleOpenEditSlide}
+              onRevoke={handleOpenRevoke}
+              onClearFilter={
+                hasActiveFilters
+                  ? () => {
+                      setSearch('');
+                      setSelectedPeriodKey(`${currentMonth}-${currentYear}`);
+                      setSelectedRole('ALL');
+                      setSelectedBonusType('ALL');
+                      setPageIndex(1);
+                    }
+                  : undefined
+              }
+            />
 
-        <RewardPagination
-          pageIndex={pageIndex}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          hasPreviousPage={pageIndex > 1}
-          hasNextPage={pageIndex < totalPages}
-          onPageChange={(page) => setPageIndex(page)}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPageIndex(1);
-          }}
-        />
+            <RewardPagination
+              pageIndex={pageIndex}
+              pageSize={pageSize}
+              totalCount={totalCount}
+              totalPages={totalPages}
+              hasPreviousPage={pageIndex > 1}
+              hasNextPage={pageIndex < totalPages}
+              onPageChange={(page) => setPageIndex(page)}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPageIndex(1);
+              }}
+            />
+          </>
+        )}
       </div>
 
       <RewardDetailSlidePanel

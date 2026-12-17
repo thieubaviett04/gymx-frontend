@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Badge, DataTable, EyeViewIcon, EditPencilIcon, TrashBinIcon } from '@/components/ui';
+import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
 import type { KpiTemplateSummary } from '@/types/kpi';
@@ -65,7 +66,7 @@ export function KpiTemplateTable({
       width: 'w-[15%]',
       className: 'whitespace-nowrap',
       render: (template: KpiTemplateSummary) => (
-        <span className="font-medium text-[#064343]">
+        <span className="font-normal text-[#064343]">
           {formatVND(template.targetRevenue)}
         </span>
       ),
@@ -89,7 +90,7 @@ export function KpiTemplateTable({
       width: 'w-[11%]',
       className: 'whitespace-nowrap',
       render: (template: KpiTemplateSummary) => (
-        <span className="font-medium text-[#064343]">
+        <span className="font-normal text-[#064343]">
           +{formatVND(template.targetBonusAmount)}
         </span>
       ),
@@ -99,10 +100,7 @@ export function KpiTemplateTable({
       header: 'Trạng thái',
       width: 'w-[10%]',
       render: (template: KpiTemplateSummary) => (
-        <Badge
-          variant={template.status === 'ACTIVE' ? 'active' : 'inactive'}
-          className="text-[12px] px-2.5 py-0.5"
-        >
+        <Badge variant={template.status === 'ACTIVE' ? 'active' : 'inactive'}>
           {template.status === 'ACTIVE' ? 'Đang áp dụng' : 'Ngừng áp dụng'}
         </Badge>
       ),
@@ -155,6 +153,13 @@ export function KpiTemplateTable({
       data={items}
       isLoading={isLoading}
       keyExtractor={(item: KpiTemplateSummary) => item.id}
+      emptyState={
+        <EmptySearchState
+          illustration="clipboard"
+          title="Chưa có mẫu KPI nào"
+          description="Tạo mẫu chỉ tiêu KPI để áp dụng cho nhân sự theo từng kỳ đánh giá."
+        />
+      }
     />
   );
 }

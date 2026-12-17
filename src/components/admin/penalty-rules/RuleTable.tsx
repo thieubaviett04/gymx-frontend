@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Badge, DataTable, EditPencilIcon, EyeViewIcon, TrashBinIcon } from '@/components/ui';
+import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type { PenaltyRuleSummary } from '@/types/penaltyRule';
@@ -97,7 +98,7 @@ export function RuleTable({
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (rule) => (
-        <span className="font-medium text-[#064343]">
+        <span className="font-normal text-[#064343]">
           {getRuleFineLabel(rule)}
         </span>
       ),
@@ -177,6 +178,18 @@ export function RuleTable({
         keyExtractor={(rule) => rule.id}
         onClearFilter={onClearFilter}
         rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+        emptyState={
+          <EmptySearchState
+            illustration={onClearFilter ? 'search' : 'clipboard'}
+            title={onClearFilter ? 'Không tìm thấy quy định phù hợp' : 'Chưa có quy định xử phạt nào'}
+            description={
+              onClearFilter
+                ? 'Thử thay đổi từ khóa, đối tượng áp dụng hoặc trạng thái lọc.'
+                : 'Danh sách nội quy và khung xử phạt sẽ hiển thị tại đây.'
+            }
+            onClearFilter={onClearFilter}
+          />
+        }
       />
     </div>
   );
