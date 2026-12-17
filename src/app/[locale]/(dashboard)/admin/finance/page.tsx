@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui';
+import { ConnectionErrorState } from '@/components/shared';
 import { financeService, paymentService } from '@/lib/api';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import {
@@ -131,6 +132,9 @@ export default function AdminFinancePage() {
   const {
     data: receiptsData,
     isLoading: isLoadingReceipts,
+    isError: isErrorReceipts,
+    error: receiptsError,
+    refetch: refetchReceipts,
   } = useQuery({
     queryKey: [
       'admin-finance-invoices',
@@ -179,6 +183,9 @@ export default function AdminFinancePage() {
   const {
     data: expensesData,
     isLoading: isLoadingExpenses,
+    isError: isErrorExpenses,
+    error: expensesError,
+    refetch: refetchExpenses,
   } = useQuery({
     queryKey: [
       'admin-finance-expenses',
@@ -351,16 +358,18 @@ export default function AdminFinancePage() {
       />
 
       {activeTab === 'receipts' && (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
           <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
             <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1 shrink-0">
                 <div>
-                  <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                    Danh sách phiếu thu
-                  </h2>
-                  <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+                  <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                    <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+                    <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                      Danh sách phiếu thu
+                    </h2>
+                  </div>
+                  <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
                     Quản lý các khoản thu dịch vụ và gói tập
                   </p>
                 </div>
@@ -397,59 +406,71 @@ export default function AdminFinancePage() {
               </div>
 
               <div className="flex-1 flex flex-col">
-                <ReceiptsTable
-                  items={receiptsData?.items || []}
-                  isLoading={isLoadingReceipts}
-                  pageIndex={receiptPageIndex}
-                  pageSize={receiptPageSize}
-                  onClearFilter={
-                    receiptSearch ||
-                    receiptStatus !== 'ALL' ||
-                    receiptMonth !== 'ALL' ||
-                    receiptYear !== 'ALL'
-                      ? () => {
-                          setReceiptSearch('');
-                          setReceiptStatus('ALL');
-                          setReceiptMonth('ALL');
-                          setReceiptYear('ALL');
-                          setReceiptPageIndex(1);
-                        }
-                      : undefined
-                  }
-                  onView={(invoice) => setSelectedViewInvoice(invoice)}
-                />
+                {isErrorReceipts ? (
+                  <ConnectionErrorState
+                    error={receiptsError}
+                    resourceLabel="danh sách phiếu thu"
+                    onRetry={() => refetchReceipts()}
+                  />
+                ) : (
+                  <ReceiptsTable
+                    items={receiptsData?.items || []}
+                    isLoading={isLoadingReceipts}
+                    pageIndex={receiptPageIndex}
+                    pageSize={receiptPageSize}
+                    onClearFilter={
+                      receiptSearch ||
+                      receiptStatus !== 'PAID' ||
+                      receiptMonth !== 'ALL' ||
+                      receiptYear !== 'ALL'
+                        ? () => {
+                            setReceiptSearch('');
+                            setReceiptStatus('PAID');
+                            setReceiptMonth('ALL');
+                            setReceiptYear('ALL');
+                            setReceiptPageIndex(1);
+                          }
+                        : undefined
+                    }
+                    onView={(invoice) => setSelectedViewInvoice(invoice)}
+                  />
+                )}
               </div>
             </div>
 
-            <FinancePagination
-              pageIndex={receiptPageIndex}
-              pageSize={receiptPageSize}
-              totalCount={receiptsData?.totalCount || 0}
-              totalPages={receiptsData?.totalPages || 0}
-              hasPreviousPage={receiptsData?.hasPreviousPage || false}
-              hasNextPage={receiptsData?.hasNextPage || false}
-              onPageChange={setReceiptPageIndex}
-              onPageSizeChange={(size) => {
-                setReceiptPageSize(size);
-                setReceiptPageIndex(1);
-              }}
-              itemUnit="phiếu thu"
-            />
+            {!isErrorReceipts && (
+              <FinancePagination
+                pageIndex={receiptPageIndex}
+                pageSize={receiptPageSize}
+                totalCount={receiptsData?.totalCount || 0}
+                totalPages={receiptsData?.totalPages || 0}
+                hasPreviousPage={receiptsData?.hasPreviousPage || false}
+                hasNextPage={receiptsData?.hasNextPage || false}
+                onPageChange={setReceiptPageIndex}
+                onPageSizeChange={(size) => {
+                  setReceiptPageSize(size);
+                  setReceiptPageIndex(1);
+                }}
+                itemUnit="phiếu thu"
+              />
+            )}
           </div>
         </div>
       )}
 
       {activeTab === 'expenses' && (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
           <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
             <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1 shrink-0">
                 <div>
-                  <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                    Danh sách phiếu chi
-                  </h2>
-                  <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+                  <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                    <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+                    <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                      Danh sách phiếu chi
+                    </h2>
+                  </div>
+                  <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
                     Quản lý chi phí vận hành phòng gym
                   </p>
                 </div>
@@ -492,47 +513,57 @@ export default function AdminFinancePage() {
               </div>
 
               <div className="flex-1 flex flex-col">
-                <ExpensesTable
-                  items={expensesData?.items || []}
-                  isLoading={isLoadingExpenses}
-                  pageIndex={expensePageIndex}
-                  pageSize={expensePageSize}
-                  onClearFilter={
-                    expenseSearch ||
-                    expenseCategory !== 'ALL' ||
-                    expenseStatus !== 'ALL' ||
-                    expenseMonth !== 'ALL' ||
-                    expenseYear !== 'ALL'
-                      ? () => {
-                          setExpenseSearch('');
-                          setExpenseCategory('ALL');
-                          setExpenseStatus('ALL');
-                          setExpenseMonth('ALL');
-                          setExpenseYear('ALL');
-                          setExpensePageIndex(1);
-                        }
-                      : undefined
-                  }
-                  onView={(expense) => setSelectedExpenseId(expense.id)}
-                  onCancel={(expense) => setCancellingExpense(expense)}
-                />
+                {isErrorExpenses ? (
+                  <ConnectionErrorState
+                    error={expensesError}
+                    resourceLabel="danh sách phiếu chi"
+                    onRetry={() => refetchExpenses()}
+                  />
+                ) : (
+                  <ExpensesTable
+                    items={expensesData?.items || []}
+                    isLoading={isLoadingExpenses}
+                    pageIndex={expensePageIndex}
+                    pageSize={expensePageSize}
+                    onClearFilter={
+                      expenseSearch ||
+                      expenseCategory !== 'ALL' ||
+                      expenseStatus !== 'ALL' ||
+                      expenseMonth !== 'ALL' ||
+                      expenseYear !== 'ALL'
+                        ? () => {
+                            setExpenseSearch('');
+                            setExpenseCategory('ALL');
+                            setExpenseStatus('ALL');
+                            setExpenseMonth('ALL');
+                            setExpenseYear('ALL');
+                            setExpensePageIndex(1);
+                          }
+                        : undefined
+                    }
+                    onView={(expense) => setSelectedExpenseId(expense.id)}
+                    onCancel={(expense) => setCancellingExpense(expense)}
+                  />
+                )}
               </div>
             </div>
 
-            <FinancePagination
-              pageIndex={expensePageIndex}
-              pageSize={expensePageSize}
-              totalCount={expensesData?.totalCount || 0}
-              totalPages={expensesData?.totalPages || 0}
-              hasPreviousPage={expensesData?.hasPreviousPage || false}
-              hasNextPage={expensesData?.hasNextPage || false}
-              onPageChange={setExpensePageIndex}
-              onPageSizeChange={(size) => {
-                setExpensePageSize(size);
-                setExpensePageIndex(1);
-              }}
-              itemUnit="phiếu chi"
-            />
+            {!isErrorExpenses && (
+              <FinancePagination
+                pageIndex={expensePageIndex}
+                pageSize={expensePageSize}
+                totalCount={expensesData?.totalCount || 0}
+                totalPages={expensesData?.totalPages || 0}
+                hasPreviousPage={expensesData?.hasPreviousPage || false}
+                hasNextPage={expensesData?.hasNextPage || false}
+                onPageChange={setExpensePageIndex}
+                onPageSizeChange={(size) => {
+                  setExpensePageSize(size);
+                  setExpensePageIndex(1);
+                }}
+                itemUnit="phiếu chi"
+              />
+            )}
           </div>
         </div>
       )}

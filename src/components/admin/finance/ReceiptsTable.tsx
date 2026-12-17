@@ -186,7 +186,7 @@ export function ReceiptsTable({
       width: 'w-[12%]',
       pr: 'pr-3',
       render: (item: InvoiceSummaryDto) => (
-        <span className="font-medium text-[#064343] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full" title={`+${formatVND(item.totalAmount)}`}>
+        <span className="font-normal text-[#064343] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full" title={`+${formatVND(item.totalAmount)}`}>
           +{formatVND(item.totalAmount)}
         </span>
       ),
@@ -208,24 +208,12 @@ export function ReceiptsTable({
       width: 'w-[9%]',
       render: (item: InvoiceSummaryDto) => {
         if (item.status === 'PAID') {
-          return (
-            <Badge variant="active" className="text-[12px] px-2.5 py-0.5 font-normal">
-              Đã thu tiền
-            </Badge>
-          );
+          return <Badge variant="active">Đã thu tiền</Badge>;
         }
         if (item.status === 'PENDING') {
-          return (
-            <Badge variant="upcoming" className="text-[12px] px-2.5 py-0.5 font-normal">
-              Chờ thanh toán
-            </Badge>
-          );
+          return <Badge variant="upcoming">Chờ thanh toán</Badge>;
         }
-        return (
-          <Badge variant="discontinued" className="text-[12px] px-2.5 py-0.5 font-normal">
-            Đã hủy
-          </Badge>
-        );
+        return <Badge variant="discontinued">Đã hủy</Badge>;
       },
     },
     {
@@ -260,8 +248,13 @@ export function ReceiptsTable({
         keyExtractor={(item) => item.id}
         emptyState={
           <EmptySearchState
-            title="Chưa có dữ liệu phiếu thu nào"
-            message="Toàn bộ các khoản thu từ hóa đơn và gói tập sẽ được hiển thị tại đây."
+            illustration={onClearFilter ? 'search' : 'finance'}
+            title={onClearFilter ? 'Không tìm thấy phiếu thu phù hợp' : 'Chưa có phiếu thu nào'}
+            description={
+              onClearFilter
+                ? 'Thử thay đổi từ khóa, khoảng ngày hoặc phương thức thanh toán.'
+                : 'Toàn bộ khoản thu từ hóa đơn và gói tập sẽ hiển thị tại đây.'
+            }
             onClearFilter={onClearFilter}
           />
         }

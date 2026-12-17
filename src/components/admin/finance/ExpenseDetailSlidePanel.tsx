@@ -108,21 +108,18 @@ export function ExpenseDetailSlidePanel({
               </div>
 
               <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
-                <InfoItem label="Số phiếu chi" value={detail.expenseCode} />
-                <InfoItem label="Người lập phiếu" value={detail.recordedByName || 'Hệ thống'} />
-                <InfoItem label="Ngày chi" value={formatDate(detail.expenseDate)} />
+                <InfoItem label="Số phiếu chi" value={detail.expenseCode} isHighlight />
                 <InfoItem
                   label="Danh mục chi phí"
                   value={EXPENSE_CATEGORY_LABELS[detail.category] || detail.category}
                 />
                 <InfoItem
                   label="Số tiền chi trả"
-                  value={
-                    <span className="font-semibold text-[#EE464C]">
-                      -{formatVND(detail.amount)}
-                    </span>
-                  }
+                  value={`-${formatVND(detail.amount)}`}
+                  valueClassName="text-[#EE464C]"
                 />
+                <InfoItem label="Ngày chi" value={formatDate(detail.expenseDate)} />
+                <InfoItem label="Người lập phiếu" value={detail.recordedByName || 'Hệ thống'} />
                 <InfoItem label="Thời điểm tạo phiếu" value={formatDateTime(detail.createdAt)} />
               </div>
             </div>

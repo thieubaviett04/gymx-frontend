@@ -96,18 +96,14 @@ export function ReceiptDetailSlidePanel({
             </div>
 
             <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
-              <InfoItem label="Số phiếu thu" value={invoice.invoiceNumber} />
-              <InfoItem label="Ngày lập phiếu" value={formatDate(invoice.issuedAt)} />
-              <InfoItem label="Người lập phiếu" value={invoice.creatorName || 'Hệ thống'} />
+              <InfoItem label="Số phiếu thu" value={invoice.invoiceNumber} isHighlight />
               <InfoItem label="Khách hàng" value={getCustomerDisplayName(invoice)} />
               <InfoItem
                 label="Số điện thoại"
                 value={formatPhoneNumber(invoice.customerPhone) || invoice.customerPhone || '—'}
               />
-              <InfoItem
-                label="Ngày thanh toán"
-                value={invoice.paidAt ? formatDate(invoice.paidAt) : 'Chưa thu'}
-              />
+              <InfoItem label="Ngày lập phiếu" value={formatDate(invoice.issuedAt)} />
+              <InfoItem label="Người lập phiếu" value={invoice.creatorName || 'Hệ thống'} />
             </div>
           </div>
 
@@ -129,11 +125,12 @@ export function ReceiptDetailSlidePanel({
               />
               <InfoItem
                 label="Số tiền thu"
-                value={
-                  <span className="font-semibold text-[#064343]">
-                    +{formatVND(invoice.totalAmount)}
-                  </span>
-                }
+                value={`+${formatVND(invoice.totalAmount)}`}
+                isHighlight
+              />
+              <InfoItem
+                label="Ngày thanh toán"
+                value={invoice.paidAt ? formatDate(invoice.paidAt) : 'Chưa thu'}
               />
               {isContractReferenceType && invoice.referenceId && (
                 <InfoItem
@@ -142,7 +139,7 @@ export function ReceiptDetailSlidePanel({
                     <Link
                       href={`/admin/contracts?tab=list&contractId=${invoice.referenceId}`}
                       onClick={onClose}
-                      className="text-[#064343] hover:underline font-medium"
+                      className="text-[#064343] hover:underline"
                     >
                       HD-{invoice.referenceId.slice(0, 8).toUpperCase()}
                     </Link>
