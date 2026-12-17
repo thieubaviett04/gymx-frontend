@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, X } from 'lucide-react';
 import {
   Badge,
   DataTable,
@@ -13,7 +12,7 @@ import {
   SelectValue,
   type ColumnDef,
 } from '@/components/ui';
-import { EyeViewIcon, TrashBinIcon } from '@/components/ui/icons';
+import { EyeViewIcon } from '@/components/ui/icons';
 import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import {
@@ -23,7 +22,6 @@ import {
 import staffSelfService, {
   type StaffPayslipSummary,
 } from '@/lib/api/modules/staffSelfService';
-import { cn } from '@/lib/utils';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type { PayslipStatus, PayslipSummaryDto } from '@/types/payroll';
 
@@ -86,15 +84,13 @@ function toModalPayslip(
 
 export function MyPayrollView() {
   const currentYear = new Date().getFullYear();
-  const [search, setSearch] = useState('');
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [yearFilter, setYearFilter] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedSummary, setSelectedSummary] = useState<StaffPayslipSummary | null>(null);
 
-  const { data: payslips = [], isLoading, isError, refetch } = useQuery({
+  const { data: payslips = [], isLoading, isError, error, refetch } = useQuery({
     queryKey: ['staff-my-payslips'],
     queryFn: async () => {
       const res = await staffSelfService.getMyPayslips();
@@ -122,15 +118,9 @@ export function MyPayrollView() {
   }, [currentYear, payslips]);
 
   const filteredPayslips = useMemo(() => {
-    const kw = search.trim().toLowerCase();
     return payslips
       .filter((item) => {
-        const { month, year } = resolveMonthYear(item);
-        const periodLabel = `tháng ${month}/${year}`;
-        const shortLabel = `${month < 10 ? `0${month}` : month}/${year}`;
-        if (kw && !periodLabel.includes(kw) && !shortLabel.includes(kw)) {
-          return false;
-        }
+        const { year } = resolveMonthYear(item);
         if (yearFilter !== 'ALL' && String(year) !== yearFilter) {
           return false;
         }
@@ -145,7 +135,7 @@ export function MyPayrollView() {
         if (pb.year !== pa.year) return pb.year - pa.year;
         return pb.month - pa.month;
       });
-  }, [payslips, search, yearFilter, statusFilter]);
+  }, [payslips, yearFilter, statusFilter]);
 
   const totalCount = filteredPayslips.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -159,10 +149,9 @@ export function MyPayrollView() {
     [filteredPayslips, pageSize, safePageIndex]
   );
 
-  const hasFilter = Boolean(search.trim() || yearFilter !== 'ALL' || statusFilter !== 'ALL');
+  const hasFilter = Boolean(yearFilter !== 'ALL' || statusFilter !== 'ALL');
 
   const handleResetFilters = () => {
-    setSearch('');
     setYearFilter('ALL');
     setStatusFilter('ALL');
     setPageIndex(1);
@@ -193,7 +182,7 @@ export function MyPayrollView() {
             <button
               type="button"
               onClick={() => setSelectedSummary(item)}
-              className="text-left font-medium text-[#064343] hover:underline cursor-pointer tabular-nums"
+              className="text-left font-normal text-[#064343] hover:underline cursor-pointer tabular-nums"
             >
               Tháng {month < 10 ? `0${month}` : month}/{year}
             </button>
@@ -245,7 +234,7 @@ export function MyPayrollView() {
         key: 'total',
         header: 'Thực lĩnh',
         width: 'w-[13%]',
-        className: 'whitespace-nowrap tabular-nums font-semibold text-[#064343]',
+        className: 'whitespace-nowrap tabular-nums font-normal text-[#064343]',
         render: (item) => formatVND(item.totalSalary),
       },
       {
@@ -285,46 +274,7 @@ export function MyPayrollView() {
 
   return (
     <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6">
-      {/* Toolbar bên ngoài giống MemberToolbar */}
       <div className="flex flex-wrap items-center gap-2.5 min-[1680px]:gap-3">
-        <div className="relative w-full sm:w-[290px] min-[1680px]:w-[360px] h-[40px] min-[1680px]:h-[48px]">
-          <Search
-            className={cn(
-              'absolute left-[14px] top-1/2 -translate-y-1/2 w-5 h-5 transition-colors pointer-events-none stroke-[2.2]',
-              isSearchFocused || search ? 'text-[#064343]' : 'text-[#9EA5C0]'
-            )}
-          />
-          <input
-            type="text"
-            value={search}
-            onFocus={() => setIsSearchFocused(true)}
-            onBlur={() => setIsSearchFocused(false)}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPageIndex(1);
-            }}
-            placeholder="Tìm theo kỳ lương (vd: 12/2026)..."
-            className={cn(
-              'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
-              isSearchFocused || search
-                ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
-                : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
-            )}
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearch('');
-                setPageIndex(1);
-              }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9EA5C0] hover:text-[#064343] p-0.5 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
         <div className="w-full sm:w-[155px]">
           <Select
             value={yearFilter}
@@ -368,32 +318,26 @@ export function MyPayrollView() {
             </SelectContent>
           </Select>
         </div>
-
-        {hasFilter && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          >
-            <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-            <span>Xóa bộ lọc</span>
-          </button>
-        )}
       </div>
 
       {/* Table Card */}
       <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
         <div className="w-full flex-1 flex flex-col">
           {isError ? (
-            <ConnectionErrorState onRetry={() => refetch()} />
+            <ConnectionErrorState
+              error={error}
+              resourceLabel="danh sách phiếu lương"
+              onRetry={() => refetch()}
+            />
           ) : !isLoading && pagedItems.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center">
               <TicketEmptyState
+                illustration={hasFilter ? 'search' : 'finance'}
                 title={hasFilter ? 'Không tìm thấy phiếu lương phù hợp' : 'Chưa có phiếu lương nào'}
                 subtitle={
                   hasFilter
-                    ? 'Hãy thử thay đổi kỳ lương, năm hoặc trạng thái lọc.'
-                    : 'Phiếu lương sẽ hiển thị tại đây sau khi Admin chốt kỳ lương hàng tháng.'
+                    ? 'Thử thay đổi kỳ lương, năm hoặc trạng thái lọc.'
+                    : 'Phiếu lương sẽ hiển thị tại đây sau khi Quản trị viên chốt kỳ lương hàng tháng.'
                 }
               />
             </div>

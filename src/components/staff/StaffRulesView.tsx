@@ -11,12 +11,10 @@ import {
   RuleToolbar,
 } from '@/components/admin/penalty-rules';
 import { staffSelfService } from '@/lib/api';
-import { useDebounce } from '@/lib/hooks';
 import type { PenaltyRuleDetail, PenaltyRuleSummary } from '@/types/penaltyRule';
 
 export function StaffRulesView() {
   const [search, setSearch] = useState('');
-  const debouncedSearch = useDebounce(search, 300);
   const [targetAudience, setTargetAudience] = useState('ALL');
   const [severity, setSeverity] = useState('ALL');
   const [pageIndex, setPageIndex] = useState(1);
@@ -26,14 +24,14 @@ export function StaffRulesView() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [
       'staff-active-penalty-rules',
-      { debouncedSearch, targetAudience, severity, pageIndex, pageSize },
+      { search, targetAudience, severity, pageIndex, pageSize },
     ],
     queryFn: async () => {
       const res = await staffSelfService.getActivePenaltyRules({
-        search: debouncedSearch.trim() || undefined,
+        search: search.trim() || undefined,
         targetAudience: targetAudience !== 'ALL' ? targetAudience : undefined,
         severity: severity !== 'ALL' ? severity : undefined,
         pageIndex,
@@ -91,7 +89,11 @@ export function StaffRulesView() {
 
       <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
         {isError ? (
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            resourceLabel="danh sách quy định & nội quy"
+            onRetry={() => refetch()}
+          />
         ) : (
           <>
             <div className="flex-1 flex flex-col">

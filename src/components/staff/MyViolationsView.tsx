@@ -15,7 +15,7 @@ import {
   SelectValue,
   type ColumnDef,
 } from '@/components/ui';
-import { EyeViewIcon, TrashBinIcon } from '@/components/ui/icons';
+import { EyeViewIcon } from '@/components/ui/icons';
 import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { ViolationDetailSlidePanel } from '@/components/admin/violations/ViolationDetailSlidePanel';
@@ -42,7 +42,7 @@ export function MyViolationsView() {
   const [pageSize, setPageSize] = useState(10);
   const [selectedViolation, setSelectedViolation] = useState<ViolationSummaryItem | null>(null);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [
       'staff-my-violations',
       { debouncedSearch, status, fromDate, toDate, pageIndex, pageSize },
@@ -88,7 +88,7 @@ export function MyViolationsView() {
           <button
             type="button"
             onClick={() => setSelectedViolation(item)}
-            className="text-[#064343] font-medium hover:underline cursor-pointer"
+            className="text-[#064343] font-normal hover:underline cursor-pointer"
           >
             {item.violationCode}
           </button>
@@ -160,7 +160,7 @@ export function MyViolationsView() {
           <Search
             className={cn(
               'absolute left-[14px] top-1/2 -translate-y-1/2 w-5 h-5 transition-colors pointer-events-none stroke-[2.2]',
-              isSearchFocused || search ? 'text-[#064343]' : 'text-[#9EA5C0]'
+              isSearchFocused ? 'text-[#064343]' : 'text-[#9EA5C0]'
             )}
           />
           <input
@@ -175,7 +175,7 @@ export function MyViolationsView() {
             placeholder="Tìm theo mã biên bản, lỗi vi phạm..."
             className={cn(
               'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
-              isSearchFocused || search
+              isSearchFocused
                 ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
             )}
@@ -187,9 +187,9 @@ export function MyViolationsView() {
                 setSearch('');
                 setPageIndex(1);
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9EA5C0] hover:text-[#064343] cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5 stroke-[2.2]" />
             </button>
           )}
         </div>
@@ -240,23 +240,16 @@ export function MyViolationsView() {
             </SelectContent>
           </Select>
         </div>
-
-        {hasFilter && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] text-[#EE464C] rounded-[8px] shadow-2xs flex items-center gap-2 cursor-pointer"
-          >
-            <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-            <span>Xóa bộ lọc</span>
-          </button>
-        )}
       </div>
 
       {/* Table Card */}
       <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
         {isError ? (
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            resourceLabel="lịch sử vi phạm của bạn"
+            onRetry={() => refetch()}
+          />
         ) : (
           <>
             <DataTable
@@ -270,8 +263,13 @@ export function MyViolationsView() {
               rowHeightClass="h-[42px]"
               emptyState={
                 <TicketEmptyState
-                  title="Không có biên bản vi phạm nào"
-                  subtitle="Bạn chưa có ghi nhận vi phạm nội quy nào trong hệ thống."
+                  illustration={hasFilter ? 'search' : 'clipboard'}
+                  title={hasFilter ? 'Không tìm thấy biên bản vi phạm phù hợp' : 'Không có biên bản vi phạm nào'}
+                  subtitle={
+                    hasFilter
+                      ? 'Thử thay đổi bộ lọc để tìm kiếm lại.'
+                      : 'Bạn chưa có ghi nhận vi phạm nội quy nào trong hệ thống.'
+                  }
                 />
               }
             />

@@ -3,10 +3,11 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@/i18n/routing';
-import { CheckCircle2, Clock3, ExternalLink } from 'lucide-react';
+import { CheckCircle2, Clock3 } from 'lucide-react';
 import { Alert, Badge, DataTable, type ColumnDef } from '@/components/ui';
 import {
   KpiTargetIcon,
+  PopArrowUpRightIcon,
   PopCalendarIcon,
   PopUsersIcon,
 } from '@/components/ui/icons';
@@ -25,44 +26,15 @@ import {
 import { getPackageStatusBadgeConfig } from '@/components/admin/member-packages/detail/packageDetailHelpers';
 import { TrainerClientDetailSlidePanel } from '@/components/trainer';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { ConnectionErrorState } from '@/components/shared';
+import {
+  MyWeeklyShiftsCard,
+  extractWeeklyShifts,
+  getVnTodayAndMonday,
+} from '@/components/staff';
 import { formatDate } from '@/lib/utils/formatters';
 import { cn } from '@/lib/utils';
 import type { TrainerClientSummary } from '@/types/trainer';
-
-function getVnTodayAndMonday() {
-  const vnNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
-  const year = vnNow.getUTCFullYear();
-  const month = String(vnNow.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(vnNow.getUTCDate()).padStart(2, '0');
-  const todayIso = `${year}-${month}-${day}`;
-
-  const dayOfWeek = vnNow.getUTCDay();
-  const diffToMon = (7 + (dayOfWeek - 1)) % 7;
-  const mon = new Date(vnNow);
-  mon.setUTCDate(vnNow.getUTCDate() - diffToMon);
-  const weekStart = `${mon.getUTCFullYear()}-${String(mon.getUTCMonth() + 1).padStart(2, '0')}-${String(mon.getUTCDate()).padStart(2, '0')}`;
-
-  return { todayIso, weekStart };
-}
-
-const SCHEDULE_STATUS_BADGE: Record<
-  string,
-  { label: string; variant: 'active' | 'inactive' | 'warning' }
-> = {
-  APPROVED: { label: 'Đã duyệt', variant: 'active' },
-  REGISTERED: { label: 'Chờ duyệt', variant: 'warning' },
-  COMPLETED: { label: 'Hoàn thành', variant: 'active' },
-  REJECTED: { label: 'Từ chối', variant: 'inactive' },
-  CANCELLED: { label: 'Đã hủy', variant: 'inactive' },
-};
-
-const WEEKDAY_VN = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-
-function formatWeekdayDate(iso: string) {
-  const [y, m, d] = iso.split('-').map(Number);
-  const dt = new Date(y, (m || 1) - 1, d || 1);
-  return `${WEEKDAY_VN[dt.getDay()]} · ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
-}
 
 export default function TrainerDashboardPage() {
   const isSidebarOpen = useUiStore((s) => s.isSidebarOpen);
@@ -77,7 +49,13 @@ export default function TrainerDashboardPage() {
     }, 4000);
   };
 
-  const { data: overviewRes, isLoading: isLoadingOverview } = useQuery({
+  const {
+    data: overviewRes,
+    isLoading: isLoadingOverview,
+    isError: isOverviewError,
+    error: overviewError,
+    refetch: refetchOverview,
+  } = useQuery({
     queryKey: ['trainer-overview'],
     queryFn: () => trainerService.getMyOverview(),
     staleTime: 30_000,
@@ -92,35 +70,10 @@ export default function TrainerDashboardPage() {
 
   const overview = overviewRes?.data;
 
-  const myWeekShifts = useMemo(() => {
-    const days = myScheduleRes?.data?.days ?? [];
-    const list: Array<{
-      scheduleId: string;
-      date: string;
-      shiftName: string;
-      startTime: string;
-      endTime: string;
-      status: string;
-      isToday: boolean;
-    }> = [];
-
-    for (const day of days) {
-      for (const shift of day.shifts ?? []) {
-        for (const reg of shift.registrations ?? []) {
-          list.push({
-            scheduleId: reg.scheduleId,
-            date: day.date,
-            shiftName: shift.shiftName,
-            startTime: shift.startTime,
-            endTime: shift.endTime,
-            status: reg.status,
-            isToday: day.date === todayIso,
-          });
-        }
-      }
-    }
-    return list;
-  }, [myScheduleRes, todayIso]);
+  const myWeekShifts = useMemo(
+    () => extractWeeklyShifts(myScheduleRes?.data?.days, todayIso),
+    [myScheduleRes, todayIso],
+  );
 
   const todayMyShifts = useMemo(
     () => myWeekShifts.filter((s) => s.isToday && s.status !== 'REJECTED'),
@@ -209,7 +162,7 @@ export default function TrainerDashboardPage() {
             <button
               type="button"
               onClick={() => setSelectedContractId(item.id)}
-              className="text-[13px] font-medium text-[#064343] hover:underline truncate block text-left w-full cursor-pointer"
+              className="text-[13px] font-normal text-[#064343] hover:underline truncate block text-left w-full cursor-pointer"
               title={item.memberName}
             >
               {item.memberName}
@@ -341,104 +294,52 @@ export default function TrainerDashboardPage() {
             </div>
             <Link
               href="/trainer/clients"
-              className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
+              title="Xem tất cả học viên"
+              aria-label="Xem tất cả học viên"
+              className="w-8 h-8 rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:bg-[#F0F5F5]/60 text-[#064343] inline-flex items-center justify-center transition-colors shrink-0"
             >
-              <span>Xem tất cả</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <PopArrowUpRightIcon size={16} className="w-4 h-4 shrink-0" />
             </Link>
           </div>
 
-          <DataTable
-            columns={clientColumns}
-            data={overview?.priorityClients ?? []}
-            isLoading={isLoadingOverview}
-            keyExtractor={(item) => item.id}
-            onRowClick={(item) => setSelectedContractId(item.id)}
-            tableClassName="w-full min-w-[560px] lg:min-w-full"
-            rowHeightClass="h-[42px]"
-            skeletonRowCount={5}
-            emptyState={
-              <TicketEmptyState
-                title="Hiện chưa có hợp đồng PT nào đang hiệu lực được phân công cho bạn."
-              />
-            }
-          />
-        </div>
-
-        <div className="lg:col-span-5 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 shadow-xs flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="relative flex items-center min-h-[24px]">
-              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 bg-[#064343] pointer-events-none" />
-              <h2 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-none tracking-[-0.02em]">
-                Lịch làm việc tuần này của tôi
-              </h2>
-            </div>
-            <Link
-              href="/trainer/my-schedule"
-              className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
-            >
-              <span>Chi tiết lịch</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {isLoadingSchedule ? (
-            <div className="space-y-2.5">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-[52px] rounded-[8px] bg-[#F8FAFC] animate-pulse" />
-              ))}
-            </div>
-          ) : myWeekShifts.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center py-10 text-center gap-2.5">
-              <PopCalendarIcon size={32} className="text-[#94A3B8]" />
-              <p className="text-[13.5px] font-medium text-[#011010]">
-                Bạn chưa có lịch làm việc nào trong tuần này
-              </p>
-              <Link
-                href="/trainer/my-schedule"
-                className="h-[36px] px-4 rounded-[8px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium inline-flex items-center justify-center transition-colors"
-              >
-                Đăng ký ca làm việc
-              </Link>
-            </div>
+          {isOverviewError ? (
+            <ConnectionErrorState
+              error={overviewError}
+              size="sm"
+              resourceLabel="danh sách học viên phụ trách"
+              onRetry={() => refetchOverview()}
+            />
           ) : (
-            <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-              {myWeekShifts.map((shift) => {
-                const badge = SCHEDULE_STATUS_BADGE[shift.status] ?? {
-                  label: shift.status,
-                  variant: 'warning' as const,
-                };
-                return (
-                  <div
-                    key={shift.scheduleId}
-                    className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] border transition-colors ${
-                      shift.isToday
-                        ? 'bg-[#064343]/[0.05] border-[#064343]/30'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0]'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[13px] font-semibold text-[#011010]">
-                          {formatWeekdayDate(shift.date)}
-                        </span>
-                        {shift.isToday && (
-                          <span className="px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-[#064343] text-white">
-                            Hôm nay
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[12.5px] text-[#64748B] mt-0.5">
-                        {shift.shiftName} · {shift.startTime} - {shift.endTime}
-                      </p>
-                    </div>
-                    <Badge variant={badge.variant}>{badge.label}</Badge>
-                  </div>
-                );
-              })}
-            </div>
+            <DataTable
+              columns={clientColumns}
+              data={overview?.priorityClients ?? []}
+              isLoading={isLoadingOverview}
+              keyExtractor={(item) => item.id}
+              onRowClick={(item) => setSelectedContractId(item.id)}
+              tableClassName="w-full min-w-[560px] lg:min-w-full"
+              rowHeightClass="h-[42px]"
+              skeletonRowCount={5}
+              emptyState={
+                <TicketEmptyState
+                  illustration="users"
+                  size="sm"
+                  title="Chưa có học viên được phân công"
+                  subtitle="Các hợp đồng huấn luyện viên đang hiệu lực phụ trách bởi bạn sẽ hiển thị tại đây."
+                />
+              }
+            />
           )}
         </div>
+
+        <MyWeeklyShiftsCard
+          className="lg:col-span-5"
+          title="Lịch làm việc tuần này của tôi"
+          linkLabel="Chi tiết lịch làm việc"
+          shifts={myWeekShifts}
+          isLoading={isLoadingSchedule}
+          scheduleHref="/trainer/my-schedule"
+          emptyTitle="Bạn chưa có lịch làm việc nào trong tuần này"
+        />
       </div>
 
       <TrainerClientDetailSlidePanel
