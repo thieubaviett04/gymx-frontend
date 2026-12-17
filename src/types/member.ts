@@ -7,31 +7,22 @@ export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
 
 export type CustomerSource =
   | 'WALK_IN'
-  | 'FACEBOOK'
-  | 'ZALO'
-  | 'REFERRAL'
-  | 'HOTLINE'
   | 'WEBSITE'
-  | 'OTHER';
+  | 'AI_ASSISTANT'
+  | 'REFERRAL';
 
 export const CUSTOMER_SOURCE_LABELS: Record<CustomerSource, string> = {
   WALK_IN: 'Khách vãng lai',
-  FACEBOOK: 'Facebook',
-  ZALO: 'Zalo',
-  REFERRAL: 'Giới thiệu',
-  HOTLINE: 'Hotline',
   WEBSITE: 'Website',
-  OTHER: 'Khác',
+  AI_ASSISTANT: 'Trợ lý AI',
+  REFERRAL: 'Giới thiệu',
 };
 
 export const CUSTOMER_SOURCE_OPTIONS: { value: CustomerSource; label: string }[] = [
   { value: 'WALK_IN', label: 'Khách vãng lai' },
-  { value: 'FACEBOOK', label: 'Facebook' },
-  { value: 'ZALO', label: 'Zalo' },
-  { value: 'REFERRAL', label: 'Giới thiệu' },
-  { value: 'HOTLINE', label: 'Hotline' },
   { value: 'WEBSITE', label: 'Website' },
-  { value: 'OTHER', label: 'Khác' },
+  { value: 'AI_ASSISTANT', label: 'Trợ lý AI' },
+  { value: 'REFERRAL', label: 'Giới thiệu' },
 ];
 
 export interface MemberProfile {

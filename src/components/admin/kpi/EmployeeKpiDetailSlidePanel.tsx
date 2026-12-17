@@ -3,7 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Loader2, Dumbbell, UserCheck } from 'lucide-react';
-import { Badge, InfoItem, RewardGiftIcon } from '@/components/ui';
+import { Badge, InfoItem, RewardGiftIcon, Tabs } from '@/components/ui';
 import { useRouter } from '@/i18n/routing';
 import { formatVND, formatDate } from '@/lib/utils/formatters';
 import { kpiService } from '@/lib/api/modules/kpiService';
@@ -17,6 +17,8 @@ interface EmployeeKpiDetailSlidePanelProps {
   fetchDetailFn?: (id: string) => Promise<EmployeeKpiDetail | null>;
   hideRewardAction?: boolean;
 }
+
+const DETAIL_TABS = [{ id: 'general', label: 'Thông tin chung' }];
 
 export function EmployeeKpiDetailSlidePanel({
   isOpen,
@@ -87,6 +89,15 @@ export function EmployeeKpiDetailSlidePanel({
           </div>
         </div>
 
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
+          <Tabs
+            tabs={DETAIL_TABS}
+            activeTab="general"
+            onChange={() => {}}
+            className="gap-1.5 min-[1680px]:gap-2"
+          />
+        </div>
+
         {isLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 text-[#064343] animate-spin" />
@@ -97,7 +108,7 @@ export function EmployeeKpiDetailSlidePanel({
             Không tìm thấy thông tin tiến độ KPI.
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
             <div className="bg-white rounded-xl">
               <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
                 <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">

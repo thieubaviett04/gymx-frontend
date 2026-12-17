@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Link } from '@/i18n/routing';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
@@ -10,6 +10,7 @@ import {
   PopPaperPlaneIcon,
 } from '@/components/ui/icons';
 import {
+  DatePicker,
   Select,
   SelectContent,
   SelectItem,
@@ -17,7 +18,11 @@ import {
   SelectValue,
 } from '@/components/ui';
 import { consultationService, packageService, trainerService } from '@/lib/api';
-import type { ConsultationRequestItem } from '@/types/consultation';
+import {
+  APPOINTMENT_TIME_OPTIONS,
+  formatAppointmentDateTime,
+  type ConsultationRequestItem,
+} from '@/types/consultation';
 import type { PackageSummary } from '@/types/package';
 import type { TrainerPublicListItem } from '@/types/trainer';
 
@@ -43,10 +48,47 @@ const EXPERIENCE_OPTIONS: WizardOption[] = [
 
 const TOTAL_STEPS = 3;
 
+function toLocalYmd(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getDefaultAppointmentDateAndTime(): { date: string; time: string } {
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const nextSlot = APPOINTMENT_TIME_OPTIONS.find((slot) => {
+    const [h, m] = slot.split(':').map(Number);
+    return h * 60 + m >= currentMinutes + 30;
+  });
+
+  if (nextSlot) {
+    return { date: toLocalYmd(now), time: nextSlot };
+  }
+
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return { date: toLocalYmd(tomorrow), time: '09:00' };
+}
+
 function formatPackageOptionLabel(pkg: PackageSummary): string {
-  const formattedPrice = `${new Intl.NumberFormat('vi-VN').format(pkg.price)} ₫`;
   const durationLabel = pkg.durationMonths > 0 ? `${pkg.durationMonths} tháng` : `${pkg.durationDays} ngày`;
+  if ((pkg.totalSessions ?? 0) > 0 && pkg.price <= 0) {
+    return `${pkg.name} - ${pkg.totalSessions} buổi · Theo đơn giá HLV (${durationLabel})`;
+  }
+  const formattedPrice = `${new Intl.NumberFormat('vi-VN').format(pkg.price)} ₫`;
   return `${pkg.name} - ${formattedPrice} (${durationLabel})`;
+}
+
+function formatTrainerOptionLabel(trainer: TrainerPublicListItem): string {
+  const base = trainer.specializationName
+    ? `${trainer.fullName} - ${trainer.specializationName}`
+    : trainer.fullName;
+  if (trainer.pricePerSession > 0) {
+    return `${base} (${new Intl.NumberFormat('vi-VN').format(trainer.pricePerSession)} ₫/buổi)`;
+  }
+  return base;
 }
 
 function normalizePhone(raw: string): string {
@@ -55,7 +97,13 @@ function normalizePhone(raw: string): string {
 
 function isValidVietnamesePhone(raw: string): boolean {
   const cleaned = normalizePhone(raw);
-  return /^(0|\+84)[0-9]{9,10}$/.test(cleaned);
+  return /^(\+84|0)[35789][0-9]{8}$/.test(cleaned);
+}
+
+function isValidOptionalEmail(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
 }
 
 export default function ContactPageContent() {
@@ -64,6 +112,14 @@ export default function ContactPageContent() {
   const initialTrainerId = searchParams.get('trainerId') || '';
   const initialGoalSlug = searchParams.get('goal') || '';
   const matchedGoalOption = GOAL_OPTIONS.find((item) => item.value === initialGoalSlug);
+
+  const defaultSlot = useMemo(() => getDefaultAppointmentDateAndTime(), []);
+  const todayDate = useMemo(() => {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return now;
+  }, []);
+  const todayYmd = useMemo(() => toLocalYmd(todayDate), [todayDate]);
 
   const [step, setStep] = useState<number>(matchedGoalOption ? 2 : 1);
   const [selectedGoal, setSelectedGoal] = useState<string>(matchedGoalOption?.label || '');
@@ -75,6 +131,10 @@ export default function ContactPageContent() {
 
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [email, setEmail] = useState('');
+  const [customNote, setCustomNote] = useState('');
+  const [appointmentDate, setAppointmentDate] = useState<string>(defaultSlot.date);
+  const [appointmentTime, setAppointmentTime] = useState<string>(defaultSlot.time);
   const [interestedPackageId, setInterestedPackageId] = useState<string>('NONE');
   const [interestedTrainerId, setInterestedTrainerId] = useState<string>('NONE');
 
@@ -82,6 +142,24 @@ export default function ContactPageContent() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState<ConsultationRequestItem | null>(null);
+
+  const availableTimeOptions = useMemo(() => {
+    if (appointmentDate !== todayYmd) {
+      return APPOINTMENT_TIME_OPTIONS;
+    }
+    const now = new Date();
+    const minMinutes = now.getHours() * 60 + now.getMinutes() + 15;
+    return APPOINTMENT_TIME_OPTIONS.filter((slot) => {
+      const [h, m] = slot.split(':').map(Number);
+      return h * 60 + m >= minMinutes;
+    });
+  }, [appointmentDate, todayYmd]);
+
+  useEffect(() => {
+    if (availableTimeOptions.length > 0 && !availableTimeOptions.includes(appointmentTime)) {
+      setAppointmentTime(availableTimeOptions[0]);
+    }
+  }, [availableTimeOptions, appointmentTime]);
 
   useEffect(() => {
     let active = true;
@@ -143,7 +221,26 @@ export default function ContactPageContent() {
     if (!cleanedPhone) {
       errors.phoneNumber = 'Vui lòng nhập số điện thoại liên hệ.';
     } else if (!isValidVietnamesePhone(cleanedPhone)) {
-      errors.phoneNumber = 'Số điện thoại không đúng định dạng Việt Nam.';
+      errors.phoneNumber = 'Số điện thoại phải gồm 10 chữ số di động Việt Nam (03, 05, 07, 08, 09).';
+    }
+
+    if (!appointmentDate) {
+      errors.appointmentDate = 'Vui lòng chọn ngày hẹn.';
+    } else if (appointmentDate < todayYmd) {
+      errors.appointmentDate = 'Ngày hẹn phải từ hôm nay trở đi.';
+    }
+
+    if (!appointmentTime || availableTimeOptions.length === 0) {
+      errors.appointmentTime = 'Không còn khung giờ trống hôm nay, vui lòng chọn ngày khác.';
+    } else if (appointmentDate) {
+      const selectedDateTime = new Date(`${appointmentDate}T${appointmentTime}:00+07:00`);
+      if (Number.isNaN(selectedDateTime.getTime()) || selectedDateTime.getTime() < Date.now() - 5 * 60 * 1000) {
+        errors.appointmentTime = 'Giờ hẹn phải nằm trong tương lai.';
+      }
+    }
+
+    if (!isValidOptionalEmail(email)) {
+      errors.email = 'Địa chỉ email không đúng định dạng.';
     }
 
     setFieldErrors(errors);
@@ -158,6 +255,10 @@ export default function ContactPageContent() {
     if (selectedExperience) {
       parts.push(`Kinh nghiệm tập: ${selectedExperience}`);
     }
+    const trimmedCustomNote = customNote.trim();
+    if (trimmedCustomNote) {
+      parts.push(`Ghi chú: ${trimmedCustomNote}`);
+    }
     return parts.length > 0 ? parts.join(' | ') : undefined;
   };
 
@@ -171,12 +272,15 @@ export default function ContactPageContent() {
 
     setSubmitting(true);
     try {
+      const appointmentAtIso = `${appointmentDate}T${appointmentTime}:00+07:00`;
       const response = await consultationService.createPublic({
         fullName: fullName.trim(),
         phoneNumber: normalizePhone(phoneNumber.trim()),
+        email: email.trim() || undefined,
         interestedPackageId: interestedPackageId !== 'NONE' ? interestedPackageId : undefined,
         interestedTrainerId: interestedTrainerId !== 'NONE' ? interestedTrainerId : undefined,
-        preferredTimeSlot: 'FLEXIBLE',
+        appointmentAt: appointmentAtIso,
+        source: 'WEBSITE',
         note: buildCombinedNote(),
       });
 
@@ -188,7 +292,7 @@ export default function ContactPageContent() {
       const message =
         apiErr?.response?.data?.message ||
         apiErr?.message ||
-        'Không thể gửi yêu cầu tư vấn. Vui lòng thử lại sau.';
+        'Không thể gửi lịch hẹn tư vấn. Vui lòng thử lại sau.';
       setSubmitError(message);
     } finally {
       setSubmitting(false);
@@ -196,11 +300,16 @@ export default function ContactPageContent() {
   };
 
   const handleResetForm = () => {
+    const freshSlot = getDefaultAppointmentDateAndTime();
     setSubmittedRequest(null);
     setSubmitError(null);
     setFieldErrors({});
     setFullName('');
     setPhoneNumber('');
+    setEmail('');
+    setCustomNote('');
+    setAppointmentDate(freshSlot.date);
+    setAppointmentTime(freshSlot.time);
     setSelectedGoal('');
     setSelectedExperience('');
     setStep(1);
@@ -228,12 +337,62 @@ export default function ContactPageContent() {
 
       <div className="relative z-10 w-full max-w-[760px] mx-auto px-5 sm:px-8">
         {submittedRequest ? (
-          <div className="w-fit mx-auto space-y-6">
-            <div className="space-y-3">
-              <div className="text-[12px] font-semibold tracking-[0.12em] text-[#2DD4BF] uppercase">
-                HOÀN TẤT
+          <div className="w-full max-w-[560px] mx-auto space-y-6">
+            <div className="space-y-2.5">
+              <div className="text-[11px] font-bold tracking-[0.16em] text-[#2DD4BF] uppercase">
+                HOÀN TẤT ĐẶT LỊCH HẸN
               </div>
-              <div className="h-[2px] w-full bg-[#2DD4BF]" />
+              <h1 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.02em] leading-[1.15] text-white font-heading">
+                GymX đã nhận lịch hẹn của bạn
+              </h1>
+              <p className="text-[13.5px] text-[#94A3B8]">
+                Lễ tân sẽ xác nhận lịch hẹn và đón tiếp bạn đúng giờ tại quầy GymX.
+              </p>
+              <div className="h-[2px] w-full bg-[#2DD4BF]/80 pt-1" />
+            </div>
+
+            <div className="bg-[#121614] border border-[#2A302C] p-5 space-y-3 text-[13.5px]">
+              <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#262B27]">
+                <span className="text-[#94A3B8]">Mã lịch hẹn</span>
+                <span className="font-semibold text-[#2DD4BF] tracking-wide">
+                  {submittedRequest.requestCode}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#94A3B8]">Ngày giờ hẹn</span>
+                <span className="font-semibold text-[#2DD4BF] text-right">
+                  {formatAppointmentDateTime(submittedRequest.appointmentAt)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#94A3B8]">Họ và tên</span>
+                <span className="text-white text-right">{submittedRequest.fullName}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#94A3B8]">Số điện thoại</span>
+                <span className="text-white text-right">{submittedRequest.phoneNumber}</span>
+              </div>
+              {submittedRequest.email && (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[#94A3B8]">Email</span>
+                  <span className="text-white text-right">{submittedRequest.email}</span>
+                </div>
+              )}
+              {submittedRequest.interestedPackageName && (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[#94A3B8]">Gói tập quan tâm</span>
+                  <span className="text-white text-right">{submittedRequest.interestedPackageName}</span>
+                </div>
+              )}
+              {submittedRequest.interestedTrainerName && (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[#94A3B8]">HLV quan tâm</span>
+                  <span className="text-white text-right">{submittedRequest.interestedTrainerName}</span>
+                </div>
+              )}
+              <div className="pt-2.5 border-t border-[#262B27] text-[12px] text-[#94A3B8]">
+                47 Nguyễn Đức Cảnh, Tương Mai, Hà Nội · Mở cửa 05:30 – 22:30 · Hotline 0334841260
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-6">
@@ -249,7 +408,7 @@ export default function ContactPageContent() {
                 onClick={handleResetForm}
                 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
               >
-                Gửi yêu cầu khác
+                Đặt lịch hẹn khác
               </button>
             </div>
           </div>
@@ -367,13 +526,13 @@ export default function ContactPageContent() {
             )}
 
             {step === 3 && (
-              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                 <div className="space-y-2">
                   <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2DD4BF]">
-                    HOÀN TẤT ĐĂNG KÝ
+                    ĐẶT LỊCH HẸN TẠI QUẦY
                   </p>
                   <h1 className="text-[28px] sm:text-[36px] font-bold tracking-[-0.02em] leading-[1.1] text-white font-heading">
-                    Thông tin để lễ tân liên hệ bạn
+                    Thông tin &amp; ngày giờ hẹn đến quầy
                   </h1>
                 </div>
 
@@ -436,6 +595,72 @@ export default function ContactPageContent() {
                       <p className="text-[12px] text-[#F87171]">{fieldErrors.phoneNumber}</p>
                     )}
                   </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact-appointment-date" className="block text-[13px] font-medium text-[#E2E8F0]">
+                      Ngày hẹn <span className="text-[#F87171]">*</span>
+                    </label>
+                    <DatePicker
+                      id="contact-appointment-date"
+                      variant="landing-dark"
+                      allowClear={false}
+                      minDate={todayDate}
+                      value={appointmentDate}
+                      placeholder="Chọn ngày hẹn"
+                      hasError={Boolean(fieldErrors.appointmentDate)}
+                      onChange={(nextDate) => {
+                        setAppointmentDate(nextDate);
+                        if (fieldErrors.appointmentDate || fieldErrors.appointmentTime) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            appointmentDate: '',
+                            appointmentTime: '',
+                          }));
+                        }
+                      }}
+                    />
+                    {fieldErrors.appointmentDate && (
+                      <p className="text-[12px] text-[#F87171]">{fieldErrors.appointmentDate}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-[13px] font-medium text-[#E2E8F0]">
+                      Giờ hẹn <span className="text-[#F87171]">*</span>
+                    </label>
+                    <Select
+                      value={appointmentTime}
+                      onValueChange={(value) => {
+                        setAppointmentTime(value);
+                        if (fieldErrors.appointmentTime) {
+                          setFieldErrors((prev) => ({ ...prev, appointmentTime: '' }));
+                        }
+                      }}
+                      disabled={availableTimeOptions.length === 0}
+                    >
+                      <SelectTrigger
+                        className={`h-11 rounded-none bg-[#121614] hover:border-[#2DD4BF] focus:border-[#2DD4BF] focus:ring-0 data-[state=open]:border-[#2DD4BF] data-[state=open]:ring-0 text-white [&_svg]:text-[#2DD4BF] ${
+                          fieldErrors.appointmentTime ? 'border-[#F87171]' : 'border-[#2A302C]'
+                        }`}
+                      >
+                        <SelectValue placeholder="Chọn giờ hẹn" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-[260px] bg-[#121614] border-[#2A302C] text-white rounded-none">
+                        {availableTimeOptions.map((slot) => (
+                          <SelectItem
+                            key={slot}
+                            value={slot}
+                            className="text-[#E2E8F0] hover:bg-[#1E2420] focus:bg-[#064343] focus:text-white data-[state=checked]:bg-[#064343]/60 data-[state=checked]:text-[#2DD4BF] rounded-none"
+                          >
+                            {slot}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldErrors.appointmentTime && (
+                      <p className="text-[12px] text-[#F87171]">{fieldErrors.appointmentTime}</p>
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -496,9 +721,7 @@ export default function ContactPageContent() {
                             value={trainer.id}
                             className="text-[#E2E8F0] hover:bg-[#1E2420] focus:bg-[#064343] focus:text-white data-[state=checked]:bg-[#064343]/60 data-[state=checked]:text-[#2DD4BF] rounded-none"
                           >
-                            {trainer.specializationName
-                              ? `${trainer.fullName} - ${trainer.specializationName}`
-                              : trainer.fullName}
+                            {formatTrainerOptionLabel(trainer)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -506,14 +729,65 @@ export default function ContactPageContent() {
                   </div>
                 </div>
 
-                <div className="pt-2 flex justify-end">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact-email" className="block text-[13px] font-medium text-[#E2E8F0]">
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      placeholder="Nhập email nhận xác nhận lịch hẹn"
+                      value={email}
+                      onChange={(event) => {
+                        setEmail(event.target.value);
+                        if (fieldErrors.email) {
+                          setFieldErrors((prev) => ({ ...prev, email: '' }));
+                        }
+                      }}
+                      className={`w-full h-11 px-3.5 bg-[#121614] border text-[14px] text-white placeholder:text-[#64748B] outline-none transition-colors ${
+                        fieldErrors.email
+                          ? 'border-[#F87171]'
+                          : 'border-[#2A302C] focus:border-[#2DD4BF]'
+                      }`}
+                    />
+                    {fieldErrors.email && (
+                      <p className="text-[12px] text-[#F87171]">{fieldErrors.email}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact-note" className="block text-[13px] font-medium text-[#E2E8F0]">
+                      Ghi chú
+                    </label>
+                    <input
+                      id="contact-note"
+                      type="text"
+                      maxLength={300}
+                      placeholder="Nhập ghi chú hoặc yêu cầu tư vấn thêm"
+                      value={customNote}
+                      onChange={(event) => setCustomNote(event.target.value)}
+                      className="w-full h-11 px-3.5 bg-[#121614] border border-[#2A302C] focus:border-[#2DD4BF] text-[14px] text-white placeholder:text-[#64748B] outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 flex items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="inline-flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.08em] text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Quay lại</span>
+                  </button>
                   <button
                     type="submit"
                     disabled={submitting}
                     className="w-full sm:w-auto h-11 px-8 bg-[#064343] border border-[#2DD4BF]/60 disabled:opacity-60 text-white text-[12px] font-bold uppercase tracking-[0.08em] inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
                   >
                     <PopPaperPlaneIcon size={15} />
-                    <span>{submitting ? 'ĐANG GỬI YÊU CẦU...' : 'GỬI YÊU CẦU TƯ VẤN'}</span>
+                    <span>{submitting ? 'ĐANG ĐẶT LỊCH...' : 'ĐẶT LỊCH HẸN'}</span>
                   </button>
                 </div>
               </form>

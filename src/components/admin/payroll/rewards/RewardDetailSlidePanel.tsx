@@ -12,6 +12,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Tabs,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { formatVND } from '@/lib/utils/formatters';
@@ -26,6 +27,8 @@ interface RewardDetailSlidePanelProps {
   onSave?: (id: string, payload: { amount: number; note: string; bonusType: 'KPI' | 'HOLIDAY' }) => Promise<void> | void;
   isSubmitting?: boolean;
 }
+
+const DETAIL_TABS = [{ id: 'general', label: 'Thông tin chung' }];
 
 export function RewardDetailSlidePanel({
   isOpen,
@@ -156,7 +159,23 @@ export function RewardDetailSlidePanel({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
+        {!isEditing && (
+          <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
+            <Tabs
+              tabs={DETAIL_TABS}
+              activeTab="general"
+              onChange={() => {}}
+              className="gap-1.5 min-[1680px]:gap-2"
+            />
+          </div>
+        )}
+
+        <div
+          className={cn(
+            'flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 space-y-5 min-[1680px]:space-y-8',
+            isEditing ? 'py-5 min-[1680px]:py-8' : 'pt-1 pb-6 min-[1680px]:pb-8',
+          )}
+        >
           {!isEditing ? (
             <>
               <div className="bg-white rounded-xl">

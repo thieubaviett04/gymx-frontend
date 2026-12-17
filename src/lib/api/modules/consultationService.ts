@@ -32,4 +32,9 @@ export const consultationService = {
       ENDPOINTS.consultations.updateStatus(id),
       payload,
     ),
+
+  delete: (id: string) =>
+    apiClient.delete<unknown, ApiResponse<unknown>>(
+      ENDPOINTS.consultations.byId(id),
+    ),
 };

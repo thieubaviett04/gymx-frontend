@@ -3,7 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
-import { Badge, InfoItem, LinkChainIcon, TrashBinIcon } from '@/components/ui';
+import { Badge, InfoItem, LinkChainIcon, Tabs, TrashBinIcon } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
 import { staffSelfService } from '@/lib/api';
 import { violationService } from '@/lib/api/modules/violationService';
@@ -17,6 +17,8 @@ interface ViolationDetailSlidePanelProps {
   onCancelViolation?: (violation: ViolationSummaryItem) => void;
   isPeriodLocked?: boolean;
 }
+
+const DETAIL_TABS = [{ id: 'general', label: 'Thông tin chung' }];
 
 export function ViolationDetailSlidePanel({
   mode = 'admin',
@@ -134,7 +136,16 @@ export function ViolationDetailSlidePanel({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
+          <Tabs
+            tabs={DETAIL_TABS}
+            activeTab="general"
+            onChange={() => {}}
+            className="gap-1.5 min-[1680px]:gap-2"
+          />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
           <div className="bg-white rounded-xl">
             <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
               <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">

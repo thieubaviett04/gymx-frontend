@@ -45,7 +45,7 @@ function getReceptionistRouteMetadata(pathname: string): {
     return {
       title: 'Lịch hẹn tư vấn',
       breadcrumbs: [
-        { label: 'Hội viên & HĐ', href: '/receptionist/members' },
+        { label: 'Vận hành', href: '/receptionist/consultations' },
         { label: 'Lịch hẹn tư vấn' },
       ],
     };
