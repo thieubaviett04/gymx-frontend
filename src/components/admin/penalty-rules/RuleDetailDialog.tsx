@@ -147,19 +147,21 @@ export function RuleDetailDialog({
           </div>
         </div>
 
-        {canViewViolators && (
-          <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-5 shrink-0 bg-white">
-            <Tabs
-              tabs={DETAIL_TABS as unknown as { id: 'general' | 'violators'; label: string }[]}
-              activeTab={activeTab}
-              onChange={(tab) => {
-                if (!isEditing) setActiveTab(tab);
-              }}
-            />
-          </div>
-        )}
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3.5 min-[1680px]:py-5 shrink-0 bg-white">
+          <Tabs
+            tabs={
+              canViewViolators
+                ? (DETAIL_TABS as unknown as { id: 'general' | 'violators'; label: string }[])
+                : [{ id: 'general' as const, label: 'Thông tin chung' }]
+            }
+            activeTab={activeTab}
+            onChange={(tab) => {
+              if (!isEditing) setActiveTab(tab);
+            }}
+          />
+        </div>
 
-        <div className={`flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 ${canViewViolators ? 'pt-1 pb-6 min-[1680px]:pb-8' : 'py-5 min-[1680px]:py-8'} space-y-5 min-[1680px]:space-y-8`}>
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
           {(!canViewViolators || activeTab === 'general') && (
             isEditing ? (
               <div className="space-y-5 min-[1680px]:space-y-7">

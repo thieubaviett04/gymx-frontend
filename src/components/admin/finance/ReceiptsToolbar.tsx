@@ -8,7 +8,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
 } from '@/components/ui';
 
 interface ReceiptsToolbarProps {
@@ -42,7 +41,6 @@ export function ReceiptsToolbar({
   onMonthChange,
   year,
   onYearChange,
-  onReset,
 }: ReceiptsToolbarProps) {
   const [localSearch, setLocalSearch] = useState(search);
   const [prevSearch, setPrevSearch] = useState(search);
@@ -61,10 +59,6 @@ export function ReceiptsToolbar({
     return () => clearTimeout(timer);
   }, [localSearch, onSearchChange, search]);
 
-  const hasFilter = Boolean(
-    localSearch || status !== 'PAID' || month !== 'ALL' || year !== 'ALL'
-  );
-
   const handleMonthChange = (val: string) => {
     onMonthChange(val);
     if (val !== 'ALL' && year === 'ALL') {
@@ -77,12 +71,6 @@ export function ReceiptsToolbar({
     if (val === 'ALL' && month !== 'ALL') {
       onMonthChange('ALL');
     }
-  };
-
-  const handleResetFilters = () => {
-    setLocalSearch('');
-    onSearchChange('');
-    onReset();
   };
 
   return (
@@ -104,10 +92,10 @@ export function ReceiptsToolbar({
               setLocalSearch('');
               onSearchChange('');
             }}
-            className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1 transition-colors"
+            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
             title="Xóa tìm kiếm"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
         )}
       </div>
@@ -169,18 +157,6 @@ export function ReceiptsToolbar({
           </SelectContent>
         </Select>
       </div>
-
-      {hasFilter && (
-        <button
-          type="button"
-          onClick={handleResetFilters}
-          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          title="Xóa bộ lọc"
-        >
-          <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-          <span>Xóa bộ lọc</span>
-        </button>
-      )}
     </div>
   );
 }

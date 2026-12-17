@@ -13,7 +13,7 @@ export interface PayrollBonusItem {
   year: number;
   amount: number;
   bonusType: 'KPI' | 'HOLIDAY' | string;
-  reason: string;
+  reason?: string;
   monthlyPerformance?: string;
   payrollPeriodStatus?: string;
   createdAt?: string;
@@ -45,13 +45,13 @@ export interface CreatePayrollBonusPayload {
   employeeIds?: string[];
   employeeId?: string;
   amount: number;
-  reason: string;
+  reason?: string;
   content?: string;
 }
 
 export interface UpdatePayrollBonusPayload {
   amount: number;
-  reason: string;
+  reason?: string;
   content?: string;
   bonusType: 'KPI' | 'HOLIDAY';
 }

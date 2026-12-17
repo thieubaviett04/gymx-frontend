@@ -6,7 +6,7 @@ import { authService } from '@/lib/api/auth/authService';
 import { useGuestGuard } from '@/lib/hooks';
 import { AuthRedirectLoader } from '@/components/auth/AuthRedirectLoader';
 import { Alert, Button, Input } from '@/components/ui';
-import { Dumbbell } from 'lucide-react';
+import { GymXLogo } from '@/components/shared';
 import {
   type RegisterFormData,
   type FormErrors,
@@ -128,9 +128,11 @@ export default function RegisterPage() {
     <div className="w-full max-w-[420px] sm:max-w-[460px] min-[1680px]:max-w-[520px] mx-auto">
       <div className="bg-white rounded-[20px] sm:rounded-[24px] min-[1680px]:rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-8 sm:py-6 min-[1680px]:px-11 min-[1680px]:py-9 transition-all">
         <div className="flex flex-col items-center text-center mb-3.5 sm:mb-4 min-[1680px]:mb-6">
-          <div className="w-12 h-12 sm:w-13 sm:h-13 min-[1680px]:w-16 min-[1680px]:h-16 rounded-full bg-[#064343] flex items-center justify-center mb-2 sm:mb-2.5 min-[1680px]:mb-3.5 mx-auto">
-            <Dumbbell className="w-6 h-6 sm:w-6.5 sm:h-6.5 min-[1680px]:w-8 min-[1680px]:h-8 text-white" />
-          </div>
+          <GymXLogo
+            variant="light"
+            size="md"
+            className="mb-2.5 sm:mb-3 min-[1680px]:mb-4 mx-auto"
+          />
 
           <h1 className="font-heading font-bold text-[19px] sm:text-[22px] min-[1680px]:text-[26px] leading-tight text-[#0A0A0A] text-center tracking-tight">
             ĐĂNG KÝ TÀI KHOẢN

@@ -112,7 +112,7 @@ export function KpiProgressTable({
         if (!m || !y) return <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#64748B]">—</span>;
         const formattedMonth = m < 10 ? `0${m}` : `${m}`;
         return (
-          <span className="text-[12.5px] min-[1680px]:text-[14px] font-medium text-[#202939]">
+          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
             {formattedMonth}/{y}
           </span>
         );
@@ -136,7 +136,7 @@ export function KpiProgressTable({
                 style={{ width: `${cappedProgress}%` }}
               />
             </div>
-            <span className="text-[13px] font-semibold text-[#064343] shrink-0">
+            <span className="text-[13px] font-normal text-[#064343] shrink-0">
               {cappedProgress >= 100 ? '100%' : `${cappedProgress.toFixed(1)}%`}
             </span>
           </div>
@@ -160,10 +160,7 @@ export function KpiProgressTable({
       width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (item: EmployeeKpiProgressSummary) => (
-        <Badge
-          variant={item.status === 'ACHIEVED' ? 'active' : 'inactive'}
-          className="text-[12px] px-2.5 py-0.5 whitespace-nowrap"
-        >
+        <Badge variant={item.status === 'ACHIEVED' ? 'active' : 'inactive'}>
           {item.status === 'ACHIEVED' ? 'Đạt chỉ tiêu' : 'Đang áp dụng'}
         </Badge>
       ),
@@ -221,10 +218,11 @@ export function KpiProgressTable({
       keyExtractor={(item: EmployeeKpiProgressSummary) => item.id}
       emptyState={
         <EmptySearchState
-          title="Chưa có dữ liệu tiến độ KPI nào"
-          message={
+          illustration={onClearFilter ? 'search' : 'clipboard'}
+          title={onClearFilter ? 'Không tìm thấy tiến độ KPI phù hợp' : 'Chưa có dữ liệu tiến độ KPI'}
+          description={
             onClearFilter
-              ? 'Hãy thử thay đổi từ khóa hoặc điều chỉnh bộ lọc.'
+              ? 'Thử thay đổi từ khóa hoặc điều chỉnh bộ lọc.'
               : 'Hiện chưa có chỉ tiêu KPI nào trong kỳ đã chọn.'
           }
           onClearFilter={onClearFilter}

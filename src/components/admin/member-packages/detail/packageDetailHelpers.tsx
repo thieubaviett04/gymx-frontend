@@ -1,6 +1,10 @@
 'use client';
 
 import React from 'react';
+import {
+  EmptyState,
+  type EmptyIllustration,
+} from '@/components/shared';
 import type { MemberPackageStatus } from '@/types/package';
 import { MEMBER_PACKAGE_STATUS_LABELS } from '@/types/member';
 import type { PaymentMethod } from '@/types/payment';
@@ -28,6 +32,7 @@ export const DETAIL_TABS = [
 export type DetailTabKey = (typeof DETAIL_TABS)[number]['id'];
 
 export interface PackageEditFormState {
+  newPackageId: string;
   startDate: string;
   trainerId: string;
   salesEmployeeId: string;
@@ -39,7 +44,6 @@ export interface PackageEditFormState {
   discountPercent: number;
   couponCode: string;
   promotionName: string;
-  customerSignedDate: string;
   applyVat: boolean;
   vatPercent: number;
   paymentMethod: PaymentMethod;
@@ -48,6 +52,7 @@ export interface PackageEditFormState {
 }
 
 export const INITIAL_EDIT_FORM_STATE: PackageEditFormState = {
+  newPackageId: '',
   startDate: '',
   trainerId: '',
   salesEmployeeId: '',
@@ -59,7 +64,6 @@ export const INITIAL_EDIT_FORM_STATE: PackageEditFormState = {
   discountPercent: 0,
   couponCode: '',
   promotionName: '',
-  customerSignedDate: '',
   applyVat: false,
   vatPercent: 10,
   paymentMethod: 'VIETQR',
@@ -115,6 +119,11 @@ export function getPackageStatusBadgeConfig(
         label: MEMBER_PACKAGE_STATUS_LABELS.ACTIVE || 'Đang hiệu lực',
         variant: 'active' as const,
       };
+    case 'PENDING_SIGNATURE':
+      return {
+        label: MEMBER_PACKAGE_STATUS_LABELS.PENDING_SIGNATURE || 'Chờ ký',
+        variant: 'planning' as const,
+      };
     case 'PENDING_PAYMENT':
       return {
         label: MEMBER_PACKAGE_STATUS_LABELS.PENDING_PAYMENT || 'Chờ thanh toán',
@@ -156,25 +165,18 @@ export function getPackageStatusBadgeConfig(
 export function TabEmptyState({
   title,
   subtitle,
+  illustration = 'clipboard',
 }: {
   title: string;
   subtitle?: string;
+  illustration?: EmptyIllustration;
 }) {
   return (
-    <div className="w-full flex flex-col items-center justify-center py-12 sm:py-16">
-      <img
-        src="/images/empty-rating.svg"
-        alt={title}
-        className="w-[104px] h-[121px] object-contain mb-4"
-      />
-      <p className="text-[14px] min-[1680px]:text-[15px] text-[#202939] font-medium text-center">
-        {title}
-      </p>
-      {subtitle && (
-        <p className="text-[12px] min-[1680px]:text-[13px] text-[#64748B] text-center mt-1">
-          {subtitle}
-        </p>
-      )}
-    </div>
+    <EmptyState
+      illustration={illustration}
+      title={title}
+      description={subtitle}
+      size="sm"
+    />
   );
 }

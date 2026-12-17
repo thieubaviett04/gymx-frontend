@@ -268,7 +268,7 @@ export function ContractRegisterForm({
     if (isPt && !selectedTrainerId) {
       setToastMessage({
         type: 'error',
-        text: 'Vui lòng chọn huấn luyện viên (PT) phụ trách cho gói PT này.',
+        text: 'Vui lòng chọn huấn luyện viên phụ trách cho gói PT này.',
       });
       return;
     }
@@ -511,7 +511,7 @@ export function ContractRegisterForm({
               <div className="flex items-center justify-between gap-2">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-bold text-[#064343] flex items-center gap-1.5">
                   <UserCheck className="w-4 h-4 text-[#064343]" />
-                  <span>Huấn luyện viên (PT) phụ trách</span>
+                  <span>Huấn luyện viên phụ trách</span>
                   <span className="text-[#EE0033]">*</span>
                 </label>
                 <span className="px-2 py-0.5 rounded-full text-[10.5px] min-[1680px]:text-[11px] font-bold bg-emerald-100 text-emerald-800">
@@ -533,7 +533,7 @@ export function ContractRegisterForm({
                   onChange={(e) => setSelectedTrainerId(e.target.value)}
                   className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] font-semibold outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
                 >
-                  <option value="">-- Chọn huấn luyện viên (PT) --</option>
+                  <option value="">-- Chọn huấn luyện viên --</option>
                   {trainerList.map((tr) => (
                     <option key={tr.id} value={tr.id}>
                       {tr.fullName} {tr.specialties && tr.specialties.length > 0 ? `• Chuyên môn: ${tr.specialties.join(', ')}` : ''}
@@ -582,8 +582,8 @@ export function ContractRegisterForm({
                 ...(isPt
                   ? [
                       {
-                        label: 'PT phụ trách',
-                        value: selectedTrainer ? selectedTrainer.fullName : 'Chưa chọn PT',
+                        label: 'Huấn luyện viên phụ trách',
+                        value: selectedTrainer ? selectedTrainer.fullName : 'Chưa chọn huấn luyện viên',
                         subText: selectedTrainer?.specialties?.join(', ') || undefined,
                         badge: '1-1',
                         highlight: Boolean(selectedTrainerId),
@@ -605,7 +605,7 @@ export function ContractRegisterForm({
               ]}
               note={
                 isPt
-                  ? 'Gói tập kèm huấn luyện viên (PT). Hội viên sẽ được PT trực tiếp hướng dẫn theo lịch.'
+                  ? 'Gói tập kèm huấn luyện viên. Hội viên sẽ được huấn luyện viên trực tiếp hướng dẫn theo lịch.'
                   : 'Ngày hết hạn được tính tự động dựa trên thời hạn quy định của gói tập.'
               }
             />

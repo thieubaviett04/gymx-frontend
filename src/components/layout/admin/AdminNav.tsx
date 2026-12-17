@@ -13,9 +13,7 @@ import {
   PopCalculatorIcon,
   PopCalendarIcon,
   PopChartLineUpIcon,
-  PopClipboardTextIcon,
   PopClockIcon,
-  PopFaceIdIcon,
   PopFileCheckIcon,
   PopFileMinusIcon,
   PopHomeAltIcon,
@@ -60,11 +58,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: PopBagShoppingIcon,
       },
       {
-        label: 'Chấm FaceID',
-        href: '/admin/face-enrollment',
-        icon: PopFaceIdIcon,
-      },
-      {
         label: 'Lịch sử công',
         href: '/admin/attendance',
         icon: PopClockIcon,
@@ -86,11 +79,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     label: 'Hội viên & HĐ',
     icon: VuesaxPeopleIcon,
     items: [
-      {
-        label: 'Khách tư vấn',
-        href: '/admin/consultations',
-        icon: PopClipboardTextIcon,
-      },
       {
         label: 'Hội viên',
         href: '/admin/members',

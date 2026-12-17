@@ -10,11 +10,14 @@ import { useIsDeskReceptionistAccount } from '@/components/shared';
 import {
   adminMemberService,
   adminMemberPackageService,
+  electronicContractService,
   packageService,
   paymentService,
   trainerService,
   employeeService,
 } from '@/lib/api';
+import { useContractSigningSync } from '@/lib/hooks';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type {
   MemberDetail,
@@ -231,7 +234,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
 
   const [selectedTrainerId, setSelectedTrainerId] = useState('');
   const [salesEmployeeId, setSalesEmployeeId] = useState('');
-  const [customerSignedDate, setCustomerSignedDate] = useState(todayStr);
   const [creatorEmployeeId, setCreatorEmployeeId] = useState('');
 
   const [couponCode, setCouponCode] = useState('');
@@ -243,15 +245,17 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentStep, setPaymentStep] = useState<'invoice' | 'payment'>('invoice');
+  const [paymentStep, setPaymentStep] = useState<'invoice' | 'signing' | 'payment'>('invoice');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [cashGiven, setCashGiven] = useState<number | ''>('');
   const [cashError, setCashError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isInitiatingSigning, setIsInitiatingSigning] = useState(false);
+  const [isResendingSigningLink, setIsResendingSigningLink] = useState(false);
+  const [electronicContract, setElectronicContract] = useState<ElectronicContractSummary | null>(null);
   const [pendingPayment, setPendingPayment] = useState<PaymentGatewayInfo | null>(null);
   const [createdPendingPackageId, setCreatedPendingPackageId] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState('');
-  const [toast, setToast] = useState<RegisterToast | null>(null);
 
   const channelRef = useRef<BroadcastChannel | null>(null);
 
@@ -330,12 +334,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   }, [routeMemberId, todayStr]);
 
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 4000);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  useEffect(() => {
     setHeaderRightContent(null);
     return () => setHeaderRightContent(null);
   }, [setHeaderRightContent]);
@@ -401,7 +399,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
         const activeItems = items.filter((p) => p.status === 'ACTIVE');
         setPackages(activeItems.length > 0 ? activeItems : items);
       } catch {
-        if (!cancelled) setToast({ type: 'error', message: 'Không thể tải danh sách gói tập.' });
+        if (!cancelled) emitFlashToast('error', 'Không thể tải danh sách gói tập.');
       } finally {
         if (!cancelled) setIsLoadingPackages(false);
       }
@@ -545,7 +543,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     setSelectedTrainerId('');
     setSalesEmployeeId('');
     setCreatorEmployeeId('');
-    setCustomerSignedDate(todayStr);
     setStartDate(todayStr);
     setIsActivateNow(true);
     setBonusMonths('');
@@ -562,6 +559,8 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     setCashError(null);
     setFieldErrors({});
     setPendingPayment(null);
+    setCreatedPendingPackageId(null);
+    setElectronicContract(null);
     setShowPaymentModal(false);
     try {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
@@ -572,7 +571,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     const errors: RegisterFieldErrors = {};
     if (!activeMemberId || !member) errors.member = 'Vui lòng chọn hội viên';
     if (!selectedPackage) errors.package = 'Vui lòng chọn gói tập';
-    if (isPt && !selectedTrainerId) errors.trainer = 'Vui lòng chọn huấn luyện viên (PT)';
+    if (isPt && !selectedTrainerId) errors.trainer = 'Vui lòng chọn huấn luyện viên';
     if (!startDate) errors.startDate = 'Vui lòng chọn ngày bắt đầu hiệu lực';
     if (isDeskAccount && !creatorEmployeeId) errors.creator = 'Vui lòng chọn người tạo hợp đồng';
 
@@ -596,6 +595,175 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     else router.push('/admin/contracts?tab=list');
   }, [handleResetForm, onSuccess, router]);
 
+  useContractSigningSync({
+    memberPackageId: createdPendingPackageId,
+    enabled: showPaymentModal && paymentStep === 'signing' && Boolean(createdPendingPackageId),
+    onSigned: (payload) => {
+      setElectronicContract((previous) =>
+        previous
+          ? {
+              ...previous,
+              status: 'SIGNED',
+              signedAtUtc: payload.signedAtUtc,
+              documentHashSha256: payload.documentHashSha256,
+              hasSignedPdf: true,
+            }
+          : previous
+      );
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      if (createdPendingPackageId) {
+        queryClient.invalidateQueries({ queryKey: ['admin-electronic-contract', createdPendingPackageId] });
+      }
+      try {
+        channelRef.current?.postMessage({
+          type: 'CONTRACT_SIGNED',
+          data: payload,
+        });
+      } catch {}
+      setPaymentStep('payment');
+    },
+  });
+
+  const handleStartElectronicSigning = useCallback(async () => {
+    if (!activeMemberId || !member || !selectedPackage || !startDate || (isPt && !selectedTrainerId)) {
+      return;
+    }
+
+    if (electronicContract && createdPendingPackageId) {
+      setPaymentStep(electronicContract.status === 'SIGNED' ? 'payment' : 'signing');
+      return;
+    }
+
+    setIsInitiatingSigning(true);
+    const payload: RegisterPackageRequest = {
+      packageId: selectedPackage.id,
+      startDate,
+      price: basePrice,
+      paymentMethod: paymentMethod || 'VIETQR',
+      note: note.trim() || undefined,
+      trainerId: isPt && selectedTrainerId ? selectedTrainerId : undefined,
+      salesEmployeeId: salesEmployeeId || undefined,
+      creatorEmployeeId: creatorEmployeeId || undefined,
+      bonusMonths: !isPt && Number(bonusMonths) > 0 ? Number(bonusMonths) : undefined,
+      bonusSessions: isPt && Number(bonusSessions) > 0 ? Number(bonusSessions) : undefined,
+      discountAmount: Number(discountAmount) > 0 ? Number(discountAmount) : undefined,
+      couponCode: couponCode.trim() || undefined,
+      promotionName: promotionName.trim() || undefined,
+      applyVat,
+      vatPercent: applyVat ? (Number(vatPercent) || 10) : undefined,
+      requireElectronicSignature: true,
+    };
+
+    try {
+      const response = await adminMemberService.registerPackage(activeMemberId, payload);
+      const created = response?.data;
+      if (!created?.id || !created.electronicContract) {
+        throw new Error('Không thể khởi tạo hợp đồng điện tử cho gói tập này.');
+      }
+
+      setCreatedPendingPackageId(created.id);
+      setElectronicContract(created.electronicContract);
+      setPaymentStep('signing');
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+
+      try {
+        channelRef.current?.postMessage({
+          type: 'CONTRACT_SIGNING',
+          data: {
+            memberPackageId: created.id,
+            electronicContractId: created.electronicContract.id,
+            contractNumber: created.electronicContract.contractNumber,
+            memberFullName: member.fullName,
+            memberCode: member.memberCode || '',
+            packageName: selectedPackage.name,
+            finalTotalAmount,
+            signingUrl: created.electronicContract.signingUrl || '',
+            expiresAtUtc: created.electronicContract.signingTokenExpiresAtUtc,
+          },
+        });
+      } catch {}
+    } catch (error: unknown) {
+      const message = getErrorMessage(error) || 'Không thể khởi tạo hợp đồng điện tử.';
+      setShowPaymentModal(false);
+      emitFlashToast('error', message);
+    } finally {
+      setIsInitiatingSigning(false);
+    }
+  }, [
+    activeMemberId,
+    member,
+    selectedPackage,
+    startDate,
+    isPt,
+    selectedTrainerId,
+    electronicContract,
+    createdPendingPackageId,
+    basePrice,
+    paymentMethod,
+    note,
+    salesEmployeeId,
+    creatorEmployeeId,
+    bonusMonths,
+    bonusSessions,
+    discountAmount,
+    couponCode,
+    promotionName,
+    applyVat,
+    vatPercent,
+    finalTotalAmount,
+    queryClient,
+  ]);
+
+  const handleResendElectronicSigningLink = useCallback(async () => {
+    if (!createdPendingPackageId || !member || !selectedPackage) return;
+    setIsResendingSigningLink(true);
+    try {
+      const response = await electronicContractService.resendSigningLink(createdPendingPackageId);
+      if (response.data) {
+        setElectronicContract(response.data);
+        try {
+          channelRef.current?.postMessage({
+            type: 'CONTRACT_SIGNING',
+            data: {
+              memberPackageId: createdPendingPackageId,
+              electronicContractId: response.data.id,
+              contractNumber: response.data.contractNumber,
+              memberFullName: member.fullName,
+              memberCode: member.memberCode || '',
+              packageName: selectedPackage.name,
+              finalTotalAmount,
+              signingUrl: response.data.signingUrl || '',
+              expiresAtUtc: response.data.signingTokenExpiresAtUtc,
+            },
+          });
+        } catch {}
+        const msg = `Đã gửi lại liên kết ký mới tới ${response.data.memberEmail}.`;
+        emitFlashToast('success', msg);
+      }
+    } catch (error: unknown) {
+      const msg = getErrorMessage(error) || 'Không thể gửi lại liên kết ký.';
+      emitFlashToast('error', msg);
+    } finally {
+      setIsResendingSigningLink(false);
+    }
+  }, [createdPendingPackageId, member, selectedPackage, finalTotalAmount]);
+
+  const handleCloseDeferredSigning = useCallback(() => {
+    setPendingPayment(null);
+    setCreatedPendingPackageId(null);
+    setElectronicContract(null);
+    setShowPaymentModal(false);
+    try {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      channelRef.current?.postMessage({ type: 'RESET_STANDBY' });
+    } catch {}
+
+    queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    const deferredMsg = 'Hợp đồng đã được lưu ở trạng thái Chờ hội viên ký điện tử.';
+    emitFlashToast('success', deferredMsg, true);
+    handleCompleteAndNavigate();
+  }, [queryClient, handleCompleteAndNavigate]);
+
   const handleCloseDeferredPayment = useCallback(() => {
     setPendingPayment(null);
     setCreatedPendingPackageId(null);
@@ -609,7 +777,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
 
     const deferredMsg = 'Hợp đồng đã được lưu ở trạng thái Chờ thanh toán.';
-    setToast({ type: 'success', message: deferredMsg });
     emitFlashToast('success', deferredMsg, true);
     handleCompleteAndNavigate();
   }, [queryClient, handleCompleteAndNavigate]);
@@ -626,7 +793,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
       } catch { }
 
       const successMsg = 'Thanh toán VietQR thành công! Hợp đồng gói tập đã được kích hoạt.';
-      setToast({ type: 'success', message: successMsg });
       emitFlashToast('success', successMsg, true);
 
       queryClient.invalidateQueries({ queryKey: ['admin-member', activeMemberId] });
@@ -681,7 +847,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
             ? 'Thanh toán thất bại. Vui lòng thử lại phương thức khác.'
             : 'Giao dịch thanh toán đã bị hủy.';
 
-      setToast({ type: 'error', message: msg });
       emitFlashToast('error', msg);
     },
     [queryClient, activeMemberId, pendingPayment]
@@ -708,7 +873,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
       trainerId: isPt && selectedTrainerId ? selectedTrainerId : undefined,
       salesEmployeeId: salesEmployeeId || undefined,
       creatorEmployeeId: creatorEmployeeId || undefined,
-      customerSignedDate: customerSignedDate || undefined,
       bonusMonths: !isPt && Number(bonusMonths) > 0 ? Number(bonusMonths) : undefined,
       bonusSessions: isPt && Number(bonusSessions) > 0 ? Number(bonusSessions) : undefined,
       discountAmount: Number(discountAmount) > 0 ? Number(discountAmount) : undefined,
@@ -746,7 +910,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
           );
         } catch { }
         broadcastPaymentPending(selectedPackage, 'VIETQR', '', created.paymentInfo);
-        setToast({ type: 'success', message: `Đã tạo giao dịch #${created.paymentInfo.orderCode}.` });
         return;
       }
 
@@ -772,20 +935,18 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
       } catch { }
 
       const successMsg = 'Đăng ký và thanh toán gói tập thành công!';
-      setToast({ type: 'success', message: successMsg });
       emitFlashToast('success', successMsg, true);
       setShowPaymentModal(false);
       setTimeout(() => handleCompleteAndNavigate(), 800);
     } catch (err: unknown) {
       const msg = getErrorMessage(err) || 'Đăng ký gói tập thất bại.';
-      setToast({ type: 'error', message: msg });
       emitFlashToast('error', msg);
     } finally {
       setIsSubmitting(false);
     }
   }, [
     activeMemberId, member, selectedPackage, startDate, basePrice, paymentMethod, cashGiven, note,
-    isPt, selectedTrainerId, salesEmployeeId, creatorEmployeeId, customerSignedDate,
+    isPt, selectedTrainerId, salesEmployeeId, creatorEmployeeId,
     bonusMonths, bonusSessions, discountAmount, couponCode, promotionName,
     applyVat, vatPercent, finalTotalAmount, queryClient, broadcastPaymentPending,
     createdPendingPackageId, handleCompleteAndNavigate,
@@ -840,8 +1001,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     creatorEmployeeId,
     setCreatorEmployeeId,
     isDeskAccount,
-    customerSignedDate,
-    setCustomerSignedDate,
     couponCode,
     discountAmount,
     setDiscountAmount,
@@ -871,11 +1030,15 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     quickCashOptions,
     changeAmount,
     isSubmitting,
+    isInitiatingSigning,
+    isResendingSigningLink,
+    electronicContract,
     pendingPayment,
-    toast,
-    setToast,
     handleResetForm,
     handleOpenPaymentPopup,
+    handleStartElectronicSigning,
+    handleResendElectronicSigningLink,
+    handleCloseDeferredSigning,
     handleCloseDeferredPayment,
     handleGatewayPaid,
     handleGatewayCancelled,

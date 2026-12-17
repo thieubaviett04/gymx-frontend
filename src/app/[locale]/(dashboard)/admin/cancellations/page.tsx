@@ -9,6 +9,7 @@ import { extractPagedTotal, MemberPackageTopTabs } from '@/components/admin/memb
 import { PackageCancellationForm } from '@/components/admin/member-packages/PackageCancellationForm';
 import { CancellationTicketsTable } from '@/components/admin/member-packages/CancellationTicketsTable';
 import { TicketDetailSlidePanel, type TicketInfoItem } from '@/components/admin/member-packages/shared/TicketDetailSlidePanel';
+import { PendingTicketPaymentDialog } from '@/components/admin/member-packages/shared/PendingTicketPaymentDialog';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
@@ -24,6 +25,7 @@ export default function CancellationsPage() {
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [payDialogOpen, setPayDialogOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
@@ -45,14 +47,16 @@ export default function CancellationsPage() {
   const { data: cancellationStats } = useQuery({
     queryKey: ['cancellation-tickets', 'top-stats'],
     queryFn: async () => {
-      const [allRes, activeRes, revokedRes] = await Promise.all([
+      const [allRes, activeRes, pendingRes, revokedRes] = await Promise.all([
         adminMemberPackageService.getCancellationTickets({ page: 1, pageSize: 1 }),
         adminMemberPackageService.getCancellationTickets({ status: 'ACTIVE', page: 1, pageSize: 1 }),
+        adminMemberPackageService.getCancellationTickets({ status: 'PENDING_PAYMENT', page: 1, pageSize: 1 }),
         adminMemberPackageService.getCancellationTickets({ status: 'REVOKED', page: 1, pageSize: 1 }),
       ]);
       return {
         total: extractPagedTotal(allRes),
         active: extractPagedTotal(activeRes),
+        pending: extractPagedTotal(pendingRes),
         revoked: extractPagedTotal(revokedRes),
       };
     },
@@ -103,23 +107,27 @@ export default function CancellationsPage() {
 
   const infoItems: TicketInfoItem[] = ticketDetail
     ? [
-        { label: 'Mã phiếu', value: ticketDetail.ticketCode },
+        { label: 'Mã phiếu', value: ticketDetail.ticketCode, isHighlight: true },
         {
           label: 'Mã hợp đồng',
           value: ticketDetail.contractNumber || ticketDetail.memberPackageId.slice(0, 8),
+          isHighlight: true,
         },
         { label: 'Hội viên', value: ticketDetail.memberName },
         { label: 'Gói tập', value: ticketDetail.packageName },
+        { label: 'Tổng đã thu', value: formatVND(ticketDetail.totalPaidSnapshot) },
+        { label: 'Phí hủy', value: formatVND(ticketDetail.cancelFee), isHighlight: true },
+        ...((ticketDetail.netCollectableFee ?? 0) > 0
+          ? [{ label: 'Phí hủy cần thu thêm', value: formatVND(ticketDetail.netCollectableFee), isHighlight: true }]
+          : []),
+        { label: 'Số tiền hoàn', value: formatVND(ticketDetail.refundAmount), isHighlight: (ticketDetail.refundAmount ?? 0) > 0 },
         { label: 'Ngày hủy', value: formatDate(ticketDetail.cancelDate) },
         {
           label: 'Nhân viên thực hiện',
           value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
         },
-        { label: 'Tổng đã thu', value: formatVND(ticketDetail.totalPaidSnapshot) },
-        { label: 'Phí hủy', value: formatVND(ticketDetail.cancelFee) },
-        { label: 'Số tiền hoàn', value: formatVND(ticketDetail.refundAmount) },
-        { label: 'Lý do hủy', value: ticketDetail.reason || '—' },
-        { label: 'Ghi chú', value: ticketDetail.note || '—' },
+        { label: 'Lý do hủy', value: ticketDetail.reason || '—', fullWidth: true },
+        ...(ticketDetail.note ? [{ label: 'Ghi chú', value: ticketDetail.note, fullWidth: true }] : []),
       ]
     : [];
 
@@ -149,6 +157,7 @@ export default function CancellationsPage() {
         ]}
         stats={[
           { label: 'Tổng phiếu hủy', value: cancellationStats?.total ?? '—', tone: 'primary' },
+          { label: 'Chờ thanh toán', value: cancellationStats?.pending ?? '—', tone: 'warning' },
           { label: 'Còn hiệu lực', value: cancellationStats?.active ?? '—', tone: 'danger' },
           { label: 'Đã thu hồi', value: cancellationStats?.revoked ?? '—', tone: 'default' },
         ]}
@@ -160,6 +169,10 @@ export default function CancellationsPage() {
             preselectedPackageId={initialPackageId}
             onSuccess={() => {
               setToastMessage({ type: 'success', text: 'Tạo phiếu hủy hợp đồng thành công!' });
+              setActiveTab('list');
+            }}
+            onPendingPaymentClose={() => {
+              setToastMessage({ type: 'success', text: 'Phiếu hủy đang chờ thanh toán phí hủy.' });
               setActiveTab('list');
             }}
           />
@@ -175,16 +188,66 @@ export default function CancellationsPage() {
         onClose={() => setSelectedTicketId(null)}
         title="Chi tiết phiếu hủy hợp đồng"
         ticketCode={ticketDetail?.ticketCode ?? ''}
-        statusLabel={ticketDetail?.status === 'REVOKED' ? 'Đã thu hồi' : 'Còn hiệu lực'}
-        statusVariant={ticketDetail?.status === 'REVOKED' ? 'danger' : 'success'}
+        statusLabel={
+          ticketDetail?.status === 'PENDING_PAYMENT'
+            ? 'Chờ thanh toán'
+            : ticketDetail?.status === 'REVOKED'
+              ? 'Đã thu hồi'
+              : 'Còn hiệu lực'
+        }
+        statusVariant={
+          ticketDetail?.status === 'PENDING_PAYMENT'
+            ? 'warning'
+            : ticketDetail?.status === 'REVOKED'
+              ? 'danger'
+              : 'success'
+        }
         infoItems={infoItems}
         impact={ticketDetail?.contractImpact ?? ticketDetail?.impact}
         invoices={ticketDetail?.invoices ?? []}
-        canRevoke={Boolean(ticketDetail && ticketDetail.status === 'ACTIVE')}
+        canPayRemaining={Boolean(
+          ticketDetail &&
+            ticketDetail.status === 'PENDING_PAYMENT' &&
+            (ticketDetail.netCollectableFee ?? 0) > 0
+        )}
+        payButtonLabel="Thanh toán"
+        onPayRemaining={() => setPayDialogOpen(true)}
+        canRevoke={Boolean(
+          ticketDetail && (ticketDetail.status === 'ACTIVE' || ticketDetail.status === 'PENDING_PAYMENT')
+        )}
         onRevoke={handleRevokeTicket}
         canDelete={Boolean(ticketDetail && ticketDetail.status === 'REVOKED')}
         onDelete={() => setDeleteConfirmOpen(true)}
       />
+
+      {payDialogOpen && ticketDetail && (
+        <PendingTicketPaymentDialog
+          open={payDialogOpen}
+          onOpenChange={setPayDialogOpen}
+          ticketType="CANCELLATION"
+          ticketId={ticketDetail.id}
+          ticketCode={ticketDetail.ticketCode}
+          title="Thanh toán phí hủy hợp đồng"
+          subtitle="Hoàn tất thanh toán phí hủy bổ sung để thực hiện hủy hợp đồng"
+          summaryItems={[
+            { label: 'Mã phiếu', value: ticketDetail.ticketCode },
+            { label: 'Hội viên', value: ticketDetail.memberName },
+            { label: 'Hợp đồng', value: ticketDetail.contractNumber || ticketDetail.packageName },
+            { label: 'Phí hủy cần thu thêm', value: formatVND(ticketDetail.netCollectableFee ?? 0), highlight: true },
+          ]}
+          totalAmount={ticketDetail.netCollectableFee ?? 0}
+          onSuccess={(msg) => {
+            setToastMessage({ type: 'success', text: msg });
+            setSelectedTicketId(null);
+          }}
+          onDeferClose={(msg) => {
+            setToastMessage({ type: 'success', text: msg });
+          }}
+          onError={(msg) => {
+            setToastMessage({ type: 'error', text: msg });
+          }}
+        />
+      )}
 
       {deleteConfirmOpen && ticketDetail && (
         <ConfirmDialog

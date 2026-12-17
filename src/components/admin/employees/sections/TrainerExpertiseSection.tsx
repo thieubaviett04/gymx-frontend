@@ -31,7 +31,7 @@ export function TrainerExpertiseSection({
     <div className="bg-white pb-2">
       <div className="border-b border-[#F1F5F9] pb-2 min-[1680px]:pb-2.5 mb-3.5 min-[1680px]:mb-5 mr-1 sm:mr-3 min-[1680px]:mr-5 flex items-center justify-between">
         <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-          THÔNG TIN CHUYÊN MÔN HLV
+          THÔNG TIN CHUYÊN MÔN HUẤN LUYỆN VIÊN
         </h4>
       </div>
 

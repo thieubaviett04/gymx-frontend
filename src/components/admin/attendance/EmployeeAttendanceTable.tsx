@@ -19,10 +19,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { ConnectionErrorState } from '@/components/shared';
 import {
   ATTENDANCE_STATUS_OPTIONS,
   AttendanceMethodBadge,
@@ -70,7 +70,7 @@ export function EmployeeAttendanceTable({
     pageSize,
   };
 
-  const { data: res, isLoading } = useQuery({
+  const { data: res, isLoading, isError, error, refetch } = useQuery({
     queryKey: [
       mode === 'self' ? 'staff-my-checkins' : 'admin-employee-checkins-all',
       queryParams,
@@ -228,7 +228,7 @@ export function EmployeeAttendanceTable({
       width: 'w-[8%]',
       pr: 'pr-3',
       render: (item) => (
-        <span className="font-medium text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] tabular-nums truncate block w-full">
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] tabular-nums truncate block w-full">
           {formatDurationMinutes(item.actualWorkMinutes)}
         </span>
       ),
@@ -252,14 +252,7 @@ export function EmployeeAttendanceTable({
       pr: 'pr-3',
       render: (item) => {
         const meta = getAttendanceStatusMeta(item);
-        return (
-          <Badge
-            variant={meta.variant}
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 py-0.5 rounded-[6px] whitespace-nowrap"
-          >
-            {meta.label}
-          </Badge>
-        );
+        return <Badge variant={meta.variant}>{meta.label}</Badge>;
       },
     },
     {
@@ -291,7 +284,7 @@ export function EmployeeAttendanceTable({
           <Search
             className={cn(
               'absolute left-[14px] top-1/2 -translate-y-1/2 w-5 h-5 transition-colors pointer-events-none stroke-[2.2]',
-              isSearchFocused || localSearch ? 'text-[#064343]' : 'text-[#9EA5C0]'
+              isSearchFocused ? 'text-[#064343]' : 'text-[#9EA5C0]'
             )}
           />
           <input
@@ -307,7 +300,7 @@ export function EmployeeAttendanceTable({
             }
             className={cn(
               'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
-              isSearchFocused || localSearch
+              isSearchFocused
                 ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
             )}
@@ -320,9 +313,9 @@ export function EmployeeAttendanceTable({
                 setSearch('');
                 setPage(1);
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9EA5C0] hover:text-[#064343] p-0.5 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5 stroke-[2.2]" />
             </button>
           )}
         </div>
@@ -380,26 +373,23 @@ export function EmployeeAttendanceTable({
             </SelectContent>
           </Select>
         </div>
-
-        {hasActiveFilter && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-            title="Xóa bộ lọc"
-          >
-            <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-            <span>Xóa bộ lọc</span>
-          </button>
-        )}
       </div>
 
       {/* Table Card */}
       <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
         <div className="w-full flex-1 flex flex-col">
-          {!isLoading && items.length === 0 ? (
+          {isError ? (
+            <div className="flex-1 flex flex-col items-center justify-center">
+              <ConnectionErrorState
+                error={error}
+                resourceLabel="lịch sử chấm công"
+                onRetry={() => refetch()}
+              />
+            </div>
+          ) : !isLoading && items.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center">
               <TicketEmptyState
+                illustration={hasActiveFilter ? 'search' : 'calendar'}
                 title={hasActiveFilter ? 'Không tìm thấy phiên chấm công phù hợp' : 'Chưa có dữ liệu chấm công'}
                 subtitle={
                   hasActiveFilter
@@ -422,21 +412,23 @@ export function EmployeeAttendanceTable({
           )}
         </div>
 
-        <div className="mt-auto pt-2">
-          <ViolationPagination
-            pageIndex={page}
-            pageSize={pageSize}
-            totalCount={totalCount}
-            totalPages={totalPages}
-            hasPreviousPage={page > 1}
-            hasNextPage={page < totalPages}
-            onPageChange={(p) => setPage(p)}
-            onPageSizeChange={(sz) => {
-              setPageSize(sz);
-              setPage(1);
-            }}
-          />
-        </div>
+        {!isError && (
+          <div className="mt-auto pt-2">
+            <ViolationPagination
+              pageIndex={page}
+              pageSize={pageSize}
+              totalCount={totalCount}
+              totalPages={totalPages}
+              hasPreviousPage={page > 1}
+              hasNextPage={page < totalPages}
+              onPageChange={(p) => setPage(p)}
+              onPageSizeChange={(sz) => {
+                setPageSize(sz);
+                setPage(1);
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -247,6 +247,8 @@ export function AttendanceDetailSlidePanel({
               </div>
             ) : !item ? (
               <TicketEmptyState
+                illustration="calendar"
+                size="sm"
                 title="Không tìm thấy phiên chấm công"
                 subtitle="Dữ liệu chấm công không tồn tại hoặc đã bị xóa khỏi hệ thống."
               />
@@ -270,7 +272,7 @@ export function AttendanceDetailSlidePanel({
                           <Link
                             href={`/admin/employees/${item.employeeId}`}
                             onClick={onClose}
-                            className="font-semibold text-[#064343] hover:underline"
+                            className="text-[#064343] hover:underline"
                           >
                             {item.employeeCode || 'Xem hồ sơ'}
                           </Link>
@@ -359,19 +361,13 @@ export function AttendanceDetailSlidePanel({
                     />
                     <AttendanceInfoItem
                       label="Đi muộn"
-                      value={
-                        <span className={item.lateMinutes > 0 ? 'text-[#F97316] font-semibold' : undefined}>
-                          {item.lateMinutes} phút
-                        </span>
-                      }
+                      value={`${item.lateMinutes} phút`}
+                      valueClassName={item.lateMinutes > 0 ? 'text-[#F97316]' : undefined}
                     />
                     <AttendanceInfoItem
                       label="Về sớm"
-                      value={
-                        <span className={item.earlyLeaveMinutes > 0 ? 'text-[#F97316] font-semibold' : undefined}>
-                          {item.earlyLeaveMinutes} phút
-                        </span>
-                      }
+                      value={`${item.earlyLeaveMinutes} phút`}
+                      valueClassName={item.earlyLeaveMinutes > 0 ? 'text-[#F97316]' : undefined}
                     />
                   </div>
                 </div>
@@ -383,9 +379,9 @@ export function AttendanceDetailSlidePanel({
                     ĐỐI SOÁT CÔNG &amp; PHÊ DUYỆT CA
                   </h4>
                 </div>
-                <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-[auto_auto_auto] sm:justify-between gap-x-6 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
+                <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
                   <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                    <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] leading-none">
                       Mức độ hoàn thành ca
                     </span>
                     <div className="flex items-center gap-2 min-h-[21px] min-[1680px]:min-h-[23px] min-w-0">
@@ -395,7 +391,7 @@ export function AttendanceDetailSlidePanel({
                           style={{ width: `${coveragePercent}%` }}
                         />
                       </div>
-                      <span className="text-[13px] min-[1680px]:text-[14px] leading-relaxed font-semibold text-[#011010] tabular-nums whitespace-nowrap">
+                      <span className="text-[13px] min-[1680px]:text-[14px] leading-relaxed font-medium text-[#011010] tabular-nums whitespace-nowrap">
                         {completionLabel}
                       </span>
                     </div>

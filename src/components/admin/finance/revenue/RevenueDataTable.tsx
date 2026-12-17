@@ -86,7 +86,7 @@ export function RevenueDataTable({
         className: 'whitespace-nowrap',
         render: (item: RevenueSlotDto) => (
           <span
-            className={`text-[12.5px] min-[1680px]:text-[14px] font-bold tabular-nums ${
+            className={`text-[12.5px] min-[1680px]:text-[14px] font-normal tabular-nums ${
               item.profit >= 0 ? 'text-[#064343]' : 'text-[#EF4444]'
             }`}
           >
@@ -110,7 +110,7 @@ export function RevenueDataTable({
   );
 
   return (
-    <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col space-y-3.5 min-[1680px]:space-y-5">
+    <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs relative overflow-hidden flex flex-col space-y-3.5 min-[1680px]:space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-[1680px]:gap-3 pb-1 min-[1680px]:pb-2">
         <div>
           <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">

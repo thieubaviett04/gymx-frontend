@@ -27,16 +27,6 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
     };
   }
 
-  if (cleanPath.includes('/admin/consultations')) {
-    return {
-      title: 'Khách tư vấn',
-      breadcrumbs: [
-        { label: 'Hội viên & HĐ', href: '/admin/members' },
-        { label: 'Khách tư vấn' },
-      ],
-    };
-  }
-
   if (cleanPath.includes('/admin/register-package')) {
     return {
       title: 'Đăng ký gói tập',
@@ -145,22 +135,12 @@ function getRouteMetadata(pathname: string): { title: string; breadcrumbs: Bread
     };
   }
 
-  if (cleanPath.includes('/admin/face-enrollment')) {
-    return {
-      title: 'Chấm công FaceID',
-      breadcrumbs: [
-        { label: 'Chấm công FaceID', href: '/admin/face-enrollment' },
-        { label: 'Điểm danh & Đăng ký khuôn mặt' },
-      ],
-    };
-  }
-
   if (cleanPath.includes('/admin/trainer-certificates')) {
     return {
-      title: 'Chứng chỉ PT',
+      title: 'Chứng chỉ huấn luyện viên',
       breadcrumbs: [
         { label: 'Nhân sự & Lương', href: '/admin/employees' },
-        { label: 'Chứng chỉ PT' },
+        { label: 'Chứng chỉ huấn luyện viên' },
       ],
     };
   }

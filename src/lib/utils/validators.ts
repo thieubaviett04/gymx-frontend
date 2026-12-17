@@ -178,7 +178,7 @@ export function validateCreateEmployee(form: EmployeeFormData): EmployeeFormErro
   // 8. Ràng buộc riêng khi chọn Huấn luyện viên
   if (form.position === 'TRAINER') {
     if (!form.specializationId) {
-      errors.specializationId = 'Vui lòng chọn chuyên môn HLV.';
+      errors.specializationId = 'Vui lòng chọn chuyên môn huấn luyện viên.';
     }
 
     if (
@@ -186,7 +186,7 @@ export function validateCreateEmployee(form: EmployeeFormData): EmployeeFormErro
       isNaN(Number(form.experienceYears)) ||
       Number(form.experienceYears) <= 0
     ) {
-      errors.experienceYears = 'Số năm kinh nghiệm của HLV phải lớn hơn 0.';
+      errors.experienceYears = 'Số năm kinh nghiệm của huấn luyện viên phải lớn hơn 0.';
     }
 
     if (
@@ -238,7 +238,7 @@ export function validateUpdateEmployee(form: EmployeeFormData): EmployeeFormErro
 
   if (form.position === 'TRAINER') {
     if (!form.specializationId) {
-      errors.specializationId = 'Vui lòng chọn chuyên môn HLV.';
+      errors.specializationId = 'Vui lòng chọn chuyên môn huấn luyện viên.';
     }
     if (
       form.experienceYears === '' ||

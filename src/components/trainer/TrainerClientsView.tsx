@@ -15,7 +15,7 @@ import {
   SelectValue,
   type ColumnDef,
 } from '@/components/ui';
-import { EyeViewIcon, TrashBinIcon } from '@/components/ui/icons';
+import { EyeViewIcon } from '@/components/ui/icons';
 import { ConnectionErrorState } from '@/components/shared';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
@@ -72,7 +72,7 @@ export function TrainerClientsView() {
     }, 4000);
   };
 
-  const { data: res, isLoading, isError, refetch } = useQuery({
+  const { data: res, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['trainer-clients', { search, status, pageIndex, pageSize }],
     queryFn: () =>
       trainerService.getMyClients({
@@ -218,7 +218,7 @@ export function TrainerClientsView() {
           className={cn(
             'text-[12.5px] min-[1680px]:text-[13.5px] tabular-nums whitespace-nowrap',
             item.remainingSessions > 0 && item.remainingSessions <= 3
-              ? 'font-medium text-[#D97706]'
+              ? 'font-normal text-[#D97706]'
               : 'font-normal text-[#202939]',
           )}
         >
@@ -244,14 +244,7 @@ export function TrainerClientsView() {
       pr: 'pr-2',
       render: (item) => {
         const badge = getPackageStatusBadgeConfig(item.status, item.daysRemaining, item.startDate);
-        return (
-          <Badge
-            variant={badge.variant}
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 py-0.5 rounded-[6px] whitespace-nowrap"
-          >
-            {badge.label}
-          </Badge>
-        );
+        return <Badge variant={badge.variant}>{badge.label}</Badge>;
       },
     },
     {
@@ -277,9 +270,10 @@ export function TrainerClientsView() {
 
   if (isError) {
     return (
-      <div className="w-full flex-1 flex flex-col">
+      <div className="w-full flex-1 flex flex-col bg-white rounded-[8px] border border-[#E2E8F0] p-4 sm:p-6 shadow-xs justify-center">
         <ConnectionErrorState
-          title="Không thể tải danh sách học viên PT"
+          error={error}
+          resourceLabel="danh sách học viên phụ trách"
           onRetry={() => void refetch()}
         />
       </div>
@@ -315,7 +309,7 @@ export function TrainerClientsView() {
           <Search
             className={cn(
               'absolute left-[14px] top-1/2 -translate-y-1/2 w-5 h-5 transition-colors pointer-events-none stroke-[2.2]',
-              isSearchFocused || localSearch ? 'text-[#064343]' : 'text-[#9EA5C0]',
+              isSearchFocused ? 'text-[#064343]' : 'text-[#9EA5C0]',
             )}
           />
           <input
@@ -327,7 +321,7 @@ export function TrainerClientsView() {
             placeholder="Tìm tên, SĐT, mã HV, hợp đồng..."
             className={cn(
               'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
-              isSearchFocused || localSearch
+              isSearchFocused
                 ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs',
             )}
@@ -340,9 +334,9 @@ export function TrainerClientsView() {
                 setSearch('');
                 setPageIndex(1);
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9EA5C0] hover:text-[#064343] p-0.5 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5 stroke-[2.2]" />
             </button>
           )}
         </div>
@@ -367,21 +361,9 @@ export function TrainerClientsView() {
             </SelectContent>
           </Select>
         </div>
-
-        {hasActiveFilter && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-            title="Xóa bộ lọc"
-          >
-            <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-            <span>Xóa bộ lọc</span>
-          </button>
-        )}
       </div>
 
-      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
+      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-0.5">
           <div>
             <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
@@ -423,8 +405,17 @@ export function TrainerClientsView() {
           {!isLoading && items.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center">
               <TicketEmptyState
-                title="Chưa có học viên PT nào"
-                subtitle="Không tìm thấy hợp đồng PT nào thuộc quyền phụ trách của bạn."
+                illustration={search || status !== 'ALL' ? 'search' : 'users'}
+                title={
+                  search || status !== 'ALL'
+                    ? 'Không tìm thấy học viên phù hợp'
+                    : 'Chưa có học viên nào'
+                }
+                subtitle={
+                  search || status !== 'ALL'
+                    ? 'Thử thay đổi từ khóa hoặc bộ lọc trạng thái hợp đồng.'
+                    : 'Chưa có hợp đồng tập nào thuộc quyền phụ trách của bạn.'
+                }
               />
             </div>
           ) : (

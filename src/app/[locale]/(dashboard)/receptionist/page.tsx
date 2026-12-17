@@ -3,9 +3,9 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@/i18n/routing';
-import { ExternalLink, Tv } from 'lucide-react';
 import { Badge, DataTable, type ColumnDef } from '@/components/ui';
 import {
+  PopArrowUpRightIcon,
   PopBagShoppingIcon,
   PopCalendarIcon,
   PopFaceIdIcon,
@@ -17,10 +17,17 @@ import {
   adminMemberPackageService,
   adminMemberService,
   adminPosService,
+  consultationService,
   staffSelfService,
 } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { ConnectionErrorState } from '@/components/shared';
+import {
+  MyWeeklyShiftsContent,
+  extractWeeklyShifts,
+  getVnTodayAndMonday,
+} from '@/components/staff';
 import {
   extractPagedTotal,
   TOP_BAR_CONTAINER_CLASS,
@@ -34,52 +41,28 @@ import {
 } from '@/components/admin/dashboard';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import {
+  formatAppointmentDateTime,
+  resolveConsultationSource,
+  type ConsultationRequestItem,
+} from '@/types/consultation';
+import {
   MEMBER_PACKAGE_STATUS_LABELS,
   getMemberPackageStatusBadgeVariant,
 } from '@/types/member';
 import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
-
-function getVnTodayAndMonday() {
-  const vnNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
-  const year = vnNow.getUTCFullYear();
-  const month = String(vnNow.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(vnNow.getUTCDate()).padStart(2, '0');
-  const todayIso = `${year}-${month}-${day}`;
-
-  const dayOfWeek = vnNow.getUTCDay();
-  const diffToMon = (7 + (dayOfWeek - 1)) % 7;
-  const mon = new Date(vnNow);
-  mon.setUTCDate(vnNow.getUTCDate() - diffToMon);
-  const weekStart = `${mon.getUTCFullYear()}-${String(mon.getUTCMonth() + 1).padStart(2, '0')}-${String(mon.getUTCDate()).padStart(2, '0')}`;
-
-  return { todayIso, weekStart };
-}
-
-const SCHEDULE_STATUS_BADGE: Record<
-  string,
-  { label: string; variant: 'active' | 'inactive' | 'warning' }
-> = {
-  APPROVED: { label: 'Đã duyệt', variant: 'active' },
-  REGISTERED: { label: 'Chờ duyệt', variant: 'warning' },
-  COMPLETED: { label: 'Hoàn thành', variant: 'active' },
-  REJECTED: { label: 'Từ chối', variant: 'inactive' },
-  CANCELLED: { label: 'Đã hủy', variant: 'inactive' },
-};
-
-const WEEKDAY_VN = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-
-function formatWeekdayDate(iso: string) {
-  const [y, m, d] = iso.split('-').map(Number);
-  const dt = new Date(y, (m || 1) - 1, d || 1);
-  return `${WEEKDAY_VN[dt.getDay()]} · ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
-}
 
 export default function ReceptionistDashboardPage() {
   const { user } = useAuthStore();
   const isDeskAccount = user?.hasEmployeeProfile === false;
   const [{ todayIso, weekStart }] = useState(() => getVnTodayAndMonday());
 
-  const { data: counterStats, isLoading: isLoadingStats } = useQuery({
+  const {
+    data: counterStats,
+    isLoading: isLoadingStats,
+    isError: isStatsError,
+    error: statsError,
+    refetch: refetchStats,
+  } = useQuery({
     queryKey: ['receptionist-dashboard-stats', todayIso],
     queryFn: async () => {
       const [
@@ -89,6 +72,7 @@ export default function ReceptionistDashboardPage() {
         expiringContractsRes,
         pendingContractsRes,
         todayPosRes,
+        pendingConsultationsRes,
       ] = await Promise.all([
         adminMemberService.list({ pageIndex: 1, pageSize: 1 }),
         adminMemberService.list({ pageIndex: 1, pageSize: 1, status: 'ACTIVE' }),
@@ -110,6 +94,11 @@ export default function ReceptionistDashboardPage() {
           page: 1,
           pageSize: 1,
         }),
+        consultationService.list({
+          status: 'PENDING',
+          pageIndex: 1,
+          pageSize: 6,
+        }),
       ]);
 
       const pendingItems =
@@ -128,6 +117,12 @@ export default function ReceptionistDashboardPage() {
         }
       }
 
+      const consultationData = pendingConsultationsRes?.data;
+      const pendingConsultations = consultationData?.items ?? [];
+      const pendingConsultationCount =
+        consultationData?.pendingCount ?? consultationData?.totalCount ?? pendingConsultations.length;
+      const confirmedConsultationCount = consultationData?.confirmedCount ?? 0;
+
       return {
         totalMembers: extractPagedTotal(allMembersRes),
         activeMembers: extractPagedTotal(activeMembersRes),
@@ -136,6 +131,9 @@ export default function ReceptionistDashboardPage() {
         pendingPaymentContracts: extractPagedTotal(pendingContractsRes),
         todayPosTickets: extractPagedTotal(todayPosRes),
         actionContracts: actionContracts.slice(0, 6),
+        pendingConsultations: pendingConsultations.slice(0, 6),
+        pendingConsultationCount,
+        confirmedConsultationCount,
       };
     },
     staleTime: 30_000,
@@ -149,46 +147,14 @@ export default function ReceptionistDashboardPage() {
     staleTime: 30_000,
   });
 
-  const myWeekShifts = useMemo(() => {
-    const days = myScheduleRes?.data?.days ?? [];
-    const list: Array<{
-      scheduleId: string;
-      date: string;
-      shiftName: string;
-      startTime: string;
-      endTime: string;
-      status: string;
-      isToday: boolean;
-    }> = [];
-
-    for (const day of days) {
-      for (const shift of day.shifts ?? []) {
-        for (const reg of shift.registrations ?? []) {
-          list.push({
-            scheduleId: reg.scheduleId,
-            date: day.date,
-            shiftName: shift.shiftName,
-            startTime: shift.startTime,
-            endTime: shift.endTime,
-            status: reg.status,
-            isToday: day.date === todayIso,
-          });
-        }
-      }
-    }
-    return list;
-  }, [myScheduleRes, todayIso]);
-
-  const todayMyShifts = useMemo(
-    () => myWeekShifts.filter((s) => s.isToday && s.status !== 'REJECTED'),
-    [myWeekShifts]
+  const myWeekShifts = useMemo(
+    () => extractWeeklyShifts(myScheduleRes?.data?.days, todayIso),
+    [myScheduleRes, todayIso],
   );
 
   const statItems = useMemo<StatItem[]>(() => {
-    const todayShiftText =
-      todayMyShifts.length > 0
-        ? todayMyShifts.map((s) => `${s.shiftName} (${s.startTime}-${s.endTime})`).join(', ')
-        : 'Không có ca trực hôm nay';
+    const pendingConsultCount = counterStats?.pendingConsultationCount ?? 0;
+    const confirmedConsultCount = counterStats?.confirmedConsultationCount ?? 0;
 
     return [
       {
@@ -234,42 +200,45 @@ export default function ReceptionistDashboardPage() {
         iconColor: 'text-[#064343]',
       },
       {
-        id: 'my-shifts',
-        title: 'Ca trực của tôi hôm nay',
-        value: String(todayMyShifts.length),
-        subtext: todayShiftText,
-        href: '/receptionist/my-schedule',
+        id: 'consultations',
+        title: 'Lịch hẹn chờ xác nhận',
+        value:
+          counterStats?.pendingConsultationCount !== undefined
+            ? pendingConsultCount.toLocaleString('vi-VN')
+            : '—',
+        subtext:
+          confirmedConsultCount > 0
+            ? `${confirmedConsultCount.toLocaleString('vi-VN')} lịch hẹn đã xác nhận`
+            : 'Yêu cầu đặt lịch tư vấn từ khách mới',
+        href: '/receptionist/consultations',
         icon: PopCalendarIcon,
         iconBg: 'bg-[#064343]/[0.08]',
         iconColor: 'text-[#064343]',
       },
     ];
-  }, [counterStats, todayMyShifts]);
+  }, [counterStats]);
 
   const contractColumns = useMemo<ColumnDef<AdminMemberPackageSummaryDto>[]>(
     () => [
       {
         key: 'member',
         header: 'Hội viên',
-        width: 'w-[28%]',
+        width: 'w-[24%]',
+        truncate: true,
         render: (item) => (
-          <div className="min-w-0">
-            <Link
-              href={`/receptionist/contracts?tab=list&contractId=${item.id}`}
-              className="text-[13px] font-medium text-[#064343] hover:underline truncate block"
-            >
-              {item.memberName}
-            </Link>
-            <span className="text-[11.5px] text-[#64748B] truncate block">
-              {item.memberCode}
-            </span>
-          </div>
+          <Link
+            href={`/receptionist/contracts?tab=list&contractId=${item.id}`}
+            className="text-[13px] font-normal text-[#064343] hover:underline truncate block"
+            title={item.memberName}
+          >
+            {item.memberName}
+          </Link>
         ),
       },
       {
         key: 'package',
         header: 'Gói tập',
-        width: 'w-[26%]',
+        width: 'w-[23%]',
         truncate: true,
         render: (item) => (
           <span className="text-[13px] text-[#011010] truncate block" title={item.packageName}>
@@ -280,7 +249,7 @@ export default function ReceptionistDashboardPage() {
       {
         key: 'endDate',
         header: 'Hết hạn',
-        width: 'w-[16%]',
+        width: 'w-[14%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <span className="text-[12.5px] text-[#64748B] tabular-nums">
@@ -291,7 +260,7 @@ export default function ReceptionistDashboardPage() {
       {
         key: 'price',
         header: 'Giá trị',
-        width: 'w-[15%]',
+        width: 'w-[16%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <span className="text-[12.5px] text-[#011010] tabular-nums">
@@ -302,13 +271,66 @@ export default function ReceptionistDashboardPage() {
       {
         key: 'status',
         header: 'Trạng thái',
-        width: 'w-[15%]',
+        width: 'w-[23%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <Badge variant={getMemberPackageStatusBadgeVariant(item.status)}>
             {MEMBER_PACKAGE_STATUS_LABELS[item.status] || item.status}
           </Badge>
         ),
+      },
+    ],
+    []
+  );
+
+  const consultationColumns = useMemo<ColumnDef<ConsultationRequestItem>[]>(
+    () => [
+      {
+        key: 'customer',
+        header: 'Khách hàng',
+        width: 'w-[30%]',
+        truncate: true,
+        render: (item) => (
+          <Link
+            href="/receptionist/consultations"
+            className="text-[13px] font-normal text-[#064343] hover:underline truncate block"
+            title={item.fullName}
+          >
+            {item.fullName}
+          </Link>
+        ),
+      },
+      {
+        key: 'phoneNumber',
+        header: 'Số điện thoại',
+        width: 'w-[22%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <span className="text-[12.5px] text-[#202939] tabular-nums">
+            {item.phoneNumber}
+          </span>
+        ),
+      },
+      {
+        key: 'appointmentAt',
+        header: 'Ngày giờ hẹn',
+        width: 'w-[30%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <span className="text-[12.5px] text-[#202939] tabular-nums">
+            {formatAppointmentDateTime(item.appointmentAt)}
+          </span>
+        ),
+      },
+      {
+        key: 'source',
+        header: 'Nguồn',
+        width: 'w-[18%]',
+        className: 'whitespace-nowrap',
+        render: (item) => {
+          const { sourceLabel } = resolveConsultationSource(item.source, item.note);
+          return <span className="text-[12.5px] text-[#64748B]">{sourceLabel}</span>;
+        },
       },
     ],
     []
@@ -330,8 +352,8 @@ export default function ReceptionistDashboardPage() {
               tone: 'default',
             },
             {
-              label: 'Ca tuần này',
-              value: myWeekShifts.length,
+              label: 'Lịch hẹn chờ xác nhận',
+              value: counterStats?.pendingConsultationCount ?? '—',
               tone: 'default',
             },
           ]}
@@ -346,14 +368,6 @@ export default function ReceptionistDashboardPage() {
             <PopBagShoppingIcon size={16} className="w-4 h-4 text-[#064343] shrink-0" />
             <span>Bán vé lẻ</span>
           </Link>
-          <Link
-            href="/receptionist/customer-display"
-            target="_blank"
-            className={TOP_BAR_SECONDARY_ACTION_CLASS}
-          >
-            <Tv className="w-4 h-4 text-[#064343] shrink-0" />
-            <span>Màn hình POS</span>
-          </Link>
           <Link href="/receptionist/contracts" className={TOP_BAR_PRIMARY_ACTION_CLASS}>
             <PopPlusIcon
               size={16}
@@ -366,10 +380,20 @@ export default function ReceptionistDashboardPage() {
         </div>
       </div>
 
-      <DashboardStatCards stats={statItems} isLoading={isLoadingStats} />
+      {isStatsError && !counterStats ? (
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-4 sm:p-6 shadow-xs flex-1 flex items-center justify-center">
+          <ConnectionErrorState
+            error={statsError}
+            resourceLabel="dữ liệu tổng quan quầy lễ tân"
+            onRetry={() => refetchStats()}
+          />
+        </div>
+      ) : (
+        <>
+          <DashboardStatCards stats={statItems} isLoading={isLoadingStats} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-[1680px]:gap-6 items-stretch">
-        <div className="lg:col-span-7 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 shadow-xs flex flex-col gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-[1680px]:gap-6 items-stretch">
+        <div className="lg:col-span-6 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="relative flex items-center min-h-[24px]">
               <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 bg-[#064343] pointer-events-none" />
@@ -379,10 +403,11 @@ export default function ReceptionistDashboardPage() {
             </div>
             <Link
               href="/receptionist/contracts?tab=list"
-              className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
+              title="Xem tất cả hợp đồng"
+              aria-label="Xem tất cả hợp đồng"
+              className="w-8 h-8 rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:bg-[#F0F5F5]/60 text-[#064343] inline-flex items-center justify-center transition-colors shrink-0"
             >
-              <span>Xem tất cả</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <PopArrowUpRightIcon size={16} className="w-4 h-4 shrink-0" />
             </Link>
           </div>
 
@@ -391,166 +416,68 @@ export default function ReceptionistDashboardPage() {
             data={counterStats?.actionContracts ?? []}
             isLoading={isLoadingStats}
             keyExtractor={(item) => item.id}
-            tableClassName="w-full min-w-[560px] lg:min-w-full"
-            rowHeightClass="h-[42px]"
+            tableClassName="w-full min-w-[520px] lg:min-w-full"
+            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
             skeletonRowCount={5}
             emptyState={
               <TicketEmptyState
-                title="Hiện không có hợp đồng nào chờ thanh toán hoặc sắp hết hạn trong 7 ngày tới."
+                illustration="clipboard"
+                size="sm"
+                title="Không có hợp đồng cần xử lý"
+                subtitle="Hiện chưa có hợp đồng nào chờ thanh toán hoặc sắp hết hạn trong 7 ngày tới."
               />
             }
           />
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 shadow-xs flex flex-col gap-4">
+        <div className="lg:col-span-6 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="relative flex items-center min-h-[24px]">
               <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 bg-[#064343] pointer-events-none" />
               <h2 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-none tracking-[-0.02em]">
-                {isDeskAccount ? 'Thao tác nhanh tại quầy' : 'Lịch trực tuần này của tôi'}
+                {isDeskAccount ? 'Lịch hẹn tư vấn chờ xác nhận' : 'Lịch trực tuần này của tôi'}
               </h2>
             </div>
-            {!isDeskAccount && (
-              <Link
-                href="/receptionist/my-schedule"
-                className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#064343] hover:underline shrink-0"
-              >
-                <span>Đăng ký / Chi tiết</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-            )}
+            <Link
+              href={isDeskAccount ? '/receptionist/consultations' : '/receptionist/my-schedule'}
+              title={isDeskAccount ? 'Xem tất cả lịch hẹn tư vấn' : 'Xem chi tiết lịch trực'}
+              aria-label={isDeskAccount ? 'Xem tất cả lịch hẹn tư vấn' : 'Xem chi tiết lịch trực'}
+              className="w-8 h-8 rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:bg-[#F0F5F5]/60 text-[#064343] inline-flex items-center justify-center transition-colors shrink-0"
+            >
+              <PopArrowUpRightIcon size={16} className="w-4 h-4 shrink-0" />
+            </Link>
           </div>
 
           {isDeskAccount ? (
-            <div className="space-y-2.5">
-              <Link
-                href="/receptionist/face-enrollment"
-                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#064343]/40 hover:bg-[#064343]/[0.03] transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <PopFaceIdIcon size={18} className="text-[#064343] shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#011010] truncate">
-                      Chấm công FaceID nhân viên
-                    </p>
-                    <p className="text-[12px] text-[#64748B] truncate">
-                      Mở máy quét nhận diện khuôn mặt đầu/cuối ca
-                    </p>
-                  </div>
-                </div>
-                <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" />
-              </Link>
-              <Link
-                href="/receptionist/members/create"
-                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#064343]/40 hover:bg-[#064343]/[0.03] transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <PopUserCheckIcon size={18} className="text-[#064343] shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#011010] truncate">
-                      Thêm hội viên mới
-                    </p>
-                    <p className="text-[12px] text-[#64748B] truncate">
-                      Tạo hồ sơ hội viên và gán nhân viên phụ trách
-                    </p>
-                  </div>
-                </div>
-                <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" />
-              </Link>
-              <Link
-                href="/receptionist/member-violations"
-                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#064343]/40 hover:bg-[#064343]/[0.03] transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <PopFileCheckIcon size={18} className="text-[#064343] shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#011010] truncate">
-                      Ghi nhận vi phạm hội viên
-                    </p>
-                    <p className="text-[12px] text-[#64748B] truncate">
-                      Lập biên bản ghi nhận lỗi vi phạm gửi Admin duyệt
-                    </p>
-                  </div>
-                </div>
-                <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" />
-              </Link>
-              <Link
-                href="/receptionist/customer-display"
-                target="_blank"
-                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#064343]/40 hover:bg-[#064343]/[0.03] transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Tv className="w-[18px] h-[18px] text-[#064343] shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#011010] truncate">
-                      Màn hình phụ khách hàng
-                    </p>
-                    <p className="text-[12px] text-[#64748B] truncate">
-                      Hiển thị mã VietQR và thông tin thanh toán tại quầy
-                    </p>
-                  </div>
-                </div>
-                <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" />
-              </Link>
-            </div>
-          ) : isLoadingSchedule ? (
-            <div className="space-y-2.5">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-[52px] rounded-[8px] bg-[#F8FAFC] animate-pulse" />
-              ))}
-            </div>
-          ) : myWeekShifts.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center py-10 text-center gap-2.5">
-              <PopCalendarIcon size={32} className="text-[#94A3B8]" />
-              <p className="text-[13.5px] font-medium text-[#011010]">
-                Bạn chưa có lịch trực nào trong tuần này
-              </p>
-              <Link
-                href="/receptionist/my-schedule"
-                className="h-[36px] px-4 rounded-[8px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-medium inline-flex items-center justify-center transition-colors"
-              >
-                Đăng ký ca làm việc
-              </Link>
-            </div>
+            <DataTable
+              columns={consultationColumns}
+              data={counterStats?.pendingConsultations ?? []}
+              isLoading={isLoadingStats}
+              keyExtractor={(item) => item.id}
+              tableClassName="w-full min-w-[460px] lg:min-w-full"
+              rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+              skeletonRowCount={5}
+              emptyState={
+                <TicketEmptyState
+                  illustration="calendar"
+                  size="sm"
+                  title="Chưa có lịch hẹn chờ xác nhận"
+                  subtitle="Lịch hẹn tư vấn mới từ khách hàng sẽ hiển thị tại đây."
+                />
+              }
+            />
           ) : (
-            <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-              {myWeekShifts.map((shift) => {
-                const badge = SCHEDULE_STATUS_BADGE[shift.status] ?? {
-                  label: shift.status,
-                  variant: 'warning' as const,
-                };
-                return (
-                  <div
-                    key={shift.scheduleId}
-                    className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] border transition-colors ${
-                      shift.isToday
-                        ? 'bg-[#064343]/[0.05] border-[#064343]/30'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0]'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[13px] font-semibold text-[#011010]">
-                          {formatWeekdayDate(shift.date)}
-                        </span>
-                        {shift.isToday && (
-                          <span className="px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-[#064343] text-white">
-                            Hôm nay
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[12.5px] text-[#64748B] mt-0.5">
-                        {shift.shiftName} · {shift.startTime} - {shift.endTime}
-                      </p>
-                    </div>
-                    <Badge variant={badge.variant}>{badge.label}</Badge>
-                  </div>
-                );
-              })}
-            </div>
+            <MyWeeklyShiftsContent
+              shifts={myWeekShifts}
+              isLoading={isLoadingSchedule}
+              scheduleHref="/receptionist/my-schedule"
+              emptyTitle="Bạn chưa có lịch trực nào trong tuần này"
+            />
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

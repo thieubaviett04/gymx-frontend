@@ -36,7 +36,6 @@ export default function AdminSalaryFormulasPage() {
     pricePerPtSession: 0,
     salesCommissionPercent: 10,
     effectiveDate: getTodayString(),
-    description: '',
   };
 
   const [formData, setFormData] = useState<CreateSalaryFormulaRequest>(defaultFormState);
@@ -68,7 +67,7 @@ export default function AdminSalaryFormulasPage() {
     }, 4000);
   };
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-salary-formulas', { search, selectedRole, selectedStatus, pageIndex, pageSize }],
     queryFn: async () => {
       const res = await salaryFormulaService.list({
@@ -191,7 +190,6 @@ export default function AdminSalaryFormulasPage() {
     createMutation.mutate({
       ...formData,
       name: formData.name.trim(),
-      description: formData.description?.trim() || undefined,
     });
   };
 
@@ -250,16 +248,16 @@ export default function AdminSalaryFormulasPage() {
         isSubmitting={createMutation.isPending}
       />
 
-      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
-        <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
           <div>
-            <div className="flex items-center">
+            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
               <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                 Các chính sách lương
               </h2>
             </div>
-            <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+            <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
               Danh sách toàn bộ các phiên bản công thức tính lương đã thiết lập trong hệ thống
             </p>
           </div>
@@ -284,7 +282,11 @@ export default function AdminSalaryFormulasPage() {
         </div>
 
         {isError ? (
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+                error={error}
+                resourceLabel="công thức lương"
+                onRetry={() => refetch()}
+              />
         ) : (
           <div>
             <FormulaTable

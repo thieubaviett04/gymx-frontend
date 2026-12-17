@@ -19,6 +19,8 @@ interface DatePickerProps {
   hasError?: boolean;
   error?: boolean | string;
   onFocus?: () => void;
+  variant?: 'default' | 'landing-dark';
+  allowClear?: boolean;
 }
 
 export function FigmaCalendarIcon({ className }: { className?: string }) {
@@ -77,9 +79,12 @@ export function DatePicker({
   hasError = false,
   error,
   onFocus,
+  variant = 'default',
+  allowClear = true,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
   const isError = Boolean(hasError || error);
+  const isLandingDark = variant === 'landing-dark';
 
   const selectedDate = React.useMemo(() => {
     if (!value) return undefined;
@@ -94,6 +99,8 @@ export function DatePicker({
     return undefined;
   }, [value]);
 
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+
   const handleSelect = (date: Date | undefined) => {
     if (date) {
       const year = date.getFullYear();
@@ -104,12 +111,14 @@ export function DatePicker({
       onChange('');
     }
     setOpen(false);
+    triggerRef.current?.blur();
   };
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
     onChange('');
     setOpen(false);
+    triggerRef.current?.blur();
   };
 
   const displayValue = React.useMemo(() => {
@@ -127,11 +136,14 @@ export function DatePicker({
         setOpen(nextOpen);
         if (nextOpen) {
           onFocus?.();
+        } else {
+          triggerRef.current?.blur();
         }
       }}
     >
       <PopoverTrigger asChild>
         <button
+          ref={triggerRef}
           id={id}
           type="button"
           disabled={disabled}
@@ -142,29 +154,59 @@ export function DatePicker({
             onFocus?.();
           }}
           className={cn(
-            'flex h-[42px] w-full min-w-0 overflow-hidden items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:border-[#E2E8F0] disabled:text-[#94A3B8] disabled:opacity-60 disabled:select-none',
-            isError
-              ? 'border-[#EE464C] bg-[#FFF5F5] hover:border-[#EE464C] focus:border-[#EE464C]'
-              : 'border-[#E2E8F0] bg-slate-50 hover:border-[#064343] focus:border-[#064343] focus:bg-white',
-            open && !isError && 'border-[#064343] bg-white ring-1 ring-[#064343]',
-            open && isError && 'border-[#EE464C] bg-[#FFF5F5]',
+            isLandingDark
+              ? 'flex h-11 w-full min-w-0 overflow-hidden items-center justify-between rounded-none border px-3.5 py-2 text-[14px] text-white transition-colors focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:select-none'
+              : 'flex h-[42px] w-full min-w-0 overflow-hidden items-center justify-between rounded-[8px] border px-3.5 py-2 text-[14px] text-[#2F3D50] transition-colors focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:border-[#E2E8F0] disabled:text-[#94A3B8] disabled:opacity-60 disabled:select-none',
+            isLandingDark
+              ? isError
+                ? 'border-[#F87171] bg-[#121614]'
+                : open
+                  ? 'border-[#2DD4BF] bg-[#121614]'
+                  : 'border-[#2A302C] bg-[#121614] hover:border-[#2DD4BF] focus-visible:border-[#2DD4BF]'
+              : isError
+                ? 'border-[#EE464C] bg-[#FFF5F5] hover:border-[#EE464C] focus-visible:border-[#EE464C]'
+                : 'border-[#E2E8F0] bg-slate-50 hover:border-[#CBD5E1] focus-visible:border-[#064343] focus-visible:bg-white',
+            !isLandingDark && open && !isError && 'border-[#064343] bg-white ring-1 ring-[#064343]',
+            !isLandingDark && open && isError && 'border-[#EE464C] bg-[#FFF5F5]',
             className
           )}
         >
-          <span className={cn('truncate min-w-0 text-left', !displayValue && 'text-[#697586] font-normal')}>
+          <span
+            className={cn(
+              'truncate min-w-0 text-left',
+              !displayValue && (isLandingDark ? 'text-[#64748B] font-normal' : 'text-[#697586] font-normal')
+            )}
+          >
             {displayValue || placeholder}
           </span>
           <div className="flex items-center gap-1.5 shrink-0 ml-2">
-            {displayValue && !disabled && (
+            {allowClear && displayValue && !disabled && (
               <span
+                role="button"
+                tabIndex={-1}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
                 onClick={handleClear}
-                className="p-0.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                className={cn(
+                  'w-5 h-5 inline-flex items-center justify-center transition-colors cursor-pointer',
+                  isLandingDark
+                    ? 'rounded-none hover:bg-[#1E2420] text-[#94A3B8] hover:text-white'
+                    : 'rounded-[6px] text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033]'
+                )}
                 title="Xóa ngày đã chọn"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 stroke-[2.2]" />
               </span>
             )}
-            <FigmaCalendarIcon className="w-5 h-5 text-[#064343]" />
+            <FigmaCalendarIcon
+              className={cn('w-[18px] h-[18px]', isLandingDark ? 'text-[#2DD4BF]' : 'w-5 h-5 text-[#064343]')}
+            />
           </div>
         </button>
       </PopoverTrigger>
@@ -176,7 +218,12 @@ export function DatePicker({
         onCloseAutoFocus={(e) => {
           e.preventDefault();
         }}
-        className="w-[280px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg z-[200] overflow-hidden"
+        className={cn(
+          'w-[280px] p-2 shadow-lg z-[200] overflow-hidden',
+          isLandingDark
+            ? 'bg-[#121614] border border-[#2A302C] rounded-none text-white'
+            : 'bg-white border border-[#E2E8F0] rounded-[10px]'
+        )}
       >
         <Calendar
           mode="single"
@@ -185,7 +232,27 @@ export function DatePicker({
           autoFocus
           captionLayout="label"
           locale={vi}
-          className="w-full"
+          className={cn(
+            'w-full',
+            isLandingDark &&
+              'bg-[#121614] text-white [--cell-radius:0px] [&_button[data-day]]:!rounded-none [&_button[data-day]]:!text-[#E2E8F0] [&_button[data-day]]:hover:!bg-[#1E2420] [&_button[data-day]]:hover:!text-[#2DD4BF] [&_button[data-selected-single=true]]:!bg-[#064343] [&_button[data-selected-single=true]]:!text-[#2DD4BF] [&_button[data-selected-single=true]]:!border [&_button[data-selected-single=true]]:!border-[#2DD4BF]/60'
+          )}
+          classNames={
+            isLandingDark
+              ? {
+                  caption_label: 'font-semibold select-none text-white text-sm',
+                  button_previous:
+                    'h-7 w-7 p-0 select-none text-[#CBD5E1] hover:bg-[#1E2420] hover:text-[#2DD4BF] rounded-none cursor-pointer inline-flex items-center justify-center',
+                  button_next:
+                    'h-7 w-7 p-0 select-none text-[#CBD5E1] hover:bg-[#1E2420] hover:text-[#2DD4BF] rounded-none cursor-pointer inline-flex items-center justify-center',
+                  weekday: 'flex-1 text-center rounded-none text-xs font-normal text-[#94A3B8] select-none py-1',
+                  today:
+                    'rounded-none bg-[#1A211E] font-semibold text-[#2DD4BF] data-[selected=true]:!bg-[#064343] data-[selected=true]:!text-[#2DD4BF]',
+                  outside: 'opacity-30 text-[#64748B] pointer-events-none',
+                  disabled: 'opacity-25 text-[#64748B] pointer-events-none',
+                }
+              : undefined
+          }
           disabled={(date) => {
             if (disabledDays && disabledDays(date)) return true;
             if (minDate) {
@@ -199,7 +266,12 @@ export function DatePicker({
           }}
         />
 
-        <div className="pt-2 pb-1 px-2 border-t border-slate-100 flex items-center justify-between text-xs">
+        <div
+          className={cn(
+            'pt-2 pb-1 px-2 border-t flex items-center justify-between text-xs',
+            isLandingDark ? 'border-[#262B27]' : 'border-slate-100'
+          )}
+        >
           {(!minDate || (() => {
             const now = new Date();
             now.setHours(0, 0, 0, 0);
@@ -210,16 +282,22 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => handleSelect(new Date())}
-              className="text-[#064343] font-medium hover:underline cursor-pointer"
+              className={cn(
+                'font-medium hover:underline cursor-pointer',
+                isLandingDark ? 'text-[#2DD4BF]' : 'text-[#064343]'
+              )}
             >
               Hôm nay
             </button>
           )}
-          {value && (
+          {allowClear && value && (
             <button
               type="button"
               onClick={handleClear}
-              className="text-slate-400 hover:text-red-500 cursor-pointer"
+              className={cn(
+                'cursor-pointer',
+                isLandingDark ? 'text-[#94A3B8] hover:text-[#F87171]' : 'text-slate-400 hover:text-red-500'
+              )}
             >
               Xóa chọn
             </button>

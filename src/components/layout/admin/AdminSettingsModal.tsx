@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, X } from 'lucide-react';
+import { Bell, Loader2, X } from 'lucide-react';
 import userService from '@/lib/api/modules/userService';
 import notificationService from '@/lib/api/modules/notificationService';
 import { useUiStore } from '@/lib/store/uiStore';
@@ -11,7 +11,6 @@ import { useRoleBasePath } from '@/lib/hooks';
 import {
   Alert,
   Dialog,
-  PopNotificationIcon,
   PopSettingsMinimalIcon,
   ProfileOctagonIcon,
   ShieldSecurityIcon,
@@ -50,7 +49,7 @@ const CATEGORIES: Array<{
 }> = [
   { id: 'account', label: 'Thông tin tài khoản', description: 'Cập nhật họ tên, ảnh đại diện, số điện thoại, ngày sinh và địa chỉ liên hệ.', icon: ProfileOctagonIcon },
   { id: 'security', label: 'Bảo mật & Mật khẩu', description: 'Thay đổi mật khẩu đăng nhập định kỳ để bảo vệ tài khoản quản trị.', icon: ShieldSecurityIcon },
-  { id: 'notifications', label: 'Thông báo thời gian thực', description: 'Cài đặt âm thanh và kiểm thử nhận thông báo.', icon: PopNotificationIcon },
+  { id: 'notifications', label: 'Thông báo thời gian thực', description: 'Cài đặt âm thanh và kiểm thử nhận thông báo.', icon: Bell },
   { id: 'workspace', label: 'Vận hành & Thu ngân', description: 'Cài đặt thuế VAT mặc định khi thu tiền.', icon: PopSettingsMinimalIcon },
 ];
 

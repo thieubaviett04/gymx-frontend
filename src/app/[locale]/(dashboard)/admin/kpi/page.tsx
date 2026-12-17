@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, ConfirmDialog } from '@/components/ui';
+import { ConnectionErrorState } from '@/components/shared';
 import { kpiService } from '@/lib/api/modules/kpiService';
 import { violationService } from '@/lib/api/modules/violationService';
 import { getErrorMessage } from '@/lib/utils/error-helper';
@@ -38,7 +39,6 @@ export default function AdminKpiPage() {
   const [month, setMonth] = useState(today.getMonth() + 1);
   const [year, setYear] = useState(today.getFullYear());
   const [search, setSearch] = useState('');
-  const [position, setPosition] = useState<'ALL' | KpiRole>('ALL');
   const [status, setStatus] = useState<'ALL' | KpiStatus>('ALL');
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -71,17 +71,19 @@ export default function AdminKpiPage() {
   const {
     data: kpiData,
     isLoading: isKpiLoading,
+    isError: isKpiError,
+    error: kpiError,
+    refetch: refetchKpi,
   } = useQuery({
     queryKey: [
       'admin-employee-kpis',
-      { month, year, search, position, status, pageIndex, pageSize },
+      { month, year, search, status, pageIndex, pageSize },
     ],
     queryFn: async () => {
       const res = await kpiService.getEmployeeKpis({
         month,
         year,
         search: search.trim() || undefined,
-        position: position !== 'ALL' ? position : undefined,
         status: status !== 'ALL' ? status : undefined,
         pageIndex,
         pageSize,
@@ -94,6 +96,9 @@ export default function AdminKpiPage() {
   const {
     data: templateData,
     isLoading: isTemplateLoading,
+    isError: isTemplateError,
+    error: templateError,
+    refetch: refetchTemplates,
   } = useQuery({
     queryKey: [
       'admin-kpi-templates',
@@ -261,18 +266,18 @@ export default function AdminKpiPage() {
       />
 
       {activeTab === 'progress' && (
-        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col justify-between relative overflow-hidden">
           <div className="flex-1 flex flex-col justify-between space-y-4 min-[1680px]:space-y-6">
             <div className="space-y-4 min-[1680px]:space-y-6 flex-1 flex flex-col">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1 shrink-0">
                 <div>
-                  <div className="flex items-center">
+                  <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                    <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
                     <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                       Tiến độ KPI nhân sự
                     </h2>
                   </div>
-                  <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+                  <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
                     Dữ liệu thực tế, chỉ tiêu doanh thu, buổi dạy PT và tỷ lệ đạt chỉ tiêu trong tháng
                   </p>
                 </div>
@@ -293,11 +298,6 @@ export default function AdminKpiPage() {
                     setSearch(val);
                     setPageIndex(1);
                   }}
-                  position={position}
-                  onPositionChange={(pos) => {
-                    setPosition(pos);
-                    setPageIndex(1);
-                  }}
                   status={status}
                   onStatusChange={(st) => {
                     setStatus(st);
@@ -307,29 +307,36 @@ export default function AdminKpiPage() {
               </div>
 
               <div className="flex-1 flex flex-col">
-                <KpiProgressTable
-                  items={kpiData?.items || []}
-                  isLoading={isKpiLoading}
-                  pageIndex={pageIndex}
-                  pageSize={pageSize}
-                  month={month}
-                  year={year}
-                  onClearFilter={
-                    search || status !== 'ALL' || position !== 'ALL'
-                      ? () => {
-                          setSearch('');
-                          setStatus('ALL');
-                          setPosition('ALL');
-                          setPageIndex(1);
-                        }
-                      : undefined
-                  }
-                  onView={(kpi) => setSelectedViewKpiId(kpi.id)}
-                />
+                {isKpiError ? (
+                  <ConnectionErrorState
+                    error={kpiError}
+                    resourceLabel="tiến độ KPI nhân viên"
+                    onRetry={() => refetchKpi()}
+                  />
+                ) : (
+                  <KpiProgressTable
+                    items={kpiData?.items || []}
+                    isLoading={isKpiLoading}
+                    pageIndex={pageIndex}
+                    pageSize={pageSize}
+                    month={month}
+                    year={year}
+                    onClearFilter={
+                      search || status !== 'ALL'
+                        ? () => {
+                            setSearch('');
+                            setStatus('ALL');
+                            setPageIndex(1);
+                          }
+                        : undefined
+                    }
+                    onView={(kpi) => setSelectedViewKpiId(kpi.id)}
+                  />
+                )}
               </div>
             </div>
 
-            {kpiData && (
+            {!isKpiError && kpiData && (
               <KpiPagination
                 pageIndex={pageIndex}
                 pageSize={pageSize}
@@ -358,16 +365,16 @@ export default function AdminKpiPage() {
             isSubmitting={createTemplateMutation.isPending}
           />
 
-          <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
-            <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
+          <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
               <div>
-                <div className="flex items-center">
+                <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+                  <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
                   <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                     Danh mục mẫu KPI
                   </h2>
                 </div>
-                <p className="text-[13px] text-[#64748B] mt-1.5 font-normal">
+                <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
                   Danh sách các mẫu chỉ tiêu định mức áp dụng cho nhân sự theo từng vị trí
                 </p>
               </div>
@@ -391,17 +398,25 @@ export default function AdminKpiPage() {
               />
             </div>
 
-            <KpiTemplateTable
-              items={templateData?.items || []}
-              isLoading={isTemplateLoading}
-              pageIndex={templatePageIndex}
-              pageSize={templatePageSize}
-              onView={(template) => setSelectedViewTemplateId(template.id)}
-              onEdit={(template) => setSelectedEditTemplateId(template.id)}
-              onDelete={(template) => setDeleteTemplateTarget(template)}
-            />
+            {isTemplateError ? (
+              <ConnectionErrorState
+                error={templateError}
+                resourceLabel="danh sách mẫu KPI"
+                onRetry={() => refetchTemplates()}
+              />
+            ) : (
+              <KpiTemplateTable
+                items={templateData?.items || []}
+                isLoading={isTemplateLoading}
+                pageIndex={templatePageIndex}
+                pageSize={templatePageSize}
+                onView={(template) => setSelectedViewTemplateId(template.id)}
+                onEdit={(template) => setSelectedEditTemplateId(template.id)}
+                onDelete={(template) => setDeleteTemplateTarget(template)}
+              />
+            )}
 
-            {templateData && (
+            {!isTemplateError && templateData && (
               <KpiPagination
                 pageIndex={templatePageIndex}
                 pageSize={templatePageSize}

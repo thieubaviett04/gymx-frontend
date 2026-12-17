@@ -41,7 +41,7 @@ function formatRoleLabel(role: string): string {
     case 'RECEPTIONIST':
       return 'Lễ tân';
     case 'TRAINER':
-      return 'HLV (PT)';
+      return 'Huấn luyện viên';
     case 'MEMBER':
       return 'Hội viên';
     default:

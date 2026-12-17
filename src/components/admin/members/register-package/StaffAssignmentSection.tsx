@@ -2,8 +2,9 @@
 
 import React, { useMemo, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
-import { DatePicker, Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
 import { formatSalaryNumber, cn } from '@/lib/utils';
+import { formatPosition } from '@/lib/utils/formatters';
 import type { EmployeeOption, TrainerOption } from './useRegisterMemberPackage';
 
 interface StaffAssignmentSectionProps {
@@ -21,8 +22,6 @@ interface StaffAssignmentSectionProps {
   creatorRequired?: boolean;
   creatorError?: string;
   onClearCreatorError?: () => void;
-  customerSignedDate: string;
-  setCustomerSignedDate: (val: string) => void;
 }
 
 export function StaffAssignmentSection({
@@ -40,8 +39,6 @@ export function StaffAssignmentSection({
   creatorRequired = false,
   creatorError,
   onClearCreatorError,
-  customerSignedDate,
-  setCustomerSignedDate,
 }: StaffAssignmentSectionProps) {
   const [salesComboboxOpen, setSalesComboboxOpen] = useState(false);
   const [salesSearch, setSalesSearch] = useState('');
@@ -110,7 +107,7 @@ export function StaffAssignmentSection({
         </h3>
       </div>
 
-      <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+      <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
             Nhân viên tư vấn (Sales)
@@ -133,17 +130,28 @@ export function StaffAssignmentSection({
                     ? `${selectedSales.fullName} (${selectedSales.employeeCode || 'NV'})`
                     : 'Chọn nhân viên tư vấn'}
                 </span>
-                <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                <div className="flex items-center gap-1 shrink-0 ml-2">
                   {selectedSales && (
                     <span
+                      role="button"
+                      tabIndex={-1}
+                      onPointerDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         setSalesEmployeeId('');
                       }}
-                      className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                      className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
                       title="Bỏ chọn"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3.5 h-3.5 stroke-[2.2]" />
                     </span>
                   )}
                   <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
@@ -196,7 +204,7 @@ export function StaffAssignmentSection({
                         <div className="min-w-0">
                           <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">{emp.fullName}</p>
                           <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
-                            {emp.employeeCode} {emp.position ? `· ${emp.position}` : ''}
+                            {emp.employeeCode} {emp.position ? `· ${formatPosition(emp.position)}` : ''}
                           </p>
                         </div>
                         {isCurrent && <Check className="w-4 h-4 text-[#064343] shrink-0" />}
@@ -211,7 +219,7 @@ export function StaffAssignmentSection({
 
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-            <span>Huấn luyện viên (PT)</span>
+            <span>Huấn luyện viên</span>
             {isPt && <span className="text-[#EE0033]">*</span>}
           </label>
 
@@ -238,19 +246,30 @@ export function StaffAssignmentSection({
                   <span className={cn('truncate', !selectedTrainer ? 'text-slate-400' : 'text-[#202939] font-medium')}>
                     {selectedTrainer
                       ? `${selectedTrainer.fullName}${selectedTrainer.pricePerSession > 0 ? ` · ${formatSalaryNumber(selectedTrainer.pricePerSession)}đ/buổi` : ''}`
-                      : 'Chọn huấn luyện viên (PT)'}
+                      : 'Chọn huấn luyện viên'}
                   </span>
-                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                  <div className="flex items-center gap-1 shrink-0 ml-2">
                     {selectedTrainer && (
                       <span
+                        role="button"
+                        tabIndex={-1}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
                         onClick={(e) => {
+                          e.preventDefault();
                           e.stopPropagation();
                           setSelectedTrainerId('');
                         }}
-                        className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
-                        title="Bỏ chọn PT"
+                        className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
+                        title="Bỏ chọn huấn luyện viên"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5 stroke-[2.2]" />
                       </span>
                     )}
                     <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
@@ -270,7 +289,7 @@ export function StaffAssignmentSection({
                     type="text"
                     value={trainerSearch}
                     onChange={(e) => setTrainerSearch(e.target.value)}
-                    placeholder="Tìm theo tên hoặc chuyên môn PT..."
+                    placeholder="Tìm theo tên hoặc chuyên môn huấn luyện viên..."
                     className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
                     autoFocus
                   />
@@ -338,19 +357,6 @@ export function StaffAssignmentSection({
         </div>
 
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-            Ngày khách ký
-          </label>
-          <DatePicker
-            id="registerCustomerSignedDate"
-            value={customerSignedDate}
-            onChange={(val) => setCustomerSignedDate(val)}
-            placeholder="Chọn ngày ký"
-            className="h-[38px] min-[1680px]:h-[42px] w-full text-[13px] min-[1680px]:text-[13.5px]"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
             <span>Người tạo hợp đồng</span>
             {creatorRequired && <span className="text-[#EE0033]">*</span>}
@@ -376,17 +382,28 @@ export function StaffAssignmentSection({
                     ? `${selectedCreator.fullName} (${selectedCreator.employeeCode || 'NV'})`
                     : 'Chọn nhân viên tạo hợp đồng'}
                 </span>
-                <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                <div className="flex items-center gap-1 shrink-0 ml-2">
                   {selectedCreator && (
                     <span
+                      role="button"
+                      tabIndex={-1}
+                      onPointerDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         setCreatorEmployeeId('');
                       }}
-                      className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                      className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
                       title="Bỏ chọn"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3.5 h-3.5 stroke-[2.2]" />
                     </span>
                   )}
                   <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
@@ -440,7 +457,7 @@ export function StaffAssignmentSection({
                         <div className="min-w-0">
                           <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">{emp.fullName}</p>
                           <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
-                            {emp.employeeCode} {emp.position ? `· ${emp.position}` : ''}
+                            {emp.employeeCode} {emp.position ? `· ${formatPosition(emp.position)}` : ''}
                           </p>
                         </div>
                         {isCurrent && <Check className="w-4 h-4 text-[#064343] shrink-0" />}

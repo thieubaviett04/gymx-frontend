@@ -28,10 +28,10 @@ import {
   SelectValue,
   StatusDot,
   EyeViewIcon,
-  TrashBinIcon,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import { TicketEmptyState } from './shared/TicketEmptyState';
+import { ConnectionErrorState } from '@/components/shared';
 
 interface MemberPackagesTableProps {
   title?: string;
@@ -50,6 +50,7 @@ interface MemberPackagesTableProps {
 const STATUS_FILTER_OPTIONS: { value: MemberPackageStatus | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'Tất cả trạng thái' },
   { value: 'ACTIVE', label: 'Đang hiệu lực' },
+  { value: 'PENDING_SIGNATURE', label: 'Chờ ký' },
   { value: 'PENDING_PAYMENT', label: 'Chờ thanh toán' },
   { value: 'PENDING', label: 'Chưa kích hoạt' },
   { value: 'SUSPENDED', label: 'Đang bảo lưu' },
@@ -63,7 +64,6 @@ export function MemberPackagesTable({
   title = 'Danh sách hợp đồng',
   subtitle = 'Danh sách các hợp đồng và gói tập của hội viên trong hệ thống',
   initialStatus = 'ALL',
-  initialExpiringInDays,
   initialSearch = '',
   lockedSearch,
   embedded = false,
@@ -75,7 +75,6 @@ export function MemberPackagesTable({
   const [search, setSearch] = useState(lockedSearch || initialSearch);
   const [localSearch, setLocalSearch] = useState(lockedSearch || initialSearch);
   const [status, setStatus] = useState<MemberPackageStatus | 'ALL'>(initialStatus);
-  const [expiringInDays, setExpiringInDays] = useState<number | undefined>(initialExpiringInDays);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -90,12 +89,11 @@ export function MemberPackagesTable({
   const queryParams: AdminMemberPackageQueryParams = {
     search: (lockedSearch || search.trim()) || undefined,
     status: status !== 'ALL' ? status : undefined,
-    expiringInDays,
     page,
     pageSize,
   };
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-member-packages', queryParams],
     queryFn: async () => {
       const res = await adminMemberPackageService.getMemberPackages(queryParams);
@@ -154,6 +152,8 @@ export function MemberPackagesTable({
             return <StatusDot variant="upcoming">Sắp hết hạn còn {daysRemaining} ngày</StatusDot>;
           }
           return <StatusDot variant="active">Đang hiệu lực</StatusDot>;
+        case 'PENDING_SIGNATURE':
+          return <StatusDot variant="planning">Chờ ký</StatusDot>;
         case 'PENDING_PAYMENT':
           return <StatusDot variant="upcoming">Chờ thanh toán</StatusDot>;
         case 'SUSPENDED':
@@ -176,95 +176,31 @@ export function MemberPackagesTable({
     }
 
     if (isUpcoming) {
-      return (
-        <Badge
-          variant="upcoming"
-          className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-        >
-          Chưa kích hoạt
-        </Badge>
-      );
+      return <Badge variant="upcoming">Chưa kích hoạt</Badge>;
     }
     switch (statusValue) {
       case 'ACTIVE':
         if (daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0) {
-          return (
-            <Badge
-              variant="upcoming"
-              className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-            >
-              Sắp hết hạn ({daysRemaining}d)
-            </Badge>
-          );
+          return <Badge variant="upcoming">Sắp hết hạn ({daysRemaining}d)</Badge>;
         }
-        return (
-          <Badge
-            variant="active"
-            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Đang hiệu lực
-          </Badge>
-        );
+        return <Badge variant="active">Đang hiệu lực</Badge>;
+      case 'PENDING_SIGNATURE':
+        return <Badge variant="planning">Chờ ký</Badge>;
       case 'PENDING_PAYMENT':
-        return (
-          <Badge
-            variant="inactive"
-            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Chờ thanh toán
-          </Badge>
-        );
+        return <Badge variant="inactive">Chờ thanh toán</Badge>;
       case 'SUSPENDED':
-        return (
-          <Badge
-            variant="processing"
-            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Đang bảo lưu
-          </Badge>
-        );
+        return <Badge variant="processing">Đang bảo lưu</Badge>;
       case 'EXPIRED':
-        return (
-          <Badge
-            variant="muted"
-            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Đã hết hạn
-          </Badge>
-        );
+        return <Badge variant="muted">Đã hết hạn</Badge>;
       case 'TRANSFERRED_OUT':
-        return (
-          <Badge
-            variant="planning"
-            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Đã sang nhượng
-          </Badge>
-        );
+        return <Badge variant="planning">Đã sang nhượng</Badge>;
       case 'CANCELLED':
-        return (
-          <Badge
-            variant="destructive"
-            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Đã hủy
-          </Badge>
-        );
+        return <Badge variant="destructive">Đã hủy</Badge>;
       case 'LOCKED':
-        return (
-          <Badge
-            variant="destructive"
-            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Đã khóa
-          </Badge>
-        );
+        return <Badge variant="destructive">Đã khóa</Badge>;
       default:
         return (
-          <Badge
-            variant="secondary"
-            className="text-[12.5px] min-[1680px]:text-[13px] font-normal px-3 py-1 rounded-[6px] whitespace-nowrap"
-          >
+          <Badge variant="secondary">
             {MEMBER_PACKAGE_STATUS_LABELS[statusValue] || statusValue}
           </Badge>
         );
@@ -361,7 +297,7 @@ export function MemberPackagesTable({
     },
     {
       key: 'trainerName',
-      header: 'PT phụ trách',
+      header: 'Huấn luyện viên',
       width: 'w-[9%]',
       pr: 'pr-3',
       render: (pkg) => (
@@ -398,7 +334,7 @@ export function MemberPackagesTable({
       width: 'w-[7%]',
       pr: 'pr-3',
       render: (pkg) => (
-        <span className="font-medium text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] truncate block w-full" title={formatVND(pkg.price)}>
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13.5px] text-[#064343] truncate block w-full" title={formatVND(pkg.price)}>
           {formatVND(pkg.price)}
         </span>
       ),
@@ -460,7 +396,7 @@ export function MemberPackagesTable({
       className={
         embedded
           ? 'flex-1 flex flex-col space-y-3.5 min-[1680px]:space-y-4'
-          : 'bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden'
+          : 'bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden'
       }
     >
       {!embedded && (
@@ -498,32 +434,12 @@ export function MemberPackagesTable({
                   setSearch('');
                   setPage(1);
                 }}
-                className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+                className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5 stroke-[2.2]" />
               </button>
             )}
           </div>
-          )}
-
-          {initialExpiringInDays !== undefined && (
-            <Select
-              value={expiringInDays !== undefined ? String(expiringInDays) : 'ALL'}
-              onValueChange={(val) => {
-                setExpiringInDays(val === 'ALL' ? undefined : Number(val));
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-full sm:w-[150px] min-[1680px]:w-[160px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
-                <SelectValue placeholder="Sắp hết hạn" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">7 ngày tới</SelectItem>
-                <SelectItem value="14">14 ngày tới</SelectItem>
-                <SelectItem value="30">30 ngày tới</SelectItem>
-                <SelectItem value="ALL">Tất cả thời hạn</SelectItem>
-              </SelectContent>
-            </Select>
           )}
 
           {!fixedStatus && (
@@ -546,31 +462,32 @@ export function MemberPackagesTable({
               </SelectContent>
             </Select>
           )}
-
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-              title="Xóa bộ lọc"
-            >
-              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-              <span>Xóa bộ lọc</span>
-            </button>
-          )}
         </div>
       </div>
       )}
 
       <div className="w-full flex-1 flex flex-col">
-        {!isLoading && items.length === 0 ? (
+        {isError ? (
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <ConnectionErrorState
+              error={error}
+              size={embedded ? 'sm' : 'md'}
+              resourceLabel="danh sách hợp đồng gói tập"
+              onRetry={() => refetch()}
+            />
+          </div>
+        ) : !isLoading && items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center">
             <TicketEmptyState
-              title="Chưa có hợp đồng gói tập nào"
+              illustration={hasActiveFilter ? 'search' : 'clipboard'}
+              size={embedded ? 'sm' : 'md'}
+              title={hasActiveFilter ? 'Không tìm thấy hợp đồng phù hợp' : 'Chưa có hợp đồng gói tập nào'}
               subtitle={
-                embedded
-                  ? 'Hội viên chưa đăng ký hợp đồng gói tập nào.'
-                  : 'Không tìm thấy hợp đồng gói tập nào phù hợp.'
+                hasActiveFilter
+                  ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.'
+                  : embedded
+                    ? 'Hội viên chưa đăng ký hợp đồng gói tập nào.'
+                    : 'Danh sách hợp đồng gói tập sẽ hiển thị tại đây sau khi được tạo.'
               }
             />
           </div>
@@ -588,21 +505,23 @@ export function MemberPackagesTable({
         )}
       </div>
 
-      <div className="mt-auto pt-2">
-        <ViolationPagination
-          pageIndex={page}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          hasPreviousPage={page > 1}
-          hasNextPage={page < totalPages}
-          onPageChange={(p) => setPage(p)}
-          onPageSizeChange={(sz) => {
-            setPageSize(sz);
-            setPage(1);
-          }}
-        />
-      </div>
+      {!isError && (
+        <div className="mt-auto pt-2">
+          <ViolationPagination
+            pageIndex={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            totalPages={totalPages}
+            hasPreviousPage={page > 1}
+            hasNextPage={page < totalPages}
+            onPageChange={(p) => setPage(p)}
+            onPageSizeChange={(sz) => {
+              setPageSize(sz);
+              setPage(1);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

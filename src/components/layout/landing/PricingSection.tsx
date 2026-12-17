@@ -138,7 +138,7 @@ export default function PricingSection() {
                 href="/contact"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-[#064343] hover:bg-[#0D6E6E] text-white text-[11px] font-bold uppercase tracking-[0.1em] transition-colors"
               >
-                <span>ĐĂNG KÝ TƯ VẤN</span>
+                <span>ĐẶT LỊCH TƯ VẤN</span>
                 <PopArrowUpRightIcon size={15} />
               </Link>
             </div>
@@ -206,7 +206,7 @@ export default function PricingSection() {
                       href={`/contact?packageId=${pkg.id}`}
                       className="w-full py-3.5 px-4 text-center text-[11px] font-bold uppercase tracking-[0.1em] flex items-center justify-center gap-1.5 bg-transparent hover:bg-[#064343] group-hover:border-[#0D6E6E] border border-[#343934] hover:border-[#2DD4BF]/50 text-white transition-colors duration-200"
                     >
-                      <span>NHẬN TƯ VẤN GÓI NÀY</span>
+                      <span>ĐĂNG KÝ GÓI NÀY</span>
                       <PopArrowUpRightIcon size={14} />
                     </Link>
                   </div>

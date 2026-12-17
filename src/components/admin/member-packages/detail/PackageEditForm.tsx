@@ -14,8 +14,9 @@ import {
   Switch,
 } from '@/components/ui';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { employeeService, trainerService } from '@/lib/api';
+import { employeeService, packageService, trainerService } from '@/lib/api';
 import { formatSalaryNumber, cn } from '@/lib/utils';
+import { isPtPackage, type PackageSummary } from '@/types/package';
 import type { PackageEditFormState } from './packageDetailHelpers';
 
 const DEFAULT_PROMOTION_OPTIONS = [
@@ -30,6 +31,7 @@ interface PackageEditFormProps {
   setEditForm: React.Dispatch<React.SetStateAction<PackageEditFormState>>;
   packageType?: string | null;
   isPaid: boolean;
+  canChangePackage?: boolean;
   initialPromotionName?: string | null;
 }
 
@@ -38,6 +40,7 @@ export function PackageEditForm({
   setEditForm,
   packageType,
   isPaid,
+  canChangePackage = false,
   initialPromotionName,
 }: PackageEditFormProps) {
   const [promotionComboboxOpen, setPromotionComboboxOpen] = useState(false);
@@ -73,6 +76,82 @@ export function PackageEditForm({
     },
   });
 
+  const { data: packagesData } = useQuery({
+    queryKey: ['admin-packages-edit-options'],
+    queryFn: async () => {
+      const res = await packageService.adminList({ pageSize: 100 });
+      const raw = res?.data;
+      const list = Array.isArray(raw)
+        ? raw
+        : raw && typeof raw === 'object' && 'items' in raw && Array.isArray((raw as { items: unknown[] }).items)
+          ? (raw as { items: PackageSummary[] }).items
+          : [];
+      const active = (list as PackageSummary[]).filter((item) => item.status === 'ACTIVE');
+      return active.length > 0 ? active : (list as PackageSummary[]);
+    },
+    enabled: canChangePackage,
+  });
+
+  const trainerOptions = useMemo(
+    () =>
+      ((trainersData as Array<{ id: string; fullName?: string; user?: { fullName?: string }; trainerCode?: string; pricePerSession?: number }>) || []).map(
+        (t) => ({
+          id: t.id,
+          fullName: t.user?.fullName || t.fullName || 'Huấn luyện viên',
+          trainerCode: t.trainerCode || '',
+          pricePerSession: Number(t.pricePerSession ?? 0),
+        })
+      ),
+    [trainersData]
+  );
+
+  const selectedPackageOption = useMemo(
+    () => (packagesData || []).find((item) => item.id === editForm.newPackageId) || null,
+    [packagesData, editForm.newPackageId]
+  );
+
+  const effectiveIsPt = selectedPackageOption
+    ? isPtPackage(selectedPackageOption)
+    : packageType === 'PT';
+
+  const selectedTrainerOption = useMemo(
+    () => trainerOptions.find((t) => t.id === editForm.trainerId) || null,
+    [trainerOptions, editForm.trainerId]
+  );
+
+  const previewPricing = useMemo(() => {
+    if (!canChangePackage || !selectedPackageOption) return null;
+    const isPtDynamic = Boolean(
+      effectiveIsPt && selectedPackageOption.totalSessions && selectedPackageOption.totalSessions > 0
+    );
+    const basePrice =
+      isPtDynamic && selectedTrainerOption && selectedTrainerOption.pricePerSession > 0
+        ? selectedPackageOption.totalSessions! * selectedTrainerOption.pricePerSession
+        : selectedPackageOption.price ?? 0;
+    const discountByPercent = Math.round(basePrice * (Math.min(100, Math.max(0, Number(editForm.discountPercent) || 0)) / 100));
+    const discountDirect = Math.max(0, Number(editForm.discountAmount) || 0);
+    const effectivePrice = Math.max(0, basePrice - discountByPercent - discountDirect);
+    const vatRate = editForm.applyVat ? (Number(editForm.vatPercent) || 10) : 0;
+    const vatAmount = editForm.applyVat ? Math.round(effectivePrice * (vatRate / 100)) : 0;
+    return {
+      basePrice,
+      discountTotal: discountByPercent + discountDirect,
+      vatRate,
+      vatAmount,
+      finalTotal: effectivePrice + vatAmount,
+      isPtDynamic,
+    };
+  }, [
+    canChangePackage,
+    selectedPackageOption,
+    effectiveIsPt,
+    selectedTrainerOption,
+    editForm.discountPercent,
+    editForm.discountAmount,
+    editForm.applyVat,
+    editForm.vatPercent,
+  ]);
+
   const { data: employeesData } = useQuery({
     queryKey: ['employees-lookup', 'RECEPTIONIST,TRAINER'],
     queryFn: async () => {
@@ -95,6 +174,39 @@ export function PackageEditForm({
         </div>
 
         <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-3 gap-x-4 min-[1680px]:gap-x-6 gap-y-3.5 min-[1680px]:gap-y-5">
+          {canChangePackage && (
+            <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0 md:col-span-3">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                Gói tập <span className="text-[#EE0033]">*</span>
+              </label>
+              <Select
+                value={editForm.newPackageId || undefined}
+                onValueChange={(val) => {
+                  const nextPkg = (packagesData || []).find((item) => item.id === val) || null;
+                  const nextIsPt = nextPkg ? isPtPackage(nextPkg) : false;
+                  setEditForm((prev) => ({
+                    ...prev,
+                    newPackageId: val,
+                    trainerId: nextIsPt ? prev.trainerId : '',
+                    bonusMonths: nextIsPt ? 0 : prev.bonusMonths,
+                    bonusSessions: nextIsPt ? prev.bonusSessions : 0,
+                  }));
+                }}
+              >
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                  <SelectValue placeholder="Chọn gói tập" />
+                </SelectTrigger>
+                <SelectContent className="z-[200] max-h-[260px]">
+                  {(packagesData || []).map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name} ({item.packageCode}) — {formatSalaryNumber(item.price)} ₫
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
               Ngày bắt đầu áp dụng <span className="text-[#EE0033]">*</span>
@@ -129,10 +241,10 @@ export function PackageEditForm({
             </Select>
           </div>
 
-          {packageType === 'PT' && (
+          {effectiveIsPt && (
             <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-                PT phụ trách
+                Huấn luyện viên phụ trách {canChangePackage && <span className="text-[#EE0033]">*</span>}
               </label>
               <Select
                 value={editForm.trainerId || 'NONE'}
@@ -142,10 +254,11 @@ export function PackageEditForm({
                   <SelectValue placeholder="Chọn huấn luyện viên" />
                 </SelectTrigger>
                 <SelectContent className="z-[200]">
-                  <SelectItem value="NONE">Chưa phân công PT</SelectItem>
-                  {(trainersData as Array<{ id: string; fullName: string; trainerCode?: string }>)?.map((t) => (
+                  <SelectItem value="NONE">Chưa phân công huấn luyện viên</SelectItem>
+                  {trainerOptions.map((t) => (
                     <SelectItem key={t.id} value={t.id}>
                       {t.fullName} {t.trainerCode ? `(${t.trainerCode})` : ''}
+                      {t.pricePerSession > 0 ? ` — ${formatSalaryNumber(t.pricePerSession)} ₫/buổi` : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -153,7 +266,7 @@ export function PackageEditForm({
             </div>
           )}
 
-          {packageType !== 'PT' ? (
+          {!effectiveIsPt ? (
             <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                 Tặng thêm tháng (Gói tháng)
@@ -213,18 +326,6 @@ export function PackageEditForm({
             />
           </div>
 
-          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-              Ngày khách ký hợp đồng
-            </label>
-            <DatePicker
-              value={editForm.customerSignedDate}
-              onChange={(val) => setEditForm((prev) => ({ ...prev, customerSignedDate: val }))}
-              placeholder="Chọn ngày ký"
-              className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px]"
-            />
-          </div>
-
           {!isPaid && (
             <>
               <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
@@ -248,17 +349,28 @@ export function PackageEditForm({
                       <span className={cn('truncate', !editForm.promotionName ? 'text-slate-400' : 'text-[#202939] font-medium')}>
                         {editForm.promotionName || 'Chọn chương trình khuyến mãi'}
                       </span>
-                      <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                      <div className="flex items-center gap-1 shrink-0 ml-2">
                         {editForm.promotionName && (
                           <span
+                            role="button"
+                            tabIndex={-1}
+                            onPointerDown={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }}
                             onClick={(e) => {
+                              e.preventDefault();
                               e.stopPropagation();
                               setEditForm((prev) => ({ ...prev, promotionName: '' }));
                             }}
-                            className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
                             title="Bỏ chọn"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <X className="w-3.5 h-3.5 stroke-[2.2]" />
                           </span>
                         )}
                         <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
@@ -356,6 +468,7 @@ export function PackageEditForm({
                 </div>
 
                 <Select
+                  clearValue="0"
                   value={String(editForm.vatPercent)}
                   onValueChange={(val) => setEditForm((prev) => ({ ...prev, vatPercent: Number(val) }))}
                   disabled={!editForm.applyVat}
@@ -373,6 +486,38 @@ export function PackageEditForm({
             </>
           )}
         </div>
+
+        {previewPricing && (
+          <div className="mt-5 mx-2 sm:mx-3 min-[1680px]:mx-5 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 sm:p-4 space-y-2 text-[12.5px] min-[1680px]:text-[13px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#64748B]">
+                Giá gói niêm yết
+                {previewPricing.isPtDynamic && selectedTrainerOption && selectedTrainerOption.pricePerSession > 0
+                  ? ` (${selectedPackageOption?.totalSessions} buổi × ${formatSalaryNumber(selectedTrainerOption.pricePerSession)} ₫)`
+                  : ''}
+              </span>
+              <span className="font-medium text-[#0F172A]">{formatSalaryNumber(previewPricing.basePrice)} ₫</span>
+            </div>
+            {previewPricing.discountTotal > 0 && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Giảm giá</span>
+                <span className="font-medium text-[#EE464C]">-{formatSalaryNumber(previewPricing.discountTotal)} ₫</span>
+              </div>
+            )}
+            {previewPricing.vatRate > 0 && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#64748B]">Thuế VAT ({previewPricing.vatRate}%)</span>
+                <span className="font-medium text-[#0F172A]">+{formatSalaryNumber(previewPricing.vatAmount)} ₫</span>
+              </div>
+            )}
+            <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#011010]">Tổng thanh toán dự kiến</span>
+              <span className="text-[14px] min-[1680px]:text-[15px] font-bold text-[#064343]">
+                {formatSalaryNumber(previewPricing.finalTotal)} ₫
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Badge, DataTable, EyeViewIcon, TrashBinIcon } from '@/components/ui';
+import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
 import type { ViolationSummaryItem } from '@/types';
@@ -192,6 +193,18 @@ export function ViolationTable({
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
         rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+        emptyState={
+          <EmptySearchState
+            illustration={onClearFilter ? 'search' : 'clipboard'}
+            title={onClearFilter ? 'Không tìm thấy biên bản vi phạm phù hợp' : 'Chưa có ghi nhận vi phạm nào'}
+            description={
+              onClearFilter
+                ? 'Thử thay đổi từ khóa tìm kiếm, chức vụ hoặc trạng thái lọc.'
+                : 'Các biên bản vi phạm nội quy của nhân sự sẽ hiển thị tại đây.'
+            }
+            onClearFilter={onClearFilter}
+          />
+        }
       />
     </div>
   );

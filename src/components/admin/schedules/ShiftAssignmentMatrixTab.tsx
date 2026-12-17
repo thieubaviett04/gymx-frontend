@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { CalendarDays, Plus } from 'lucide-react';
-import { ConnectionErrorState } from '@/components/shared';
+import { Plus } from 'lucide-react';
+import { ConnectionErrorState, EmptyState } from '@/components/shared';
+import { ScheduleGridSkeleton } from './ScheduleGridSkeleton';
 import { FigmaCalendarIcon } from '@/components/ui/date-picker';
 import { EditPencilIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
@@ -17,6 +18,7 @@ interface ShiftAssignmentMatrixTabProps {
   grid: WeeklyScheduleGrid | null | undefined;
   isLoading: boolean;
   isError: boolean;
+  error?: unknown;
   todayIso: string;
   onRetry: () => void;
   onOpenCellOperation: (target: ShiftCellOperationTarget) => void;
@@ -32,6 +34,7 @@ export function ShiftAssignmentMatrixTab({
   grid,
   isLoading,
   isError,
+  error,
   todayIso,
   onRetry,
   onOpenCellOperation,
@@ -120,35 +123,31 @@ export function ShiftAssignmentMatrixTab({
 
   if (isError) {
     return (
-      <div className="p-8">
-        <ConnectionErrorState onRetry={onRetry} />
-      </div>
+      <ConnectionErrorState
+        error={error}
+        resourceLabel="bảng phân công ca làm việc"
+        onRetry={onRetry}
+      />
     );
   }
 
   if (isLoading) {
-    return (
-      <div className="p-10 text-center text-[13px] text-[#64748B]">
-        Đang tải bảng phân công ca làm việc...
-      </div>
-    );
+    return <ScheduleGridSkeleton variant="matrix" rows={3} />;
   }
 
   if (shiftRows.length === 0) {
     return (
-      <div className="p-12 text-center">
-        <div className="w-12 h-12 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-slate-400 mx-auto flex items-center justify-center mb-3">
-          <CalendarDays className="w-6 h-6" />
-        </div>
-        <h4 className="text-[15px] font-semibold text-[#011010]">
-          Chưa có định nghĩa ca làm việc
-        </h4>
-      </div>
+      <EmptyState
+        illustration="calendar"
+        title="Chưa có định nghĩa ca làm việc"
+        description="Quản trị viên chưa thiết lập khung ca làm việc cho phòng tập."
+      />
     );
   }
 
   return (
-    <div className="overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
+    <div className="border border-[#E2E8F0] rounded-[8px] overflow-hidden bg-white">
+      <div className="overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
       <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
         {/* Header 7 ngày */}
         <div className="grid grid-cols-[170px_repeat(7,minmax(112px,1fr))] min-[1680px]:grid-cols-[200px_repeat(7,minmax(160px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
@@ -232,10 +231,7 @@ export function ShiftAssignmentMatrixTab({
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1 space-y-1.5 min-[1680px]:space-y-2">
                           {activeStaff.slice(0, 4).map((s) => {
-                            const roleText =
-                              (s.position || '').toUpperCase() === 'TRAINER'
-                                ? 'PT trực sàn'
-                                : formatEmployeePosition(s.position);
+                            const roleText = formatEmployeePosition(s.position);
                             return (
                               <div key={s.scheduleId} className="min-w-0 leading-tight">
                                 <p className="text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] truncate">
@@ -249,10 +245,7 @@ export function ShiftAssignmentMatrixTab({
                           })}
                           {activeStaff.length < 4 &&
                             pendingStaff.slice(0, 4 - activeStaff.length).map((s) => {
-                              const roleText =
-                                (s.position || '').toUpperCase() === 'TRAINER'
-                                  ? 'PT trực sàn'
-                                  : formatEmployeePosition(s.position);
+                              const roleText = formatEmployeePosition(s.position);
                               return (
                                 <div key={s.scheduleId} className="min-w-0 leading-tight">
                                   <p className="text-[12px] min-[1680px]:text-[12.5px] font-medium truncate text-[#B45309]">
@@ -339,6 +332,7 @@ export function ShiftAssignmentMatrixTab({
           ))}
         </div>
       </div>
+    </div>
     </div>
   );
 }

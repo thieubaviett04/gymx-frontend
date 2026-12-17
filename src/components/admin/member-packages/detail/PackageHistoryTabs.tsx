@@ -105,7 +105,7 @@ export function PackageHistoryTabs({
       pr: 'pr-2',
       className: 'whitespace-nowrap',
       render: (inv) => (
-        <span className="font-semibold text-[12.5px] min-[1680px]:text-[13px] text-[#202939]">
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#064343]">
           {formatVND(inv.amount)}
         </span>
       ),
@@ -280,7 +280,7 @@ export function PackageHistoryTabs({
       align: 'center',
       className: 'whitespace-nowrap',
       render: (f) => (
-        <span className="font-medium text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
+        <span className="font-normal text-[12.5px] min-[1680px]:text-[13px] text-[#011010] whitespace-nowrap">
           {f.freezeDays} ngày
         </span>
       ),
@@ -421,6 +421,7 @@ export function PackageHistoryTabs({
             tableClassName="w-full min-w-[540px] sm:min-w-full"
             emptyState={
               <TabEmptyState
+                illustration="finance"
                 title="Chưa có lịch sử biên lai hóa đơn"
                 subtitle="Chưa có biên lai thanh toán thành công nào cho hợp đồng này."
               />
@@ -448,6 +449,7 @@ export function PackageHistoryTabs({
           tableClassName="w-full min-w-[540px] sm:min-w-full"
           emptyState={
             <TabEmptyState
+              illustration="calendar"
               title="Chưa có lịch sử gia hạn"
               subtitle="Hợp đồng này chưa có lần gia hạn thời hạn hoặc số buổi nào."
             />
@@ -466,19 +468,34 @@ export function PackageHistoryTabs({
           </h4>
         </div>
 
-        <DataTable<MemberPackageFreezeHistoryItemDto>
-          columns={freezeColumns}
-          data={freezeHistory}
-          keyExtractor={(f) => f.id}
-          rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
-          tableClassName="w-full min-w-[540px] sm:min-w-full"
-          emptyState={
-            <TabEmptyState
-              title="Chưa có lịch sử bảo lưu"
-              subtitle="Hợp đồng này chưa có yêu cầu tạm dừng bảo lưu nào."
+        {freezeHistory.length === 0 && (pkg.freezeStartDate || pkg.frozenUntil) ? (
+          <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
+            <InfoItem
+              label="Từ ngày"
+              value={pkg.freezeStartDate ? formatDate(pkg.freezeStartDate) : '—'}
             />
-          }
-        />
+            <InfoItem
+              label="Tập lại dự kiến"
+              value={pkg.frozenUntil ? formatDate(pkg.frozenUntil) : '—'}
+              isHighlight
+            />
+          </div>
+        ) : (
+          <DataTable<MemberPackageFreezeHistoryItemDto>
+            columns={freezeColumns}
+            data={freezeHistory}
+            keyExtractor={(f) => f.id}
+            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+            tableClassName="w-full min-w-[540px] sm:min-w-full"
+            emptyState={
+              <TabEmptyState
+                illustration="calendar"
+                title="Chưa có lịch sử bảo lưu"
+                subtitle="Hợp đồng này chưa có yêu cầu tạm dừng bảo lưu nào."
+              />
+            }
+          />
+        )}
       </div>
     );
   }
@@ -496,6 +513,22 @@ export function PackageHistoryTabs({
           <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
           <span>Đang tải lịch sử sang nhượng...</span>
         </div>
+      ) : transferHistory.length === 0 && pkg.transferredToMemberId ? (
+        <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
+          <InfoItem
+            label="Sang nhượng cho"
+            value={`${pkg.transferredToMemberName || 'Hội viên'}${pkg.transferredToMemberCode ? ` (${pkg.transferredToMemberCode})` : ''}`}
+            isHighlight
+          />
+          <InfoItem
+            label="Thời gian sang nhượng"
+            value={pkg.transferredAt ? formatDateTime(pkg.transferredAt) : '—'}
+          />
+          <InfoItem
+            label="Phí sang nhượng"
+            value={pkg.transferFee ? formatVND(pkg.transferFee) : 'Miễn phí'}
+          />
+        </div>
       ) : (
         <DataTable<TransferTicketSummaryDto>
           columns={transferColumns}
@@ -505,6 +538,7 @@ export function PackageHistoryTabs({
           tableClassName="w-full min-w-[540px] sm:min-w-full"
           emptyState={
             <TabEmptyState
+              illustration="clipboard"
               title="Chưa có lịch sử sang nhượng"
               subtitle="Hợp đồng này chưa có giao dịch sang nhượng nào."
             />

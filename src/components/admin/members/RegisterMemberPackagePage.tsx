@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { createPortal } from 'react-dom';
-import { Alert, FolderOpenIcon } from '@/components/ui';
+import { FolderOpenIcon } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
 import { useRegisterMemberPackage } from './register-package/useRegisterMemberPackage';
 import { MemberAndPackageSection } from './register-package/MemberAndPackageSection';
@@ -25,32 +24,17 @@ export function RegisterMemberPackagePage({
 
   if (state.activeMemberId && state.isMemberError) {
     return (
-      <div className="w-full bg-white rounded-[12px] p-8 border border-[#E2E8F0] min-h-[460px] flex flex-col justify-center">
-        <ConnectionErrorState onRetry={() => state.refetchMember()} />
+      <div className="w-full bg-white rounded-[12px] p-5 sm:p-6 min-[1680px]:p-8 border border-[#E2E8F0] flex flex-col justify-center">
+        <ConnectionErrorState
+          resourceLabel="thông tin hội viên"
+          onRetry={() => state.refetchMember()}
+        />
       </div>
     );
   }
 
   return (
     <div className="w-full flex-1 flex flex-col min-h-full">
-      {typeof document !== 'undefined' &&
-        state.toast &&
-        createPortal(
-          <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[200] max-w-[90vw] md:max-w-[560px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
-            <Alert
-              size="sm"
-              variant={state.toast.type === 'success' ? 'success' : 'danger'}
-              onClose={() => state.setToast(null)}
-              className="w-auto min-w-[280px] max-w-[90vw] md:max-w-[560px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white pr-3"
-            >
-              <p className="text-[13px] font-normal text-[#202939] leading-snug break-words">
-                {state.toast.message}
-              </p>
-            </Alert>
-          </div>,
-          document.body
-        )}
-
       <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-8 pt-4 min-[1680px]:pt-6 pb-12 min-[1680px]:pb-16 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden flex-1 min-h-[calc(100vh-140px)] min-[1680px]:min-h-[calc(100vh-150px)] flex flex-col">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-[1680px]:gap-4 pb-3 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
           <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
@@ -147,8 +131,6 @@ export function RegisterMemberPackagePage({
             creatorRequired={state.isDeskAccount}
             creatorError={state.fieldErrors.creator}
             onClearCreatorError={() => state.setFieldErrors((prev) => ({ ...prev, creator: undefined }))}
-            customerSignedDate={state.customerSignedDate}
-            setCustomerSignedDate={state.setCustomerSignedDate}
           />
 
           <PricingAndPromoSection
@@ -179,6 +161,12 @@ export function RegisterMemberPackagePage({
         }}
         paymentStep={state.paymentStep}
         setPaymentStep={state.setPaymentStep}
+        electronicContract={state.electronicContract}
+        isInitiatingSigning={state.isInitiatingSigning}
+        isResendingSigningLink={state.isResendingSigningLink}
+        onStartElectronicSigning={state.handleStartElectronicSigning}
+        onResendElectronicSigningLink={state.handleResendElectronicSigningLink}
+        onCloseDeferredSigning={state.handleCloseDeferredSigning}
         member={state.member}
         selectedPackage={state.selectedPackage}
         isPt={state.isPt}

@@ -12,6 +12,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Tabs,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { formatVND } from '@/lib/utils/formatters';
@@ -23,9 +24,11 @@ interface RewardDetailSlidePanelProps {
   periodLabel: string;
   isPeriodLocked: boolean;
   initialIsEditing?: boolean;
-  onSave?: (id: string, payload: { amount: number; note: string; bonusType: 'KPI' | 'HOLIDAY' }) => Promise<void> | void;
+  onSave?: (id: string, payload: { amount: number; bonusType: 'KPI' | 'HOLIDAY' }) => Promise<void> | void;
   isSubmitting?: boolean;
 }
+
+const DETAIL_TABS = [{ id: 'general', label: 'Thông tin chung' }];
 
 export function RewardDetailSlidePanel({
   isOpen,
@@ -42,14 +45,12 @@ export function RewardDetailSlidePanel({
   const [rewardType, setRewardType] = useState<'KPI' | 'HOLIDAY'>('KPI');
   const [amount, setAmount] = useState<number>(0);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
-  const [note, setNote] = useState<string>('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (payslip) {
       const curBonus = payslip.amount ?? payslip.kpiBonusAmount ?? payslip.kpiBonus ?? 0;
       setAmount(curBonus);
-      setNote(payslip.reason || payslip.note || '');
       const bType =
         payslip.bonusType ||
         ((payslip.reason || payslip.note || '').toLowerCase().includes('tết') ||
@@ -99,9 +100,6 @@ export function RewardDetailSlidePanel({
     if (amount <= 0) {
       newErrors.amount = 'Số tiền khen thưởng phải lớn hơn 0.';
     }
-    if (note && note.length > 500) {
-      newErrors.note = 'Nội dung khen thưởng không vượt quá 500 ký tự.';
-    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -110,7 +108,6 @@ export function RewardDetailSlidePanel({
 
     await onSave(payslip.id, {
       amount,
-      note: note.trim(),
       bonusType: rewardType,
     });
   };
@@ -156,7 +153,16 @@ export function RewardDetailSlidePanel({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
+          <Tabs
+            tabs={DETAIL_TABS}
+            activeTab="general"
+            onChange={() => {}}
+            className="gap-1.5 min-[1680px]:gap-2"
+          />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
           {!isEditing ? (
             <>
               <div className="bg-white rounded-xl">
@@ -226,12 +232,6 @@ export function RewardDetailSlidePanel({
                   <InfoItem
                     label="Trạng thái kỳ lương"
                     value={locked ? 'Đã khóa' : 'Đã duyệt'}
-                  />
-
-                  <InfoItem
-                    label="Nội dung khen thưởng"
-                    value={payslip.reason || payslip.note || '—'}
-                    className="sm:col-span-3"
                   />
                 </div>
               </div>
@@ -339,36 +339,6 @@ export function RewardDetailSlidePanel({
                       <p className="text-xs text-red-500 mt-0.5">{errors.amount}</p>
                     )}
                   </div>
-
-                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={clearAllErrors}>
-                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                      Nội dung khen thưởng
-                    </label>
-                    <div
-                      className={cn(
-                        'p-2.5 min-[1680px]:p-3 bg-slate-50 border rounded-[8px] flex transition-all',
-                        errors.note
-                          ? 'border-red-400 bg-red-50/20'
-                          : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
-                      )}
-                    >
-                      <textarea
-                        rows={3}
-                        maxLength={500}
-                        value={note}
-                        onFocus={clearAllErrors}
-                        onChange={(e) => {
-                          clearAllErrors();
-                          setNote(e.target.value);
-                        }}
-                        placeholder="Nhập"
-                        className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none"
-                      />
-                    </div>
-                    {errors.note && (
-                      <p className="text-xs text-red-500 mt-0.5">{errors.note}</p>
-                    )}
-                  </div>
                 </div>
               </div>
             </form>
@@ -381,7 +351,7 @@ export function RewardDetailSlidePanel({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
               >
                 <span>Đóng</span>
               </button>
@@ -390,7 +360,7 @@ export function RewardDetailSlidePanel({
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <EditPencilIcon className="w-4 h-4 text-white" />
                   <span>Chỉnh sửa</span>
@@ -403,7 +373,7 @@ export function RewardDetailSlidePanel({
                 type="button"
                 onClick={() => setIsEditing(false)}
                 disabled={isSubmitting}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
               >
                 <span>Hủy</span>
               </button>
@@ -412,7 +382,7 @@ export function RewardDetailSlidePanel({
                 type="button"
                 onClick={handleSave}
                 disabled={isSubmitting}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>

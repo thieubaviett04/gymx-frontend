@@ -44,7 +44,7 @@ export function PeriodListView({
           <button
             type="button"
             onClick={() => onViewDetail(item)}
-            className="text-left font-medium text-[#064343] hover:underline cursor-pointer truncate block w-full"
+            className="text-left font-normal text-[#064343] hover:underline cursor-pointer truncate block w-full"
           >
             Tháng {month}/{year}
           </button>
@@ -56,7 +56,7 @@ export function PeriodListView({
       header: 'Tổng lương',
       width: 'w-[16%]',
       render: (item: PayrollPeriodSummaryDto) => (
-        <span className="font-semibold text-[#064343] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full">
+        <span className="font-normal text-[#064343] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full">
           {item.totalSalary && item.totalSalary > 0 ? formatVND(item.totalSalary) : '—'}
         </span>
       ),
@@ -83,7 +83,7 @@ export function PeriodListView({
       render: (item: PayrollPeriodSummaryDto) => {
         const penalty = item.totalPenaltyAmount ?? item.totalPenalty ?? 0;
         return (
-          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${penalty > 0 ? 'text-[#EE0033] font-medium' : 'text-[#64748B]'}`}>
+          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${penalty > 0 ? 'text-[#EE0033] font-normal' : 'text-[#64748B]'}`}>
             {penalty > 0 ? `-${formatVND(penalty)}` : '—'}
           </span>
         );

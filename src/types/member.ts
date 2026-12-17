@@ -1,36 +1,28 @@
 import { PaginationParams } from './api';
 import type { MemberPackageStatus } from './package';
 import type { PaymentGatewayInfo } from './payment';
+import type { ElectronicContractSummary } from './electronicContract';
 
 export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
 
 export type CustomerSource =
   | 'WALK_IN'
-  | 'FACEBOOK'
-  | 'ZALO'
-  | 'REFERRAL'
-  | 'HOTLINE'
   | 'WEBSITE'
-  | 'OTHER';
+  | 'AI_ASSISTANT'
+  | 'REFERRAL';
 
 export const CUSTOMER_SOURCE_LABELS: Record<CustomerSource, string> = {
   WALK_IN: 'Khách vãng lai',
-  FACEBOOK: 'Facebook',
-  ZALO: 'Zalo',
-  REFERRAL: 'Giới thiệu',
-  HOTLINE: 'Hotline',
   WEBSITE: 'Website',
-  OTHER: 'Khác',
+  AI_ASSISTANT: 'Trợ lý AI',
+  REFERRAL: 'Giới thiệu',
 };
 
 export const CUSTOMER_SOURCE_OPTIONS: { value: CustomerSource; label: string }[] = [
   { value: 'WALK_IN', label: 'Khách vãng lai' },
-  { value: 'FACEBOOK', label: 'Facebook' },
-  { value: 'ZALO', label: 'Zalo' },
-  { value: 'REFERRAL', label: 'Giới thiệu' },
-  { value: 'HOTLINE', label: 'Hotline' },
   { value: 'WEBSITE', label: 'Website' },
-  { value: 'OTHER', label: 'Khác' },
+  { value: 'AI_ASSISTANT', label: 'Trợ lý AI' },
+  { value: 'REFERRAL', label: 'Giới thiệu' },
 ];
 
 export interface MemberProfile {
@@ -118,6 +110,7 @@ export interface MemberPackageDetail {
   note?: string | null;
   createdDate: string;
   paymentInfo?: PaymentGatewayInfo | null;
+  electronicContract?: ElectronicContractSummary | null;
 }
 
 export interface MemberCheckin {
@@ -234,6 +227,7 @@ export interface RegisterPackageRequest {
   creatorEmployeeId?: string;
   customerSignedDate?: string;
   terms?: string;
+  requireElectronicSignature?: boolean;
 }
 
 export interface RenewPackageRequest {
@@ -305,6 +299,8 @@ export interface CreateCancellationTicketRequest {
   note?: string;
   ticketCode?: string;
   salesEmployeeId?: string;
+  paymentMethod?: 'CASH' | 'VIETQR';
+  paidAmount?: number;
 }
 
 export interface MemberQueryParams extends PaginationParams {
@@ -329,6 +325,7 @@ export const MEMBER_PACKAGE_STATUS_LABELS: Record<MemberPackageStatus, string> =
   FROZEN: 'Đang bảo lưu',
   SUSPENDED: 'Đang bảo lưu',
   PENDING: 'Chưa kích hoạt',
+  PENDING_SIGNATURE: 'Chờ ký',
   PENDING_PAYMENT: 'Chờ thanh toán',
   TRANSFERRED: 'Đã sang nhượng',
   TRANSFERRED_OUT: 'Đã sang nhượng',
@@ -374,6 +371,7 @@ export function getMemberPackageStatusBadgeVariant(status: MemberPackageStatus):
     case 'FROZEN':
     case 'SUSPENDED': return 'upcoming';
     case 'PENDING':
+    case 'PENDING_SIGNATURE':
     case 'PENDING_PAYMENT':
     case 'TRANSFERRED':
     case 'TRANSFERRED_OUT': return 'inactive';

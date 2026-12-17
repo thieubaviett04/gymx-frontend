@@ -165,6 +165,7 @@ export function AssignKpiSlidePanel({
                     Kỳ tháng <span className="text-[#EE0033]">*</span>
                   </label>
                   <Select
+                    allowClear={false}
                     value={String(selectedMonth)}
                     onValueChange={(val) => {
                       clearErrors();
@@ -193,6 +194,7 @@ export function AssignKpiSlidePanel({
                     Năm áp dụng <span className="text-[#EE0033]">*</span>
                   </label>
                   <Select
+                    allowClear={false}
                     value={String(selectedYear)}
                     onValueChange={(val) => {
                       clearErrors();

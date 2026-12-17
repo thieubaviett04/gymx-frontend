@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
   StatusDot,
-  TrashBinIcon,
 } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
@@ -42,7 +41,7 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
   const [status, setStatus] = useState('ALL');
   const [selectedRecord, setSelectedRecord] = useState<EmployeeCheckinItem | null>(null);
 
-  const { data: res, isLoading, isError, refetch } = useQuery({
+  const { data: res, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-employee-checkins', employeeId, pageIndex, pageSize, fromDate, toDate, status],
     queryFn: () =>
       employeeService.getCheckins(employeeId, {
@@ -130,18 +129,6 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
             ))}
           </SelectContent>
         </Select>
-
-        {hasActiveFilter && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="h-[36px] min-[1680px]:h-[40px] px-3.5 min-[1680px]:px-4 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-            title="Xóa bộ lọc"
-          >
-            <TrashBinIcon className="w-4 h-4" color="#EE464C" />
-            <span>Xóa bộ lọc</span>
-          </button>
-        )}
       </div>
     </div>
   );
@@ -151,7 +138,12 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
       <div className="flex flex-col gap-4">
         {headerBar}
         <div className="min-h-[200px] flex flex-col justify-center">
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            size="sm"
+            resourceLabel="lịch sử chấm công"
+            onRetry={() => refetch()}
+          />
         </div>
       </div>
     );
@@ -206,7 +198,7 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
       key: 'actualWorkMinutes',
       header: 'Thời lượng',
       width: 'w-[11%]',
-      className: 'whitespace-nowrap tabular-nums font-medium',
+      className: 'whitespace-nowrap tabular-nums font-normal',
       render: (item) => formatDurationMinutes(item.actualWorkMinutes),
     },
     {
@@ -259,6 +251,8 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
         {!isLoading && checkins.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center py-8">
             <TicketEmptyState
+              illustration={hasActiveFilter ? 'search' : 'calendar'}
+              size="sm"
               title={hasActiveFilter ? 'Không tìm thấy phiên chấm công phù hợp' : 'Chưa có lịch sử chấm công'}
               subtitle={
                 hasActiveFilter

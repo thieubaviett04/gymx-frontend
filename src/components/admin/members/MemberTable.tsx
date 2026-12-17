@@ -207,6 +207,7 @@ export function MemberTable({
         tableClassName="w-full min-w-[780px] lg:min-w-full"
         emptyState={
           <TicketEmptyState
+            illustration="users"
             title="Chưa có hội viên nào"
             subtitle="Danh sách hội viên sẽ hiển thị tại đây sau khi được tạo."
           />

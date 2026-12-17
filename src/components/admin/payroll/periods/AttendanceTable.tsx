@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { DataTable } from '@/components/ui';
+import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
 import type { PayslipSummaryDto } from '@/types/payroll';
@@ -113,7 +114,7 @@ export function AttendanceTable({
         }
         const isTrainer = item.position === 'TRAINER';
         return (
-          <span className="font-medium text-[#064343] text-[12.5px] min-[1680px]:text-[14px]">
+          <span className="font-normal text-[#064343] text-[12.5px] min-[1680px]:text-[14px]">
             {isTrainer ? `${item.workedShifts} công` : `${item.workedShifts} giờ`}
           </span>
         );
@@ -127,7 +128,7 @@ export function AttendanceTable({
       render: (item: PayslipSummaryDto) => {
         const total = (item.lateCount || 0) + (item.earlyLeaveCount || 0);
         return (
-          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${total > 0 ? 'text-amber-600 font-medium' : 'text-[#64748B]'}`}>
+          <span className={`text-[12.5px] min-[1680px]:text-[14px] ${total > 0 ? 'text-amber-600 font-normal' : 'text-[#64748B]'}`}>
             {total > 0 ? `${total} lần` : '—'}
           </span>
         );
@@ -175,6 +176,18 @@ export function AttendanceTable({
         keyExtractor={(item) => item.id}
         onClearFilter={onClearFilter}
         rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+        emptyState={
+          <EmptySearchState
+            illustration={onClearFilter ? 'search' : 'calendar'}
+            title={onClearFilter ? 'Không tìm thấy bảng công phù hợp' : 'Chưa có dữ liệu bảng công'}
+            description={
+              onClearFilter
+                ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc chức vụ.'
+                : 'Dữ liệu tổng hợp công và doanh số trong kỳ lương sẽ hiển thị tại đây.'
+            }
+            onClearFilter={onClearFilter}
+          />
+        }
       />
     </div>
   );

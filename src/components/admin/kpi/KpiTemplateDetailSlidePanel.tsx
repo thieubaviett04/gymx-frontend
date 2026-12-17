@@ -13,6 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Tabs,
   EditPencilIcon,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
@@ -28,6 +29,8 @@ interface KpiTemplateDetailSlidePanelProps {
   onSave?: (id: string, payload: UpdateKpiTemplatePayload) => Promise<void>;
   isSaving?: boolean;
 }
+
+const DETAIL_TABS = [{ id: 'general', label: 'Thông tin chung' }];
 
 export function KpiTemplateDetailSlidePanel({
   isOpen,
@@ -174,6 +177,15 @@ export function KpiTemplateDetailSlidePanel({
           </div>
         </div>
 
+        <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
+          <Tabs
+            tabs={DETAIL_TABS}
+            activeTab="general"
+            onChange={() => {}}
+            className="gap-1.5 min-[1680px]:gap-2"
+          />
+        </div>
+
         {isLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 animate-spin text-[#064343]" />
@@ -184,7 +196,7 @@ export function KpiTemplateDetailSlidePanel({
             Không tìm thấy thông tin mẫu KPI.
           </div>
         ) : !isEditing ? (
-          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-6 space-y-5 min-[1680px]:space-y-6">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-6">
             <div className="bg-white rounded-xl">
               <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
                 <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
@@ -199,8 +211,9 @@ export function KpiTemplateDetailSlidePanel({
                   value={detailData.targetRole === 'TRAINER' ? 'Huấn luyện viên' : 'Lễ tân'}
                 />
                 <InfoItem
-                  label="Ngày tạo"
-                  value={formatDate(detailData.createdDate)}
+                  label="Mức thưởng chỉ tiêu"
+                  value={`+${formatVND(detailData.targetBonusAmount)}`}
+                  isHighlight
                 />
 
                 <InfoItem
@@ -220,12 +233,8 @@ export function KpiTemplateDetailSlidePanel({
                   }
                 />
                 <InfoItem
-                  label="Mức thưởng chỉ tiêu"
-                  value={
-                    <span className="font-semibold text-emerald-600">
-                      +{formatVND(detailData.targetBonusAmount)}
-                    </span>
-                  }
+                  label="Ngày tạo"
+                  value={formatDate(detailData.createdDate)}
                 />
               </div>
             </div>
@@ -245,7 +254,7 @@ export function KpiTemplateDetailSlidePanel({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-6 space-y-5 min-[1680px]:space-y-6">
+          <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-6">
             <div className="bg-white rounded-xl">
               <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
                 <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">

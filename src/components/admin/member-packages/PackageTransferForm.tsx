@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { Search, Check, ChevronDown, Loader2 } from 'lucide-react';
+import { Search, Check, ChevronDown, Loader2, X } from 'lucide-react';
 import {
   Alert,
   Checkbox,
@@ -18,8 +18,9 @@ import {
   SelectValue,
   Switch,
 } from '@/components/ui';
-import { adminMemberService, trainerService } from '@/lib/api';
+import { adminMemberService, electronicContractService, trainerService } from '@/lib/api';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { useContractSigningSync } from '@/lib/hooks';
 import { showFlashToast } from '@/lib/payments';
 import { usePosVatState } from '@/lib/store/settingsStore';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
@@ -29,6 +30,7 @@ import { cn } from '@/lib/utils';
 import type { AdminMemberPackageSummaryDto, TransferPreviewDto } from '@/types/memberPackage';
 import type { MemberSummary, TransferPackageRequest } from '@/types/member';
 import type { TrainerProfile } from '@/types/trainer';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
@@ -76,9 +78,47 @@ export function PackageTransferForm({
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isInitiatingSigning, setIsInitiatingSigning] = useState(false);
+  const [isResendingSigningLink, setIsResendingSigningLink] = useState(false);
   const [createdTicketId, setCreatedTicketId] = useState<string | null>(null);
+  const [electronicContract, setElectronicContract] = useState<ElectronicContractSummary | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [paymentData, setPaymentData] = useState<Record<string, unknown> | null>(null);
+
+  useContractSigningSync({
+    memberPackageId: createdTicketId,
+    enabled: Boolean(createdTicketId && paymentDialogOpen),
+    onPartiallySigned: (payload) => {
+      setElectronicContract((previous) =>
+        previous
+          ? {
+              ...previous,
+              status: payload.status || 'PARTIALLY_SIGNED',
+              primarySignedAtUtc: payload.primarySignedAtUtc ?? previous.primarySignedAtUtc,
+              secondarySignedAtUtc: payload.secondarySignedAtUtc ?? previous.secondarySignedAtUtc,
+            }
+          : previous
+      );
+      queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+    },
+    onSigned: (payload) => {
+      setElectronicContract((previous) =>
+        previous
+          ? {
+              ...previous,
+              status: 'SIGNED',
+              primarySignedAtUtc: payload.primarySignedAtUtc ?? previous.primarySignedAtUtc,
+              secondarySignedAtUtc: payload.secondarySignedAtUtc ?? previous.secondarySignedAtUtc,
+              signedAtUtc: payload.signedAtUtc,
+              documentHashSha256: payload.documentHashSha256,
+              hasSignedPdf: true,
+            }
+          : previous
+      );
+      queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    },
+  });
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -327,54 +367,97 @@ export function PackageTransferForm({
     }
     setPaymentData(null);
     setCreatedTicketId(null);
+    setElectronicContract(null);
     setPaymentDialogOpen(true);
   };
 
-  const handleConfirmTransfer = async (paymentMethod: 'CASH' | 'VIETQR', paidAmount?: number) => {
+  const handleStartSigning = async () => {
     if (!selectedContract || !targetMember) return;
+    setIsInitiatingSigning(true);
+    try {
+      const payload: TransferPackageRequest = {
+        targetMemberId: targetMember.id,
+        sequentialPackageId: sequentialPackageId !== 'NONE' ? sequentialPackageId : undefined,
+        transferFee: transferFee > 0 ? transferFee : 0,
+        feePayer,
+        paymentMethod: 'CASH',
+        applyVat: totalFeeBase > 0 ? applyVat : false,
+        vatPercent: totalFeeBase > 0 && applyVat ? vatPercent : 0,
+        priceIncludesVat: totalFeeBase > 0 && applyVat ? priceIncludesVat : false,
+        paidAmount: 0,
+        activateImmediately,
+        transferDate,
+        newStartDate: !selectedSequential && !activateImmediately ? computedDates.startStr : undefined,
+        trainerId: effectiveIsPtPackage
+          ? (selectedTrainerId || '00000000-0000-0000-0000-000000000000')
+          : undefined,
+        ticketCode: ticketCode.trim() || undefined,
+        newContractNumber: newContractNumber.trim() || undefined,
+        salesEmployeeId: salesEmployeeId || undefined,
+      };
+
+      const res = await adminMemberPackageService.transferPackage(
+        selectedContract.memberId,
+        selectedContract.id,
+        payload
+      );
+      const data = ((res as unknown as Record<string, unknown>)?.data ?? res) as Record<string, unknown> | undefined;
+      const ticketId = typeof data?.ticketId === 'string' ? data.ticketId : null;
+      const eContract = (data?.electronicContract as ElectronicContractSummary | undefined) ?? null;
+
+      if (ticketId) {
+        setCreatedTicketId(ticketId);
+      }
+      if (eContract) {
+        setElectronicContract(eContract);
+      }
+
+      await queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+    } catch (error) {
+      const errMsg = getErrorMessage(error) || 'Không thể khởi tạo phiếu sang nhượng và gửi liên kết ký.';
+      setPaymentDialogOpen(false);
+      showFlashToast('error', errMsg);
+    } finally {
+      setIsInitiatingSigning(false);
+    }
+  };
+
+  const handleResendSigningLink = async (signerRole?: 'PRIMARY' | 'SECONDARY') => {
+    if (!createdTicketId) return;
+    setIsResendingSigningLink(true);
+    try {
+      const res = await electronicContractService.resendSigningLinkByReference('TRANSFER', createdTicketId, signerRole);
+      if (res.data) {
+        setElectronicContract((previous) =>
+          previous
+            ? {
+                ...res.data,
+                signingUrl: res.data.signingUrl ?? previous.signingUrl,
+                secondarySigningUrl: res.data.secondarySigningUrl ?? previous.secondarySigningUrl,
+              }
+            : res.data
+        );
+      }
+      showFlashToast('success', 'Đã gửi lại Email mời ký biên bản sang nhượng.');
+    } catch (error) {
+      showFlashToast('error', getErrorMessage(error) || 'Không thể gửi lại liên kết ký lúc này.');
+    } finally {
+      setIsResendingSigningLink(false);
+    }
+  };
+
+  const handleConfirmTransfer = async (paymentMethod: 'CASH' | 'VIETQR', paidAmount?: number) => {
+    if (!selectedContract || !targetMember || !createdTicketId) return;
     setIsSubmitting(true);
     try {
-      let data: Record<string, unknown> | undefined;
-      if (createdTicketId) {
-        const payRes = await adminMemberPackageService.payTransferTicket(createdTicketId, {
-          paymentMethod,
-          paidAmount: paidAmount ?? vatCalculation.totalAmount,
-        });
-        data = ((payRes as unknown as Record<string, unknown>)?.data ?? payRes) as
-          | Record<string, unknown>
-          | undefined;
-      } else {
-        const payload: TransferPackageRequest = {
-          targetMemberId: targetMember.id,
-          sequentialPackageId: sequentialPackageId !== 'NONE' ? sequentialPackageId : undefined,
-          transferFee: transferFee > 0 ? transferFee : 0,
-          feePayer,
-          paymentMethod: vatCalculation.totalAmount > 0 ? paymentMethod : 'CASH',
-          applyVat: totalFeeBase > 0 ? applyVat : false,
-          vatPercent: totalFeeBase > 0 && applyVat ? vatPercent : 0,
-          priceIncludesVat: totalFeeBase > 0 && applyVat ? priceIncludesVat : false,
-          paidAmount: paidAmount ?? vatCalculation.totalAmount,
-          activateImmediately,
-          transferDate,
-          newStartDate: !selectedSequential && !activateImmediately ? computedDates.startStr : undefined,
-          trainerId: effectiveIsPtPackage
-            ? (selectedTrainerId || '00000000-0000-0000-0000-000000000000')
-            : undefined,
-          ticketCode: ticketCode.trim() || undefined,
-          newContractNumber: newContractNumber.trim() || undefined,
-          salesEmployeeId: salesEmployeeId || undefined,
-        };
-
-        const res = await adminMemberPackageService.transferPackage(
-          selectedContract.memberId,
-          selectedContract.id,
-          payload
-        );
-
-        data = ((res as unknown as Record<string, unknown>)?.data ?? res) as
-          | Record<string, unknown>
-          | undefined;
-      }
+      const payRes = await adminMemberPackageService.payTransferTicket(createdTicketId, {
+        paymentMethod,
+        paidAmount: paidAmount ?? vatCalculation.totalAmount,
+      });
+      const data = ((payRes as unknown as Record<string, unknown>)?.data ?? payRes) as
+        | Record<string, unknown>
+        | undefined;
       const gatewayInfo = (data?.paymentInfo as Record<string, unknown> | undefined) ?? data;
 
       if (
@@ -387,9 +470,6 @@ export function PackageTransferForm({
           gatewayInfo.paymentId ||
           gatewayInfo.orderCode)
       ) {
-        if (typeof data?.ticketId === 'string' && data.ticketId) {
-          setCreatedTicketId(data.ticketId);
-        }
         setPaymentData(gatewayInfo);
         queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
         queryClient.invalidateQueries({ queryKey: ['admin-finance-invoices'] });
@@ -399,7 +479,8 @@ export function PackageTransferForm({
 
       setPaymentDialogOpen(false);
       setCreatedTicketId(null);
-      if (!onSuccess) showFlashToast('success', 'Tạo phiếu sang nhượng thành công!');
+      setElectronicContract(null);
+      if (!onSuccess) showFlashToast('success', 'Thanh toán và hoàn tất sang nhượng thành công!');
       await queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
       await queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
       await queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
@@ -408,9 +489,7 @@ export function PackageTransferForm({
       handleReset();
       onSuccess?.();
     } catch (error) {
-      const errMsg = getErrorMessage(error) || 'Không thể tạo phiếu sang nhượng. Vui lòng thử lại.';
-      setPaymentDialogOpen(false);
-      setErrorMessage(errMsg);
+      const errMsg = getErrorMessage(error) || 'Không thể thanh toán phiếu sang nhượng. Vui lòng thử lại.';
       showFlashToast('error', errMsg);
     } finally {
       setIsSubmitting(false);
@@ -435,8 +514,8 @@ export function PackageTransferForm({
     ...(effectiveIsPtPackage
       ? [
           {
-            label: 'HLV phụ trách',
-            value: selectedTrainerName || transferPreview?.sourceTrainerName || 'Chưa gán HLV',
+            label: 'Huấn luyện viên phụ trách',
+            value: selectedTrainerName || transferPreview?.sourceTrainerName || 'Chưa gán huấn luyện viên',
           },
         ]
       : []),
@@ -451,7 +530,7 @@ export function PackageTransferForm({
     ...(trainerUpgradeFee > 0
       ? [
           {
-            label: 'Chênh lệch nâng PT',
+            label: 'Chênh lệch nâng hạng huấn luyện viên',
             value: formatVND(trainerUpgradeFee),
           },
         ]
@@ -600,7 +679,32 @@ export function PackageTransferForm({
                         ? `${targetMember.fullName} (${targetMember.memberCode})`
                         : 'Chọn hội viên nhận...'}
                     </span>
-                    <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2] shrink-0 ml-2" />
+                    <div className="flex items-center gap-1 shrink-0 ml-2">
+                      {targetMember && (
+                        <span
+                          role="button"
+                          tabIndex={-1}
+                          onPointerDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setTargetMember(null);
+                          }}
+                          className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
+                          title="Bỏ chọn hội viên nhận"
+                        >
+                          <X className="w-3.5 h-3.5 stroke-[2.2]" />
+                        </span>
+                      )}
+                      <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2] shrink-0" />
+                    </div>
                   </button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -662,12 +766,12 @@ export function PackageTransferForm({
             {effectiveIsPtPackage && (
               <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
-                  HLV phụ trách (PT)
+                  Huấn luyện viên phụ trách
                 </label>
                 {isLoadingTrainers ? (
                   <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
                     <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
-                    <span>Đang tải HLV...</span>
+                    <span>Đang tải danh sách huấn luyện viên...</span>
                   </div>
                 ) : (
                   <Select
@@ -678,10 +782,10 @@ export function PackageTransferForm({
                     }}
                   >
                     <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
-                      <SelectValue placeholder="Chưa gán HLV" />
+                      <SelectValue placeholder="Chưa gán huấn luyện viên" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="NONE">Chưa gán HLV</SelectItem>
+                      <SelectItem value="NONE">Chưa gán huấn luyện viên</SelectItem>
                       {trainerList.map((tr) => (
                         <SelectItem key={tr.id} value={tr.id}>
                           {tr.fullName}
@@ -709,14 +813,14 @@ export function PackageTransferForm({
                   <SelectItem value="NONE" disabled={requireSequential}>
                     {requireSequential
                       ? effectiveIsPtPackage
-                        ? 'Không nối tiếp (đang trùng gói & HLV)'
+                        ? 'Không nối tiếp (đang trùng gói & huấn luyện viên)'
                         : 'Không nối tiếp (đang có gói cùng loại)'
                       : 'Không nối tiếp'}
                   </SelectItem>
                   {(!targetMember || matchingSequentialPackages.length === 0) ? (
                     <SelectItem value="__EMPTY__" disabled className="text-[#94A3B8]">
                       {hasDifferentTrainerPackage
-                        ? 'Không có hợp đồng trùng HLV'
+                        ? 'Không có hợp đồng trùng huấn luyện viên'
                         : 'Không có gói giống nhau'}
                     </SelectItem>
                   ) : (
@@ -731,7 +835,7 @@ export function PackageTransferForm({
               {requireSequential && (
                 <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#064343] font-medium leading-snug">
                   {effectiveIsPtPackage
-                    ? 'Trùng gói PT & HLV — tự động nối tiếp sau khi hết hạn.'
+                    ? 'Trùng gói PT & huấn luyện viên — tự động nối tiếp sau khi hết hạn.'
                     : 'Trùng gói đang có — tự động nối tiếp sau khi hết hạn.'}
                 </p>
               )}
@@ -844,6 +948,7 @@ export function PackageTransferForm({
                     Mức thuế VAT
                   </label>
                   <Select
+                    clearValue="0"
                     value={String(vatPercent)}
                     onValueChange={(v) => setVatPercent(Number(v))}
                   >
@@ -889,21 +994,55 @@ export function PackageTransferForm({
           if (!nextOpen) {
             setPaymentData(null);
             setCreatedTicketId(null);
+            setElectronicContract(null);
           }
           setPaymentDialogOpen(nextOpen);
         }}
-        title="Xác nhận sang nhượng hợp đồng"
-        subtitle="Kiểm tra thông tin phiếu sang nhượng và chọn phương thức thanh toán"
+        title="Xác nhận & Ký biên bản sang nhượng"
+        subtitle="Kiểm tra thông tin phiếu sang nhượng trước khi gửi ký 3 bên"
         summaryItems={summaryItems}
         totalAmount={vatCalculation.totalAmount}
         isSubmitting={isSubmitting}
         paymentData={paymentData}
         onConfirm={handleConfirmTransfer}
         onResetPaymentData={() => setPaymentData(null)}
+        signingConfig={{
+          enabled: true,
+          contract: electronicContract,
+          memberFullName: selectedContract?.memberName || 'Bên chuyển nhượng',
+          secondaryMemberFullName: targetMember?.fullName || 'Bên nhận chuyển nhượng',
+          packageName: selectedContract?.packageName || 'Gói tập GymX',
+          isInitiatingSigning,
+          isResendingSigningLink,
+          onStartSigning: handleStartSigning,
+          onResendLink: handleResendSigningLink,
+          onDeferSigning: () => {
+            setPaymentDialogOpen(false);
+            setPaymentData(null);
+            setCreatedTicketId(null);
+            setElectronicContract(null);
+            queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+            queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+            handleReset();
+            onPendingPaymentClose?.();
+          },
+          onSignedZeroFeeComplete: () => {
+            setPaymentDialogOpen(false);
+            setPaymentData(null);
+            setCreatedTicketId(null);
+            setElectronicContract(null);
+            queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
+            queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+            queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
+            handleReset();
+            onSuccess?.();
+          },
+        }}
         onPaymentSuccess={() => {
           setPaymentDialogOpen(false);
           setPaymentData(null);
           setCreatedTicketId(null);
+          setElectronicContract(null);
           queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
           queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
           queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });
@@ -916,6 +1055,7 @@ export function PackageTransferForm({
           setPaymentDialogOpen(false);
           setPaymentData(null);
           setCreatedTicketId(null);
+          setElectronicContract(null);
           queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
           queryClient.invalidateQueries({ queryKey: ['contract-slide-panel-search'] });
           queryClient.invalidateQueries({ queryKey: ['transfer-tickets'] });

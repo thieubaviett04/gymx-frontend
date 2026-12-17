@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { ConnectionErrorState } from '@/components/shared';
+import { ScheduleGridSkeleton } from './ScheduleGridSkeleton';
 import { cn } from '@/lib/utils';
 import type { ScheduleRegistration, WeeklyScheduleGrid } from '@/types/schedule';
 import { DAY_NAMES_VI } from '@/types/schedule';
@@ -88,47 +89,15 @@ export function WeeklyScheduleBoard({
 
   if (isError) {
     return (
-      <div className="p-8">
-        <ConnectionErrorState onRetry={onRetry} />
-      </div>
+      <ConnectionErrorState
+        resourceLabel="bảng lịch làm việc tuần"
+        onRetry={onRetry}
+      />
     );
   }
 
   if (isLoading) {
-    return (
-      <div className="overflow-x-auto">
-        <div className="min-w-[920px] xl:min-w-full">
-          <div className="grid grid-cols-[128px_repeat(7,1fr)] min-[1680px]:grid-cols-[140px_repeat(7,1fr)] border-b border-[#E2E8F0]">
-            <div className="h-[64px] bg-[#F8FAFC]/60 border-r border-[#E2E8F0]" />
-            {[...Array(7)].map((_, i) => (
-              <div
-                key={i}
-                className="h-[64px] border-r last:border-r-0 border-[#E2E8F0] p-3 flex flex-col items-center justify-center gap-1.5"
-              >
-                <div className="w-10 h-3 bg-slate-100 rounded animate-pulse" />
-                <div className="w-6 h-4 bg-slate-100 rounded animate-pulse" />
-              </div>
-            ))}
-          </div>
-          {[...Array(2)].map((_, r) => (
-            <div
-              key={r}
-              className="grid grid-cols-[140px_repeat(7,1fr)] border-b last:border-b-0 border-[#E2E8F0]"
-            >
-              <div className="h-[150px] bg-[#F8FAFC]/50 border-r border-[#E2E8F0] animate-pulse" />
-              {[...Array(7)].map((_, c) => (
-                <div
-                  key={c}
-                  className="h-[150px] border-r last:border-r-0 border-[#E2E8F0] p-2.5"
-                >
-                  <div className="h-14 bg-slate-50 rounded animate-pulse" />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <ScheduleGridSkeleton variant="matrix" rows={3} />;
   }
 
   if (!grid || !grid.days || grid.days.length === 0) {

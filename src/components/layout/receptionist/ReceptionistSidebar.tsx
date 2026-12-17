@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Link } from '@/i18n/routing';
+import { GymXLogo } from '@/components/shared';
 import { X } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/authStore';
 import {
@@ -14,10 +15,10 @@ import {
   ContractPauseIcon,
   ContractReloadIcon,
   KpiTargetIcon,
+  PopAlarmMinimalIcon,
   PopBagShoppingIcon,
   PopBoxIcon,
   PopCalendarIcon,
-  PopClipboardTextIcon,
   PopClockIcon,
   PopFaceIdIcon,
   PopFileCheckIcon,
@@ -60,6 +61,11 @@ export const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
     icon: VuesaxBuildingIcon,
     items: [
       {
+        label: 'Lịch hẹn tư vấn',
+        href: '/receptionist/consultations',
+        icon: PopAlarmMinimalIcon,
+      },
+      {
         label: 'Bán vé lẻ',
         href: '/receptionist/pos',
         icon: PopBagShoppingIcon,
@@ -76,11 +82,6 @@ export const RECEPTIONIST_NAV_GROUPS: NavGroup[] = [
     label: 'Hội viên & HĐ',
     icon: VuesaxPeopleIcon,
     items: [
-      {
-        label: 'Khách tư vấn',
-        href: '/receptionist/consultations',
-        icon: PopClipboardTextIcon,
-      },
       {
         label: 'Hội viên',
         href: '/receptionist/members',
@@ -222,18 +223,10 @@ export function ReceptionistSidebar({
         >
           <Link
             href={logoHref}
-            title="GYMMAX"
-            className="h-10 md:h-11 flex items-center justify-center gap-2 group"
+            title="GYMX"
+            className="h-10 md:h-11 flex items-center justify-center group"
           >
-            {effectiveCollapsed ? (
-              <span className="text-[18px] min-[1680px]:text-[20px] leading-none translate-y-[1px] font-black tracking-tight text-[#0F172A] select-none">
-                G<span className="text-[#064343]">M</span>
-              </span>
-            ) : (
-              <span className="text-[20px] min-[1680px]:text-2xl leading-none translate-y-[1px] font-black tracking-tight text-[#0F172A] select-none">
-                GYM<span className="text-[#064343]">MAX</span>
-              </span>
-            )}
+            <GymXLogo variant="light" size="sm" collapsed={effectiveCollapsed} />
           </Link>
 
           {onClose && (

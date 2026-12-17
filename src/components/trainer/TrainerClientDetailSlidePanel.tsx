@@ -212,7 +212,7 @@ export function TrainerClientDetailSlidePanel({
     },
     {
       key: 'trainerName',
-      header: 'HLV thực hiện',
+      header: 'Huấn luyện viên thực hiện',
       width: 'w-[19%]',
       truncate: true,
       render: (item) => (
@@ -323,7 +323,9 @@ export function TrainerClientDetailSlidePanel({
               </div>
             ) : !detail || !contract ? (
               <TicketEmptyState
-                title="Không tìm thấy hợp đồng học viên PT"
+                illustration="clipboard"
+                size="sm"
+                title="Không tìm thấy hợp đồng học viên"
                 subtitle="Hợp đồng không tồn tại hoặc không thuộc quyền phụ trách của bạn."
               />
             ) : activeTab === 'general' ? (
@@ -345,14 +347,11 @@ export function TrainerClientDetailSlidePanel({
                     <InfoItem label="Giới tính" value={formatGenderText(detail.memberGender)} />
                     <InfoItem label="Email" value={detail.memberEmail || '—'} />
                     {detail.memberHealthNote && (
-                      <div className="sm:col-span-3 pt-2 border-t border-[#F1F5F9] flex flex-col gap-1">
-                        <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                          Lưu ý sức khỏe
-                        </span>
-                        <span className="text-[13px] min-[1680px]:text-[14px] leading-relaxed text-[#011010]">
-                          {detail.memberHealthNote}
-                        </span>
-                      </div>
+                      <InfoItem
+                        label="Lưu ý sức khỏe"
+                        value={detail.memberHealthNote}
+                        className="sm:col-span-3 pt-2 border-t border-[#F1F5F9]"
+                      />
                     )}
                   </div>
                 </div>
@@ -368,12 +367,12 @@ export function TrainerClientDetailSlidePanel({
                     <InfoItem label="Mã hợp đồng" value={contract.contractNumber} isHighlight />
                     <InfoItem
                       label="Vai trò giảng dạy"
-                      value={contract.isPrimaryTrainer ? 'PT chính' : 'PT phụ'}
+                      value={contract.isPrimaryTrainer ? 'Huấn luyện viên chính' : 'Huấn luyện viên phụ'}
                     />
                     <InfoItem label="Ngày bắt đầu" value={formatDate(contract.startDate)} />
                     <InfoItem label="Ngày kết thúc" value={formatDate(contract.endDate)} />
                     <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                      <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] leading-none">
                         Tiến độ buổi tập
                       </span>
                       <div className="flex items-center gap-2.5 pt-0.5">
@@ -383,7 +382,7 @@ export function TrainerClientDetailSlidePanel({
                             style={{ width: `${progressPercent}%` }}
                           />
                         </div>
-                        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010] whitespace-nowrap">
+                        <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#011010] whitespace-nowrap">
                           {contract.usedSessions}/{contract.totalSessions} Buổi
                         </span>
                       </div>
@@ -412,26 +411,25 @@ export function TrainerClientDetailSlidePanel({
                       }
                     />
                     <InfoItem
-                      label="PT phụ trách chính"
+                      label="Huấn luyện viên phụ trách chính"
                       value={detail.primaryTrainerName || '—'}
                     />
                     {contract.note && (
-                      <div className="sm:col-span-3 pt-2 border-t border-[#F1F5F9] flex flex-col gap-1">
-                        <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                          Ghi chú hợp đồng
-                        </span>
-                        <span className="text-[13px] min-[1680px]:text-[14px] leading-relaxed text-[#011010]">
-                          {contract.note}
-                        </span>
-                      </div>
+                      <InfoItem
+                        label="Ghi chú hợp đồng"
+                        value={contract.note}
+                        className="sm:col-span-3 pt-2 border-t border-[#F1F5F9]"
+                      />
                     )}
                   </div>
                 </div>
               </>
             ) : detail.sessionHistory.length === 0 ? (
               <TicketEmptyState
+                illustration="calendar"
+                size="sm"
                 title="Chưa có lịch sử buổi tập nào"
-                subtitle="Nhấn nút Xác nhận buổi tập để ghi nhận buổi dạy PT cho học viên."
+                subtitle="Nhấn nút Xác nhận buổi tập để ghi nhận buổi huấn luyện cho học viên."
               />
             ) : (
               <DataTable

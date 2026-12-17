@@ -3,6 +3,7 @@
 import React from 'react';
 import { InfoItem } from '@/components/ui';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 import type {
   AdminMemberPackageDetailDto,
   AdminMemberPackageSummaryDto,
@@ -13,12 +14,14 @@ interface PackageOverviewTabsProps {
   activeTab: 'general' | 'contract_benefits';
   detailData: AdminMemberPackageDetailDto;
   pkg: AdminMemberPackageSummaryDto;
+  electronicContract?: ElectronicContractSummary | null;
 }
 
 export function PackageOverviewTabs({
   activeTab,
   detailData,
   pkg,
+  electronicContract = null,
 }: PackageOverviewTabsProps) {
   const checkinHistory = detailData.checkinHistory || [];
   const usageBenefits = detailData.usageBenefits;
@@ -88,6 +91,23 @@ export function PackageOverviewTabs({
     ? `${pkg.bonusSessions} buổi`
     : '—';
 
+  const promotionText = [
+    pkg.promotionName,
+    pkg.couponCode ? `Mã: ${pkg.couponCode}` : '',
+    (pkg.discountAmount ?? 0) > 0
+      ? (pkg.discountPercent ?? 0) > 0
+        ? `Giảm ${pkg.discountPercent}% (${formatVND(pkg.discountAmount ?? 0)})`
+        : `Giảm ${formatVND(pkg.discountAmount ?? 0)}`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const hasVat =
+    detailData.vatPercent !== undefined &&
+    detailData.vatPercent !== null &&
+    detailData.vatPercent > 0;
+
   if (activeTab === 'general') {
     return (
       <>
@@ -113,7 +133,7 @@ export function PackageOverviewTabs({
               GÓI TẬP &amp; THỜI HẠN
             </h4>
           </div>
-          <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
+          <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
             <InfoItem label="Tên gói tập" value={pkg.packageName} isHighlight />
             <InfoItem label="Mã gói tập" value={pkg.packageCode} isHighlight />
             <InfoItem
@@ -125,39 +145,8 @@ export function PackageOverviewTabs({
               }
             />
 
-            <InfoItem
-              label="Giá niêm yết"
-              value={formatVND(pkg.price)}
-              isHighlight
-            />
             <InfoItem label="Ngày bắt đầu" value={formatDate(pkg.startDate)} />
             <InfoItem label="Ngày kết thúc" value={formatDate(pkg.endDate)} />
-
-            <InfoItem
-              label="Thời gian tặng thêm"
-              value={bonusTimeText}
-            />
-            <InfoItem
-              label="Buổi tập tặng thêm"
-              value={bonusSessionsText}
-            />
-            <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                Tiến độ sử dụng
-              </span>
-              <div className="flex items-center gap-2.5 pt-0.5">
-                <div className="w-[60px] sm:w-[70px] bg-[#E2E8F0] h-2 rounded-full overflow-hidden shrink-0">
-                  <div
-                    className="h-full rounded-full bg-[#00a676] transition-all duration-300"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-                <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010] whitespace-nowrap">
-                  {progressRatioText}
-                </span>
-              </div>
-            </div>
-
             <InfoItem
               label="Thời hạn còn lại"
               value={
@@ -165,9 +154,9 @@ export function PackageOverviewTabs({
                   pkg.status === 'CANCELLED'
                     ? 'Đã hủy'
                     : pkg.status === 'TRANSFERRED_OUT'
-                      ? 'Đã chuyển nhượng'
+                      ? 'Đã sang nhượng'
                       : pkg.status === 'SUSPENDED'
-                        ? `Còn ${Math.max(0, effectiveDaysRemaining)} ngày (Tạm dừng${pkg.frozenUntil ? ` đến ${formatDate(pkg.frozenUntil)}` : ''})`
+                        ? `Còn ${Math.max(0, effectiveDaysRemaining)} ngày`
                         : startUtcMs !== null && todayUtcMs !== null && startUtcMs > todayUtcMs
                           ? `Chưa bắt đầu (Còn ${Math.max(0, effectiveDaysRemaining)} ngày)`
                           : effectiveDaysRemaining > 0
@@ -178,55 +167,93 @@ export function PackageOverviewTabs({
                 )
               }
             />
-            <InfoItem
-              label="PT phụ trách"
-              value={pkg.trainerName || '—'}
-            />
-            <InfoItem
-              label="Chi nhánh áp dụng"
-              value={detailData.branchName || 'Tất cả chi nhánh'}
-            />
 
-            {assistantTrainers.length > 0 && (
-              <div className="sm:col-span-3 pt-3 border-t border-[#F1F5F9] flex flex-col gap-1 min-[1680px]:gap-1.5">
-                <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#64748B] leading-none">
-                  Trợ giảng / HLV kèm
-                </span>
-                <span className="text-[13px] min-[1680px]:text-[14px] leading-relaxed font-medium text-[#011010]">
-                  {assistantTrainers.map((t) => t.trainerName).join(', ')}
+            <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+              <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#64748B] leading-none">
+                Tiến độ sử dụng
+              </span>
+              <div className="flex items-center gap-2.5 pt-0.5">
+                <div className="w-[60px] sm:w-[70px] bg-[#E2E8F0] h-2 rounded-full overflow-hidden shrink-0">
+                  <div
+                    className="h-full rounded-full bg-[#00a676] transition-all duration-300"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+                <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#011010] whitespace-nowrap">
+                  {progressRatioText}
                 </span>
               </div>
+            </div>
+            <InfoItem
+              label="Thời gian tặng thêm"
+              value={bonusTimeText}
+            />
+            <InfoItem
+              label="Buổi tập tặng thêm"
+              value={bonusSessionsText}
+            />
+
+            <InfoItem
+              label="Huấn luyện viên phụ trách"
+              value={pkg.trainerName || '—'}
+            />
+            {assistantTrainers.length > 0 && (
+              <InfoItem
+                label="Huấn luyện viên hỗ trợ"
+                value={assistantTrainers.map((t) => t.trainerName).join(', ')}
+                className="sm:col-span-2"
+              />
             )}
           </div>
         </div>
 
-        {pkg.transferredToMemberId && (
-          <div className="bg-white rounded-xl">
-            <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
-              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                THÔNG TIN CHUYỂN NHƯỢNG
-              </h4>
-            </div>
-            <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
-              <InfoItem
-                label="Chuyển nhượng sang"
-                value={`${pkg.transferredToMemberName || 'Hội viên'} (${pkg.transferredToMemberCode || ''})`}
-                isHighlight
-              />
-              <InfoItem
-                label="Thời gian chuyển"
-                value={pkg.transferredAt ? formatDateTime(pkg.transferredAt) : '—'}
-              />
-              <InfoItem
-                label="Phí chuyển nhượng"
-                value={pkg.transferFee ? formatVND(pkg.transferFee) : 'Miễn phí'}
-              />
-            </div>
+        <div className="bg-white rounded-xl">
+          <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+            <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+              GIÁ TRỊ HỢP ĐỒNG &amp; THANH TOÁN
+            </h4>
           </div>
-        )}
+          <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
+            <InfoItem
+              label="Giá niêm yết"
+              value={formatVND(pkg.price)}
+              isHighlight={!hasVat}
+            />
+            {promotionText && (
+              <InfoItem label="Giảm giá / Khuyến mãi" value={promotionText} />
+            )}
+            {hasVat && (
+              <>
+                <InfoItem
+                  label="Thuế VAT"
+                  value={`${detailData.vatPercent}% (${formatVND(detailData.vatAmount || 0)})`}
+                />
+                <InfoItem
+                  label="Tổng tiền thanh toán"
+                  value={formatVND(detailData.totalAmountWithVat || pkg.price)}
+                  isHighlight
+                />
+              </>
+            )}
+          </div>
+        </div>
       </>
     );
   }
+
+  const resolvedSignStatus = electronicContract
+    ? electronicContract.status === 'SIGNED'
+      ? 'Đã ký số X.509'
+      : electronicContract.status === 'EXPIRED'
+        ? 'Hết hạn liên kết ký'
+        : 'Đang chờ ký điện tử'
+    : contractHistorySummary?.signStatus || (pkg.customerSignedDate ? 'Đã ký' : 'Chưa ký');
+
+  const resolvedSignedDate = electronicContract?.signedAtUtc
+    ? formatDateTime(electronicContract.signedAtUtc)
+    : pkg.customerSignedDate
+      ? formatDate(pkg.customerSignedDate)
+      : 'Chưa ký';
 
   return (
     <>
@@ -251,7 +278,7 @@ export function PackageOverviewTabs({
       <div className="bg-white rounded-xl">
         <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
           <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-            HỢP ĐỒNG &amp; KÝ KẾT
+            {electronicContract ? 'HỢP ĐỒNG ĐIỆN TỬ & KÝ KẾT' : 'HỢP ĐỒNG & KÝ KẾT'}
           </h4>
         </div>
         <div className="px-2 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-8">
@@ -265,54 +292,35 @@ export function PackageOverviewTabs({
             value={pkg.contractDate ? formatDate(pkg.contractDate) : formatDate(pkg.createdDate)}
           />
           <InfoItem
-            label="Trạng thái ký"
-            value={contractHistorySummary?.signStatus || (pkg.customerSignedDate ? 'Đã ký' : 'Chưa ký')}
+            label="Hình thức hợp đồng"
+            value={electronicContract ? 'Hợp đồng điện tử (e-Contract)' : 'Hợp đồng thường'}
           />
 
+          <InfoItem
+            label="Trạng thái ký"
+            value={resolvedSignStatus}
+          />
           <InfoItem
             label="Ngày khách ký"
-            value={pkg.customerSignedDate ? formatDate(pkg.customerSignedDate) : 'Chưa ký'}
+            value={resolvedSignedDate}
           />
           <InfoItem
-            label="Nhân viên phụ trách"
+            label="Nhân viên tạo hợp đồng"
             value={pkg.salesEmployeeName || 'Lễ tân hệ thống'}
           />
-          <InfoItem
-            label="Ưu đãi / Khuyến mãi"
-            value={
-              [
-                pkg.promotionName,
-                pkg.couponCode ? `Mã: ${pkg.couponCode}` : '',
-                ((pkg.discountAmount ?? 0) > 0)
-                  ? (((pkg.discountPercent ?? 0) > 0)
-                    ? `Giảm ${pkg.discountPercent}% (${formatVND(pkg.discountAmount ?? 0)})`
-                    : `Giảm ${formatVND(pkg.discountAmount ?? 0)}`)
-                  : '',
-                (pkg.bonusMonths ?? 0) > 0 ? `Tặng ${pkg.bonusMonths} tháng` : '',
-                (pkg.bonusSessions ?? 0) > 0 ? `Tặng ${pkg.bonusSessions} buổi` : '',
-              ]
-                .filter(Boolean)
-                .join(' · ') || '—'
-            }
-          />
 
-          <InfoItem
-            label="Giá niêm yết"
-            value={formatVND(pkg.price)}
-          />
-          <InfoItem
-            label="Thuế VAT"
-            value={
-              detailData.vatPercent !== undefined && detailData.vatPercent !== null && detailData.vatPercent > 0
-                ? `${detailData.vatPercent}% (${formatVND(detailData.vatAmount || 0)})`
-                : '0%'
-            }
-          />
-          <InfoItem
-            label="Tổng tiền thanh toán"
-            value={formatVND(detailData.totalAmountWithVat || pkg.price)}
-            isHighlight
-          />
+          {electronicContract && (
+            <>
+              <InfoItem
+                label="Email nhận hợp đồng"
+                value={electronicContract.memberEmail}
+              />
+              <InfoItem
+                label="Số Serial chứng thư số"
+                value={electronicContract.certificateSerialNumber || 'Chưa niêm phong'}
+              />
+            </>
+          )}
         </div>
       </div>
 

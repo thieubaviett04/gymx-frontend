@@ -236,6 +236,9 @@ export const adminMemberPackageService = {
   revokeCancellationTicket: (ticketId: string, reason?: string) =>
     apiClient.patch<unknown, ApiResponse<CancellationTicketDetailDto>>(ENDPOINTS.packageCancellations.revoke(ticketId), { reason }),
 
+  payCancellationTicket: (ticketId: string, payload: PayContractTicketPayload) =>
+    apiClient.post<unknown, ApiResponse<TicketPaymentResultDto>>(ENDPOINTS.packageCancellations.pay(ticketId), payload),
+
   deleteCancellationTicket: (ticketId: string) =>
     apiClient.delete<unknown, ApiResponse<boolean>>(ENDPOINTS.packageCancellations.byId(ticketId)),
 };

@@ -21,11 +21,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
   type ColumnDef,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
+import { ConnectionErrorState } from '@/components/shared';
 
 export interface PendingFilterContext {
   employeeId?: string;
@@ -52,7 +52,7 @@ const STATUS_FILTER_OPTIONS: { value: ScheduleStatus | 'ALL'; label: string }[] 
 
 const POSITION_FILTER_OPTIONS = [
   { value: 'ALL', label: 'Tất cả chức vụ' },
-  { value: 'TRAINER', label: 'PT (Huấn luyện viên)' },
+  { value: 'TRAINER', label: 'Huấn luyện viên' },
   { value: 'RECEPTIONIST', label: 'Lễ tân' },
 ];
 
@@ -100,7 +100,7 @@ export function PendingSchedulesTable({
     pageSize,
   };
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-schedules-registrations', 'weekly', queryParams],
     queryFn: async () => {
       const res = await workScheduleService.weeklyRegistrations(queryParams);
@@ -129,49 +129,18 @@ export function PendingSchedulesTable({
   const getStatusBadge = (item: WeeklyScheduleRegistrationListItem) => {
     switch (item.status) {
       case 'REGISTERED':
-        return (
-          <Badge
-            variant="upcoming"
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Chờ duyệt
-          </Badge>
-        );
+        return <Badge variant="upcoming">Chờ duyệt</Badge>;
       case 'APPROVED':
-        return (
-          <Badge
-            variant="active"
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Đã duyệt
-          </Badge>
-        );
+        return <Badge variant="active">Đã duyệt</Badge>;
       case 'COMPLETED':
-        return (
-          <Badge
-            variant="processing"
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
-          >
-            Hoàn thành
-          </Badge>
-        );
+        return <Badge variant="processing">Hoàn thành</Badge>;
       case 'REJECTED':
       case 'CANCELLED':
       case 'ABSENT':
-        return (
-          <Badge
-            variant="destructive"
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
-          >
-            {SCHEDULE_STATUS_LABELS[item.status]}
-          </Badge>
-        );
+        return <Badge variant="destructive">{SCHEDULE_STATUS_LABELS[item.status]}</Badge>;
       default:
         return (
-          <Badge
-            variant="secondary"
-            className="text-[12px] min-[1680px]:text-[13px] font-normal px-2.5 min-[1680px]:px-3 py-0.5 min-[1680px]:py-1 rounded-[6px] whitespace-nowrap"
-          >
+          <Badge variant="secondary">
             {SCHEDULE_STATUS_LABELS[item.status] || item.status}
           </Badge>
         );
@@ -239,9 +208,7 @@ export function PendingSchedulesTable({
       pr: 'pr-3',
       render: (item) => (
         <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block w-full">
-          {(item.position || '').toUpperCase() === 'TRAINER'
-            ? 'PT (HLV)'
-            : formatEmployeePosition(item.position)}
+          {formatEmployeePosition(item.position)}
         </span>
       ),
     },
@@ -310,7 +277,7 @@ export function PendingSchedulesTable({
   ];
 
   return (
-    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs min-[1680px]:min-h-[58vh] flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-[1680px]:gap-4 pb-0.5 min-[1680px]:pb-1">
         <div>
           <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
@@ -341,9 +308,9 @@ export function PendingSchedulesTable({
                   setLocalSearch('');
                   setSearch('');
                 }}
-                className="p-1 hover:bg-slate-200 rounded-full text-slate-500 cursor-pointer shrink-0"
+                className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5 stroke-[2.2]" />
               </button>
             )}
           </div>
@@ -385,18 +352,6 @@ export function PendingSchedulesTable({
               ))}
             </SelectContent>
           </Select>
-
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-              title="Xóa bộ lọc"
-            >
-              <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-              <span>Xóa bộ lọc</span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -424,17 +379,26 @@ export function PendingSchedulesTable({
       )}
 
       <div className="w-full flex-1 flex flex-col">
-        {!isLoading && items.length === 0 ? (
+        {isError ? (
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <ConnectionErrorState
+              error={error}
+              resourceLabel="đơn đăng ký lịch tuần"
+              onRetry={() => refetch()}
+            />
+          </div>
+        ) : !isLoading && items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-4">
             <TicketEmptyState
+              illustration={filterContext ? 'search' : 'calendar'}
               title={
                 filterContext
                   ? `${filterContext.employeeName} chưa có đơn đăng ký tuần phù hợp`
                   : status === 'REGISTERED'
-                  ? 'Không có đơn đăng ký tuần nào đang chờ duyệt'
+                  ? 'Không có đơn đăng ký tuần chờ duyệt'
                   : 'Chưa có đơn đăng ký lịch tuần nào'
               }
-              subtitle="Mỗi nhân viên gửi lịch đăng ký tuần sẽ hiển thị gọn 1 dòng tại đây."
+              subtitle="Mỗi nhân viên gửi lịch đăng ký tuần sẽ hiển thị tại đây."
             />
           </div>
         ) : (
@@ -453,21 +417,23 @@ export function PendingSchedulesTable({
         )}
       </div>
 
-      <div className="mt-auto pt-2">
-        <ViolationPagination
-          pageIndex={page}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          hasPreviousPage={page > 1}
-          hasNextPage={page < totalPages}
-          onPageChange={(p) => setPage(p)}
-          onPageSizeChange={(sz) => {
-            setPageSize(sz);
-            setPage(1);
-          }}
-        />
-      </div>
+      {!isError && (
+        <div className="mt-auto pt-2">
+          <ViolationPagination
+            pageIndex={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            totalPages={totalPages}
+            hasPreviousPage={page > 1}
+            hasNextPage={page < totalPages}
+            onPageChange={(p) => setPage(p)}
+            onPageSizeChange={(sz) => {
+              setPageSize(sz);
+              setPage(1);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

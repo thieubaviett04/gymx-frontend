@@ -322,25 +322,6 @@ export function SalaryFormulaFormDialog({
                   )}
                 </div>
               </div>
-
-              <div className="space-y-1 min-[1680px]:space-y-1.5">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-                  Mô tả / Ghi chú chính sách
-                </label>
-                <textarea
-                  value={formData.description || ''}
-                  disabled={isReadOnly}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, description: e.target.value }))
-                  }
-                  rows={2}
-                  placeholder="Nhập"
-                  className={cn(
-                    'w-full p-2.5 min-[1680px]:p-3 rounded-[8px] border border-[#E2E8F0] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder-[#9EA5C0] outline-none transition-colors focus:border-[#064343] resize-none',
-                    isReadOnly && 'bg-slate-100 cursor-not-allowed text-[#64748B]'
-                  )}
-                />
-              </div>
             </div>
 
             <div className="space-y-3 min-[1680px]:space-y-4">
@@ -573,7 +554,7 @@ export function SalaryFormulaFormDialog({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
             >
               <span>{lockedInUse ? 'Đóng' : 'Hủy'}</span>
             </button>
@@ -582,7 +563,7 @@ export function SalaryFormulaFormDialog({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-white shadow-[0px_1px_2px_rgba(0,0,0,0.05)] transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>

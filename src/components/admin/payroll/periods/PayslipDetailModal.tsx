@@ -135,15 +135,24 @@ export function PayslipDetailModal({
                 label="Đi trễ / Về sớm"
                 value={totalLateEarly > 0 ? `${totalLateEarly} lần` : '—'}
               />
+            </div>
+          </div>
 
+          <div className="bg-white rounded-xl">
+            <div className="border-b border-[#F1F5F9] pb-2 mb-3.5 min-[1680px]:mb-4">
+              <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                CHI TIẾT THU NHẬP &amp; THỰC LĨNH
+              </h4>
+            </div>
+
+            <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
               <InfoItem
                 label="Lương cứng"
                 value={payslip.baseSalary && payslip.baseSalary > 0 ? formatVND(payslip.baseSalary) : '—'}
-                isHighlight
               />
 
               <InfoItem
-                label="Thù lao PT"
+                label="Thù lao dạy kèm"
                 value={ptAmount > 0 ? formatVND(ptAmount) : '—'}
               />
 
@@ -160,22 +169,19 @@ export function PayslipDetailModal({
               <InfoItem
                 label="Khấu trừ vi phạm"
                 value={
-                  payslip.penaltyAmount && payslip.penaltyAmount > 0 ? (
-                    <span className="text-[#EE0033] font-semibold">
-                      -{formatVND(payslip.penaltyAmount)}
-                    </span>
-                  ) : '—'
+                  payslip.penaltyAmount && payslip.penaltyAmount > 0
+                    ? `-${formatVND(payslip.penaltyAmount)}`
+                    : '—'
                 }
+                valueClassName={payslip.penaltyAmount && payslip.penaltyAmount > 0 ? 'text-[#EE0033]' : undefined}
               />
 
               <InfoItem
-                label="Tổng nhận"
+                label="Tổng thực nhận"
                 value={
-                  payslip.totalSalary && payslip.totalSalary > 0 ? (
-                    <span className="text-[14.5px] min-[1680px]:text-[16px] font-bold text-[#064343]">
-                      {formatVND(payslip.totalSalary)}
-                    </span>
-                  ) : '—'
+                  payslip.totalSalary && payslip.totalSalary > 0
+                    ? formatVND(payslip.totalSalary)
+                    : '—'
                 }
                 isHighlight
               />
@@ -187,7 +193,7 @@ export function PayslipDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[10px] text-[12.5px] min-[1680px]:text-[13px] font-medium leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
+            className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center"
           >
             <span>Đóng</span>
           </button>

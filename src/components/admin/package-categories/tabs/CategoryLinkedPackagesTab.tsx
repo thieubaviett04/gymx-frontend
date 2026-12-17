@@ -22,7 +22,7 @@ export function CategoryLinkedPackagesTab({ category }: CategoryLinkedPackagesTa
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-category-linked-packages', category.id, pageIndex, pageSize],
     queryFn: async () => {
       const res = await packageService.adminList({
@@ -77,9 +77,9 @@ export function CategoryLinkedPackagesTab({ category }: CategoryLinkedPackagesTa
       className: 'whitespace-nowrap tabular-nums',
       render: (pkg) =>
         isPtPackage(pkg) && pkg.totalSessions && pkg.totalSessions > 0 && pkg.price === 0 ? (
-          <span className="text-[#064343] font-medium">Theo giá HLV</span>
+          <span className="text-[#064343] font-normal">Theo giá huấn luyện viên</span>
         ) : (
-          <span className="text-[#064343] font-medium">{formatVND(pkg.price)}</span>
+          <span className="text-[#064343] font-normal">{formatVND(pkg.price)}</span>
         ),
     },
     {
@@ -132,7 +132,12 @@ export function CategoryLinkedPackagesTab({ category }: CategoryLinkedPackagesTa
 
       {isError ? (
         <div className="min-h-[220px] flex flex-col justify-center">
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            size="sm"
+            resourceLabel="danh sách gói tập liên kết"
+            onRetry={() => refetch()}
+          />
         </div>
       ) : (
         <>
@@ -145,6 +150,8 @@ export function CategoryLinkedPackagesTab({ category }: CategoryLinkedPackagesTa
             skeletonRowCount={4}
             emptyState={
               <TicketEmptyState
+                illustration="box"
+                size="sm"
                 title="Chưa có gói tập liên kết"
                 subtitle="Chưa có gói tập nào được phân loại vào danh mục này."
               />

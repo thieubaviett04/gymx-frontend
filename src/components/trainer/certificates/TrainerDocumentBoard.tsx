@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui';
-import { TrashBinIcon } from '@/components/ui/icons';
 import { ConnectionErrorState } from '@/components/shared';
 import { ViolationPagination } from '@/components/admin/violations';
 import { trainerService } from '@/lib/api';
@@ -55,7 +54,6 @@ export function TrainerDocumentBoard({ mode }: TrainerDocumentBoardProps) {
 
   const [localSearch, setLocalSearch] = useState('');
   const [search, setSearch] = useState('');
-  const [trainerFilter, setTrainerFilter] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [pageIndex, setPageIndex] = useState(1);
@@ -95,12 +93,12 @@ export function TrainerDocumentBoard({ mode }: TrainerDocumentBoardProps) {
     data: docsRes,
     isLoading,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: [
       'trainer-documents',
       mode,
-      trainerFilter,
       search,
       typeFilter,
       statusFilter,
@@ -109,7 +107,6 @@ export function TrainerDocumentBoard({ mode }: TrainerDocumentBoardProps) {
     ],
     queryFn: () => {
       const params = {
-        trainerId: mode === 'admin' && trainerFilter !== 'ALL' ? trainerFilter : undefined,
         search: search || undefined,
         documentType: typeFilter !== 'ALL' ? typeFilter : undefined,
         status: statusFilter !== 'ALL' ? statusFilter : undefined,
@@ -228,13 +225,11 @@ export function TrainerDocumentBoard({ mode }: TrainerDocumentBoardProps) {
   const hasFilter =
     Boolean(search) ||
     typeFilter !== 'ALL' ||
-    statusFilter !== 'ALL' ||
-    (mode === 'admin' && trainerFilter !== 'ALL');
+    statusFilter !== 'ALL';
 
   const handleResetFilters = () => {
     setLocalSearch('');
     setSearch('');
-    setTrainerFilter('ALL');
     setTypeFilter('ALL');
     setStatusFilter('ALL');
     setPageIndex(1);
@@ -322,23 +317,24 @@ export function TrainerDocumentBoard({ mode }: TrainerDocumentBoardProps) {
         isSubmitting={createMutation.isPending}
       />
 
-      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
-        <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
-
+      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div>
-            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-              {mode === 'admin' ? 'Danh sách chứng chỉ PT' : 'Chứng chỉ của tôi'}
-            </h2>
-            <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 font-normal">
+            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+              <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                {mode === 'admin' ? 'Danh sách chứng chỉ huấn luyện viên' : 'Chứng chỉ của tôi'}
+              </h2>
+            </div>
+            <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
               {mode === 'admin'
-                ? 'Theo dõi, xét duyệt và quản lý chứng chỉ hành nghề của đội ngũ PT'
+                ? 'Theo dõi, xét duyệt và quản lý chứng chỉ hành nghề của đội ngũ huấn luyện viên'
                 : 'Quản lý chứng chỉ đã nộp và theo dõi trạng thái phê duyệt công khai'}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 w-full xl:w-auto">
-            <div className="relative w-full sm:w-[220px] min-[1680px]:w-[250px] h-[40px] min-[1680px]:h-[48px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <div className="relative w-full sm:w-[220px] min-[1680px]:w-[260px] h-[40px] min-[1680px]:h-[48px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
               <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 shrink-0 stroke-[2.2]" />
               <input
                 type="text"
@@ -346,7 +342,7 @@ export function TrainerDocumentBoard({ mode }: TrainerDocumentBoardProps) {
                 onChange={(event) => setLocalSearch(event.target.value)}
                 placeholder={
                   mode === 'admin'
-                    ? 'Tìm chứng chỉ, tên PT, số hiệu...'
+                    ? 'Tìm tên chứng chỉ, huấn luyện viên...'
                     : 'Tìm tên chứng chỉ, tổ chức cấp...'
                 }
                 className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
@@ -359,34 +355,12 @@ export function TrainerDocumentBoard({ mode }: TrainerDocumentBoardProps) {
                     setSearch('');
                     setPageIndex(1);
                   }}
-                  className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+                  className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5 stroke-[2.2]" />
                 </button>
               )}
             </div>
-
-            {mode === 'admin' && (
-              <Select
-                value={trainerFilter}
-                onValueChange={(value) => {
-                  setTrainerFilter(value);
-                  setPageIndex(1);
-                }}
-              >
-                <SelectTrigger className="w-full sm:w-[175px] h-[40px] min-[1680px]:h-[48px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#2F3D50]">
-                  <SelectValue placeholder="Huấn luyện viên" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">Tất cả PT</SelectItem>
-                  {trainers.map((trainer) => (
-                    <SelectItem key={trainer.id} value={trainer.id}>
-                      {trainer.fullName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
 
             <Select
               value={typeFilter}
@@ -423,24 +397,18 @@ export function TrainerDocumentBoard({ mode }: TrainerDocumentBoardProps) {
                 <SelectItem value="PENDING">Chờ duyệt</SelectItem>
                 <SelectItem value="VERIFIED">Đã duyệt</SelectItem>
                 <SelectItem value="REJECTED">Từ chối</SelectItem>
+                <SelectItem value="EXPIRED">Hết hạn</SelectItem>
               </SelectContent>
             </Select>
-
-            {hasFilter && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="h-[40px] min-[1680px]:h-[48px] px-3.5 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] font-normal text-[#EE464C] rounded-[8px] flex items-center justify-center gap-2 cursor-pointer shrink-0"
-              >
-                <TrashBinIcon className="w-4 h-4" color="#EE464C" />
-                <span>Xóa bộ lọc</span>
-              </button>
-            )}
           </div>
         </div>
 
         {isError ? (
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            resourceLabel="danh sách chứng chỉ huấn luyện viên"
+            onRetry={() => refetch()}
+          />
         ) : (
           <>
             <TrainerDocumentTable

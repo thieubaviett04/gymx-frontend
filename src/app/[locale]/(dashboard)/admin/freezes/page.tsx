@@ -273,18 +273,19 @@ export default function FreezesPage() {
               : 'warning'
           }
           infoItems={[
-            { label: 'Mã hợp đồng', value: ticketDetail.contractNumber || '—' },
+            { label: 'Mã phiếu', value: ticketDetail.ticketCode || '—', isHighlight: true },
+            { label: 'Mã hợp đồng', value: ticketDetail.contractNumber || '—', isHighlight: true },
             { label: 'Hội viên', value: ticketDetail.memberName },
             { label: 'Gói tập', value: ticketDetail.packageName },
             { label: 'Ngày bắt đầu', value: formatDate(ticketDetail.freezeStartDate) },
             { label: 'Tập lại dự kiến', value: formatDate(ticketDetail.resumeDate) },
-            { label: 'Số ngày bảo lưu', value: `${ticketDetail.freezeDays} ngày` },
-            { label: 'Phí bảo lưu', value: formatVND(ticketDetail.totalAmount) },
+            { label: 'Số ngày bảo lưu', value: `${ticketDetail.freezeDays} ngày`, isHighlight: true },
+            { label: 'Phí bảo lưu', value: formatVND(ticketDetail.totalAmount), isHighlight: true },
             {
               label: 'Nhân viên thực hiện',
               value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
             },
-            { label: 'Lý do', value: ticketDetail.reason || '—' },
+            { label: 'Lý do', value: ticketDetail.reason || '—', fullWidth: true },
           ]}
           impact={
             ticketDetail.contractImpact ??

@@ -7,25 +7,48 @@ import { usePathname, useRouter } from '@/i18n/routing';
 import {
   Bell,
   CheckCheck,
-  CreditCard,
-  FileText,
   Loader2,
-  UserPlus,
-  Wallet,
   X,
 } from 'lucide-react';
 import notificationService from '@/lib/api/modules/notificationService';
 import {
   Button,
-  FigmaCalendarIcon,
+  Skeleton,
   Tabs,
   TrashBinIcon,
   type TabItem,
 } from '@/components/ui';
+import {
+  ContractLoopIcon,
+  ContractPauseIcon,
+  ContractReloadIcon,
+  FinanceReceiptIcon,
+  KpiTargetIcon,
+  PopAlarmMinimalIcon,
+  PopBagShoppingIcon,
+  PopBoxIcon,
+  PopCalendarIcon,
+  PopFaceIdIcon,
+  PopFileCheckIcon,
+  PopFileMinusIcon,
+  PopLayerIcon,
+  PopMedalStarIcon,
+  PopShieldCheckIcon,
+  PopTriangleExclamationIcon,
+  PopUsersIcon,
+  PopWalletIcon,
+  ProfileOctagonIcon,
+  RewardGiftIcon,
+} from '@/components/ui/icons';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import type { NotificationItem, NotificationType } from '@/types/notification';
 import { cn } from '@/lib/utils';
-import { formatFullNotificationTime } from './notificationMeta';
+import {
+  formatFullNotificationTime,
+  formatNotificationDisplay,
+} from './notificationMeta';
+import { ConnectionErrorState } from './ConnectionErrorState';
+import { EmptyState } from './EmptyState';
 
 interface NotificationSlidePanelProps {
   open: boolean;
@@ -35,22 +58,97 @@ interface NotificationSlidePanelProps {
 
 export function NotificationTypeIcon({
   type,
+  title,
   className = 'w-4 h-4',
 }: {
   type?: NotificationType;
+  title?: string;
   className?: string;
 }) {
-  switch ((type || '').toUpperCase()) {
-    case 'CONSULTATION':
-      return <UserPlus className={className} />;
+  const normalizedType = (type || '').toUpperCase();
+  const titleLower = (title || '').toLowerCase();
+
+  if (normalizedType === 'CONSULTATION' || titleLower.includes('tư vấn') || titleLower.includes('lịch hẹn')) {
+    return <PopAlarmMinimalIcon className={className} />;
+  }
+
+  if (titleLower.includes('faceid') || titleLower.includes('khuôn mặt')) {
+    return <PopFaceIdIcon className={className} />;
+  }
+
+  if (titleLower.includes('vi phạm') || titleLower.includes('quy định phạt')) {
+    return <PopTriangleExclamationIcon className={className} />;
+  }
+
+  if (titleLower.includes('thưởng')) {
+    return <RewardGiftIcon className={className} />;
+  }
+
+  if (titleLower.includes('kpi')) {
+    return <KpiTargetIcon className={className} />;
+  }
+
+  if (titleLower.includes('chứng chỉ')) {
+    return <PopMedalStarIcon className={className} />;
+  }
+
+  if (titleLower.includes('gia hạn')) {
+    return <ContractReloadIcon className={className} />;
+  }
+
+  if (titleLower.includes('bảo lưu')) {
+    return <ContractPauseIcon className={className} />;
+  }
+
+  if (titleLower.includes('chuyển nhượng') || titleLower.includes('sang nhượng')) {
+    return <ContractLoopIcon className={className} />;
+  }
+
+  if (titleLower.includes('hủy hợp đồng') || titleLower.includes('phiếu hủy')) {
+    return <PopFileMinusIcon className={className} />;
+  }
+
+  if (titleLower.includes('vé ngày')) {
+    return <PopBagShoppingIcon className={className} />;
+  }
+
+  if (titleLower.includes('loại hình') || titleLower.includes('danh mục')) {
+    return <PopLayerIcon className={className} />;
+  }
+
+  if (titleLower.includes('gói tập')) {
+    return <PopBoxIcon className={className} />;
+  }
+
+  if (titleLower.includes('bảo mật') || titleLower.includes('mật khẩu')) {
+    return <PopShieldCheckIcon className={className} />;
+  }
+
+  if (
+    titleLower.includes('hồ sơ') ||
+    titleLower.includes('tài khoản') ||
+    titleLower.includes('ảnh đại diện')
+  ) {
+    return <ProfileOctagonIcon className={className} />;
+  }
+
+  if (
+    titleLower.includes('hội viên') ||
+    titleLower.includes('nhân viên') ||
+    titleLower.includes('nhân sự')
+  ) {
+    return <PopUsersIcon className={className} />;
+  }
+
+  switch (normalizedType) {
     case 'SCHEDULE':
-      return <FigmaCalendarIcon className={className} />;
+      return <PopCalendarIcon className={className} />;
     case 'PAYMENT':
-      return <CreditCard className={className} />;
+      return <FinanceReceiptIcon className={className} />;
     case 'PAYROLL':
-      return <Wallet className={className} />;
+      return <PopWalletIcon className={className} />;
     case 'DOCUMENT':
-      return <FileText className={className} />;
+      return <PopFileCheckIcon className={className} />;
     case 'SYSTEM':
     default:
       return <Bell className={className} />;
@@ -80,7 +178,7 @@ export function NotificationSlidePanel({
 
   const isReadParam = readFilter === 'UNREAD' ? false : undefined;
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['notifications', 'panel', { readFilter, pageIndex, pageSize }],
     queryFn: () =>
       notificationService.getNotifications({
@@ -142,11 +240,7 @@ export function NotificationSlidePanel({
 
     if (isConsultationNotification) {
       onClose();
-      if (pathname.includes('/receptionist')) {
-        router.push('/receptionist/consultations');
-      } else if (pathname.includes('/admin')) {
-        router.push('/admin/consultations');
-      }
+      router.push('/receptionist/consultations');
       return;
     }
 
@@ -224,7 +318,7 @@ export function NotificationSlidePanel({
                 size="sm"
                 onClick={() => markAllReadMutation.mutate()}
                 disabled={unreadCount === 0 || markAllReadMutation.isPending}
-                className="h-[32px] min-[1680px]:h-[36px] px-2.5 rounded-[8px] border-0 shadow-none text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] hover:text-[#053737] hover:bg-[#F0F5F5] disabled:opacity-45 cursor-pointer"
+                className="h-[32px] min-[1680px]:h-[36px] px-2.5 rounded-[8px] border-0 shadow-none text-[12px] min-[1680px]:text-[13px] font-normal text-[#064343] hover:text-[#053737] hover:bg-[#F0F5F5] disabled:opacity-45 cursor-pointer"
               >
                 {markAllReadMutation.isPending ? 'Đang xử lý...' : 'Đọc tất cả'}
               </Button>
@@ -235,23 +329,47 @@ export function NotificationSlidePanel({
         {/* Danh sách thông báo ngăn cách bằng line nhạt */}
         <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-2.5 min-[1680px]:py-3 bg-white [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {isLoading ? (
-            <div className="h-full min-h-[220px] min-[1680px]:min-h-[260px] flex flex-col items-center justify-center gap-2.5 text-[#64748B]">
-              <Loader2 className="w-6 h-6 animate-spin text-[#064343]" />
-              <span className="text-[12.5px] min-[1680px]:text-[13px]">Đang tải danh sách thông báo...</span>
+            <div className="space-y-2.5 py-2">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-[8px] px-3 py-3 border border-[#F1F5F9] flex items-start gap-3"
+                >
+                  <Skeleton className="w-8 h-8 min-[1680px]:w-9 min-[1680px]:h-9 rounded-[8px] shrink-0" />
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <Skeleton className="h-3.5 w-3/5 rounded" />
+                    <Skeleton className="h-3 w-full rounded" />
+                    <Skeleton className="h-2.5 w-24 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : isError ? (
+            <div className="h-full flex items-center justify-center">
+              <ConnectionErrorState
+                error={error}
+                size="sm"
+                title="Không thể tải thông báo"
+                message="Kết nối đến máy chủ bị gián đoạn. Vui lòng thử lại."
+                onRetry={() => refetch()}
+              />
             </div>
           ) : items.length === 0 ? (
-            <div className="h-full min-h-[240px] min-[1680px]:min-h-[280px] flex flex-col items-center justify-center text-center px-5 min-[1680px]:px-6">
-              <div className="w-11 h-11 min-[1680px]:w-12 min-[1680px]:h-12 rounded-full bg-[#F0F5F5] flex items-center justify-center text-[#064343] mb-3">
-                <Bell className="w-5 h-5" />
-              </div>
-              <p className="font-heading text-[14px] min-[1680px]:text-[15px] font-semibold text-[#011010]">
-                {readFilter === 'UNREAD'
-                  ? 'Không có thông báo chưa đọc'
-                  : 'Chưa có thông báo nào'}
-              </p>
-              <p className="font-sans text-[12px] min-[1680px]:text-[13px] text-[#64748B] mt-1 max-w-[300px]">
-                Mọi cập nhật mới từ hệ thống và nhân sự sẽ xuất hiện tại đây.
-              </p>
+            <div className="h-full min-h-[240px] min-[1680px]:min-h-[280px] flex items-center justify-center">
+              <EmptyState
+                illustration="notifications"
+                size="sm"
+                title={
+                  readFilter === 'UNREAD'
+                    ? 'Không có thông báo chưa đọc'
+                    : 'Chưa có thông báo nào'
+                }
+                description={
+                  readFilter === 'UNREAD'
+                    ? 'Bạn đã xem toàn bộ thông báo mới nhất.'
+                    : 'Mọi cập nhật từ hệ thống và nhân sự sẽ hiển thị tại đây.'
+                }
+              />
             </div>
           ) : (
             <div>
@@ -288,6 +406,7 @@ export function NotificationSlidePanel({
                         >
                           <NotificationTypeIcon
                             type={item.notificationType}
+                            title={item.title}
                             className="w-4 h-4 min-[1680px]:w-[18px] min-[1680px]:h-[18px]"
                           />
                         </div>
@@ -305,12 +424,13 @@ export function NotificationSlidePanel({
                           </h3>
 
                           <p
+                            title={formatNotificationDisplay(item.content)}
                             className={cn(
-                              'font-sans text-[12px] min-[1680px]:text-[13px] leading-[17px] min-[1680px]:leading-[19px] font-normal mt-0.5 break-words',
+                              'font-sans text-[12px] min-[1680px]:text-[13px] leading-[17px] min-[1680px]:leading-[19px] font-normal mt-0.5 break-words line-clamp-2',
                               isUnread ? 'text-[#334155]' : 'text-[#64748B]',
                             )}
                           >
-                            {item.content}
+                            {formatNotificationDisplay(item.content)}
                           </p>
 
                           <time

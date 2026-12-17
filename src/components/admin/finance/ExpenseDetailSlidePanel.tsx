@@ -3,7 +3,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Loader2 } from 'lucide-react';
-import { Badge, InfoItem, TrashBinIcon } from '@/components/ui';
+import { Badge, InfoItem, Tabs, TrashBinIcon } from '@/components/ui';
 import { financeService } from '@/lib/api';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import { EXPENSE_CATEGORY_LABELS } from './ExpensesToolbar';
@@ -15,6 +15,8 @@ interface ExpenseDetailSlidePanelProps {
   expenseId: string | null;
   onCancelRequest?: (expense: ExpenseSummaryDto) => void;
 }
+
+const DETAIL_TABS = [{ id: 'general', label: 'Thông tin chung' }];
 
 export function ExpenseDetailSlidePanel({
   isOpen,
@@ -78,6 +80,15 @@ export function ExpenseDetailSlidePanel({
           </div>
         </div>
 
+          <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
+            <Tabs
+              tabs={DETAIL_TABS}
+              activeTab="general"
+              onChange={() => {}}
+              className="gap-1.5 min-[1680px]:gap-2"
+            />
+          </div>
+
         {isLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 text-[#064343] animate-spin" />
@@ -88,7 +99,7 @@ export function ExpenseDetailSlidePanel({
             Không tìm thấy thông tin phiếu chi này.
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 py-5 min-[1680px]:py-8 space-y-5 min-[1680px]:space-y-8">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
             <div className="bg-white rounded-xl">
               <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
                 <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
@@ -97,21 +108,18 @@ export function ExpenseDetailSlidePanel({
               </div>
 
               <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
-                <InfoItem label="Số phiếu chi" value={detail.expenseCode} />
-                <InfoItem label="Người lập phiếu" value={detail.recordedByName || 'Hệ thống'} />
-                <InfoItem label="Ngày chi" value={formatDate(detail.expenseDate)} />
+                <InfoItem label="Số phiếu chi" value={detail.expenseCode} isHighlight />
                 <InfoItem
                   label="Danh mục chi phí"
                   value={EXPENSE_CATEGORY_LABELS[detail.category] || detail.category}
                 />
                 <InfoItem
                   label="Số tiền chi trả"
-                  value={
-                    <span className="font-semibold text-[#EE464C]">
-                      -{formatVND(detail.amount)}
-                    </span>
-                  }
+                  value={`-${formatVND(detail.amount)}`}
+                  valueClassName="text-[#EE464C]"
                 />
+                <InfoItem label="Ngày chi" value={formatDate(detail.expenseDate)} />
+                <InfoItem label="Người lập phiếu" value={detail.recordedByName || 'Hệ thống'} />
                 <InfoItem label="Thời điểm tạo phiếu" value={formatDateTime(detail.createdAt)} />
               </div>
             </div>

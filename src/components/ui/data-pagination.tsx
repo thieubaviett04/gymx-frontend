@@ -79,14 +79,15 @@ export function DataPagination({
           <>
             <span>Hiển thị</span>
             <Select
+              allowClear={false}
               value={String(pageSize)}
               onValueChange={(val) => onPageSizeChange(Number(val))}
             >
               <SelectTrigger
                 className={
                   isCompact
-                    ? 'w-[74px] h-[32px] px-2.5 bg-white border border-[#D0D5DD] rounded-[8px] text-[13px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] data-[state=open]:border-[#064343] data-[state=open]:ring-1 data-[state=open]:ring-[#064343] cursor-pointer [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]'
-                    : 'w-[76px] min-[1680px]:w-[88px] h-[34px] min-[1680px]:h-[38px] px-2.5 min-[1680px]:px-3.5 bg-white border border-[#D0D5DD] rounded-[8px] text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] data-[state=open]:border-[#064343] data-[state=open]:ring-1 data-[state=open]:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]'
+                    ? 'w-[74px] h-[32px] px-2.5 bg-white border border-[#D0D5DD] rounded-[8px] text-[13px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] data-[state=open]:border-[#064343] data-[state=open]:ring-1 data-[state=open]:ring-[#064343] cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5 [&_svg]:text-[#064343] [&_svg]:stroke-[2.2]'
+                    : 'w-[76px] min-[1680px]:w-[88px] h-[34px] min-[1680px]:h-[38px] px-2.5 min-[1680px]:px-3.5 bg-white border border-[#D0D5DD] rounded-[8px] text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] data-[state=open]:border-[#064343] data-[state=open]:ring-1 data-[state=open]:ring-[#064343] cursor-pointer [&_svg]:w-4 [&_svg]:h-4 [&_svg]:text-[#064343] [&_svg]:stroke-[2.2]'
                 }
               >
                 <SelectValue />

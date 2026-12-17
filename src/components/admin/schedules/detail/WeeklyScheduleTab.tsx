@@ -71,7 +71,7 @@ export function WeeklyScheduleTab({
         width: 'w-[11%]',
         className: 'whitespace-nowrap',
         render: (row) => (
-          <span className="text-[13px] font-medium text-[#202939]">{row.dayLabel}</span>
+          <span className="text-[13px] font-normal text-[#202939]">{row.dayLabel}</span>
         ),
       },
       {
@@ -97,14 +97,14 @@ export function WeeklyScheduleTab({
           const st = row.reg.status;
           return (
             <div className="flex flex-col">
-              <span className="text-[13px] font-medium text-[#011010] leading-tight">
+              <span className="text-[13px] font-normal text-[#011010] leading-tight">
                 {row.shiftName}
               </span>
               <span
                 className={cn(
                   'text-[11px] leading-tight mt-0.5',
                   st === 'REGISTERED'
-                    ? 'text-[#D97706] font-medium'
+                    ? 'text-[#D97706] font-normal'
                     : st === 'REJECTED' || st === 'CANCELLED'
                     ? 'text-[#DC2626]'
                     : 'text-[#059669]'
@@ -283,11 +283,7 @@ export function WeeklyScheduleTab({
           <InfoItem label="Mã nhân viên" value={reg.employeeCode || '—'} />
           <InfoItem
             label="Chức vụ"
-            value={
-              isTrainer
-                ? 'Huấn luyện viên (PT)'
-                : formatEmployeePosition(reg.position)
-            }
+            value={formatEmployeePosition(reg.position)}
           />
           <InfoItem label="Tuần làm việc" value={getWeekRangeLabel(weekStart)} />
           <InfoItem

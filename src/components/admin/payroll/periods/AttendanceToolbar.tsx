@@ -8,7 +8,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  TrashBinIcon,
 } from '@/components/ui';
 import type { TargetRole } from '@/types/payroll';
 import { TARGET_ROLE_LABELS } from '@/types/payroll';
@@ -49,15 +48,9 @@ export function AttendanceToolbar({
     setLocalSearch(search);
   }, [search]);
 
-  const hasFilter = Boolean(localSearch || role !== 'ALL');
-
-  const handleResetFilters = () => {
-    setLocalSearch('');
-    onSearchChange('');
-    onRoleChange('ALL');
-  };
-
-  const currentYear = new Date().getFullYear();
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getFullYear();
   const yearOptions = [currentYear - 1, currentYear, currentYear + 1];
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -79,15 +72,16 @@ export function AttendanceToolbar({
               setLocalSearch('');
               onSearchChange('');
             }}
-            className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
         )}
       </div>
 
       <div className="w-full sm:w-[130px] shrink-0">
         <Select
+          clearValue={String(currentMonth)}
           value={String(month)}
           onValueChange={(val) => onMonthChange(Number(val))}
         >
@@ -106,6 +100,7 @@ export function AttendanceToolbar({
 
       <div className="w-full sm:w-[130px] shrink-0">
         <Select
+          clearValue={String(currentYear)}
           value={String(year)}
           onValueChange={(val) => onYearChange(Number(val))}
         >
@@ -143,18 +138,6 @@ export function AttendanceToolbar({
           </SelectContent>
         </Select>
       </div>
-
-      {hasFilter && (
-        <button
-          type="button"
-          onClick={handleResetFilters}
-          className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 min-w-[118px] min-[1680px]:min-w-[130px] bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal leading-[20px] text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          title="Xóa bộ lọc"
-        >
-          <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-          <span>Xóa bộ lọc</span>
-        </button>
-      )}
     </div>
   );
 }

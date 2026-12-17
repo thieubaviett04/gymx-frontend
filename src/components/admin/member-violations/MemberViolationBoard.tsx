@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui';
-import { TrashBinIcon } from '@/components/ui/icons';
 import { ConnectionErrorState, useIsDeskReceptionistAccount } from '@/components/shared';
 import { ViolationPagination } from '@/components/admin/violations';
 import { adminMemberService, memberViolationService } from '@/lib/api';
@@ -138,6 +137,7 @@ export function MemberViolationBoard({
     data: listRes,
     isLoading,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: [
@@ -341,15 +341,16 @@ export function MemberViolationBoard({
       )}
 
       {/* List Card */}
-      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
-        <div className="absolute left-0 top-[16px] min-[1680px]:top-[24px] w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none" />
-
+      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div>
-            <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-              Danh sách vi phạm hội viên
-            </h2>
-            <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 font-normal">
+            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
+              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
+              <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
+                Danh sách vi phạm hội viên
+              </h2>
+            </div>
+            <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
               {canReview
                 ? 'Theo dõi và xét duyệt các biên bản vi phạm của hội viên'
                 : 'Theo dõi trạng thái xử lý biên bản vi phạm của hội viên'}
@@ -374,9 +375,9 @@ export function MemberViolationBoard({
                     setSearch('');
                     setPageIndex(1);
                   }}
-                  className="text-[#697586] hover:text-[#202939] p-0.5 cursor-pointer ml-1"
+                  className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer ml-1 shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5 stroke-[2.2]" />
                 </button>
               )}
             </div>
@@ -424,22 +425,15 @@ export function MemberViolationBoard({
                 <SelectItem value="REJECTED">Từ chối</SelectItem>
               </SelectContent>
             </Select>
-
-            {hasFilter && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="h-[40px] min-[1680px]:h-[48px] px-3.5 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] font-normal text-[#EE464C] rounded-[8px] flex items-center justify-center gap-2 cursor-pointer shrink-0"
-              >
-                <TrashBinIcon className="w-4 h-4" color="#EE464C" />
-                <span>Xóa bộ lọc</span>
-              </button>
-            )}
           </div>
         </div>
 
         {isError ? (
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            resourceLabel="biên bản vi phạm hội viên"
+            onRetry={() => refetch()}
+          />
         ) : (
           <>
             <MemberViolationTable

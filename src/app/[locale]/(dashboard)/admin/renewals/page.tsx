@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/routing';
-import { useRoleBasePath } from '@/lib/hooks';
+import { useContractSigningSync, useRoleBasePath } from '@/lib/hooks';
 import { X } from 'lucide-react';
 import { ContractReloadIcon, PopClipboardTextIcon } from '@/components/ui/icons';
 import { Alert, Dialog, Textarea } from '@/components/ui';
@@ -19,9 +19,11 @@ import {
 import { TicketDetailSlidePanel } from '@/components/admin/member-packages/shared/TicketDetailSlidePanel';
 import { PendingTicketPaymentDialog } from '@/components/admin/member-packages/shared/PendingTicketPaymentDialog';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
+import { electronicContractService } from '@/lib/api';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
+import type { ElectronicContractSummary } from '@/types/electronicContract';
 
 export default function RenewalsPage() {
   const router = useRouter();
@@ -52,7 +54,23 @@ export default function RenewalsPage() {
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [payDialogOpen, setPayDialogOpen] = useState(false);
+  const [isOpeningPdf, setIsOpeningPdf] = useState(false);
+  const [isResendingSignLink, setIsResendingSignLink] = useState(false);
+  const [resendCooldownUntilMs, setResendCooldownUntilMs] = useState<number>(0);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const resendCooldown = Math.max(0, Math.ceil((resendCooldownUntilMs - nowMs) / 1000));
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  useEffect(() => {
+    setResendCooldownUntilMs(0);
+  }, [selectedTicketId]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -69,6 +87,65 @@ export default function RenewalsPage() {
     },
     enabled: Boolean(selectedTicketId),
   });
+
+  const { data: electronicContract, isLoading: isLoadingContract } = useQuery<ElectronicContractSummary | null>({
+    queryKey: ['electronic-contract', 'RENEWAL', selectedTicketId],
+    queryFn: async () => {
+      if (!selectedTicketId) return null;
+      const res = await electronicContractService.getByReference('RENEWAL', selectedTicketId);
+      return res.data ?? null;
+    },
+    enabled: Boolean(selectedTicketId),
+  });
+
+  useContractSigningSync({
+    memberPackageId: selectedTicketId,
+    enabled: Boolean(selectedTicketId && ticketDetail?.status === 'PENDING_SIGNATURE'),
+    onSigned: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-renewal-ticket-detail', selectedTicketId] });
+      queryClient.invalidateQueries({ queryKey: ['electronic-contract', 'RENEWAL', selectedTicketId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-renewal-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
+      setToastMessage({ type: 'success', text: 'Hội viên đã hoàn tất ký số phụ lục gia hạn!' });
+    },
+  });
+
+  const handleOpenPdf = async () => {
+    if (!electronicContract?.id) return;
+    setIsOpeningPdf(true);
+    try {
+      const blob = await electronicContractService.downloadAdminSignedPdf(electronicContract.id);
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setToastMessage({
+        type: 'error',
+        text: getErrorMessage(err) || 'Không thể mở tệp PDF phụ lục gia hạn.',
+      });
+    } finally {
+      setIsOpeningPdf(false);
+    }
+  };
+
+  const handleResendSignLink = async () => {
+    if (!selectedTicketId) return;
+    setIsResendingSignLink(true);
+    try {
+      await electronicContractService.resendSigningLinkByReference('RENEWAL', selectedTicketId);
+      setResendCooldownUntilMs(Date.now() + 60_000);
+      setNowMs(Date.now());
+      queryClient.invalidateQueries({ queryKey: ['electronic-contract', 'RENEWAL', selectedTicketId] });
+      setToastMessage({ type: 'success', text: 'Đã gửi lại Email mời ký phụ lục gia hạn cho hội viên.' });
+      setSelectedTicketId(null);
+    } catch (err) {
+      setToastMessage({
+        type: 'error',
+        text: getErrorMessage(err) || 'Không thể gửi lại liên kết ký lúc này.',
+      });
+    } finally {
+      setIsResendingSignLink(false);
+    }
+  };
 
   const { data: renewalStats } = useQuery({
     queryKey: ['admin-renewal-tickets', 'top-stats'],
@@ -131,12 +208,12 @@ export default function RenewalsPage() {
   return (
     <div className="w-full flex-1 flex flex-col min-[1680px]:min-h-[calc(100vh-140px)] space-y-3.5 min-[1680px]:space-y-5">
       {toastMessage && (
-        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[150] max-w-[calc(100vw-24px)] sm:max-w-[500px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-3.5 md:top-4 left-1/2 lg:left-[calc(50%+130px)] -translate-x-1/2 z-[220] max-w-[calc(100vw-24px)] sm:max-w-[560px] w-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-200">
           <Alert
             size="sm"
             variant={toastMessage.type === 'success' ? 'success' : 'danger'}
             onClose={() => setToastMessage(null)}
-            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[500px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
+            className="w-auto min-w-[260px] max-w-[calc(100vw-24px)] sm:max-w-[560px] shadow-[0px_8px_24px_rgba(0,0,0,0.15)] border border-[#E5E5E5] bg-white"
           >
             <p className="text-[13px] font-normal !font-normal text-[#202939] leading-snug">
               {toastMessage.text}
@@ -171,7 +248,7 @@ export default function RenewalsPage() {
             onPendingPaymentClose={() => {
               setToastMessage({
                 type: 'success',
-                text: 'Phiếu gia hạn đã được lưu ở trạng thái Chờ thanh toán.',
+                text: 'Phiếu gia hạn đã được lưu. Bạn có thể gửi lại link ký hoặc thanh toán trong danh sách phiếu.',
               });
               setActiveTab('list');
             }}
@@ -199,7 +276,9 @@ export default function RenewalsPage() {
           title="Chi tiết phiếu gia hạn"
           ticketCode={ticketDetail.ticketCode}
           statusLabel={
-            ticketDetail.status === 'ACTIVE'
+            ticketDetail.status === 'PENDING_SIGNATURE'
+              ? 'Chờ ký'
+              : ticketDetail.status === 'ACTIVE'
               ? 'Hiệu lực'
               : ticketDetail.status === 'SCHEDULED'
               ? 'Lên lịch'
@@ -212,7 +291,9 @@ export default function RenewalsPage() {
               : ticketDetail.status
           }
           statusVariant={
-            ticketDetail.status === 'ACTIVE'
+            ticketDetail.status === 'PENDING_SIGNATURE'
+              ? 'planning'
+              : ticketDetail.status === 'ACTIVE'
               ? 'success'
               : ticketDetail.status === 'SCHEDULED'
               ? 'processing'
@@ -221,20 +302,21 @@ export default function RenewalsPage() {
               : 'warning'
           }
           infoItems={[
-            { label: 'Mã hợp đồng', value: ticketDetail.contractNumber || '—' },
+            { label: 'Mã phiếu', value: ticketDetail.ticketCode || '—', isHighlight: true },
+            { label: 'Mã hợp đồng', value: ticketDetail.contractNumber || '—', isHighlight: true },
             { label: 'Hội viên', value: ticketDetail.memberName },
             { label: 'Gói tập', value: ticketDetail.packageName },
-            { label: 'Ngày gia hạn', value: formatDate(ticketDetail.extensionDate) },
             { label: 'Hạn cũ', value: formatDate(ticketDetail.previousEndDate) },
-            { label: 'Hạn mới', value: formatDate(ticketDetail.newEndDate) },
-            { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount) },
+            { label: 'Hạn mới', value: formatDate(ticketDetail.newEndDate), isHighlight: true },
+            { label: 'Tổng thanh toán', value: formatVND(ticketDetail.totalAmount), isHighlight: true },
             { label: 'Đã thanh toán', value: formatVND(ticketDetail.paidAmount) },
             { label: 'Còn nợ', value: formatVND(ticketDetail.remainingDebt) },
+            { label: 'Ngày gia hạn', value: formatDate(ticketDetail.extensionDate) },
             {
               label: 'Nhân viên thực hiện',
               value: ticketDetail.salesEmployeeName || ticketDetail.createdByName || '—',
             },
-            { label: 'Ghi chú', value: ticketDetail.note || '—' },
+            ...(ticketDetail.note ? [{ label: 'Ghi chú', value: ticketDetail.note, fullWidth: true }] : []),
           ]}
           impact={
             ticketDetail.contractImpact ??
@@ -249,12 +331,22 @@ export default function RenewalsPage() {
             ...inv,
             amount: inv.amount && inv.amount > 0 ? inv.amount : ticketDetail.paidAmount || ticketDetail.totalAmount || 0,
           }))}
+          electronicContract={electronicContract}
+          isLoadingContract={isLoadingContract}
+          canSignContract={ticketDetail.status === 'PENDING_SIGNATURE'}
+          signButtonLabel="Ký phụ lục"
+          isResendingSignLink={isResendingSignLink}
+          resendSignCooldown={resendCooldown}
+          onSignContract={handleResendSignLink}
+          isOpeningPdf={isOpeningPdf}
+          onOpenPdf={handleOpenPdf}
           canPayRemaining={
             ticketDetail.status === 'PENDING_PAYMENT' && Number(ticketDetail.totalAmount ?? 0) > 0
           }
           payButtonLabel="Thanh toán"
           onPayRemaining={() => setPayDialogOpen(true)}
           canCancel={
+            ticketDetail.status === 'PENDING_SIGNATURE' ||
             ticketDetail.status === 'ACTIVE' ||
             ticketDetail.status === 'SCHEDULED' ||
             ticketDetail.status === 'PENDING_PAYMENT'

@@ -78,12 +78,19 @@ export function CreateMemberForm() {
     ? '/receptionist/members'
     : '/admin/members';
 
-  const [formData, setFormData] = useState<CreateMemberRequest>(() => ({
-    ...INITIAL_FORM,
-    fullName: searchParams.get('fullName') || '',
-    phoneNumber: searchParams.get('phone') || '',
-    email: searchParams.get('email') || '',
-  }));
+  const [formData, setFormData] = useState<CreateMemberRequest>(() => {
+    const rawSource = (searchParams.get('customerSource') || '').trim().toUpperCase();
+    const matchedSource = CUSTOMER_SOURCE_OPTIONS.some((opt) => opt.value === rawSource)
+      ? rawSource
+      : '';
+    return {
+      ...INITIAL_FORM,
+      fullName: searchParams.get('fullName') || '',
+      phoneNumber: searchParams.get('phone') || '',
+      email: searchParams.get('email') || '',
+      customerSource: matchedSource,
+    };
+  });
   const [errors, setErrors] = useState<MemberFormErrors>({});
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 

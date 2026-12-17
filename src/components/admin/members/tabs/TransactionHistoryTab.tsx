@@ -45,7 +45,7 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
   const [pageSize, setPageSize] = useState(10);
 
   const { isAdmin } = useRoleBasePath();
-  const { data: res, isLoading, isError, refetch } = useQuery({
+  const { data: res, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-member-transactions', memberId, page, pageSize],
     queryFn: () => adminMemberService.transactions(memberId, { page, pageSize }),
     enabled: !!memberId,
@@ -64,7 +64,12 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
           </h4>
         </div>
         <div className="min-h-[200px] flex flex-col justify-center">
-          <ConnectionErrorState onRetry={() => refetch()} />
+          <ConnectionErrorState
+            error={error}
+            size="sm"
+            resourceLabel="lịch sử giao dịch"
+            onRetry={() => refetch()}
+          />
         </div>
       </div>
     );
@@ -83,6 +88,8 @@ export function TransactionHistoryTab({ memberId }: TransactionHistoryTabProps) 
         </div>
         <div className="flex-1 flex flex-col items-center justify-center">
           <TicketEmptyState
+            illustration="finance"
+            size="sm"
             title="Chưa có hóa đơn giao dịch"
             subtitle="Lịch sử hóa đơn thanh toán của hội viên sẽ hiển thị tại đây."
           />

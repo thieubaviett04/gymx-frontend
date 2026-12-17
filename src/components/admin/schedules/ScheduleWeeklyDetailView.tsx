@@ -11,6 +11,7 @@ import { useRouter } from '@/i18n/routing';
 import { useUiStore } from '@/lib/store/uiStore';
 import workScheduleService from '@/lib/api/modules/workScheduleService';
 import { ConnectionErrorState } from '@/components/shared';
+import { ScheduleGridSkeleton } from './ScheduleGridSkeleton';
 import { Alert } from '@/components/ui';
 import { FigmaCalendarIcon } from '@/components/ui/date-picker';
 import { FolderOpenIcon, TrashBinIcon } from '@/components/ui/icons';
@@ -589,14 +590,12 @@ export function ScheduleWeeklyDetailView({
         </div>
 
         {isError ? (
-          <div className="p-6">
-            <ConnectionErrorState onRetry={() => refetch()} />
-          </div>
+          <ConnectionErrorState
+            resourceLabel="đơn đăng ký lịch tuần"
+            onRetry={() => refetch()}
+          />
         ) : isLoadingWeek || isLoadingFallback ? (
-          <div className="py-12 min-[1680px]:py-16 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
-            <Loader2 className="w-5 h-5 animate-spin text-[#064343]" />
-            <span>Đang tải dữ liệu đơn đăng ký tuần...</span>
-          </div>
+          <ScheduleGridSkeleton variant="employee" rows={2} />
         ) : (
           <div className="space-y-6 min-[1680px]:space-y-8">
             {/* KHỐI 1: THÔNG TIN CA ĐĂNG KÝ CỦA NHÂN VIÊN */}
@@ -650,9 +649,7 @@ export function ScheduleWeeklyDetailView({
                         </p>
                         <p className="text-[10.5px] min-[1680px]:text-[11.5px] text-[#64748B] truncate mt-0.5">
                           {employeeInfo?.employeeCode ? `${employeeInfo.employeeCode} · ` : ''}
-                          {isTrainer
-                            ? 'PT'
-                            : formatEmployeePosition(employeeInfo?.position || '')}
+                          {formatEmployeePosition(employeeInfo?.position || '')}
                         </p>
                       </div>
                     </div>
@@ -928,11 +925,9 @@ export function ScheduleWeeklyDetailView({
                               )
                               .map(
                                 (r) =>
-                                  `${r.employeeName} (${
-                                    r.position.toUpperCase() === 'TRAINER'
-                                      ? 'PT'
-                                      : formatEmployeePosition(r.position)
-                                  })${r.status === 'REGISTERED' ? ' [Chờ duyệt]' : ''}`
+                                  `${r.employeeName} (${formatEmployeePosition(r.position)})${
+                                    r.status === 'REGISTERED' ? ' [Chờ duyệt]' : ''
+                                  }`
                               )
                               .join('\n');
 
@@ -962,10 +957,7 @@ export function ScheduleWeeklyDetailView({
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0 flex-1 space-y-1 min-[1680px]:space-y-1.5">
                                       {activeStaff.slice(0, 3).map((s) => {
-                                        const roleText =
-                                          (s.position || '').toUpperCase() === 'TRAINER'
-                                            ? 'PT trực sàn'
-                                            : formatEmployeePosition(s.position);
+                                        const roleText = formatEmployeePosition(s.position);
                                         return (
                                           <div key={s.scheduleId} className="min-w-0 leading-tight">
                                             <p
@@ -988,10 +980,7 @@ export function ScheduleWeeklyDetailView({
                                         pendingStaff
                                           .slice(0, 3 - activeStaff.length)
                                           .map((s) => {
-                                            const roleText =
-                                              (s.position || '').toUpperCase() === 'TRAINER'
-                                                ? 'PT trực sàn'
-                                                : formatEmployeePosition(s.position);
+                                            const roleText = formatEmployeePosition(s.position);
                                             return (
                                               <div key={s.scheduleId} className="min-w-0 leading-tight">
                                                 <p className="text-[12px] min-[1680px]:text-[12.5px] font-medium truncate text-[#B45309]">

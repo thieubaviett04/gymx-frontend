@@ -50,7 +50,7 @@ export function RevenueKpiCards({
   const userFullName = useAuthStore((s) => s.user?.fullName);
   if (isLoading) {
     return (
-      <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden animate-pulse space-y-5 min-[1680px]:space-y-6">
+      <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs relative overflow-hidden animate-pulse space-y-5 min-[1680px]:space-y-6">
         <div className="flex items-center justify-between pb-2">
           <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
             <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
@@ -96,7 +96,7 @@ export function RevenueKpiCards({
       : `Tháng ${selectedMonth}/${selectedYear}`;
 
   return (
-    <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 min-[1680px]:pt-5 pb-4 min-[1680px]:pb-6 shadow-xs relative overflow-hidden space-y-4 min-[1680px]:space-y-6">
+    <div className="w-full bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs relative overflow-hidden space-y-4 min-[1680px]:space-y-6">
       <div className="flex items-center justify-between pb-0.5 min-[1680px]:pb-1">
         <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
           <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />

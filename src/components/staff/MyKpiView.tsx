@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, X } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -10,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui';
-import { TrashBinIcon } from '@/components/ui/icons';
 import { ConnectionErrorState } from '@/components/shared';
 import {
   EmployeeKpiDetailSlidePanel,
@@ -18,7 +16,6 @@ import {
   KpiProgressTable,
 } from '@/components/admin/kpi';
 import { staffSelfService } from '@/lib/api';
-import { cn } from '@/lib/utils';
 import type { EmployeeKpiProgressSummary, KpiStatus } from '@/types/kpi';
 
 export function MyKpiView() {
@@ -32,23 +29,10 @@ export function MyKpiView() {
 
   const defaultPeriodValue = `${currentMonth}-${currentYear}`;
   const [periodValue, setPeriodValue] = useState<string>(defaultPeriodValue);
-  const [localSearch, setLocalSearch] = useState('');
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [search, setSearch] = useState('');
   const [status, setStatus] = useState<'ALL' | KpiStatus>('ALL');
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedKpiId, setSelectedKpiId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (localSearch !== search) {
-        setSearch(localSearch);
-        setPageIndex(1);
-      }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [localSearch, search]);
 
   const parsedPeriod = useMemo(() => {
     if (periodValue === 'ALL') return { month: undefined, year: undefined };
@@ -83,13 +67,12 @@ export function MyKpiView() {
     return opts;
   }, [currentMonth, currentYear]);
 
-  const { data: pagedData, isLoading, isError, refetch } = useQuery({
+  const { data: pagedData, isLoading, isError, error, refetch } = useQuery({
     queryKey: [
       'staff-my-kpis-paged',
       periodValue,
       parsedPeriod.month,
       parsedPeriod.year,
-      search,
       status,
       pageIndex,
       pageSize,
@@ -99,7 +82,6 @@ export function MyKpiView() {
         month: parsedPeriod.month,
         year: parsedPeriod.year,
         all: periodValue === 'ALL' ? true : undefined,
-        search: search.trim() || undefined,
         status: status !== 'ALL' ? status : undefined,
         pageIndex,
         pageSize,
@@ -112,13 +94,9 @@ export function MyKpiView() {
   const totalCount = pagedData?.totalCount ?? 0;
   const totalPages = Math.max(1, pagedData?.totalPages ?? Math.ceil(totalCount / pageSize));
 
-  const hasFilter = Boolean(
-    localSearch.trim() || status !== 'ALL' || periodValue !== defaultPeriodValue
-  );
+  const hasFilter = Boolean(status !== 'ALL' || periodValue !== defaultPeriodValue);
 
   const handleResetFilters = () => {
-    setLocalSearch('');
-    setSearch('');
     setStatus('ALL');
     setPeriodValue(defaultPeriodValue);
     setPageIndex(1);
@@ -126,44 +104,7 @@ export function MyKpiView() {
 
   return (
     <div className="w-full flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6">
-      {/* Toolbar bên ngoài giống MemberToolbar */}
       <div className="flex flex-wrap items-center gap-2.5 min-[1680px]:gap-3">
-        <div className="relative w-full sm:w-[290px] min-[1680px]:w-[360px] h-[40px] min-[1680px]:h-[48px]">
-          <Search
-            className={cn(
-              'absolute left-[14px] top-1/2 -translate-y-1/2 w-5 h-5 transition-colors pointer-events-none stroke-[2.2]',
-              isSearchFocused || localSearch ? 'text-[#064343]' : 'text-[#9EA5C0]'
-            )}
-          />
-          <input
-            type="text"
-            value={localSearch}
-            onFocus={() => setIsSearchFocused(true)}
-            onBlur={() => setIsSearchFocused(false)}
-            onChange={(e) => setLocalSearch(e.target.value)}
-            placeholder="Tìm theo tên mẫu KPI..."
-            className={cn(
-              'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
-              isSearchFocused || localSearch
-                ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
-                : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
-            )}
-          />
-          {localSearch && (
-            <button
-              type="button"
-              onClick={() => {
-                setLocalSearch('');
-                setSearch('');
-                setPageIndex(1);
-              }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9EA5C0] hover:text-[#064343] p-0.5 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
         <div className="w-full sm:w-[225px]">
           <Select
             value={periodValue}
@@ -198,29 +139,22 @@ export function MyKpiView() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
-              <SelectItem value="ACTIVE">Đang áp dụng</SelectItem>
+              <SelectItem value="IN_PROGRESS">Đang áp dụng</SelectItem>
               <SelectItem value="ACHIEVED">Đạt chỉ tiêu</SelectItem>
             </SelectContent>
           </Select>
         </div>
-
-        {hasFilter && (
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="h-[40px] min-[1680px]:h-[48px] px-4 min-[1680px]:px-5 bg-white border border-[#E2E8F0] active:scale-[0.98] text-[13px] min-[1680px]:text-[14px] font-normal text-[#EE464C] rounded-[8px] shadow-2xs transition-transform flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          >
-            <TrashBinIcon className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5" color="#EE464C" />
-            <span>Xóa bộ lọc</span>
-          </button>
-        )}
       </div>
 
       {/* Table Card */}
       <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
         <div className="w-full flex-1 flex flex-col">
           {isError ? (
-            <ConnectionErrorState onRetry={() => refetch()} />
+            <ConnectionErrorState
+              error={error}
+              resourceLabel="tiến độ KPI của bạn"
+              onRetry={() => refetch()}
+            />
           ) : (
             <KpiProgressTable
               items={items}

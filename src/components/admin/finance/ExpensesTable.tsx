@@ -112,7 +112,7 @@ export function ExpensesTable({
       header: 'Số tiền chi',
       width: 'w-[12%]',
       render: (item: ExpenseSummaryDto) => (
-        <span className="font-medium text-[#EE464C] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full" title={`-${formatVND(item.amount)}`}>
+        <span className="font-normal text-[#EE464C] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full" title={`-${formatVND(item.amount)}`}>
           -{formatVND(item.amount)}
         </span>
       ),
@@ -123,17 +123,9 @@ export function ExpensesTable({
       width: 'w-[10%]',
       render: (item: ExpenseSummaryDto) => {
         if (item.status === 'CONFIRMED') {
-          return (
-            <Badge variant="active" className="text-[12px] px-2.5 py-0.5 font-normal">
-              Đã chi
-            </Badge>
-          );
+          return <Badge variant="active">Đã chi</Badge>;
         }
-        return (
-          <Badge variant="discontinued" className="text-[12px] px-2.5 py-0.5 font-normal">
-            Đã hủy
-          </Badge>
-        );
+        return <Badge variant="discontinued">Đã hủy</Badge>;
       },
     },
     {
@@ -180,8 +172,13 @@ export function ExpensesTable({
         keyExtractor={(item) => item.id}
         emptyState={
           <EmptySearchState
-            title="Chưa có dữ liệu phiếu chi nào"
-            message="Toàn bộ các phiếu chi phí vận hành phòng tập sẽ hiển thị tại đây."
+            illustration={onClearFilter ? 'search' : 'finance'}
+            title={onClearFilter ? 'Không tìm thấy phiếu chi phù hợp' : 'Chưa có phiếu chi nào'}
+            description={
+              onClearFilter
+                ? 'Thử thay đổi từ khóa, khoảng ngày hoặc danh mục chi.'
+                : 'Toàn bộ phiếu chi vận hành phòng tập sẽ hiển thị tại đây.'
+            }
             onClearFilter={onClearFilter}
           />
         }
