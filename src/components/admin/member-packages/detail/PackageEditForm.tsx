@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { X, Check, Search, ChevronDown } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   DatePicker,
   NumberStepper,
@@ -13,55 +13,31 @@ import {
   SelectItem,
   Switch,
 } from '@/components/ui';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { employeeService, packageService, trainerService } from '@/lib/api';
-import { formatSalaryNumber, cn } from '@/lib/utils';
+import { formatSalaryNumber } from '@/lib/utils';
 import { isPtPackage, type PackageSummary } from '@/types/package';
+import { calculatePromotionDiscount, type PromotionDto } from '@/types/promotion';
+import { PromotionPickerField } from '../shared/PromotionPickerField';
 import type { PackageEditFormState } from './packageDetailHelpers';
-
-const DEFAULT_PROMOTION_OPTIONS = [
-  'Ưu đãi khách hàng thân thiết (Giảm 10%)',
-  'Chương trình khuyến mãi mùa hè sôi động',
-  'Ưu đãi đăng ký gói dài hạn (Tặng 1 tháng)',
-  'Voucher chào mừng hội viên mới',
-];
 
 interface PackageEditFormProps {
   editForm: PackageEditFormState;
   setEditForm: React.Dispatch<React.SetStateAction<PackageEditFormState>>;
   packageType?: string | null;
+  currentPackagePrice?: number;
   isPaid: boolean;
   canChangePackage?: boolean;
-  initialPromotionName?: string | null;
 }
 
 export function PackageEditForm({
   editForm,
   setEditForm,
   packageType,
+  currentPackagePrice = 0,
   isPaid,
   canChangePackage = false,
-  initialPromotionName,
 }: PackageEditFormProps) {
-  const [promotionComboboxOpen, setPromotionComboboxOpen] = useState(false);
-  const [promotionSearch, setPromotionSearch] = useState('');
-  const [promotionOptions, setPromotionOptions] = useState<string[]>(() =>
-    initialPromotionName && !DEFAULT_PROMOTION_OPTIONS.includes(initialPromotionName)
-      ? [initialPromotionName, ...DEFAULT_PROMOTION_OPTIONS]
-      : DEFAULT_PROMOTION_OPTIONS
-  );
-
-  useEffect(() => {
-    if (initialPromotionName && !promotionOptions.includes(initialPromotionName)) {
-      setPromotionOptions((prev) => [initialPromotionName, ...prev]);
-    }
-  }, [initialPromotionName, promotionOptions]);
-
-  const filteredPromotions = useMemo(() => {
-    if (!promotionSearch.trim()) return promotionOptions;
-    const q = promotionSearch.toLowerCase();
-    return promotionOptions.filter((item) => item.toLowerCase().includes(q));
-  }, [promotionOptions, promotionSearch]);
+  const [selectedPromotion, setSelectedPromotion] = useState<PromotionDto | null>(null);
 
   const { data: trainersData } = useQuery({
     queryKey: ['admin-trainers-list'],
@@ -328,123 +304,59 @@ export function PackageEditForm({
 
           {!isPaid && (
             <>
-              <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-                  Chương trình khuyến mãi
-                </label>
-
-                <Popover open={promotionComboboxOpen} onOpenChange={setPromotionComboboxOpen}>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      role="combobox"
-                      aria-expanded={promotionComboboxOpen}
-                      className={cn(
-                        'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
-                        promotionComboboxOpen
-                          ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
-                          : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
-                      )}
-                    >
-                      <span className={cn('truncate', !editForm.promotionName ? 'text-slate-400' : 'text-[#202939] font-medium')}>
-                        {editForm.promotionName || 'Chọn chương trình khuyến mãi'}
-                      </span>
-                      <div className="flex items-center gap-1 shrink-0 ml-2">
-                        {editForm.promotionName && (
-                          <span
-                            role="button"
-                            tabIndex={-1}
-                            onPointerDown={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }}
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              setEditForm((prev) => ({ ...prev, promotionName: '' }));
-                            }}
-                            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
-                            title="Bỏ chọn"
-                          >
-                            <X className="w-3.5 h-3.5 stroke-[2.2]" />
-                          </span>
-                        )}
-                        <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2]" />
-                      </div>
-                    </button>
-                  </PopoverTrigger>
-
-                  <PopoverContent
-                    align="start"
-                    sideOffset={4}
-                    collisionPadding={12}
-                    className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-[250]"
-                  >
-                    <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
-                      <Search className="w-4 h-4 text-[#697586] shrink-0" />
-                      <input
-                        type="text"
-                        value={promotionSearch}
-                        onChange={(e) => setPromotionSearch(e.target.value)}
-                        placeholder="Tìm chương trình khuyến mãi..."
-                        className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
-                        autoFocus
-                      />
-                    </div>
-
-                    <div className="max-h-[200px] overflow-y-auto space-y-1">
-                      {filteredPromotions.length === 0 ? (
-                        <div className="py-4 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
-                          Không tìm thấy chương trình phù hợp.
-                        </div>
-                      ) : (
-                        filteredPromotions.map((promo) => {
-                          const isCurrent = promo === editForm.promotionName;
-                          return (
-                            <button
-                              key={promo}
-                              type="button"
-                              onClick={() => {
-                                setEditForm((prev) => ({ ...prev, promotionName: promo }));
-                                setPromotionComboboxOpen(false);
-                                setPromotionSearch('');
-                              }}
-                              className={cn(
-                                'w-full px-3 py-2 rounded-[6px] text-left transition-colors cursor-pointer flex items-center justify-between gap-2',
-                                isCurrent
-                                  ? 'bg-[#E3EDED] text-[#064343]'
-                                  : 'bg-white hover:bg-[#F0F5F5] text-[#202939]'
-                              )}
-                            >
-                              <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-medium truncate">{promo}</span>
-                              {isCurrent && <Check className="w-4 h-4 text-[#064343] shrink-0" />}
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </div>
+              <PromotionPickerField
+                selectedPromotion={selectedPromotion}
+                fallbackName={editForm.promotionName}
+                popoverZIndexClass="z-[250]"
+                onSelect={(promo) => {
+                  setSelectedPromotion(promo);
+                  const refPrice = previewPricing?.basePrice ?? currentPackagePrice;
+                  if (promo) {
+                    const computed = calculatePromotionDiscount(promo, refPrice);
+                    setEditForm((prev) => ({
+                      ...prev,
+                      promotionName: promo.name,
+                      discountPercent: 0,
+                      discountAmount: computed,
+                    }));
+                  } else {
+                    setEditForm((prev) => ({
+                      ...prev,
+                      promotionName: '',
+                      discountPercent: 0,
+                      discountAmount: 0,
+                    }));
+                  }
+                }}
+              />
 
               <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-                  Số tiền giảm trực tiếp (VND)
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
+                    Tiền được giảm
+                  </label>
+                  {selectedPromotion && (
+                    <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#064343] font-medium shrink-0">
+                      {selectedPromotion.discountType === 'PERCENT'
+                        ? `${selectedPromotion.discountValue}%`
+                        : 'Theo CTKM'}
+                    </span>
+                  )}
+                </div>
                 <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center justify-between transition-colors border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
                   <input
                     type="text"
+                    readOnly={Boolean(selectedPromotion)}
                     value={editForm.discountAmount ? formatSalaryNumber(editForm.discountAmount) : ''}
                     onChange={(e) => {
+                      if (selectedPromotion) return;
                       const raw = e.target.value.replace(/\D/g, '');
                       setEditForm((prev) => ({ ...prev, discountAmount: raw ? Number(raw) : 0 }));
                     }}
                     placeholder="0"
-                    className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none"
+                    className={`w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none ${
+                      selectedPromotion ? 'cursor-default text-[#064343] font-medium' : ''
+                    }`}
                   />
                   <div className="flex items-center gap-2 pl-2 select-none shrink-0">
                     <div className="w-[1px] h-4 bg-[#CDD5DF]" />
@@ -485,6 +397,33 @@ export function PackageEditForm({
               </div>
             </>
           )}
+
+          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+            <label htmlFor="editContractNote" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
+              Ghi chú
+            </label>
+            <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-1.5 transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <input
+                id="editContractNote"
+                type="text"
+                maxLength={500}
+                value={editForm.note}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, note: e.target.value }))}
+                placeholder="Nhập ghi chú hợp đồng..."
+                className="w-full min-w-0 bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
+              />
+              {editForm.note && (
+                <button
+                  type="button"
+                  onClick={() => setEditForm((prev) => ({ ...prev, note: '' }))}
+                  className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer shrink-0"
+                  title="Xóa ghi chú"
+                >
+                  <X className="w-3.5 h-3.5 stroke-[2.2]" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         {previewPricing && (

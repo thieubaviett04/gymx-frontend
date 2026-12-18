@@ -8,10 +8,9 @@ import {
   X,
   Edit3,
   RotateCcw,
-  PlayCircle,
   Loader2,
 } from 'lucide-react';
-import { Badge, ContractDocumentIcon, DataTable, EditPencilIcon, InfoItem, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
+import { Badge, ContractDocumentIcon, DataTable, EditPencilIcon, InfoItem, PopLockOpenIcon, Tabs, TrashBinIcon, VietQRIcon, type ColumnDef } from '@/components/ui';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import type {
   AdminMemberPackageInvoiceDto,
@@ -601,9 +600,9 @@ export function TicketDetailSlidePanel({
             <button
               type="button"
               onClick={onReinstate}
-              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[10px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
+              className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 rounded-[8px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] flex items-center justify-center gap-1.5 min-[1680px]:gap-2 cursor-pointer shrink-0"
             >
-              <PlayCircle className="w-4 h-4" />
+              <PopLockOpenIcon size={16} className="w-4 h-4 text-white shrink-0" />
               <span>Mở bảo lưu</span>
             </button>
           )}

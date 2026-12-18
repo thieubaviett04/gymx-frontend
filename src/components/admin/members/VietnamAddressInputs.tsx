@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, Loader2, Search, X } from 'lucide-react';
+import { ChevronDown, Loader2, X } from 'lucide-react';
+import { PopoverSearchInput } from '@/components/ui';
 
 const VIETNAM_PROVINCES = [
   'Hà Nội',
@@ -217,19 +218,13 @@ export function SearchableAddressCombobox({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1.5 w-full bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg overflow-hidden">
-          <div className="p-2 border-b border-[#F1F5F9] flex items-center gap-2">
-            <Search className="w-4 h-4 text-[#94A3B8] shrink-0" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={searchPlaceholder}
-              className="w-full text-[13px] text-[#202939] placeholder:text-[#94A3B8] outline-none bg-transparent"
-              autoFocus
-            />
-          </div>
-          <div className="max-h-[210px] overflow-y-auto py-1">
+        <div className="absolute z-50 mt-1.5 w-full bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg overflow-hidden p-2 space-y-1.5">
+          <PopoverSearchInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder={searchPlaceholder}
+          />
+          <div className="max-h-[210px] overflow-y-auto py-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {isLoading ? (
               <div className="px-3 py-3 text-[13px] text-[#64748B] flex items-center gap-2">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#064343]" />

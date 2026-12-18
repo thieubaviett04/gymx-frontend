@@ -23,10 +23,12 @@ import { getErrorMessage } from '@/lib/utils/error-helper';
 import { MEMBER_PACKAGE_STATUS_LABELS, type RenewPackageRequest } from '@/types/member';
 import type { AdminMemberPackageSummaryDto } from '@/types/memberPackage';
 import type { ElectronicContractSummary } from '@/types/electronicContract';
+import { calculatePromotionDiscount, type PromotionDto } from '@/types/promotion';
 import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
 import { OperationPaymentDialog, type OperationSummaryItem } from './shared/OperationPaymentDialog';
+import { PromotionPickerField } from './shared/PromotionPickerField';
 import { StaffPerformerSelect, useIsDeskReceptionistAccount } from '@/components/shared';
 
 interface PackageRenewFormProps {
@@ -129,6 +131,7 @@ export function PackageRenewForm({
   const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
   const [priceIncludesVat, setPriceIncludesVat] = useState<boolean>(false);
   const [renewPrice, setRenewPrice] = useState<number>(0);
+  const [selectedPromotion, setSelectedPromotion] = useState<PromotionDto | null>(null);
   const [discountAmount, setDiscountAmount] = useState<number>(0);
   const [salesEmployeeId, setSalesEmployeeId] = useState<string>('');
   const [note, setNote] = useState<string>('');
@@ -207,8 +210,16 @@ export function PackageRenewForm({
     }
   }, [selectedContract?.id, selectedContract?.endDate, todayStr]);
 
+  const effectiveDiscountAmount = useMemo(() => {
+    const safePrice = renewPrice || 0;
+    if (selectedPromotion) {
+      return calculatePromotionDiscount(selectedPromotion, safePrice);
+    }
+    return Math.min(safePrice, Math.max(0, discountAmount || 0));
+  }, [renewPrice, selectedPromotion, discountAmount]);
+
   const { preVatAmount, vatAmount, totalAmount } = useMemo(() => {
-    const baseAfterDiscount = Math.max(0, (renewPrice || 0) - (discountAmount || 0));
+    const baseAfterDiscount = Math.max(0, (renewPrice || 0) - effectiveDiscountAmount);
     if (!applyVat || vatPercent <= 0) {
       return {
         preVatAmount: baseAfterDiscount,
@@ -230,7 +241,7 @@ export function PackageRenewForm({
       vatAmount: vat,
       totalAmount: baseAfterDiscount + vat,
     };
-  }, [renewPrice, discountAmount, applyVat, vatPercent, priceIncludesVat]);
+  }, [renewPrice, effectiveDiscountAmount, applyVat, vatPercent, priceIncludesVat]);
 
   const isSessionPackage = useMemo(() => checkIsSessionPackage(selectedContract), [selectedContract]);
   const ptUnitPrice = useMemo(
@@ -260,6 +271,7 @@ export function PackageRenewForm({
     resetVat();
     setPriceIncludesVat(false);
     setRenewPrice(0);
+    setSelectedPromotion(null);
     setDiscountAmount(0);
     setSalesEmployeeId('');
     setNote('');
@@ -337,7 +349,7 @@ export function PackageRenewForm({
         newEndDate,
         ticketCode: ticketCode.trim() || undefined,
         price: renewPrice,
-        discountAmount,
+        discountAmount: effectiveDiscountAmount,
         applyVat,
         vatPercent: applyVat ? vatPercent : 0,
         priceIncludesVat: applyVat ? priceIncludesVat : false,
@@ -444,6 +456,12 @@ export function PackageRenewForm({
         : `${extensionMonths} tháng${extensionDays > 0 ? ` ${extensionDays} ngày` : ''}`,
     },
     { label: 'Hạn kết thúc mới', value: formatDate(newEndDate) },
+    ...(selectedPromotion
+      ? [{ label: 'Chương trình khuyến mãi', value: selectedPromotion.name }]
+      : []),
+    ...(effectiveDiscountAmount > 0
+      ? [{ label: 'Tiền được giảm', value: `-${formatVND(effectiveDiscountAmount)}` }]
+      : []),
     { label: 'Tổng thanh toán', value: formatVND(totalAmount), highlight: true },
   ];
 
@@ -647,6 +665,31 @@ export function PackageRenewForm({
                 label="Ngày kết thúc mới"
                 value={newEndDate ? formatDate(newEndDate) : undefined}
               />
+
+              <StaffPerformerSelect
+                label="Nhân viên thực hiện"
+                positions="RECEPTIONIST"
+                value={salesEmployeeId}
+                onChange={(val) => {
+                  setSalesEmployeeId(val);
+                  if (fieldErrors.salesEmployeeId) {
+                    setFieldErrors((prev) => ({ ...prev, salesEmployeeId: undefined }));
+                  }
+                }}
+                required={isDeskAccount}
+                error={fieldErrors.salesEmployeeId}
+              />
+
+              <div className="space-y-1 min-[1680px]:space-y-1.5">
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">Ghi chú</label>
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Ghi chú thêm cho phiếu gia hạn..."
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                />
+              </div>
             </div>
           </section>
 
@@ -662,19 +705,6 @@ export function PackageRenewForm({
             </div>
 
             <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
-              <StaffPerformerSelect
-                label="Nhân viên thực hiện"
-                positions="RECEPTIONIST"
-                value={salesEmployeeId}
-                onChange={(val) => {
-                  setSalesEmployeeId(val);
-                  if (fieldErrors.salesEmployeeId) {
-                    setFieldErrors((prev) => ({ ...prev, salesEmployeeId: undefined }));
-                  }
-                }}
-                required={isDeskAccount}
-                error={fieldErrors.salesEmployeeId}
-              />
 
               <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
@@ -714,44 +744,63 @@ export function PackageRenewForm({
                 )}
               </div>
 
-              <div className="space-y-1 min-[1680px]:space-y-1.5">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Giảm giá</label>
-                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={discountAmount === 0 ? '' : formatSalaryNumber(discountAmount)}
-                    onChange={(e) => {
-                      const raw = e.target.value.replace(/\D/g, '');
-                      setDiscountAmount(raw ? Number(raw) : 0);
-                    }}
-                    placeholder="0"
-                    className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
-                  />
-                  <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
-                    <span className="w-[1px] h-4 bg-[#CDD5DF]" />
-                    <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
+              <PromotionPickerField
+                selectedPromotion={selectedPromotion}
+                onSelect={(promo) => {
+                  setSelectedPromotion(promo);
+                  if (!promo) {
+                    setDiscountAmount(0);
+                  }
+                }}
+              />
+
+              {selectedPromotion ? (
+                <FormReadOnlyField
+                  label="Tiền được giảm"
+                  labelRight={
+                    <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#064343] font-medium shrink-0">
+                      {selectedPromotion.discountType === 'PERCENT'
+                        ? `${selectedPromotion.discountValue}%`
+                        : 'Theo CTKM'}
+                    </span>
+                  }
+                  value={formatSalaryNumber(effectiveDiscountAmount)}
+                  suffix="VND"
+                  highlight={effectiveDiscountAmount > 0}
+                />
+              ) : (
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Tiền được giảm</label>
+                  <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={discountAmount === 0 ? '' : formatSalaryNumber(discountAmount)}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, '');
+                        setDiscountAmount(raw ? Number(raw) : 0);
+                      }}
+                      placeholder="0"
+                      className="w-full h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
+                    />
+                    <div className="flex items-center gap-2 min-[1680px]:gap-2.5 pr-3 min-[1680px]:pr-3.5 shrink-0">
+                      <span className="w-[1px] h-4 bg-[#CDD5DF]" />
+                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              <FormReadOnlyField
-                label="Tổng thanh toán"
-                value={totalAmount.toLocaleString('vi-VN')}
-                suffix="VND"
-                highlight
-              />
+              )}
 
               {applyVat && (
                 <>
-                  <div className="space-y-1 min-[1680px]:space-y-1.5">
-                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Mức thuế VAT</label>
+                  <div className="space-y-1 min-[1680px]:space-y-1.5 lg:col-start-1">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">Mức thuế VAT</label>
                     <Select
                       clearValue="0"
                       value={String(vatPercent)}
                       onValueChange={(val) => setVatPercent(Number(val))}
                     >
-                      <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
+                      <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 rounded-[8px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -776,16 +825,12 @@ export function PackageRenewForm({
                 </>
               )}
 
-              <div className="space-y-1 min-[1680px]:space-y-1.5">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
-                <input
-                  type="text"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Ghi chú thêm cho phiếu gia hạn..."
-                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
-                />
-              </div>
+              <FormReadOnlyField
+                label="Tổng thanh toán"
+                value={totalAmount.toLocaleString('vi-VN')}
+                suffix="VND"
+                highlight
+              />
             </div>
           </section>
         </div>

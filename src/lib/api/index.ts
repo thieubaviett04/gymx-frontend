@@ -1,6 +1,7 @@
 export { default as authService } from './auth/authService';
 export { default as memberService } from './modules/memberService';
 export { default as packageService } from './modules/packageService';
+export { default as promotionService } from './modules/promotionService';
 export { default as packageCategoryService } from './modules/packageCategoryService';
 export { default as penaltyRuleService } from './modules/penaltyRuleService';
 export { default as violationService } from './modules/violationService';

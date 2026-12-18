@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Plus, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import {
   Badge,
   Checkbox,
   DataTable,
   type ColumnDef,
 } from '@/components/ui';
+import { PopPlusIcon } from '@/components/ui/icons';
 import { ConnectionErrorState, EmptySearchState } from '@/components/shared';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
@@ -170,7 +171,7 @@ export function ContractSearchCombobox({
         const isSelected = pendingSelected?.id === pkg.id;
 
         return (
-          <div className="flex items-center justify-center h-[37px] min-[1680px]:h-[43px]" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
             <Checkbox
               checked={isSelected}
               disabled={isDisabled}
@@ -188,20 +189,19 @@ export function ContractSearchCombobox({
     {
       key: 'contractNumber',
       header: 'Mã hợp đồng',
-      width: 'w-[21%]',
+      width: 'w-[20%]',
       truncate: true,
       pr: 'pr-2',
-      className: 'w-[21%]',
+      className: 'w-[20%]',
       render: (pkg) => {
         const reason = getDisabledMessage(pkg);
         const code = pkg.contractNumber || pkg.id.slice(0, 8);
         return (
           <span
-            onClick={() => !reason && handleToggleSelect(pkg)}
             title={reason || code}
             className={cn(
-              'block w-full truncate h-[37px] min-[1680px]:h-[43px] leading-[37px] min-[1680px]:leading-[43px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#064343] tabular-nums',
-              !reason && 'cursor-pointer'
+              'block w-full truncate text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#064343] tabular-nums',
+              reason ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
             )}
           >
             {code}
@@ -220,11 +220,10 @@ export function ContractSearchCombobox({
         const reason = getDisabledMessage(pkg);
         return (
           <span
-            onClick={() => !reason && handleToggleSelect(pkg)}
             title={reason || pkg.memberName || undefined}
             className={cn(
-              'block w-full truncate h-[37px] min-[1680px]:h-[43px] leading-[37px] min-[1680px]:leading-[43px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939]',
-              !reason && 'cursor-pointer'
+              'block w-full truncate text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]',
+              reason ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
             )}
           >
             {pkg.memberName}
@@ -235,19 +234,16 @@ export function ContractSearchCombobox({
     {
       key: 'packageName',
       header: 'Tên gói tập',
-      width: 'w-[22%]',
       truncate: true,
       pr: 'pr-2',
-      className: 'w-[22%]',
       render: (pkg) => {
         const reason = getDisabledMessage(pkg);
         return (
           <span
-            onClick={() => !reason && handleToggleSelect(pkg)}
             title={reason || pkg.packageName || undefined}
             className={cn(
-              'block w-full truncate h-[37px] min-[1680px]:h-[43px] leading-[37px] min-[1680px]:leading-[43px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939]',
-              !reason && 'cursor-pointer'
+              'block w-full truncate text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]',
+              reason ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
             )}
           >
             {pkg.packageName}
@@ -258,17 +254,16 @@ export function ContractSearchCombobox({
     {
       key: 'endDate',
       header: 'Hạn kết thúc',
-      width: 'w-[13%]',
-      className: 'w-[13%] whitespace-nowrap',
+      width: 'w-[110px] min-[1680px]:w-[120px]',
+      className: 'w-[110px] min-[1680px]:w-[120px] whitespace-nowrap',
       render: (pkg) => {
         const reason = getDisabledMessage(pkg);
         return (
           <div
-            onClick={() => !reason && handleToggleSelect(pkg)}
             title={reason ?? undefined}
             className={cn(
-              'h-[37px] min-[1680px]:h-[43px] flex items-center text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] whitespace-nowrap',
-              !reason && 'cursor-pointer'
+              'flex items-center text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] whitespace-nowrap tabular-nums',
+              reason ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
             )}
           >
             {formatDate(pkg.endDate)}
@@ -279,10 +274,10 @@ export function ContractSearchCombobox({
     {
       key: 'status',
       header: 'Trạng thái',
-      width: 'w-[19%]',
-      className: 'w-[19%] whitespace-nowrap',
+      width: 'w-[140px] min-[1680px]:w-[152px]',
+      className: 'w-[140px] min-[1680px]:w-[152px] whitespace-nowrap',
       render: (pkg) => (
-        <div className="h-[37px] min-[1680px]:h-[43px] flex items-center max-w-full">
+        <div className="flex items-center">
           <Badge variant={getPackageStatusBadgeVariant(pkg.status)}>
             {MEMBER_PACKAGE_STATUS_LABELS[pkg.status] || pkg.status}
           </Badge>
@@ -292,10 +287,11 @@ export function ContractSearchCombobox({
   ];
 
   return (
-    <div className="space-y-1 min-[1680px]:space-y-1.5">
+    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
       {label && (
-        <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
-          {label} {required && <span className="text-red-500">*</span>}
+        <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
+          <span>{label}</span>
+          {required && <span className="text-[#EE0033]">*</span>}
         </label>
       )}
 
@@ -303,9 +299,9 @@ export function ContractSearchCombobox({
         <button
           type="button"
           onClick={handleOpenPanel}
-          className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-dashed border-[#064343]/50 hover:border-[#064343] hover:bg-[#F0F5F5] rounded-[8px] flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#064343] cursor-pointer transition-colors overflow-hidden"
+          className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-dashed border-[#064343]/50 hover:border-[#064343] hover:bg-[#F0F5F5] rounded-[8px] flex items-center justify-center gap-2 text-[13px] min-[1680px]:text-[14px] font-normal text-[#064343] cursor-pointer transition-colors overflow-hidden"
         >
-          <Plus className="w-4 h-4 shrink-0" />
+          <PopPlusIcon size={15} className="w-4 h-4 shrink-0" />
           <span className="truncate">Chọn hợp đồng</span>
         </button>
       ) : (
@@ -313,7 +309,7 @@ export function ContractSearchCombobox({
           <button
             type="button"
             onClick={handleOpenPanel}
-            className="flex-1 min-w-0 text-left truncate text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#202939] hover:text-[#064343] cursor-pointer"
+            className="flex-1 min-w-0 text-left truncate text-[13px] min-[1680px]:text-[14px] font-normal text-[#202939] hover:text-[#064343] cursor-pointer"
             title={`${value.contractNumber || value.id.slice(0, 8)} — ${value.memberName} (${value.packageName})`}
           >
             {value.contractNumber || value.id.slice(0, 8)} — {value.memberName} ({value.packageName})
@@ -321,10 +317,10 @@ export function ContractSearchCombobox({
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="w-6 h-6 rounded-[6px] flex items-center justify-center text-[#64748B] hover:text-red-600 hover:bg-red-50 cursor-pointer shrink-0"
+            className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer shrink-0"
             title="Bỏ chọn hợp đồng"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
         </div>
       )}
@@ -374,7 +370,7 @@ export function ContractSearchCombobox({
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder={placeholder}
-                  className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] font-normal text-[#202939] placeholder:text-[#697586] outline-none"
                 />
                 {searchInput && (
                   <button
@@ -406,6 +402,11 @@ export function ContractSearchCombobox({
                   columns={columns}
                   data={items}
                   isLoading={isLoading}
+                  onRowClick={(pkg) => {
+                    if (!getDisabledMessage(pkg)) {
+                      handleToggleSelect(pkg);
+                    }
+                  }}
                   rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
                   tableClassName="w-full min-w-[640px] sm:min-w-full"
                   emptyState={

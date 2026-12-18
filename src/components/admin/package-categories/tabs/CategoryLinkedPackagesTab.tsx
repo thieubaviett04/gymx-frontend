@@ -77,7 +77,7 @@ export function CategoryLinkedPackagesTab({ category }: CategoryLinkedPackagesTa
       className: 'whitespace-nowrap tabular-nums',
       render: (pkg) =>
         isPtPackage(pkg) && pkg.totalSessions && pkg.totalSessions > 0 && pkg.price === 0 ? (
-          <span className="text-[#064343] font-normal">Theo giá huấn luyện viên</span>
+          <span className="text-[#064343] font-normal">Theo giá HLV</span>
         ) : (
           <span className="text-[#064343] font-normal">{formatVND(pkg.price)}</span>
         ),

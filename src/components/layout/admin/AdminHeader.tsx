@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   ChevronRight,
   ChevronsLeft,
@@ -28,6 +29,7 @@ import {
   type BreadcrumbItemData,
   ConfirmDialog,
 } from '@/components/ui';
+import userService from '@/lib/api/modules/userService';
 import { getMediaUrl } from '@/lib/utils/media-url';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useUiStore } from '@/lib/store/uiStore';
@@ -47,7 +49,7 @@ export function AdminHeader({
   breadcrumbs = [{ label: 'Tổng quan' }],
   actions,
 }: AdminHeaderProps) {
-  const { user } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
   const { headerRightContent, isSidebarOpen, isMobileMenuOpen } = useUiStore();
   const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -55,7 +57,47 @@ export function AdminHeader({
     open: false,
     tab: 'profile',
   });
+  const [failedAvatarKey, setFailedAvatarKey] = useState<string | null>(null);
+  const [avatarRetryTick, setAvatarRetryTick] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const { data: myProfile, dataUpdatedAt: profileUpdatedAt } = useQuery({
+    queryKey: ['my-user-profile'],
+    queryFn: () => userService.getMyProfile(),
+    enabled: Boolean(user),
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  useEffect(() => {
+    if (!myProfile) return;
+    const nextAvatar = myProfile.avatarUrl ?? null;
+    const nextName = myProfile.fullName;
+    if (nextAvatar !== (user?.avatarUrl ?? null) || (nextName && nextName !== user?.fullName)) {
+      updateUser({
+        avatarUrl: nextAvatar,
+        ...(nextName ? { fullName: nextName } : {}),
+      });
+    }
+  }, [myProfile, user?.avatarUrl, user?.fullName, updateUser]);
+
+  const resolvedAvatarUrl = myProfile?.avatarUrl ?? user?.avatarUrl;
+  const avatarSrc = resolvedAvatarUrl ? getMediaUrl(resolvedAvatarUrl) : '/images/avatar-user.png';
+  const avatarLoadKey = `${avatarSrc}|${profileUpdatedAt}|${avatarRetryTick}`;
+  const isAvatarFailed = failedAvatarKey === avatarLoadKey;
+
+  useEffect(() => {
+    if (!isAvatarFailed) return;
+    const retry = () => setAvatarRetryTick((prev) => prev + 1);
+    const timer = window.setTimeout(retry, 5000);
+    window.addEventListener('focus', retry);
+    window.addEventListener('online', retry);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', retry);
+      window.removeEventListener('online', retry);
+    };
+  }, [isAvatarFailed]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -228,14 +270,16 @@ export function AdminHeader({
                         <span className="font-bold text-xs text-white">
                           {initials}
                         </span>
-                        <img
-                          src={user?.avatarUrl ? getMediaUrl(user.avatarUrl) : '/images/avatar-user.png'}
-                          alt={user?.fullName || 'Admin Avatar'}
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
+                        {!isAvatarFailed && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            key={avatarLoadKey}
+                            src={avatarSrc}
+                            alt={user?.fullName || 'Admin Avatar'}
+                            onError={() => setFailedAvatarKey(avatarLoadKey)}
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                        )}
                       </div>
                     </div>
                   </button>

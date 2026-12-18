@@ -444,14 +444,14 @@ export default function FreezesPage() {
           onClose={() => !isReinstating && setReinstateConfirmOpen(false)}
           size="md"
           showCloseButton={false}
-          className="max-w-[460px] w-full p-0 overflow-visible shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
+          className="max-w-[440px] w-full p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[12px] bg-white"
         >
-          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#F1F5F9]">
-            <div>
-              <h3 className="text-[18px] font-bold text-[#011010] leading-tight">
-                Xác nhận mở bảo lưu
+          <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#F1F5F9]">
+            <div className="min-w-0">
+              <h3 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-tight">
+                Mở bảo lưu hợp đồng
               </h3>
-              <p className="text-[13px] text-[#64748B] mt-1">
+              <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1">
                 Chọn ngày mở lại gói tập cho hội viên {ticketDetail.memberName}
               </p>
             </div>
@@ -459,15 +459,15 @@ export default function FreezesPage() {
               type="button"
               onClick={() => setReinstateConfirmOpen(false)}
               disabled={isReinstating}
-              className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+              className="p-1.5 -mr-1 rounded-lg text-[#94A3B8] hover:text-[#0A0A0A] hover:bg-[#F1F5F9] transition-colors cursor-pointer shrink-0"
             >
               <X className="w-5 h-5 text-[#64748B]" />
             </button>
           </div>
 
-          <div className="p-6 space-y-4">
+          <div className="p-5 space-y-3.5">
             <div className="space-y-1.5">
-              <label className="text-[13px] font-medium text-[#2F3D50] block">
+              <label className="text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                 Ngày mở bảo lưu <span className="text-red-500">*</span>
               </label>
               <DatePicker
@@ -488,7 +488,7 @@ export default function FreezesPage() {
                   return false;
                 }}
                 className={cn(
-                  'h-[42px]',
+                  'h-[40px] min-[1680px]:h-[42px]',
                   reinstateDateError && 'border-[#EE464C] bg-[#FFF5F5]'
                 )}
               />
@@ -498,12 +498,12 @@ export default function FreezesPage() {
             </div>
           </div>
 
-          <div className="min-h-[72px] py-3 px-4 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
+          <div className="py-3 px-5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-2.5 rounded-b-[12px]">
             <button
               type="button"
               onClick={() => setReinstateConfirmOpen(false)}
               disabled={isReinstating}
-              className="h-[40px] px-5 bg-white border border-[#E2E8F0] rounded-[10px] text-[13px] font-medium text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
+              className="h-[36px] min-[1680px]:h-[38px] px-4 bg-white border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] hover:bg-slate-50 transition-colors cursor-pointer"
             >
               Hủy
             </button>
@@ -518,9 +518,9 @@ export default function FreezesPage() {
                   setReinstateConfirmOpen(false);
                 }
               }}
-              className="h-[40px] px-5 bg-[#064343] hover:bg-[#053737] rounded-[10px] text-[13px] font-medium text-white transition-colors cursor-pointer disabled:opacity-50"
+              className="h-[36px] min-[1680px]:h-[38px] px-4 bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal text-white transition-colors cursor-pointer disabled:opacity-50"
             >
-              {isReinstating ? 'Đang xử lý...' : 'Xác nhận mở bảo lưu'}
+              {isReinstating ? 'Đang xử lý...' : 'Mở bảo lưu'}
             </button>
           </div>
         </Dialog>

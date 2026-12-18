@@ -96,7 +96,7 @@ export function NumberStepper({
     <div
       ref={containerRef}
       className={cn(
-        'inline-flex flex-col items-center justify-center shrink-0 select-none',
+        'inline-flex flex-col items-center justify-center -space-y-[1.5px] shrink-0 select-none',
         disabled && 'opacity-40 pointer-events-none',
         className
       )}
@@ -111,19 +111,22 @@ export function NumberStepper({
           handleStep(1);
         }}
         aria-label="Tăng giá trị"
-        className="w-5 h-3 flex items-center justify-center rounded-[3px] text-[#475569] hover:text-[#064343] hover:bg-[#064343]/10 active:scale-90 transition-all cursor-pointer"
+        className="w-5 h-[11px] flex items-center justify-center rounded-[4px] text-[#64748B] hover:text-[#064343] hover:bg-[#064343]/10 active:scale-90 transition-all cursor-pointer"
       >
         <svg
-          width="11"
+          width="10"
           height="6"
-          viewBox="0 0 12 6"
+          viewBox="0 0 10 6"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
           <path
-            d="M8.46656 4.59155H5.87073H3.53323C3.13323 4.59155 2.93323 4.10822 3.21656 3.82489L5.3749 1.66655C5.72073 1.32072 6.28323 1.32072 6.62906 1.66655L7.44989 2.48739L8.7874 3.82489C9.06656 4.10822 8.86656 4.59155 8.46656 4.59155Z"
-            fill="currentColor"
+            d="M2 4.5L4.45 2.05C4.75 1.75 5.25 1.75 5.55 2.05L8 4.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       </button>
@@ -138,19 +141,22 @@ export function NumberStepper({
           handleStep(-1);
         }}
         aria-label="Giảm giá trị"
-        className="w-5 h-3 flex items-center justify-center rounded-[3px] text-[#475569] hover:text-[#064343] hover:bg-[#064343]/10 active:scale-90 transition-all cursor-pointer"
+        className="w-5 h-[11px] flex items-center justify-center rounded-[4px] text-[#64748B] hover:text-[#064343] hover:bg-[#064343]/10 active:scale-90 transition-all cursor-pointer"
       >
         <svg
-          width="11"
+          width="10"
           height="6"
-          viewBox="0 6 12 6"
+          viewBox="0 0 10 6"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
           <path
-            d="M8.46656 7.40845H5.87073H3.53323C3.13323 7.40845 2.93323 7.89178 3.21656 8.17511L5.3749 10.3334C5.72073 10.6793 6.28323 10.6793 6.62906 10.3334L7.44989 9.51261L8.7874 8.17511C9.06656 7.89178 8.86656 7.40845 8.46656 7.40845Z"
-            fill="currentColor"
+            d="M2 1.5L4.45 3.95C4.75 4.25 5.25 4.25 5.55 3.95L8 1.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       </button>
