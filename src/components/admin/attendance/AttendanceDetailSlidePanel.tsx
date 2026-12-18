@@ -441,7 +441,7 @@ export function AttendanceDetailSlidePanel({
           onClose={() => !isSubmittingManual && setIsManualModalOpen(false)}
           size="md"
           showCloseButton={false}
-          className="max-w-[480px] w-full p-0 overflow-visible shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[16px] bg-white"
+          className="max-w-[480px] w-full p-0 overflow-hidden shadow-[0px_8px_30px_rgba(0,0,0,0.12)] border border-[#E2E8F0] rounded-[12px] bg-white"
         >
           <form onSubmit={handleSubmitManualCheckOut}>
             <div className="flex items-start justify-between gap-4 px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-5 pb-3.5 min-[1680px]:pb-4 border-b border-[#F1F5F9]">

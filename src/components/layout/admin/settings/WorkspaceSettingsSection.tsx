@@ -4,19 +4,18 @@ import React from 'react';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { PopUndoIcon, Switch } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import type { SettingsFeedback } from './ProfileSettingsSection';
 import type { ConfigSavedSummary } from './NotificationsSettingsSection';
 
 const VAT_RATE_OPTIONS = [0, 5, 8, 10] as const;
 
 interface WorkspaceSettingsSectionProps {
-  onFeedback: (fb: SettingsFeedback | null) => void;
   onConfigSaved: (summary: ConfigSavedSummary) => void;
+  onClose: () => void;
 }
 
 export function WorkspaceSettingsSection({
-  onFeedback,
   onConfigSaved,
+  onClose,
 }: WorkspaceSettingsSectionProps) {
   const { posDefaultApplyVat, posDefaultVatPercent, setPosVatDefaults, resetDefaults } =
     useSettingsStore();
@@ -37,7 +36,6 @@ export function WorkspaceSettingsSection({
             checked={posDefaultApplyVat}
             onCheckedChange={(checked) => {
               setPosVatDefaults(checked, posDefaultVatPercent);
-              onFeedback({ type: 'success', message: 'Đã lưu cấu hình VAT.' });
               onConfigSaved({
                 alertMessage: `Đã lưu cấu hình VAT mặc định (${checked ? 'Bật' : 'Tắt'} - ${posDefaultVatPercent}%).`,
                 notifTitle: 'Cập nhật cấu hình thu ngân',
@@ -58,7 +56,6 @@ export function WorkspaceSettingsSection({
                   type="button"
                   onClick={() => {
                     setPosVatDefaults(posDefaultApplyVat, pct);
-                    onFeedback({ type: 'success', message: `Đã chọn mức VAT ${pct}%.` });
                     onConfigSaved({
                       alertMessage: `Đã lưu mức thuế VAT mặc định là ${pct}%.`,
                       notifTitle: 'Cập nhật mức thuế VAT',
@@ -85,14 +82,14 @@ export function WorkspaceSettingsSection({
           type="button"
           onClick={() => {
             resetDefaults();
-            onFeedback({ type: 'success', message: 'Đã đặt lại mặc định.' });
             onConfigSaved({
               alertMessage: 'Đã khôi phục cấu hình vận hành & thông báo về mặc định.',
               notifTitle: 'Khôi phục cấu hình mặc định',
               notifContent: 'Quản trị viên vừa đặt lại cấu hình thông báo và thuế VAT về giá trị mặc định.',
             });
+            onClose();
           }}
-          className="h-[36px] min-[1680px]:h-[42px] px-4 min-[1680px]:px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2F3D50] text-[12.5px] min-[1680px]:text-[14px] font-medium leading-[20px] rounded-[10px] shadow-2xs transition-all inline-flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer active:scale-[0.98]"
+          className="h-[36px] min-[1680px]:h-[42px] px-4 min-[1680px]:px-5 bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#2F3D50] text-[12.5px] min-[1680px]:text-[14px] font-normal leading-[20px] rounded-[8px] transition-colors inline-flex items-center gap-1.5 min-[1680px]:gap-2 cursor-pointer active:scale-[0.98]"
         >
           <PopUndoIcon size={15} className="w-[15px] h-[15px] text-[#64748B]" />
           <span>Đặt lại mặc định</span>
