@@ -45,6 +45,11 @@ export const salaryFormulaService = {
       ENDPOINTS.adminPayroll.formulas.toggleStatus(id),
       { isActive } satisfies ToggleSalaryFormulaStatusRequest
     ),
+
+  delete: (id: string) =>
+    apiClient.delete<unknown, ApiResponse<unknown>>(
+      ENDPOINTS.adminPayroll.formulas.delete(id)
+    ),
 };
 
 export default salaryFormulaService;

@@ -261,6 +261,22 @@ export function NotificationSlidePanel({
       } else if (pathname.includes('/admin')) {
         router.push('/admin/trainer-certificates');
       }
+      return;
+    }
+
+    const isPayrollPayslipNotification =
+      (item.notificationType || '').toUpperCase() === 'PAYROLL' &&
+      (titleLower.includes('phiếu lương') || titleLower.includes('kỳ lương') || titleLower.includes('bảng lương'));
+
+    if (isPayrollPayslipNotification) {
+      onClose();
+      if (pathname.includes('/trainer')) {
+        router.push('/trainer/my-payroll');
+      } else if (pathname.includes('/receptionist')) {
+        router.push('/receptionist/my-payroll');
+      } else if (pathname.includes('/admin')) {
+        router.push('/admin/payroll');
+      }
     }
   };
 

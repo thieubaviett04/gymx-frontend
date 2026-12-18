@@ -68,12 +68,15 @@ export function NumberStepper({
 
   const findSiblingInput = (): HTMLInputElement | null => {
     if (targetRef?.current) return targetRef.current;
-    const host = containerRef.current?.parentElement;
-    if (!host) return null;
-    return (
-      host.querySelector<HTMLInputElement>('input[type="number"]') ??
-      host.querySelector<HTMLInputElement>('input')
-    );
+    let host: HTMLElement | null = containerRef.current?.parentElement ?? null;
+    for (let depth = 0; depth < 3 && host; depth++) {
+      const found =
+        host.querySelector<HTMLInputElement>('input[type="number"]') ??
+        host.querySelector<HTMLInputElement>('input');
+      if (found) return found;
+      host = host.parentElement;
+    }
+    return null;
   };
 
   const handleStep = (direction: 1 | -1) => {

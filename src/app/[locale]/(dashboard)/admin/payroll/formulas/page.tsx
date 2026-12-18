@@ -7,7 +7,6 @@ import { salaryFormulaService } from '@/lib/api';
 import { getErrorMessage, parseSalaryFormulaBackendError } from '@/lib/utils/error-helper';
 import { ConnectionErrorState } from '@/components/shared';
 import type {
-  BaseRateType,
   CreateSalaryFormulaRequest,
   FormulaStatus,
   SalaryFormulaDto,
@@ -30,17 +29,16 @@ export default function AdminSalaryFormulasPage() {
   const defaultFormState: CreateSalaryFormulaRequest = {
     name: '',
     targetRole: '' as TargetRole,
-    baseRateType: '' as BaseRateType,
+    baseRateType: 'PER_SHIFT',
     baseRate: 0,
-    standardWorkDays: 0,
+    standardWorkDays: 26,
     pricePerPtSession: 0,
-    salesCommissionPercent: 10,
+    salesCommissionPercent: 0,
     effectiveDate: getTodayString(),
   };
 
   const [formData, setFormData] = useState<CreateSalaryFormulaRequest>(defaultFormState);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [editingFormula, setEditingFormula] = useState<SalaryFormulaDto | null>(null);
 
   const [search, setSearch] = useState('');
   const [selectedRole, setSelectedRole] = useState<TargetRole | 'ALL'>('ALL');
@@ -54,6 +52,9 @@ export default function AdminSalaryFormulasPage() {
 
   const [isToggleOpen, setIsToggleOpen] = useState(false);
   const [togglingFormula, setTogglingFormula] = useState<SalaryFormulaDto | null>(null);
+
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deletingFormula, setDeletingFormula] = useState<SalaryFormulaDto | null>(null);
 
   const [toast, setToast] = useState<{
     type: 'success' | 'error';
@@ -136,6 +137,21 @@ export default function AdminSalaryFormulasPage() {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => salaryFormulaService.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-salary-formulas'] });
+      showToast('success', 'Đã xóa công thức lương thành công.');
+      setIsDeleteOpen(false);
+      setDeletingFormula(null);
+    },
+    onError: (err: unknown) => {
+      showToast('error', getErrorMessage(err));
+      setIsDeleteOpen(false);
+      setDeletingFormula(null);
+    },
+  });
+
   const handleClearError = (field: string) => {
     if (formErrors[field]) {
       setFormErrors((prev) => {
@@ -163,20 +179,23 @@ export default function AdminSalaryFormulasPage() {
     if (!formData.effectiveDate) {
       newErrors.effectiveDate = 'Vui lòng chọn ngày hiệu lực.';
     }
+    if (!formData.targetRole) {
+      newErrors.targetRole = 'Vui lòng chọn đối tượng áp dụng.';
+    }
     if (formData.baseRate < 0) {
-      newErrors.baseRate = 'Mức lương cơ bản không được âm.';
+      newErrors.baseRate = 'Mức lương cơ bản mỗi ca không được âm.';
     }
-    const maxUnits = formData.baseRateType === 'HOURLY' ? 500 : formData.baseRateType === 'PER_SHIFT' ? 100 : 31;
-    const unitText = formData.baseRateType === 'HOURLY' ? 'giờ' : formData.baseRateType === 'PER_SHIFT' ? 'ca' : 'ngày';
-
-    if (formData.standardWorkDays < 1 || formData.standardWorkDays > maxUnits) {
-      newErrors.standardWorkDays = `Số ${unitText} chuẩn phải từ 1 đến ${maxUnits} ${unitText}.`;
+    if (formData.standardWorkDays < 1 || formData.standardWorkDays > 60) {
+      newErrors.standardWorkDays = 'Số ca chuẩn phải từ 1 đến 60 ca.';
     }
-    if (formData.targetRole !== 'RECEPTIONIST' && formData.pricePerPtSession < 0) {
-      newErrors.pricePerPtSession = 'Thù lao dạy PT không được âm.';
+    if (
+      formData.targetRole !== 'RECEPTIONIST' &&
+      (formData.pricePerPtSession < 0 || formData.pricePerPtSession > 70)
+    ) {
+      newErrors.pricePerPtSession = 'Tỷ lệ thù lao dạy PT phải từ 0% đến 70%.';
     }
-    if (formData.salesCommissionPercent < 0 || formData.salesCommissionPercent > 100) {
-      newErrors.salesCommissionPercent = 'Hoa hồng phải từ 0% đến 100%.';
+    if (formData.salesCommissionPercent < 0 || formData.salesCommissionPercent > 20) {
+      newErrors.salesCommissionPercent = 'Hoa hồng bán gói phải từ 0% đến 20%.';
     }
 
     setFormErrors(newErrors);
@@ -190,6 +209,8 @@ export default function AdminSalaryFormulasPage() {
     createMutation.mutate({
       ...formData,
       name: formData.name.trim(),
+      baseRateType: 'PER_SHIFT',
+      pricePerPtSession: formData.targetRole === 'RECEPTIONIST' ? 0 : formData.pricePerPtSession,
     });
   };
 
@@ -219,6 +240,16 @@ export default function AdminSalaryFormulasPage() {
     if (!togglingFormula) return;
     const nextActive = togglingFormula.status !== 'ACTIVE';
     toggleStatusMutation.mutate({ id: togglingFormula.id, isActive: nextActive });
+  };
+
+  const handleOpenDelete = (formula: SalaryFormulaDto) => {
+    setDeletingFormula(formula);
+    setIsDeleteOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deletingFormula) return;
+    deleteMutation.mutate(deletingFormula.id);
   };
 
   return (
@@ -297,6 +328,7 @@ export default function AdminSalaryFormulasPage() {
               onView={handleOpenDetail}
               onEdit={handleOpenEdit}
               onToggleStatus={handleOpenToggle}
+              onDelete={handleOpenDelete}
               onClearFilter={
                 search || selectedRole !== 'ALL' || selectedStatus !== 'ALL'
                   ? () => {
@@ -338,6 +370,18 @@ export default function AdminSalaryFormulasPage() {
         onSave={async (id, payload) => {
           await updateMutation.mutateAsync({ id, payload });
         }}
+        onDeactivate={(formula) => {
+          setIsDetailOpen(false);
+          setIsDetailEditing(false);
+          setActiveFormula(null);
+          handleOpenToggle(formula);
+        }}
+        onDelete={(formula) => {
+          setIsDetailOpen(false);
+          setIsDetailEditing(false);
+          setActiveFormula(null);
+          handleOpenDelete(formula);
+        }}
         isSubmitting={updateMutation.isPending}
       />
 
@@ -373,6 +417,36 @@ export default function AdminSalaryFormulasPage() {
         confirmText="Xác nhận"
         cancelText="Hủy bỏ"
         isLoading={toggleStatusMutation.isPending}
+      />
+
+      <ConfirmDialog
+        isOpen={isDeleteOpen}
+        size="sm"
+        state="custom"
+        type="danger"
+        onClose={() => {
+          if (deleteMutation.isPending) return;
+          setIsDeleteOpen(false);
+          setDeletingFormula(null);
+        }}
+        onConfirm={handleConfirmDelete}
+        title="Xóa công thức lương?"
+        description={
+          deletingFormula ? (
+            <span>
+              Bạn có chắc chắn muốn xóa vĩnh viễn công thức{' '}
+              <strong className="text-[#064343] font-semibold">
+                &quot;{deletingFormula.name}&quot;
+              </strong>{' '}
+              không? Thao tác này không thể hoàn tác.
+            </span>
+          ) : (
+            'Bạn có chắc chắn muốn xóa công thức lương này?'
+          )
+        }
+        confirmText="Xóa công thức"
+        cancelText="Hủy bỏ"
+        isLoading={deleteMutation.isPending}
       />
     </div>
   );

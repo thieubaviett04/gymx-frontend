@@ -5,6 +5,7 @@ import { DataTable } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
+import { getMediaUrl } from '@/lib/utils/media-url';
 import type { PayslipSummaryDto } from '@/types/payroll';
 import { BASE_RATE_TYPE_LABELS } from '@/types/payroll';
 
@@ -59,6 +60,16 @@ export function AttendanceTable({
             <span className="font-semibold text-xs text-[#064343]">
               {item.employeeName?.charAt(0)?.toUpperCase() || 'U'}
             </span>
+            {item.employeeAvatarUrl && (
+              <img
+                src={getMediaUrl(item.employeeAvatarUrl)}
+                alt={item.employeeName || 'Nhân viên'}
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
           </div>
           <button
             type="button"
@@ -88,7 +99,7 @@ export function AttendanceTable({
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
         <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#64748B]">
-          {item.baseRateType ? BASE_RATE_TYPE_LABELS[item.baseRateType] : 'Theo tháng'}
+          {item.baseRateType ? BASE_RATE_TYPE_LABELS[item.baseRateType] || 'Lương theo ca' : 'Lương theo ca'}
         </span>
       ),
     },
@@ -99,7 +110,7 @@ export function AttendanceTable({
       className: 'whitespace-nowrap',
       render: (item: PayslipSummaryDto) => (
         <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
-          {item.standardWorkDays && item.standardWorkDays > 0 ? `${item.standardWorkDays} ngày` : '26 ngày'}
+          {item.standardWorkDays && item.standardWorkDays > 0 ? `${item.standardWorkDays} ca` : '26 ca'}
         </span>
       ),
     },
@@ -112,10 +123,9 @@ export function AttendanceTable({
         if (!item.workedShifts || item.workedShifts <= 0) {
           return <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#64748B]">—</span>;
         }
-        const isTrainer = item.position === 'TRAINER';
         return (
           <span className="font-normal text-[#064343] text-[12.5px] min-[1680px]:text-[14px]">
-            {isTrainer ? `${item.workedShifts} công` : `${item.workedShifts} giờ`}
+            {`${item.workedShifts} ca`}
           </span>
         );
       },
@@ -173,17 +183,17 @@ export function AttendanceTable({
         data={items}
         columns={columns}
         isLoading={isLoading}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.id || item.employeeId}
         onClearFilter={onClearFilter}
         rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
         emptyState={
           <EmptySearchState
             illustration={onClearFilter ? 'search' : 'calendar'}
-            title={onClearFilter ? 'Không tìm thấy bảng công phù hợp' : 'Chưa có dữ liệu bảng công'}
+            title={onClearFilter ? 'Không tìm thấy bảng công phù hợp' : 'Chưa có dữ liệu công phát sinh'}
             description={
               onClearFilter
                 ? 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc chức vụ.'
-                : 'Dữ liệu tổng hợp công và doanh số trong kỳ lương sẽ hiển thị tại đây.'
+                : 'Dữ liệu ngày công, dạy PT và doanh số sẽ tự động cộng dồn theo ngày khi nhân viên phát sinh hoạt động trong tháng.'
             }
             onClearFilter={onClearFilter}
           />
