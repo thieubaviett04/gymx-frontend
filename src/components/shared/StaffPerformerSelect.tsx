@@ -2,8 +2,8 @@
 
 import React, { useId, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Check, ChevronDown, Search, X } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import { Check, ChevronDown, X } from 'lucide-react';
+import { Popover, PopoverContent, PopoverSearchInput, PopoverTrigger } from '@/components/ui';
 import { employeeService } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
 import { cn } from '@/lib/utils';
@@ -148,21 +148,15 @@ export function StaffPerformerSelect({
           align="start"
           sideOffset={4}
           collisionPadding={12}
-          className="w-[var(--radix-popover-trigger-width)] min-w-[260px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-[120]"
+          className="w-[var(--radix-popover-trigger-width)] min-w-[260px] p-2 gap-1.5 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-[120]"
         >
-          <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
-            <Search className="w-4 h-4 text-[#697586] shrink-0" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm tên hoặc mã nhân viên..."
-              className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13px] text-[#202939] placeholder:text-[#697586] outline-none"
-              autoFocus
-            />
-          </div>
+          <PopoverSearchInput
+            value={search}
+            onValueChange={setSearch}
+            placeholder="Tìm tên hoặc mã nhân viên..."
+          />
 
-          <div id={listboxId} role="listbox" className="max-h-[220px] overflow-y-auto space-y-1">
+          <div id={listboxId} role="listbox" className="max-h-[220px] overflow-y-auto space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {!required && (
               <button
                 type="button"
