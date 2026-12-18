@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Loader2, Dumbbell, UserCheck } from 'lucide-react';
-import { Badge, DataTable, InfoItem, RewardGiftIcon, Tabs, type ColumnDef } from '@/components/ui';
+import { Badge, DataTable, InfoItem, RewardGiftIcon, Tabs, type ColumnDef, type TabItem } from '@/components/ui';
 import { EmptyState } from '@/components/shared';
 import { useRouter } from '@/i18n/routing';
 import { formatVND, formatDate } from '@/lib/utils/formatters';
@@ -19,7 +19,32 @@ interface EmployeeKpiDetailSlidePanelProps {
   hideRewardAction?: boolean;
 }
 
-const DETAIL_TABS = [{ id: 'general', label: 'Thông tin chung' }];
+type DetailTabId = 'general' | 'metrics';
+
+interface KpiMetricRow {
+  id: string;
+  label: string;
+  target: string;
+  actual: string;
+  progress: number;
+}
+
+const DETAIL_TABS: TabItem<DetailTabId>[] = [
+  { id: 'general', label: 'Thông tin chung' },
+  { id: 'metrics', label: 'Chỉ số nghiệm thu' },
+];
+
+function getKpiGrade(overallProgress: number): string {
+  if (overallProgress >= 100) return 'Loại A';
+  if (overallProgress >= 80) return 'Loại B';
+  if (overallProgress >= 65) return 'Loại C';
+  return 'Loại D';
+}
+
+function formatProgressPercent(value: number): string {
+  const capped = Math.min(Math.max(value, 0), 100);
+  return capped >= 100 ? '100%' : `${capped.toFixed(1)}%`;
+}
 
 export function EmployeeKpiDetailSlidePanel({
   isOpen,
@@ -30,6 +55,14 @@ export function EmployeeKpiDetailSlidePanel({
   hideRewardAction = false,
 }: EmployeeKpiDetailSlidePanelProps) {
   const router = useRouter();
+  const [activeTab, setActiveTab] = useState<DetailTabId>('general');
+  const [lastKpiId, setLastKpiId] = useState<string | null>(kpiId);
+
+  if (kpiId !== lastKpiId) {
+    setLastKpiId(kpiId);
+    setActiveTab('general');
+  }
+
   const { data: detailData, isLoading } = useQuery({
     queryKey: [queryKeyPrefix, kpiId],
     queryFn: async () => {
@@ -49,6 +82,78 @@ export function EmployeeKpiDetailSlidePanel({
   const isAchieved = detail?.status === 'ACHIEVED';
   const roleName = isTrainer ? 'Huấn luyện viên' : 'Lễ tân';
   const hasNote = Boolean(detail?.note && detail.note.trim().length > 0);
+
+  const metricRows: KpiMetricRow[] = detail
+    ? [
+        {
+          id: 'revenue',
+          label: 'Doanh thu',
+          target: detail.targetRevenue > 0 ? formatVND(detail.targetRevenue) : '—',
+          actual: formatVND(detail.actualRevenue ?? 0),
+          progress: detail.revenueProgress ?? 0,
+        },
+        ...(isTrainer
+          ? [
+              {
+                id: 'pt-sessions',
+                label: 'Buổi dạy PT',
+                target:
+                  detail.targetPtSessions && detail.targetPtSessions > 0
+                    ? `${detail.targetPtSessions} buổi`
+                    : '—',
+                actual: `${detail.actualPtSessions ?? 0} buổi`,
+                progress: detail.sessionProgress ?? 0,
+              },
+            ]
+          : [
+              {
+                id: 'new-members',
+                label: 'Hội viên mới',
+                target:
+                  detail.targetNewMembers && detail.targetNewMembers > 0
+                    ? `${detail.targetNewMembers} hội viên`
+                    : '—',
+                actual: `${detail.actualNewMembers ?? 0} hội viên`,
+                progress:
+                  detail.targetNewMembers && detail.targetNewMembers > 0
+                    ? Math.min(((detail.actualNewMembers ?? 0) / detail.targetNewMembers) * 100, 100)
+                    : 0,
+              },
+            ]),
+      ]
+    : [];
+
+  const metricColumns: ColumnDef<KpiMetricRow>[] = [
+    {
+      key: 'label',
+      header: 'Hạng mục',
+      width: 'w-[28%]',
+      render: (row) => <span className="font-normal text-[#202939]">{row.label}</span>,
+    },
+    {
+      key: 'target',
+      header: 'Chỉ tiêu',
+      width: 'w-[28%]',
+      className: 'whitespace-nowrap',
+      render: (row) => <span className="font-normal text-[#64748B]">{row.target}</span>,
+    },
+    {
+      key: 'actual',
+      header: 'Thực đạt',
+      width: 'w-[28%]',
+      className: 'whitespace-nowrap',
+      render: (row) => <span className="font-normal text-[#202939]">{row.actual}</span>,
+    },
+    {
+      key: 'progress',
+      header: 'Hoàn thành',
+      width: 'w-[16%]',
+      className: 'whitespace-nowrap',
+      render: (row) => (
+        <span className="font-normal text-[#064343]">{formatProgressPercent(row.progress)}</span>
+      ),
+    },
+  ];
 
   return (
     <div
@@ -93,9 +198,10 @@ export function EmployeeKpiDetailSlidePanel({
         <div className="px-4 sm:px-5 min-[1680px]:px-6 py-3 min-[1680px]:py-5 shrink-0 bg-white">
           <Tabs
             tabs={DETAIL_TABS}
-            activeTab="general"
-            onChange={() => {}}
-            className="gap-1.5 min-[1680px]:gap-2"
+            activeTab={activeTab}
+            onChange={(tab) => setActiveTab(tab)}
+            tabClassName="px-3.5 min-[1680px]:px-4 py-1.5 min-[1680px]:py-2 text-[12.5px] min-[1680px]:text-[13px] font-medium whitespace-nowrap"
+            className="gap-2"
           />
         </div>
 
@@ -108,7 +214,7 @@ export function EmployeeKpiDetailSlidePanel({
           <div className="flex-1 flex items-center justify-center text-[13px] min-[1680px]:text-[14px] text-[#64748B]">
             Không tìm thấy thông tin tiến độ KPI.
           </div>
-        ) : (
+        ) : activeTab === 'general' ? (
           <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
             <div className="bg-white rounded-xl">
               <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
@@ -118,7 +224,7 @@ export function EmployeeKpiDetailSlidePanel({
               </div>
 
               <div className="px-2 sm:px-4 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-3 gap-x-5 min-[1680px]:gap-x-8 gap-y-4 min-[1680px]:gap-y-6">
-                <InfoItem label="Mã NV" value={detail.employeeCode} />
+                <InfoItem label="Mã NV" value={detail.employeeCode} isHighlight />
                 <InfoItem label="Họ và tên" value={detail.fullName} />
                 <InfoItem label="Vai trò" value={roleName} />
               </div>
@@ -127,7 +233,7 @@ export function EmployeeKpiDetailSlidePanel({
             <div className="bg-white rounded-xl">
               <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
                 <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-                  CHỈ TIÊU & TIẾN ĐỘ THỰC TẾ
+                  THÔNG TIN KỲ KPI
                 </h4>
               </div>
 
@@ -138,153 +244,29 @@ export function EmployeeKpiDetailSlidePanel({
                   value={`Tháng ${detail.month}/${detail.year}`}
                 />
                 <InfoItem
-                  label="Thưởng chỉ tiêu"
-                  value={isAchieved ? `+${formatVND(detail.targetBonusAmount)}` : '—'}
-                  isHighlight={isAchieved}
-                />
-
-                <InfoItem
-                  label="Doanh thu"
-                  value={`${formatVND(detail.actualRevenue)} / ${formatVND(detail.targetRevenue)}`}
-                />
-
-                {isTrainer ? (
-                  <InfoItem
-                    label="Buổi dạy PT"
-                    value={`${detail.actualPtSessions ?? 0} / ${detail.targetPtSessions ?? 0} buổi`}
-                  />
-                ) : (
-                  <InfoItem
-                    label="Hội viên mới"
-                    value={`${detail.actualNewMembers ?? 0} / ${detail.targetNewMembers ?? 0} hội viên`}
-                  />
-                )}
-
-                <InfoItem
                   label="Ngày giao chỉ tiêu"
                   value={formatDate(detail.assignedAt)}
                 />
-
-                <div className="sm:col-span-3 flex flex-col gap-1.5 min-[1680px]:gap-2 pt-1">
-                  <div className="flex items-center justify-between text-[12px] min-[1680px]:text-[13px]">
-                    <span className="font-normal text-[#64748B]">Tổng tiến độ hoàn thành KPI</span>
-                    <span className="font-medium text-[#064343]">
-                      {detail.overallProgress >= 100
-                        ? '100%'
-                        : `${Math.max(detail.overallProgress, 0).toFixed(1)}%`}
-                    </span>
-                  </div>
-                  <div className="w-full bg-[#E2E8F0] h-2 min-[1680px]:h-2.5 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        isAchieved ? 'bg-emerald-600' : 'bg-[#064343]'
-                      }`}
-                      style={{
-                        width: `${Math.min(Math.max(detail.overallProgress, 0), 100)}%`,
-                      }}
-                    />
-                  </div>
-                </div>
+                <InfoItem
+                  label="Thưởng chỉ tiêu"
+                  value={
+                    detail.targetBonusAmount > 0
+                      ? `+${formatVND(detail.targetBonusAmount)}`
+                      : '—'
+                  }
+                  isHighlight={isAchieved}
+                />
+                <InfoItem
+                  label="Xếp loại"
+                  value={getKpiGrade(detail.overallProgress)}
+                />
+                <InfoItem
+                  label="Tổng tiến độ"
+                  value={formatProgressPercent(detail.overallProgress)}
+                  isHighlight
+                />
               </div>
             </div>
-
-            {detail.completedPtSessionsList && detail.completedPtSessionsList.length > 0 && (
-              <div className="bg-white rounded-xl">
-                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
-                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase flex items-center gap-2">
-                    <Dumbbell className="w-4 h-4 text-[#064343]" />
-                    <span>DANH SÁCH BUỔI DẠY PT</span>
-                  </h4>
-                </div>
-
-                <div className="px-2 sm:px-4 min-[1680px]:px-5">
-                  <DataTable
-                    data={detail.completedPtSessionsList}
-                    keyExtractor={(session, idx) => session.sessionId || idx}
-                    tableClassName="min-w-[480px] lg:min-w-full"
-                    maxHeightClassName="max-h-[220px]"
-                    columns={[
-                      {
-                        key: 'memberName',
-                        header: 'Hội viên',
-                        width: 'w-[36%]',
-                        truncate: true,
-                      },
-                      {
-                        key: 'packageTitle',
-                        header: 'Gói tập',
-                        width: 'w-[38%]',
-                        truncate: true,
-                        render: (session) => session.packageTitle || 'Gói PT cá nhân',
-                      },
-                      {
-                        key: 'completedAt',
-                        header: 'Thời gian hoàn thành',
-                        width: 'w-[26%]',
-                        align: 'right',
-                        render: (session) => (
-                          <span className="text-[#64748B]">{formatDate(session.completedAt)}</span>
-                        ),
-                      },
-                    ] as ColumnDef<NonNullable<EmployeeKpiDetail['completedPtSessionsList']>[number]>[]}
-                  />
-                </div>
-              </div>
-            )}
-
-            {detail.achievedOrdersList && detail.achievedOrdersList.length > 0 && (
-              <div className="bg-white rounded-xl">
-                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
-                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase flex items-center gap-2">
-                    <UserCheck className="w-4 h-4 text-[#064343]" />
-                    <span>DANH SÁCH ĐƠN HÀNG HOÀN THÀNH</span>
-                  </h4>
-                </div>
-
-                <div className="px-2 sm:px-4 min-[1680px]:px-5">
-                  <DataTable
-                    data={detail.achievedOrdersList}
-                    keyExtractor={(order, idx) => order.orderId || idx}
-                    tableClassName="min-w-[480px] lg:min-w-full"
-                    maxHeightClassName="max-h-[220px]"
-                    columns={[
-                      {
-                        key: 'orderCode',
-                        header: 'Mã đơn',
-                        width: 'w-[24%]',
-                        render: (order) => (
-                          <span className="text-[#064343]">{order.orderCode}</span>
-                        ),
-                      },
-                      {
-                        key: 'customerName',
-                        header: 'Khách hàng',
-                        width: 'w-[32%]',
-                        truncate: true,
-                      },
-                      {
-                        key: 'amount',
-                        header: 'Giá trị đơn',
-                        width: 'w-[24%]',
-                        align: 'right',
-                        render: (order) => (
-                          <span className="text-[#064343]">{formatVND(order.amount)}</span>
-                        ),
-                      },
-                      {
-                        key: 'createdAt',
-                        header: 'Ngày tạo',
-                        width: 'w-[20%]',
-                        align: 'right',
-                        render: (order) => (
-                          <span className="text-[#64748B]">{formatDate(order.createdAt)}</span>
-                        ),
-                      },
-                    ] as ColumnDef<NonNullable<EmployeeKpiDetail['achievedOrdersList']>[number]>[]}
-                  />
-                </div>
-              </div>
-            )}
 
             <div className="bg-white rounded-xl">
               <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
@@ -308,6 +290,121 @@ export function EmployeeKpiDetailSlidePanel({
                 />
               )}
             </div>
+          </div>
+        ) : (
+          <div className="flex-1 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-1 pb-6 min-[1680px]:pb-8 space-y-5 min-[1680px]:space-y-8">
+            <div className="bg-white rounded-xl space-y-4">
+              <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2">
+                <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+                  BẢNG SỐ LIỆU NGHIỆM THU
+                </h4>
+              </div>
+
+              <DataTable
+                data={metricRows}
+                columns={metricColumns}
+                keyExtractor={(row) => row.id}
+                rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                tableClassName="w-full min-w-[460px] sm:min-w-full"
+                maxHeightClassName="max-h-none"
+              />
+            </div>
+
+            {detail.completedPtSessionsList && detail.completedPtSessionsList.length > 0 && (
+              <div className="bg-white rounded-xl">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase flex items-center gap-2">
+                    <Dumbbell className="w-4 h-4 text-[#064343]" />
+                    <span>DANH SÁCH BUỔI DẠY PT</span>
+                  </h4>
+                </div>
+
+                <DataTable
+                  data={detail.completedPtSessionsList}
+                  keyExtractor={(session, idx) => session.sessionId || idx}
+                  rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                  tableClassName="w-full min-w-[460px] sm:min-w-full"
+                  maxHeightClassName="max-h-[240px]"
+                  columns={[
+                    {
+                      key: 'memberName',
+                      header: 'Hội viên',
+                      width: 'w-[36%]',
+                      truncate: true,
+                    },
+                    {
+                      key: 'packageTitle',
+                      header: 'Gói tập',
+                      width: 'w-[38%]',
+                      truncate: true,
+                      render: (session) => session.packageTitle || 'Gói PT cá nhân',
+                    },
+                    {
+                      key: 'completedAt',
+                      header: 'Thời gian hoàn thành',
+                      width: 'w-[26%]',
+                      align: 'right',
+                      render: (session) => (
+                        <span className="text-[#64748B]">{formatDate(session.completedAt)}</span>
+                      ),
+                    },
+                  ] as ColumnDef<NonNullable<EmployeeKpiDetail['completedPtSessionsList']>[number]>[]}
+                />
+              </div>
+            )}
+
+            {detail.achievedOrdersList && detail.achievedOrdersList.length > 0 && (
+              <div className="bg-white rounded-xl">
+                <div className="border-b border-[#F1F5F9] pb-1.5 min-[1680px]:pb-2 mb-3.5 min-[1680px]:mb-4">
+                  <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase flex items-center gap-2">
+                    <UserCheck className="w-4 h-4 text-[#064343]" />
+                    <span>DANH SÁCH ĐƠN HÀNG HOÀN THÀNH</span>
+                  </h4>
+                </div>
+
+                <DataTable
+                  data={detail.achievedOrdersList}
+                  keyExtractor={(order, idx) => order.orderId || idx}
+                  rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+                  tableClassName="w-full min-w-[460px] sm:min-w-full"
+                  maxHeightClassName="max-h-[240px]"
+                  columns={[
+                    {
+                      key: 'orderCode',
+                      header: 'Mã đơn',
+                      width: 'w-[24%]',
+                      render: (order) => (
+                        <span className="text-[#064343]">{order.orderCode}</span>
+                      ),
+                    },
+                    {
+                      key: 'customerName',
+                      header: 'Khách hàng',
+                      width: 'w-[32%]',
+                      truncate: true,
+                    },
+                    {
+                      key: 'amount',
+                      header: 'Giá trị đơn',
+                      width: 'w-[24%]',
+                      align: 'right',
+                      render: (order) => (
+                        <span className="text-[#064343]">{formatVND(order.amount)}</span>
+                      ),
+                    },
+                    {
+                      key: 'createdAt',
+                      header: 'Ngày tạo',
+                      width: 'w-[20%]',
+                      align: 'right',
+                      render: (order) => (
+                        <span className="text-[#64748B]">{formatDate(order.createdAt)}</span>
+                      ),
+                    },
+                  ] as ColumnDef<NonNullable<EmployeeKpiDetail['achievedOrdersList']>[number]>[]}
+                />
+              </div>
+            )}
           </div>
         )}
 

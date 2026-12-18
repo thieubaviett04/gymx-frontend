@@ -23,7 +23,6 @@ import type {
   KpiRole,
   KpiStatus,
   KpiTemplateStatus,
-  EmployeeKpiProgressSummary,
   KpiTemplateSummary,
   CreateKpiTemplatePayload,
   UpdateKpiTemplatePayload,
@@ -278,7 +277,7 @@ export default function AdminKpiPage() {
                     </h2>
                   </div>
                   <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
-                    Dữ liệu thực tế, chỉ tiêu doanh thu, buổi dạy PT và tỷ lệ đạt chỉ tiêu trong tháng
+                    Theo dõi doanh thu, buổi PT và tỷ lệ đạt KPI trong tháng
                   </p>
                 </div>
 
@@ -375,7 +374,7 @@ export default function AdminKpiPage() {
                   </h2>
                 </div>
                 <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
-                  Danh sách các mẫu chỉ tiêu định mức áp dụng cho nhân sự theo từng vị trí
+                  Các mẫu chỉ tiêu KPI áp dụng theo từng chức vụ
                 </p>
               </div>
 
