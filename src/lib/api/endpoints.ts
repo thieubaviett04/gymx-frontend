@@ -132,6 +132,7 @@ export const ENDPOINTS = {
   },
 
   adminPayroll: {
+    attendanceSummary: `${V1}/admin/payroll/attendance-summary`,
     formulas: {
       list: `${V1}/admin/payroll/formulas`,
       lookup: `${V1}/admin/payroll/formulas/lookup`,
@@ -139,12 +140,14 @@ export const ENDPOINTS = {
       create: `${V1}/admin/payroll/formulas`,
       update: (id: string) => `${V1}/admin/payroll/formulas/${id}`,
       toggleStatus: (id: string) => `${V1}/admin/payroll/formulas/${id}/status`,
+      delete: (id: string) => `${V1}/admin/payroll/formulas/${id}`,
     },
     periods: {
       list: `${V1}/admin/payroll/periods`,
       byId: (id: string) => `${V1}/admin/payroll/periods/${id}`,
       calculate: `${V1}/admin/payroll/periods/calculate`,
       lock: (id: string) => `${V1}/admin/payroll/periods/${id}/lock`,
+      unlock: (id: string) => `${V1}/admin/payroll/periods/${id}/unlock`,
     },
     payslips: {
       list: `${V1}/admin/payroll/payslips`,

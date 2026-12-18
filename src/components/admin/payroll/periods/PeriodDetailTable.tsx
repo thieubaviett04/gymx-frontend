@@ -5,6 +5,7 @@ import { DataTable, EyeViewIcon } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
+import { getMediaUrl } from '@/lib/utils/media-url';
 import type { PayslipSummaryDto } from '@/types/payroll';
 
 interface PeriodDetailTableProps {
@@ -43,6 +44,16 @@ export function PeriodDetailTable({
             <span className="font-semibold text-xs text-[#064343]">
               {item.employeeName?.charAt(0)?.toUpperCase() || 'U'}
             </span>
+            {item.employeeAvatarUrl && (
+              <img
+                src={getMediaUrl(item.employeeAvatarUrl)}
+                alt={item.employeeName || 'Nhân viên'}
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
           </div>
           <button
             type="button"
@@ -74,10 +85,9 @@ export function PeriodDetailTable({
         if (!item.workedShifts || item.workedShifts <= 0) {
           return <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#64748B]">—</span>;
         }
-        const isTrainer = item.position === 'TRAINER';
         return (
           <span className="text-[12.5px] min-[1680px]:text-[14px] text-[#202939]">
-            {isTrainer ? `${item.workedShifts} công` : `${item.workedShifts} giờ`}
+            {`${item.workedShifts} ca`}
           </span>
         );
       },
@@ -117,7 +127,7 @@ export function PeriodDetailTable({
       render: (item: PayslipSummaryDto) => {
         const pt = item.ptTeachingAmount ?? 0;
         const comm = item.commissionAmount ?? 0;
-        const kpi = item.kpiBonusAmount ?? (item as any).kpiBonus ?? 0;
+        const kpi = item.kpiBonusAmount ?? 0;
         const diff = Math.max(0, (item.bonusAmount ?? 0) - (pt + comm));
         const bonus = kpi > 0 ? kpi : diff;
         return (

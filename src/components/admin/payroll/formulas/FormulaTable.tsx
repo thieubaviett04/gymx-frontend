@@ -2,15 +2,13 @@
 
 import React from 'react';
 import { Power } from 'lucide-react';
-import { Badge, DataTable, EditPencilIcon, EyeViewIcon } from '@/components/ui';
+import { Badge, DataTable, EditPencilIcon, EyeViewIcon, TrashBinIcon } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type { SalaryFormulaDto } from '@/types/payroll';
 import {
   TARGET_ROLE_LABELS,
-  BASE_RATE_TYPE_UNITS,
-  BASE_RATE_TYPE_LABELS,
   FORMULA_STATUS_LABELS,
 } from '@/types/payroll';
 
@@ -22,6 +20,7 @@ interface FormulaTableProps {
   onView: (formula: SalaryFormulaDto) => void;
   onEdit: (formula: SalaryFormulaDto) => void;
   onToggleStatus: (formula: SalaryFormulaDto) => void;
+  onDelete?: (formula: SalaryFormulaDto) => void;
   onClearFilter?: () => void;
 }
 
@@ -33,6 +32,7 @@ export function FormulaTable({
   onView,
   onEdit,
   onToggleStatus,
+  onDelete,
   onClearFilter,
 }: FormulaTableProps) {
   const columns: ColumnDef<SalaryFormulaDto>[] = [
@@ -77,9 +77,7 @@ export function FormulaTable({
       render: (formula) => (
         <span className="font-normal text-[#064343]">
           {formatVND(formula.baseRate)}
-          <span className="text-[12px] font-normal text-[#64748B] ml-1">
-            {BASE_RATE_TYPE_UNITS[formula.baseRateType] || ''}
-          </span>
+          <span className="text-[12px] font-normal text-[#64748B] ml-1">/ca</span>
         </span>
       ),
     },
@@ -88,9 +86,9 @@ export function FormulaTable({
       header: 'Hình thức lương',
       width: 'w-[13%]',
       className: 'whitespace-nowrap',
-      render: (formula) => (
+      render: () => (
         <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939]">
-          {BASE_RATE_TYPE_LABELS[formula.baseRateType] || formula.baseRateType}
+          Lương theo ca
         </span>
       ),
     },
@@ -131,43 +129,58 @@ export function FormulaTable({
       header: 'Thao tác',
       width: 'w-[10%]',
       headerClassName: 'text-left pl-[15px]',
-      render: (formula) => (
-        <div className="flex items-center gap-[10px]">
-          <button
-            type="button"
-            onClick={() => onView(formula)}
-            title="Xem chi tiết"
-            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#FFB800]/15 transition-colors cursor-pointer"
-            aria-label="Xem chi tiết"
-          >
-            <EyeViewIcon className="w-[18px] h-[18px]" color="#FFB800" />
-          </button>
+      render: (formula) => {
+        const isActive = formula.status === 'ACTIVE';
+        return (
+          <div className="flex items-center gap-[10px]">
+            <button
+              type="button"
+              onClick={() => onView(formula)}
+              title="Xem chi tiết"
+              className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#FFB800]/15 transition-colors cursor-pointer"
+              aria-label="Xem chi tiết"
+            >
+              <EyeViewIcon className="w-[18px] h-[18px]" color="#FFB800" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onEdit(formula)}
-            title="Chỉnh sửa công thức"
-            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#064343]/10 transition-colors cursor-pointer"
-            aria-label="Chỉnh sửa"
-          >
-            <EditPencilIcon className="w-[18px] h-[18px]" color="#064343" />
-          </button>
+            {isActive ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onEdit(formula)}
+                  title="Chỉnh sửa công thức"
+                  className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#064343]/10 transition-colors cursor-pointer"
+                  aria-label="Chỉnh sửa"
+                >
+                  <EditPencilIcon className="w-[18px] h-[18px]" color="#064343" />
+                </button>
 
-          <button
-            type="button"
-            onClick={() => onToggleStatus(formula)}
-            title={formula.status === 'ACTIVE' ? 'Ngừng áp dụng công thức' : 'Kích hoạt công thức'}
-            className={`w-[28px] h-[28px] rounded-[6px] flex items-center justify-center transition-colors cursor-pointer ${
-              formula.status === 'ACTIVE'
-                ? 'hover:bg-red-50 text-red-600'
-                : 'hover:bg-emerald-50 text-emerald-600'
-            }`}
-            aria-label={formula.status === 'ACTIVE' ? 'Ngừng áp dụng' : 'Kích hoạt'}
-          >
-            <Power className="w-[16px] h-[16px] stroke-[2.2]" />
-          </button>
-        </div>
-      ),
+                <button
+                  type="button"
+                  onClick={() => onToggleStatus(formula)}
+                  title="Ngừng áp dụng công thức"
+                  className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center transition-colors cursor-pointer hover:bg-red-50 text-red-600"
+                  aria-label="Ngừng áp dụng"
+                >
+                  <Power className="w-[16px] h-[16px] stroke-[2.2]" />
+                </button>
+              </>
+            ) : (
+              onDelete && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(formula)}
+                  title="Xóa công thức"
+                  className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#EE464C]/10 transition-colors cursor-pointer"
+                  aria-label="Xóa công thức"
+                >
+                  <TrashBinIcon className="w-[18px] h-[18px]" color="#EE464C" />
+                </button>
+              )
+            )}
+          </div>
+        );
+      },
     },
   ];
 

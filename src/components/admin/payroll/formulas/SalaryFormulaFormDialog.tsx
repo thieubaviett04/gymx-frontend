@@ -16,11 +16,9 @@ import type {
   CreateSalaryFormulaRequest,
   SalaryFormulaDto,
   TargetRole,
-  BaseRateType,
 } from '@/types/payroll';
 import {
   TARGET_ROLE_LABELS,
-  BASE_RATE_TYPE_LABELS,
 } from '@/types/payroll';
 import { parseSalaryFormulaBackendError } from '@/lib/utils/error-helper';
 
@@ -45,11 +43,11 @@ export function SalaryFormulaFormDialog({
 
   const [formData, setFormData] = useState<CreateSalaryFormulaRequest>({
     name: '',
-    targetRole: 'ALL',
-    baseRateType: 'MONTHLY',
-    baseRate: 5000000,
+    targetRole: 'TRAINER',
+    baseRateType: 'PER_SHIFT',
+    baseRate: 250000,
     standardWorkDays: 26,
-    pricePerPtSession: 150000,
+    pricePerPtSession: 50,
     salesCommissionPercent: 5,
     effectiveDate: getTodayString(),
     description: '',
@@ -64,9 +62,9 @@ export function SalaryFormulaFormDialog({
         setFormData({
           name: initialData.name,
           targetRole: initialData.targetRole,
-          baseRateType: initialData.baseRateType,
+          baseRateType: 'PER_SHIFT',
           baseRate: initialData.baseRate,
-          standardWorkDays: initialData.standardWorkDays,
+          standardWorkDays: initialData.standardWorkDays || 26,
           pricePerPtSession: initialData.pricePerPtSession,
           salesCommissionPercent: initialData.salesCommissionPercent,
           effectiveDate: initialData.effectiveDate?.split('T')[0] || getTodayString(),
@@ -76,11 +74,11 @@ export function SalaryFormulaFormDialog({
       } else {
         setFormData({
           name: '',
-          targetRole: 'ALL',
-          baseRateType: 'MONTHLY',
-          baseRate: 5000000,
+          targetRole: 'TRAINER',
+          baseRateType: 'PER_SHIFT',
+          baseRate: 250000,
           standardWorkDays: 26,
-          pricePerPtSession: 150000,
+          pricePerPtSession: 50,
           salesCommissionPercent: 5,
           effectiveDate: getTodayString(),
           description: '',
@@ -112,14 +110,6 @@ export function SalaryFormulaFormDialog({
     }));
   };
 
-  const handleBaseRateTypeChange = (type: BaseRateType) => {
-    clearError('baseRateType');
-    setFormData((prev) => ({
-      ...prev,
-      baseRateType: type,
-    }));
-  };
-
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
 
@@ -135,19 +125,19 @@ export function SalaryFormulaFormDialog({
       newErrors.baseRate = 'Mức lương cơ bản không được âm.';
     }
 
-    const maxUnits = formData.baseRateType === 'HOURLY' ? 500 : formData.baseRateType === 'PER_SHIFT' ? 100 : 31;
-    const unitText = formData.baseRateType === 'HOURLY' ? 'giờ' : formData.baseRateType === 'PER_SHIFT' ? 'ca' : 'ngày';
-
-    if (formData.standardWorkDays < 1 || formData.standardWorkDays > maxUnits) {
-      newErrors.standardWorkDays = `Số ${unitText} chuẩn phải từ 1 đến ${maxUnits} ${unitText}.`;
+    if (formData.standardWorkDays < 1 || formData.standardWorkDays > 60) {
+      newErrors.standardWorkDays = 'Số ca chuẩn phải từ 1 đến 60 ca.';
     }
 
-    if (formData.targetRole !== 'RECEPTIONIST' && formData.pricePerPtSession < 0) {
-      newErrors.pricePerPtSession = 'Thù lao dạy PT không được âm.';
+    if (
+      formData.targetRole !== 'RECEPTIONIST' &&
+      (formData.pricePerPtSession < 0 || formData.pricePerPtSession > 70)
+    ) {
+      newErrors.pricePerPtSession = 'Tỷ lệ thù lao dạy PT phải từ 0% đến 70%.';
     }
 
-    if (formData.salesCommissionPercent < 0 || formData.salesCommissionPercent > 100) {
-      newErrors.salesCommissionPercent = 'Hoa hồng phải từ 0% đến 100%.';
+    if (formData.salesCommissionPercent < 0 || formData.salesCommissionPercent > 20) {
+      newErrors.salesCommissionPercent = 'Hoa hồng bán gói phải từ 0% đến 20%.';
     }
 
     setErrors(newErrors);
@@ -276,9 +266,6 @@ export function SalaryFormulaFormDialog({
                       <SelectValue placeholder="Chọn" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg">
-                      <SelectItem value="ALL" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
-                        {TARGET_ROLE_LABELS.ALL}
-                      </SelectItem>
                       <SelectItem value="TRAINER" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
                         {TARGET_ROLE_LABELS.TRAINER}
                       </SelectItem>
@@ -326,44 +313,13 @@ export function SalaryFormulaFormDialog({
 
             <div className="space-y-3 min-[1680px]:space-y-4">
               <h3 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase border-b border-[#F1F5F9] pb-2">
-                2. Lương cơ bản & Ngày công
+                2. Lương cơ bản &amp; Ca chuẩn
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 min-[1680px]:gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-[1680px]:gap-4">
                 <div className="space-y-1 min-[1680px]:space-y-1.5">
                   <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                    Hình thức tính lương <span className="text-[#EE464C]">*</span>
-                  </label>
-                  <Select
-                    value={formData.baseRateType}
-                    disabled={isReadOnly}
-                    onValueChange={(val) => handleBaseRateTypeChange(val as BaseRateType)}
-                  >
-                    <SelectTrigger
-                      className={cn(
-                        'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:border-[#064343]',
-                        isReadOnly && 'bg-slate-100 cursor-not-allowed'
-                      )}
-                    >
-                      <SelectValue placeholder="Chọn" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg">
-                      <SelectItem value="MONTHLY" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
-                        {BASE_RATE_TYPE_LABELS.MONTHLY}
-                      </SelectItem>
-                      <SelectItem value="PER_SHIFT" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
-                        {BASE_RATE_TYPE_LABELS.PER_SHIFT}
-                      </SelectItem>
-                      <SelectItem value="HOURLY" className="text-[13px] min-[1680px]:text-[14px] py-2 cursor-pointer">
-                        {BASE_RATE_TYPE_LABELS.HOURLY}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1 min-[1680px]:space-y-1.5">
-                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                    Mức lương cứng (VNĐ) <span className="text-[#EE464C]">*</span>
+                    Lương cơ bản / ca (VNĐ) <span className="text-[#EE464C]">*</span>
                   </label>
                   <div
                     className={cn(
@@ -403,47 +359,47 @@ export function SalaryFormulaFormDialog({
                     </p>
                   )}
                 </div>
-              </div>
 
-              <div className="space-y-1 min-[1680px]:space-y-1.5">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                  Ngày công chuẩn trong tháng (ngày) <span className="text-[#EE464C]">*</span>
-                </label>
-                <div
-                  className={cn(
-                    'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border flex items-center justify-between transition-colors',
-                    isReadOnly && 'bg-slate-100 cursor-not-allowed',
-                    errors.standardWorkDays
-                      ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-[#E2E8F0] bg-white focus-within:border-[#064343]'
-                  )}
-                >
-                  <input
-                    type="number"
-                    min={1}
-                    max={31}
-                    value={formData.standardWorkDays}
-                    disabled={isReadOnly}
-                    onFocus={() => clearError('standardWorkDays')}
-                    onChange={(e) => {
-                      clearError('standardWorkDays');
-                      setFormData((prev) => ({
-                        ...prev,
-                        standardWorkDays: Number(e.target.value) || 0,
-                      }));
-                    }}
-                    className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed disabled:text-[#64748B]"
-                  />
-                  <NumberStepper disabled={isReadOnly} className="ml-1.5" />
-                </div>
-                <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1">
-                  Mặc định là 26 ngày công chuẩn/tháng để tính tỷ lệ ngày công thực tế.
-                </p>
-                {errors.standardWorkDays && (
-                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
-                    {errors.standardWorkDays}
+                <div className="space-y-1 min-[1680px]:space-y-1.5">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                    Số ca chuẩn trong tháng (ca) <span className="text-[#EE464C]">*</span>
+                  </label>
+                  <div
+                    className={cn(
+                      'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] border flex items-center justify-between transition-colors',
+                      isReadOnly && 'bg-slate-100 cursor-not-allowed',
+                      errors.standardWorkDays
+                        ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                        : 'border-[#E2E8F0] bg-white focus-within:border-[#064343]'
+                    )}
+                  >
+                    <input
+                      type="number"
+                      min={1}
+                      max={60}
+                      value={formData.standardWorkDays}
+                      disabled={isReadOnly}
+                      onFocus={() => clearError('standardWorkDays')}
+                      onChange={(e) => {
+                        clearError('standardWorkDays');
+                        setFormData((prev) => ({
+                          ...prev,
+                          standardWorkDays: Number(e.target.value) || 0,
+                        }));
+                      }}
+                      className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed disabled:text-[#64748B]"
+                    />
+                    <NumberStepper disabled={isReadOnly} className="ml-1.5" />
+                  </div>
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1">
+                    Mặc định 26 ca/tháng; các ca được phân công bổ sung cộng thẳng theo đơn giá ca.
                   </p>
-                )}
+                  {errors.standardWorkDays && (
+                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
+                      {errors.standardWorkDays}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -455,7 +411,7 @@ export function SalaryFormulaFormDialog({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-[1680px]:gap-4">
                 <div className="space-y-1 min-[1680px]:space-y-1.5">
                   <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                    Thù lao mỗi buổi dạy PT (VNĐ)
+                    % Thù lao mỗi buổi dạy PT
                   </label>
                   <div
                     className={cn(
@@ -469,7 +425,8 @@ export function SalaryFormulaFormDialog({
                     <input
                       type="number"
                       min={0}
-                      step={10000}
+                      max={70}
+                      step={5}
                       value={formData.pricePerPtSession}
                       disabled={isReadOnly || isTrainerDisabled}
                       onFocus={() => clearError('pricePerPtSession')}
@@ -482,18 +439,16 @@ export function SalaryFormulaFormDialog({
                       }}
                       className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] outline-none disabled:cursor-not-allowed font-medium"
                     />
-                    <div className="flex items-center gap-2 pl-2 select-none shrink-0">
-                      <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                      <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">
-                        VND
-                      </span>
-                    </div>
+                    <NumberStepper disabled={isReadOnly || isTrainerDisabled} className="ml-1.5" />
+                    <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343] shrink-0 ml-2">
+                      %
+                    </span>
                   </div>
-                  {isTrainerDisabled && (
-                    <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1">
-                      Không áp dụng cho vị trí Lễ tân.
-                    </p>
-                  )}
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-1">
+                    {isTrainerDisabled
+                      ? 'Không áp dụng cho vị trí Lễ tân.'
+                      : 'Tỷ lệ trích trả cho HLV theo giá thực tế mỗi buổi dạy PT.'}
+                  </p>
                   {errors.pricePerPtSession && (
                     <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1">
                       {errors.pricePerPtSession}
@@ -517,7 +472,7 @@ export function SalaryFormulaFormDialog({
                     <input
                       type="number"
                       min={0}
-                      max={100}
+                      max={20}
                       step={0.5}
                       value={formData.salesCommissionPercent}
                       disabled={isReadOnly}

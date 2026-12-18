@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { RotateCcw } from 'lucide-react';
-import { LockKeyIcon } from '@/components/ui';
+import { LockKeyIcon, PopLockOpenIcon } from '@/components/ui';
 import {
   getTopTabButtonClass,
   TOP_BAR_CONTAINER_CLASS,
@@ -23,8 +23,10 @@ interface PayrollTopBarProps {
   periodStatus?: PayrollPeriodStatus | null;
   isCalculating?: boolean;
   isLocking?: boolean;
+  isUnlocking?: boolean;
   onCalculate: () => void;
   onLockPeriod?: () => void;
+  onUnlockPeriod?: () => void;
   onExportExcel: () => void;
   onViewPeriodDetail?: () => void;
   isInDetailMode?: boolean;
@@ -37,8 +39,10 @@ export function PayrollTopBar({
   periodStatus,
   isCalculating = false,
   isLocking = false,
+  isUnlocking = false,
   onCalculate,
   onLockPeriod,
+  onUnlockPeriod,
   onExportExcel,
   isInDetailMode = false,
   stats,
@@ -96,10 +100,22 @@ export function PayrollTopBar({
           {activeTab === 'attendance' && (
             <>
               {isConfirmed ? (
-                <div className="h-[38px] min-[1680px]:h-[42px] px-3.5 min-[1680px]:px-4 rounded-[8px] bg-white/90 text-slate-600 text-[13px] min-[1680px]:text-[14px] font-medium flex items-center gap-2 border border-[#CBD5E1] select-none">
-                  <LockKeyIcon className="w-4 h-4 text-slate-400" />
-                  <span>Đã khóa</span>
-                </div>
+                onUnlockPeriod ? (
+                  <button
+                    type="button"
+                    onClick={onUnlockPeriod}
+                    disabled={isUnlocking}
+                    className={TOP_BAR_PRIMARY_ACTION_CLASS}
+                  >
+                    <PopLockOpenIcon size={16} className="w-4 h-4 text-white shrink-0" />
+                    <span>{isUnlocking ? 'Đang mở khóa...' : 'Mở khóa kỳ lương'}</span>
+                  </button>
+                ) : (
+                  <div className="h-[38px] min-[1680px]:h-[42px] px-3.5 min-[1680px]:px-4 rounded-[8px] bg-white/90 text-slate-600 text-[13px] min-[1680px]:text-[14px] font-medium flex items-center gap-2 border border-[#CBD5E1] select-none">
+                    <LockKeyIcon className="w-4 h-4 text-slate-400" />
+                    <span>Đã khóa</span>
+                  </div>
+                )
               ) : isCalculated ? (
                 <button
                   type="button"
@@ -137,10 +153,22 @@ export function PayrollTopBar({
           {activeTab === 'periods' && isInDetailMode && (
             <>
               {isConfirmed ? (
-                <div className="h-[38px] min-[1680px]:h-[42px] px-3.5 min-[1680px]:px-4 rounded-[8px] bg-emerald-50/95 text-emerald-700 text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 border border-emerald-200 select-none">
-                  <LockKeyIcon className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Đã khóa</span>
-                </div>
+                onUnlockPeriod ? (
+                  <button
+                    type="button"
+                    onClick={onUnlockPeriod}
+                    disabled={isUnlocking}
+                    className={TOP_BAR_PRIMARY_ACTION_CLASS}
+                  >
+                    <PopLockOpenIcon size={16} className="w-4 h-4 text-white shrink-0" />
+                    <span>{isUnlocking ? 'Đang mở khóa...' : 'Mở khóa kỳ lương'}</span>
+                  </button>
+                ) : (
+                  <div className="h-[38px] min-[1680px]:h-[42px] px-3.5 min-[1680px]:px-4 rounded-[8px] bg-emerald-50/95 text-emerald-700 text-[12.5px] min-[1680px]:text-[13px] font-medium flex items-center gap-1.5 border border-emerald-200 select-none">
+                    <LockKeyIcon className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Đã khóa</span>
+                  </div>
+                )
               ) : (
                 onLockPeriod && (
                   <button

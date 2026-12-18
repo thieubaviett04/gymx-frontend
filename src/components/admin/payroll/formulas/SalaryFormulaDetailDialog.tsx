@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, ShieldAlert, Loader2 } from 'lucide-react';
+import { X, ShieldAlert, Loader2, Power } from 'lucide-react';
 import {
   Badge,
   DatePicker,
@@ -14,22 +14,19 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Slider,
   Tabs,
+  TrashBinIcon,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import { parseSalaryFormulaBackendError } from '@/lib/utils/error-helper';
 import type {
-  BaseRateType,
   SalaryFormulaDto,
   TargetRole,
   UpdateSalaryFormulaRequest,
 } from '@/types/payroll';
 import {
   TARGET_ROLE_LABELS,
-  BASE_RATE_TYPE_LABELS,
-  BASE_RATE_TYPE_UNITS,
 } from '@/types/payroll';
 
 interface SalaryFormulaDetailDialogProps {
@@ -38,6 +35,8 @@ interface SalaryFormulaDetailDialogProps {
   formula: SalaryFormulaDto | null;
   initialIsEditing?: boolean;
   onSave?: (id: string, payload: UpdateSalaryFormulaRequest) => Promise<void> | void;
+  onDeactivate?: (formula: SalaryFormulaDto) => void;
+  onDelete?: (formula: SalaryFormulaDto) => void;
   isSubmitting?: boolean;
 }
 
@@ -49,14 +48,16 @@ export function SalaryFormulaDetailDialog({
   formula,
   initialIsEditing = false,
   onSave,
+  onDeactivate,
+  onDelete,
   isSubmitting = false,
 }: SalaryFormulaDetailDialogProps) {
   const [isEditing, setIsEditing] = useState(initialIsEditing);
 
   const [formData, setFormData] = useState<UpdateSalaryFormulaRequest>({
     name: '',
-    targetRole: 'ALL',
-    baseRateType: 'MONTHLY',
+    targetRole: 'TRAINER',
+    baseRateType: 'PER_SHIFT',
     baseRate: 0,
     standardWorkDays: 26,
     pricePerPtSession: 0,
@@ -71,9 +72,9 @@ export function SalaryFormulaDetailDialog({
       setFormData({
         name: formula.name,
         targetRole: formula.targetRole,
-        baseRateType: formula.baseRateType,
+        baseRateType: 'PER_SHIFT',
         baseRate: formula.baseRate,
-        standardWorkDays: formula.standardWorkDays,
+        standardWorkDays: formula.standardWorkDays || 26,
         pricePerPtSession: formula.pricePerPtSession,
         salesCommissionPercent: formula.salesCommissionPercent,
         effectiveDate: formula.effectiveDate?.split('T')[0] || '',
@@ -84,33 +85,13 @@ export function SalaryFormulaDetailDialog({
 
   useEffect(() => {
     if (isOpen) {
-      setIsEditing(initialIsEditing);
+      setIsEditing(initialIsEditing && formula?.status === 'ACTIVE');
     }
-  }, [isOpen, initialIsEditing]);
+  }, [isOpen, initialIsEditing, formula?.status]);
 
   if (!isOpen || !formula) return null;
 
   const isActive = formula.status === 'ACTIVE';
-
-  const isHourly = formula.baseRateType === 'HOURLY';
-  const isShift = formula.baseRateType === 'PER_SHIFT';
-  const workUnitLabel = isHourly ? 'Số giờ chuẩn' : isShift ? 'Số ca chuẩn' : 'Ngày công chuẩn';
-  const unitName = isHourly ? 'giờ/tháng' : isShift ? 'ca/tháng' : 'ngày/tháng';
-
-  const editIsHourly = formData.baseRateType === 'HOURLY';
-  const editIsShift = formData.baseRateType === 'PER_SHIFT';
-  const editBaseRateLabel = editIsHourly
-    ? 'Lương cơ bản / giờ'
-    : editIsShift
-    ? 'Lương cơ bản / ca'
-    : 'Lương cơ bản / tháng';
-  const editWorkUnitLabel = editIsHourly
-    ? 'Số giờ chuẩn'
-    : editIsShift
-    ? 'Số ca chuẩn'
-    : 'Công chuẩn';
-  const editUnitText = editIsHourly ? 'Giờ' : editIsShift ? 'Ca' : 'Ngày';
-  const editMaxUnits = editIsHourly ? 500 : editIsShift ? 100 : 31;
 
   const clearError = (field: string) => {
     if (formErrors[field]) {
@@ -132,16 +113,19 @@ export function SalaryFormulaDetailDialog({
       newErrors.effectiveDate = 'Vui lòng chọn ngày hiệu lực.';
     }
     if (formData.baseRate < 0) {
-      newErrors.baseRate = 'Mức lương cơ bản không được âm.';
+      newErrors.baseRate = 'Mức lương cơ bản mỗi ca không được âm.';
     }
-    if (formData.standardWorkDays < 1 || formData.standardWorkDays > editMaxUnits) {
-      newErrors.standardWorkDays = `Số ${editUnitText.toLowerCase()} chuẩn phải từ 1 đến ${editMaxUnits} ${editUnitText.toLowerCase()}.`;
+    if (formData.standardWorkDays < 1 || formData.standardWorkDays > 60) {
+      newErrors.standardWorkDays = 'Số ca chuẩn phải từ 1 đến 60 ca.';
     }
-    if (formData.targetRole !== 'RECEPTIONIST' && formData.pricePerPtSession < 0) {
-      newErrors.pricePerPtSession = 'Thù lao dạy PT không được âm.';
+    if (
+      formData.targetRole !== 'RECEPTIONIST' &&
+      (formData.pricePerPtSession < 0 || formData.pricePerPtSession > 70)
+    ) {
+      newErrors.pricePerPtSession = 'Tỷ lệ thù lao dạy PT phải từ 0% đến 70%.';
     }
-    if (formData.salesCommissionPercent < 0 || formData.salesCommissionPercent > 100) {
-      newErrors.salesCommissionPercent = 'Hoa hồng phải từ 0% đến 100%.';
+    if (formData.salesCommissionPercent < 0 || formData.salesCommissionPercent > 20) {
+      newErrors.salesCommissionPercent = 'Hoa hồng bán gói phải từ 0% đến 20%.';
     }
 
     setFormErrors(newErrors);
@@ -156,6 +140,8 @@ export function SalaryFormulaDetailDialog({
       await onSave(formula.id, {
         ...formData,
         name: formData.name.trim(),
+        baseRateType: 'PER_SHIFT',
+        pricePerPtSession: formData.targetRole === 'RECEPTIONIST' ? 0 : formData.pricePerPtSession,
       });
     } catch (err: unknown) {
       const { fieldErrors } = parseSalaryFormulaBackendError(err);
@@ -171,9 +157,9 @@ export function SalaryFormulaDetailDialog({
       setFormData({
         name: formula.name,
         targetRole: formula.targetRole,
-        baseRateType: formula.baseRateType,
+        baseRateType: 'PER_SHIFT',
         baseRate: formula.baseRate,
-        standardWorkDays: formula.standardWorkDays,
+        standardWorkDays: formula.standardWorkDays || 26,
         pricePerPtSession: formula.pricePerPtSession,
         salesCommissionPercent: formula.salesCommissionPercent,
         effectiveDate: formula.effectiveDate?.split('T')[0] || '',
@@ -270,26 +256,28 @@ export function SalaryFormulaDetailDialog({
 
                   <InfoItem
                     label="Hình thức lương"
-                    value={BASE_RATE_TYPE_LABELS[formula.baseRateType] || formula.baseRateType}
+                    value="Lương theo ca"
                   />
 
                   <InfoItem
                     label="Mức lương cơ bản"
-                    value={`${formatVND(formula.baseRate)} ${BASE_RATE_TYPE_UNITS[formula.baseRateType] || ''}`}
+                    value={`${formatVND(formula.baseRate)} /ca`}
                     isHighlight
                   />
 
                   <InfoItem
-                    label={workUnitLabel}
-                    value={`${formula.standardWorkDays} ${unitName}`}
+                    label="Số ca chuẩn"
+                    value={`${formula.standardWorkDays} ca/tháng`}
                   />
 
-                  {formula.targetRole !== 'RECEPTIONIST' && (
-                    <InfoItem
-                      label="Thù lao dạy kèm"
-                      value={formatVND(formula.pricePerPtSession)}
-                    />
-                  )}
+                  <InfoItem
+                    label="Thù lao dạy PT"
+                    value={
+                      formula.targetRole === 'RECEPTIONIST'
+                        ? 'Không áp dụng'
+                        : `${formula.pricePerPtSession}% / buổi`
+                    }
+                  />
 
                   <InfoItem
                     label="Hoa hồng bán gói"
@@ -347,7 +335,7 @@ export function SalaryFormulaDetailDialog({
                           clearError('name');
                           setFormData((prev) => ({ ...prev, name: e.target.value }));
                         }}
-                        placeholder="Nhập"
+                        placeholder="Nhập tên công thức"
                         className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8]"
                       />
                     </div>
@@ -382,10 +370,9 @@ export function SalaryFormulaDetailDialog({
                           formula.inUse && 'cursor-not-allowed opacity-60 bg-slate-100'
                         )}
                       >
-                        <SelectValue placeholder="Chọn" />
+                        <SelectValue placeholder="Chọn đối tượng" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="ALL">{TARGET_ROLE_LABELS.ALL}</SelectItem>
                         <SelectItem value="TRAINER">{TARGET_ROLE_LABELS.TRAINER}</SelectItem>
                         <SelectItem value="RECEPTIONIST">{TARGET_ROLE_LABELS.RECEPTIONIST}</SelectItem>
                       </SelectContent>
@@ -394,37 +381,18 @@ export function SalaryFormulaDetailDialog({
 
                   <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                     <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                      Hình thức lương <span className="text-[#EE0033]">*</span>
+                      Hình thức lương
                     </label>
-                    <Select
-                      value={formData.baseRateType}
-                      disabled={formula.inUse || isSubmitting}
-                      onValueChange={(val) => {
-                        clearError('baseRateType');
-                        setFormData((prev) => ({ ...prev, baseRateType: val as BaseRateType }));
-                      }}
-                    >
-                      <SelectTrigger
-                        disabled={formula.inUse || isSubmitting}
-                        className={cn(
-                          'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] shadow-none data-[placeholder]:text-slate-400 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
-                          formErrors.baseRateType ? 'border-red-400 bg-red-50/20' : 'border-slate-200',
-                          formula.inUse && 'cursor-not-allowed opacity-60 bg-slate-100'
-                        )}
-                      >
-                        <SelectValue placeholder="Chọn" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="MONTHLY">{BASE_RATE_TYPE_LABELS.MONTHLY}</SelectItem>
-                        <SelectItem value="PER_SHIFT">{BASE_RATE_TYPE_LABELS.PER_SHIFT}</SelectItem>
-                        <SelectItem value="HOURLY">{BASE_RATE_TYPE_LABELS.HOURLY}</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-100 border border-slate-200 rounded-[8px] flex items-center cursor-not-allowed select-none">
+                      <span className="text-[13px] min-[1680px]:text-[14px] text-[#64748B] truncate">
+                        Lương theo ca
+                      </span>
+                    </div>
                   </div>
 
                   <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                     <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                      {editBaseRateLabel} <span className="text-[#EE0033]">*</span>
+                      Lương cơ bản / ca <span className="text-[#EE0033]">*</span>
                     </label>
                     <div
                       className={cn(
@@ -447,7 +415,7 @@ export function SalaryFormulaDetailDialog({
                           const rawVal = e.target.value;
                           setFormData((prev) => ({ ...prev, baseRate: rawVal === '' ? 0 : Number(rawVal) }));
                         }}
-                        placeholder="Nhập"
+                        placeholder="Nhập đơn giá mỗi ca"
                         className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       />
                       <div className="flex items-center gap-2 pl-2 select-none shrink-0">
@@ -464,21 +432,22 @@ export function SalaryFormulaDetailDialog({
 
                   <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                     <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                      {editWorkUnitLabel} <span className="text-[#EE0033]">*</span>
+                      Số ca chuẩn <span className="text-[#EE0033]">*</span>
                     </label>
                     <div
                       className={cn(
-                        'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-all',
-                        formErrors.standardWorkDays
-                          ? 'border-red-400 bg-red-50/20'
-                          : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]',
-                        formula.inUse && 'bg-slate-100 cursor-not-allowed select-none'
+                        'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 border rounded-[8px] flex items-center justify-between transition-all',
+                        formula.inUse
+                          ? 'bg-slate-100 border-slate-200 cursor-not-allowed select-none'
+                          : formErrors.standardWorkDays
+                            ? 'border-red-400 bg-red-50/20'
+                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
                       )}
                     >
                       <input
                         type="number"
                         min={1}
-                        max={editMaxUnits}
+                        max={60}
                         value={formData.standardWorkDays ? formData.standardWorkDays : ''}
                         disabled={formula.inUse || isSubmitting}
                         onFocus={() => clearError('standardWorkDays')}
@@ -490,13 +459,13 @@ export function SalaryFormulaDetailDialog({
                             standardWorkDays: rawVal === '' ? 0 : Number(rawVal),
                           }));
                         }}
-                        placeholder="Nhập"
+                        placeholder="Nhập số ca chuẩn"
                         className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       />
                       <div className="flex items-center gap-2 pl-2 shrink-0">
                         <NumberStepper disabled={formula.inUse || isSubmitting} />
                         <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                        <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343]">{editUnitText}</span>
+                        <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343]">Ca</span>
                       </div>
                     </div>
                     {formErrors.standardWorkDays && (
@@ -506,50 +475,59 @@ export function SalaryFormulaDetailDialog({
                     )}
                   </div>
 
-                  {formData.targetRole !== 'RECEPTIONIST' && (
-                    <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-                        Thù lao dạy kèm <span className="text-[#EE0033]">*</span>
-                      </label>
-                      <div
-                        className={cn(
-                          'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-all',
-                          formErrors.pricePerPtSession
+                  <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
+                      Thù lao dạy PT {formData.targetRole !== 'RECEPTIONIST' && <span className="text-[#EE0033]">*</span>}
+                    </label>
+                    <div
+                      className={cn(
+                        'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 border rounded-[8px] flex items-center justify-between transition-all',
+                        formula.inUse || formData.targetRole === 'RECEPTIONIST'
+                          ? 'bg-slate-100 border-slate-200 cursor-not-allowed select-none'
+                          : formErrors.pricePerPtSession
                             ? 'border-red-400 bg-red-50/20'
-                            : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]',
-                          formula.inUse && 'bg-slate-100 cursor-not-allowed select-none opacity-60'
-                        )}
-                      >
-                        <input
-                          type="number"
-                          min={0}
-                          step={10000}
-                          value={formData.pricePerPtSession ? formData.pricePerPtSession : ''}
-                          disabled={formula.inUse || isSubmitting}
-                          onFocus={() => clearError('pricePerPtSession')}
-                          onChange={(e) => {
-                            clearError('pricePerPtSession');
-                            const rawVal = e.target.value;
-                            setFormData((prev) => ({
-                              ...prev,
-                              pricePerPtSession: rawVal === '' ? 0 : Number(rawVal),
-                            }));
-                          }}
-                          placeholder="Nhập"
-                          className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        />
-                        <div className="flex items-center gap-2 pl-2 select-none shrink-0">
-                          <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                          <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
-                        </div>
-                      </div>
-                      {formErrors.pricePerPtSession && (
-                        <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
-                          {formErrors.pricePerPtSession}
-                        </p>
+                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      )}
+                    >
+                      {formData.targetRole === 'RECEPTIONIST' ? (
+                        <span className="text-[13px] min-[1680px]:text-[14px] text-[#64748B] truncate select-none">
+                          Không áp dụng cho Lễ tân
+                        </span>
+                      ) : (
+                        <>
+                          <input
+                            type="number"
+                            min={0}
+                            max={70}
+                            step={5}
+                            value={formData.pricePerPtSession ? formData.pricePerPtSession : ''}
+                            disabled={formula.inUse || isSubmitting}
+                            onFocus={() => clearError('pricePerPtSession')}
+                            onChange={(e) => {
+                              clearError('pricePerPtSession');
+                              const rawVal = e.target.value;
+                              setFormData((prev) => ({
+                                ...prev,
+                                pricePerPtSession: rawVal === '' ? 0 : Number(rawVal),
+                              }));
+                            }}
+                            placeholder="Nhập từ 0 đến 70"
+                            className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          />
+                          <div className="flex items-center gap-2 pl-2 shrink-0">
+                            <NumberStepper disabled={formula.inUse || isSubmitting} />
+                            <div className="w-[1px] h-4 bg-[#CDD5DF]" />
+                            <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">%</span>
+                          </div>
+                        </>
                       )}
                     </div>
-                  )}
+                    {formData.targetRole !== 'RECEPTIONIST' && formErrors.pricePerPtSession && (
+                      <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+                        {formErrors.pricePerPtSession}
+                      </p>
+                    )}
+                  </div>
 
                   <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
                     <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
@@ -562,7 +540,7 @@ export function SalaryFormulaDetailDialog({
                         setFormData((prev) => ({ ...prev, effectiveDate: val }));
                       }}
                       disabled={formula.inUse || isSubmitting}
-                      placeholder="Chọn ngày áp dụng"
+                      placeholder="Chọn ngày hiệu lực"
                       error={formErrors.effectiveDate}
                       className="h-[38px] min-[1680px]:h-[42px] rounded-[8px] bg-slate-50 border-slate-200 text-[13px] min-[1680px]:text-[14px]"
                     />
@@ -574,29 +552,49 @@ export function SalaryFormulaDetailDialog({
                   </div>
 
                   <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-                        Hoa hồng bán gói
-                      </label>
-                      <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#064343]">
-                        {formData.salesCommissionPercent}%
-                      </span>
-                    </div>
-
-                    <div className="h-[38px] min-[1680px]:h-[42px] px-1 flex items-center">
-                      <Slider
-                        value={formData.salesCommissionPercent}
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
+                      Hoa hồng bán gói
+                    </label>
+                    <div
+                      className={cn(
+                        'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 border rounded-[8px] flex items-center justify-between transition-all',
+                        formula.inUse
+                          ? 'bg-slate-100 border-slate-200 cursor-not-allowed select-none'
+                          : formErrors.salesCommissionPercent
+                            ? 'border-red-400 bg-red-50/20'
+                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      )}
+                    >
+                      <input
+                        type="number"
                         min={0}
-                        max={30}
+                        max={20}
                         step={0.5}
+                        value={formData.salesCommissionPercent ? formData.salesCommissionPercent : ''}
                         disabled={formula.inUse || isSubmitting}
-                        onChange={(val) => {
+                        onFocus={() => clearError('salesCommissionPercent')}
+                        onChange={(e) => {
                           clearError('salesCommissionPercent');
-                          setFormData((prev) => ({ ...prev, salesCommissionPercent: val }));
+                          const rawVal = e.target.value;
+                          setFormData((prev) => ({
+                            ...prev,
+                            salesCommissionPercent: rawVal === '' ? 0 : Number(rawVal),
+                          }));
                         }}
-                        className="w-full"
+                        placeholder="Nhập từ 0 đến 20"
+                        className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none disabled:cursor-not-allowed disabled:text-[#94A3B8] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       />
+                      <div className="flex items-center gap-2 pl-2 shrink-0">
+                        <NumberStepper disabled={formula.inUse || isSubmitting} />
+                        <div className="w-[1px] h-4 bg-[#CDD5DF]" />
+                        <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">%</span>
+                      </div>
                     </div>
+                    {formErrors.salesCommissionPercent && (
+                      <p className="text-xs text-red-500 mt-0.5 animate-in fade-in duration-200">
+                        {formErrors.salesCommissionPercent}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -615,15 +613,41 @@ export function SalaryFormulaDetailDialog({
                 <span>Đóng</span>
               </button>
 
-              {!formula.inUse && (
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(true)}
-                  className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                >
-                  <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
-                  <span>Chỉnh sửa</span>
-                </button>
+              {isActive ? (
+                <>
+                  {onDeactivate && (
+                    <button
+                      type="button"
+                      onClick={() => onDeactivate(formula)}
+                      className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-[#FECACA] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#DC2626] hover:bg-red-50 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <Power className="w-4 h-4 stroke-[2.2]" />
+                      <span>Ngừng áp dụng</span>
+                    </button>
+                  )}
+
+                  {!formula.inUse && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditing(true)}
+                      className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 min-w-[110px] min-[1680px]:min-w-[120px] bg-[#064343] hover:bg-[#053737] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <EditPencilIcon className="w-4 h-4" color="#FFFFFF" />
+                      <span>Chỉnh sửa</span>
+                    </button>
+                  )}
+                </>
+              ) : (
+                onDelete && (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(formula)}
+                    className="h-[36px] min-[1680px]:h-[40px] px-4 min-[1680px]:px-5 bg-white border border-red-200 hover:bg-red-50 hover:border-red-300 rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] font-normal leading-[20px] text-[#EE464C] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  >
+                    <TrashBinIcon className="w-4 h-4 shrink-0" color="#EE464C" />
+                    <span>Xóa công thức</span>
+                  </button>
+                )
               )}
             </>
           ) : (
