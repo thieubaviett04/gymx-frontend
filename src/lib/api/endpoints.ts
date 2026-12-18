@@ -75,6 +75,12 @@ export const ENDPOINTS = {
     delete:         (id: string) => `${V1}/admin/package-categories/${id}`,
   },
 
+  adminPromotions: {
+    list:           `${V1}/admin/promotions`,
+    create:         `${V1}/admin/promotions`,
+    delete:         (id: string) => `${V1}/admin/promotions/${id}`,
+  },
+
   branches: {
     list:           `${V1}/branches`,
     byId:           (id: string) => `${V1}/branches/${id}`,
