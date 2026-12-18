@@ -3,14 +3,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { Search, Check, ChevronDown, Loader2, X } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   Alert,
-  Checkbox,
   DatePicker,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
@@ -18,7 +14,7 @@ import {
   SelectValue,
   Switch,
 } from '@/components/ui';
-import { adminMemberService, electronicContractService, trainerService } from '@/lib/api';
+import { electronicContractService, trainerService } from '@/lib/api';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { useContractSigningSync } from '@/lib/hooks';
 import { showFlashToast } from '@/lib/payments';
@@ -26,7 +22,6 @@ import { usePosVatState } from '@/lib/store/settingsStore';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import { formatSalaryNumber } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/utils/error-helper';
-import { cn } from '@/lib/utils';
 import type { AdminMemberPackageSummaryDto, TransferPreviewDto } from '@/types/memberPackage';
 import type { MemberSummary, TransferPackageRequest } from '@/types/member';
 import type { TrainerProfile } from '@/types/trainer';
@@ -34,6 +29,7 @@ import type { ElectronicContractSummary } from '@/types/electronicContract';
 import { ContractOperationShell } from './shared/ContractOperationShell';
 import { ContractSearchCombobox } from './shared/ContractSearchCombobox';
 import { FormReadOnlyField } from './shared/FormReadOnlyField';
+import { MemberSearchCombobox } from './shared/MemberSearchCombobox';
 import { OperationPaymentDialog, type OperationSummaryItem } from './shared/OperationPaymentDialog';
 import { StaffPerformerSelect, useIsDeskReceptionistAccount } from '@/components/shared';
 
@@ -56,9 +52,6 @@ export function PackageTransferForm({
 
   const [selectedContract, setSelectedContract] = useState<AdminMemberPackageSummaryDto | null>(null);
   const [targetMember, setTargetMember] = useState<MemberSummary | null>(null);
-  const [targetOpen, setTargetOpen] = useState(false);
-  const [targetSearch, setTargetSearch] = useState('');
-  const [debouncedTargetSearch, setDebouncedTargetSearch] = useState('');
 
   const [sequentialPackageId, setSequentialPackageId] = useState<string>('NONE');
   const [selectedTrainerId, setSelectedTrainerId] = useState<string>('');
@@ -119,13 +112,6 @@ export function PackageTransferForm({
       queryClient.invalidateQueries({ queryKey: ['admin-member-packages'] });
     },
   });
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedTargetSearch(targetSearch.trim());
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [targetSearch]);
 
   useEffect(() => {
     if (!preselectedPackageId) return;
@@ -220,25 +206,6 @@ export function PackageTransferForm({
   }, [trainerTouched, transferPreview?.sourceTrainerId, selectedTrainerId]);
 
   const effectiveIsPtPackage = Boolean(transferPreview?.isPtPackage ?? isPtPackage);
-
-  const { data: targetMembersData, isLoading: isLoadingMembers } = useQuery({
-    queryKey: ['transfer-target-members', debouncedTargetSearch],
-    queryFn: async () => {
-      const res = await adminMemberService.list({
-        search: debouncedTargetSearch || undefined,
-        pageIndex: 1,
-        pageSize: 20,
-      });
-      return res.data?.items ?? [];
-    },
-    enabled: targetOpen,
-  });
-
-  const targetMembers = useMemo(() => {
-    const list = targetMembersData ?? [];
-    if (!selectedContract) return list;
-    return list.filter((m: MemberSummary) => m.id !== selectedContract.memberId);
-  }, [targetMembersData, selectedContract]);
 
   const selectedSequential = useMemo(() => {
     if (sequentialPackageId === 'NONE' || !transferPreview?.sequentialPackages) return null;
@@ -657,111 +624,13 @@ export function PackageTransferForm({
           </div>
 
           <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
-            <div className="space-y-1 min-[1680px]:space-y-1.5">
-              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
-                Hội viên nhận <span className="text-red-500">*</span>
-              </label>
-              <Popover open={targetOpen} onOpenChange={setTargetOpen}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    role="combobox"
-                    aria-expanded={targetOpen}
-                    className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between text-[12.5px] min-[1680px]:text-[13.5px] text-left hover:border-[#CBD5E1] focus:outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
-                  >
-                    <span
-                      className={cn(
-                        'truncate',
-                        targetMember ? 'text-[#202939] font-normal' : 'text-[#697586]'
-                      )}
-                    >
-                      {targetMember
-                        ? `${targetMember.fullName} (${targetMember.memberCode})`
-                        : 'Chọn hội viên nhận...'}
-                    </span>
-                    <div className="flex items-center gap-1 shrink-0 ml-2">
-                      {targetMember && (
-                        <span
-                          role="button"
-                          tabIndex={-1}
-                          onPointerDown={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                          }}
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                          }}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setTargetMember(null);
-                          }}
-                          className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer"
-                          title="Bỏ chọn hội viên nhận"
-                        >
-                          <X className="w-3.5 h-3.5 stroke-[2.2]" />
-                        </span>
-                      )}
-                      <ChevronDown className="w-4 h-4 text-[#064343] stroke-[2.2] shrink-0" />
-                    </div>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className="w-[var(--radix-popover-trigger-width)] min-w-[320px] p-0 bg-white border border-slate-200 rounded-[10px] shadow-lg"
-                  align="start"
-                >
-                  <div className="p-2.5 border-b border-slate-100 flex items-center gap-2">
-                    <Search className="w-4 h-4 text-[#697586] shrink-0" />
-                    <input
-                      type="text"
-                      value={targetSearch}
-                      onChange={(e) => setTargetSearch(e.target.value)}
-                      placeholder="Tìm tên, mã, SĐT hội viên..."
-                      className="w-full text-[12.5px] min-[1680px]:text-[13px] text-[#202939] placeholder:text-[#94A3B8] outline-none bg-transparent"
-                      autoFocus
-                    />
-                  </div>
-                  <div className="max-h-[260px] overflow-y-auto p-1.5 space-y-1">
-                    {isLoadingMembers ? (
-                      <div className="py-6 flex items-center justify-center text-[#64748B] text-[12.5px] min-[1680px]:text-[13px] gap-2">
-                        <Loader2 className="w-4 h-4 animate-spin text-[#064343]" />
-                        <span>Đang tìm hội viên...</span>
-                      </div>
-                    ) : targetMembers.length === 0 ? (
-                      <div className="py-6 text-center text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
-                        Không tìm thấy hội viên phù hợp
-                      </div>
-                    ) : (
-                      targetMembers.map((m: MemberSummary) => (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => {
-                            setTargetMember(m);
-                            setTargetOpen(false);
-                          }}
-                          className={cn(
-                            'w-full text-left px-3 py-2 rounded-[6px] flex items-center justify-between gap-2 text-[12.5px] min-[1680px]:text-[13px] hover:bg-[#F0F5F5] cursor-pointer',
-                            targetMember?.id === m.id && 'bg-[#064343]/5'
-                          )}
-                        >
-                          <div className="min-w-0">
-                            <div className="font-medium text-[#202939] truncate">{m.fullName}</div>
-                            <div className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
-                              {m.memberCode} · {m.phoneNumber || 'Chưa có SĐT'}
-                            </div>
-                          </div>
-                          {targetMember?.id === m.id && (
-                            <Check className="w-4 h-4 text-[#064343] shrink-0" />
-                          )}
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div>
+            <MemberSearchCombobox
+              label="Hội viên nhận"
+              buttonLabel="Chọn hội viên nhận"
+              value={targetMember}
+              excludeMemberId={selectedContract?.memberId}
+              onChange={setTargetMember}
+            />
 
             {effectiveIsPtPackage && (
               <div className="space-y-1 min-[1680px]:space-y-1.5">
@@ -882,7 +751,6 @@ export function PackageTransferForm({
               <Switch
                 checked={applyVat}
                 onCheckedChange={setApplyVat}
-                disabled={totalFeeBase <= 0}
               />
             </div>
           </div>
@@ -900,16 +768,20 @@ export function PackageTransferForm({
             />
 
             <div className="space-y-1 min-[1680px]:space-y-1.5">
-              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">
                 Phí sang nhượng
               </label>
               <div className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center overflow-hidden">
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={formatSalaryNumber(transferFeeText)}
-                  onChange={(e) => setTransferFeeText(e.target.value.replace(/[^\d]/g, ''))}
-                  className="flex-1 h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[13.5px] text-[#202939] outline-none"
+                  value={!transferFeeText || transferFeeText === '0' ? '' : formatSalaryNumber(transferFeeText)}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '');
+                    setTransferFeeText(digits || '0');
+                  }}
+                  placeholder="0"
+                  className="flex-1 h-full px-3 min-[1680px]:px-3.5 bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
                 />
                 <div className="w-[1px] h-4 bg-[#CDD5DF] shrink-0" />
                 <span className="px-3 text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343] shrink-0">VND</span>
@@ -917,14 +789,15 @@ export function PackageTransferForm({
             </div>
 
             <div className="space-y-1 min-[1680px]:space-y-1.5">
-              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+              <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">
                 Người chịu phí
               </label>
               <Select
+                allowClear={false}
                 value={feePayer}
                 onValueChange={(v) => setFeePayer(v as 'RECIPIENT' | 'SENDER')}
               >
-                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 rounded-[8px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -941,10 +814,10 @@ export function PackageTransferForm({
               highlight={trainerUpgradeFee > 0}
             />
 
-            {applyVat && totalFeeBase > 0 && (
+            {applyVat && (
               <>
-                <div className="space-y-1 min-[1680px]:space-y-1.5">
-                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
+                <div className="space-y-1 min-[1680px]:space-y-1.5 lg:col-start-1">
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">
                     Mức thuế VAT
                   </label>
                   <Select
@@ -952,7 +825,7 @@ export function PackageTransferForm({
                     value={String(vatPercent)}
                     onValueChange={(v) => setVatPercent(Number(v))}
                   >
-                    <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
+                    <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 rounded-[8px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

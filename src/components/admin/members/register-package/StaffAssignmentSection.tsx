@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Search, X } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import { Check, ChevronDown, X } from 'lucide-react';
+import { Popover, PopoverContent, PopoverSearchInput, PopoverTrigger } from '@/components/ui';
 import { formatSalaryNumber, cn } from '@/lib/utils';
 import { formatPosition } from '@/lib/utils/formatters';
 import type { EmployeeOption, TrainerOption } from './useRegisterMemberPackage';
@@ -22,6 +22,8 @@ interface StaffAssignmentSectionProps {
   creatorRequired?: boolean;
   creatorError?: string;
   onClearCreatorError?: () => void;
+  note: string;
+  setNote: (val: string) => void;
 }
 
 export function StaffAssignmentSection({
@@ -39,6 +41,8 @@ export function StaffAssignmentSection({
   creatorRequired = false,
   creatorError,
   onClearCreatorError,
+  note,
+  setNote,
 }: StaffAssignmentSectionProps) {
   const [salesComboboxOpen, setSalesComboboxOpen] = useState(false);
   const [salesSearch, setSalesSearch] = useState('');
@@ -107,7 +111,7 @@ export function StaffAssignmentSection({
         </h3>
       </div>
 
-      <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
+      <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
             Nhân viên tư vấn (Sales)
@@ -163,21 +167,15 @@ export function StaffAssignmentSection({
               align="start"
               sideOffset={4}
               collisionPadding={12}
-              className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
+              className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 gap-1.5 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
             >
-              <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
-                <Search className="w-4 h-4 text-[#697586] shrink-0" />
-                <input
-                  type="text"
-                  value={salesSearch}
-                  onChange={(e) => setSalesSearch(e.target.value)}
-                  placeholder="Tìm theo tên hoặc mã nhân viên..."
-                  className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
-                  autoFocus
-                />
-              </div>
+              <PopoverSearchInput
+                value={salesSearch}
+                onValueChange={setSalesSearch}
+                placeholder="Tìm theo tên hoặc mã nhân viên..."
+              />
 
-              <div className="max-h-[240px] overflow-y-auto space-y-1">
+              <div className="max-h-[240px] overflow-y-auto space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {filteredSalesEmployees.length === 0 ? (
                   <div className="py-6 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                     Không tìm thấy nhân viên nào.
@@ -243,10 +241,8 @@ export function StaffAssignmentSection({
                         : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
                   )}
                 >
-                  <span className={cn('truncate', !selectedTrainer ? 'text-slate-400' : 'text-[#202939] font-medium')}>
-                    {selectedTrainer
-                      ? `${selectedTrainer.fullName}${selectedTrainer.pricePerSession > 0 ? ` · ${formatSalaryNumber(selectedTrainer.pricePerSession)}đ/buổi` : ''}`
-                      : 'Chọn huấn luyện viên'}
+                  <span className={cn('truncate', !selectedTrainer ? 'text-slate-400' : 'text-[#202939] font-normal')}>
+                    {selectedTrainer ? selectedTrainer.fullName : 'Chọn huấn luyện viên'}
                   </span>
                   <div className="flex items-center gap-1 shrink-0 ml-2">
                     {selectedTrainer && (
@@ -281,21 +277,15 @@ export function StaffAssignmentSection({
                 align="start"
                 sideOffset={4}
                 collisionPadding={12}
-                className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
+                className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 gap-1.5 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
               >
-                <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
-                  <Search className="w-4 h-4 text-[#697586] shrink-0" />
-                  <input
-                    type="text"
-                    value={trainerSearch}
-                    onChange={(e) => setTrainerSearch(e.target.value)}
-                    placeholder="Tìm theo tên hoặc chuyên môn huấn luyện viên..."
-                    className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
-                    autoFocus
-                  />
-                </div>
+                <PopoverSearchInput
+                  value={trainerSearch}
+                  onValueChange={setTrainerSearch}
+                  placeholder="Tìm theo tên hoặc chuyên môn huấn luyện viên..."
+                />
 
-                <div className="max-h-[240px] overflow-y-auto space-y-1">
+                <div className="max-h-[240px] overflow-y-auto space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   {filteredTrainers.length === 0 ? (
                     <div className="py-6 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                       Không tìm thấy huấn luyện viên nào.
@@ -415,21 +405,15 @@ export function StaffAssignmentSection({
               align="start"
               sideOffset={4}
               collisionPadding={12}
-              className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
+              className="w-[var(--radix-popover-trigger-width)] min-w-[300px] p-2 gap-1.5 bg-white border border-[#E2E8F0] rounded-[10px] shadow-[0px_10px_30px_rgba(0,0,0,0.12)] z-50"
             >
-              <div className="h-[34px] min-[1680px]:h-[38px] px-3 mb-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
-                <Search className="w-4 h-4 text-[#697586] shrink-0" />
-                <input
-                  type="text"
-                  value={creatorSearch}
-                  onChange={(e) => setCreatorSearch(e.target.value)}
-                  placeholder="Tìm theo tên hoặc mã nhân viên..."
-                  className="w-full bg-transparent text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#697586] outline-none"
-                  autoFocus
-                />
-              </div>
+              <PopoverSearchInput
+                value={creatorSearch}
+                onValueChange={setCreatorSearch}
+                placeholder="Tìm theo tên hoặc mã nhân viên..."
+              />
 
-              <div className="max-h-[240px] overflow-y-auto space-y-1">
+              <div className="max-h-[240px] overflow-y-auto space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {filteredCreatorEmployees.length === 0 ? (
                   <div className="py-6 text-center text-[12px] min-[1680px]:text-[13px] text-[#64748B]">
                     Không tìm thấy nhân viên nào.
@@ -473,6 +457,33 @@ export function StaffAssignmentSection({
               {creatorError}
             </p>
           )}
+        </div>
+
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
+          <label htmlFor="registerContractNote" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
+            Ghi chú
+          </label>
+          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-1.5 transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+            <input
+              id="registerContractNote"
+              type="text"
+              maxLength={500}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Nhập ghi chú hợp đồng..."
+              className="w-full min-w-0 bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
+            />
+            {note && (
+              <button
+                type="button"
+                onClick={() => setNote('')}
+                className="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#FEE2E2]/80 hover:text-[#EE0033] transition-colors cursor-pointer shrink-0"
+                title="Xóa ghi chú"
+              >
+                <X className="w-3.5 h-3.5 stroke-[2.2]" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </section>

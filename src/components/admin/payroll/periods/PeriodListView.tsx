@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Badge, DataTable, EyeViewIcon } from '@/components/ui';
+import { Badge, DataTable, EyeViewIcon, PopLockOpenIcon } from '@/components/ui';
 import type { ColumnDef } from '@/components/ui';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import type { PayrollPeriodSummaryDto } from '@/types/payroll';
@@ -13,6 +13,7 @@ interface PeriodListViewProps {
   pageSize: number;
   onClearFilter?: () => void;
   onViewDetail: (period: PayrollPeriodSummaryDto) => void;
+  onUnlockPeriod?: (period: PayrollPeriodSummaryDto) => void;
 }
 
 export function PeriodListView({
@@ -22,6 +23,7 @@ export function PeriodListView({
   pageSize,
   onClearFilter,
   onViewDetail,
+  onUnlockPeriod,
 }: PeriodListViewProps) {
   const columns: ColumnDef<PayrollPeriodSummaryDto>[] = [
     {
@@ -54,7 +56,7 @@ export function PeriodListView({
     {
       key: 'totalSalary',
       header: 'Tổng lương',
-      width: 'w-[16%]',
+      width: 'w-[14%]',
       render: (item: PayrollPeriodSummaryDto) => (
         <span className="font-normal text-[#064343] text-[12.5px] min-[1680px]:text-[14px] truncate block w-full">
           {item.totalSalary && item.totalSalary > 0 ? formatVND(item.totalSalary) : '—'}
@@ -132,22 +134,36 @@ export function PeriodListView({
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[6%]',
+      width: 'w-[8%]',
       headerClassName: 'text-left pl-[15px]',
       className: 'whitespace-nowrap',
-      render: (item: PayrollPeriodSummaryDto) => (
-        <div className="flex items-center gap-[10px]">
-          <button
-            type="button"
-            onClick={() => onViewDetail(item)}
-            title="Xem chi tiết kỳ lương"
-            className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#FFB800]/15 transition-colors cursor-pointer"
-            aria-label="Xem chi tiết"
-          >
-            <EyeViewIcon className="w-[18px] h-[18px]" color="#FFB800" />
-          </button>
-        </div>
-      ),
+      render: (item: PayrollPeriodSummaryDto) => {
+        const isConfirmed = item.status === 'CONFIRMED' || item.status === 'LOCKED';
+        return (
+          <div className="flex items-center gap-[8px]">
+            <button
+              type="button"
+              onClick={() => onViewDetail(item)}
+              title="Xem chi tiết kỳ lương"
+              className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#FFB800]/15 transition-colors cursor-pointer"
+              aria-label="Xem chi tiết"
+            >
+              <EyeViewIcon className="w-[18px] h-[18px]" color="#FFB800" />
+            </button>
+            {isConfirmed && onUnlockPeriod && (
+              <button
+                type="button"
+                onClick={() => onUnlockPeriod(item)}
+                title="Mở khóa kỳ lương"
+                className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center hover:bg-[#064343]/10 text-[#064343] transition-colors cursor-pointer"
+                aria-label="Mở khóa kỳ lương"
+              >
+                <PopLockOpenIcon size={16} className="w-[16px] h-[16px]" color="#064343" />
+              </button>
+            )}
+          </div>
+        );
+      },
     },
   ];
 

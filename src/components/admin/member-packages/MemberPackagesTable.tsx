@@ -6,7 +6,6 @@ import {
   Search,
   X,
   RefreshCw,
-  CheckCircle2,
 } from 'lucide-react';
 import { adminMemberPackageService } from '@/lib/api/modules/adminMemberPackageService';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
@@ -28,6 +27,7 @@ import {
   SelectValue,
   StatusDot,
   EyeViewIcon,
+  PopLockOpenIcon,
 } from '@/components/ui';
 import { ViolationPagination } from '@/components/admin/violations/ViolationPagination';
 import { TicketEmptyState } from './shared/TicketEmptyState';
@@ -369,11 +369,11 @@ export function MemberPackagesTable({
             <button
               type="button"
               onClick={() => onQuickAction('reinstate', pkg)}
-              className="px-2.5 py-1 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-medium rounded-[6px] transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
-              title="Mở lại gói"
+              className="px-2.5 py-1 bg-[#064343] hover:bg-[#053737] text-white text-[12px] font-normal rounded-[6px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              title="Mở bảo lưu"
             >
-              <CheckCircle2 className="w-3 h-3" />
-              <span>Mở lại</span>
+              <PopLockOpenIcon size={14} className="w-3.5 h-3.5 text-white shrink-0" />
+              <span>Mở bảo lưu</span>
             </button>
           )}
 

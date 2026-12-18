@@ -11,15 +11,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Slider,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type {
   CreateSalaryFormulaRequest,
   TargetRole,
-  BaseRateType,
 } from '@/types/payroll';
-import { TARGET_ROLE_LABELS, BASE_RATE_TYPE_LABELS } from '@/types/payroll';
+import { TARGET_ROLE_LABELS } from '@/types/payroll';
 
 interface FormulaConfigCardProps {
   formData: CreateSalaryFormulaRequest;
@@ -45,24 +43,6 @@ export function FormulaConfigCard({
 }: FormulaConfigCardProps) {
   const isTrainerDisabled = formData.targetRole === 'RECEPTIONIST';
 
-  const unitLabel = formData.baseRateType === 'PER_SHIFT'
-    ? 'Ca'
-    : formData.baseRateType === 'HOURLY'
-    ? 'Giờ'
-    : 'Ngày';
-
-  const baseRateLabel = formData.baseRateType === 'PER_SHIFT'
-    ? 'Lương cơ bản / ca'
-    : formData.baseRateType === 'HOURLY'
-    ? 'Lương cơ bản / giờ'
-    : 'Lương cơ bản';
-
-  const workUnitLabel = formData.baseRateType === 'PER_SHIFT'
-    ? 'Số ca chuẩn'
-    : formData.baseRateType === 'HOURLY'
-    ? 'Số giờ chuẩn'
-    : 'Công chuẩn';
-
   return (
     <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-6 pb-[30px] min-[1680px]:pb-[38px] shadow-xs space-y-5 min-[1680px]:space-y-7 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-[1680px]:gap-4 pb-3 min-[1680px]:pb-4 border-b border-[#F1F5F9]">
@@ -76,7 +56,11 @@ export function FormulaConfigCard({
         <div className="flex items-center justify-between sm:justify-end gap-3 min-[1680px]:gap-4 w-full sm:w-auto">
           <div className="hidden lg:flex items-center gap-1.5 text-[12px] min-[1680px]:text-[13px] whitespace-nowrap">
             <span className="text-[#64748B]">Tổng lương :</span>
-            <span className="font-semibold text-[#10B981]">Lương cứng + Hoa hồng - Vi phạm</span>
+            <span className="font-semibold text-[#10B981]">
+              {isTrainerDisabled
+                ? 'Lương cứng + Hoa hồng - Vi phạm'
+                : 'Lương cứng + Thù lao PT + Hoa hồng - Vi phạm'}
+            </span>
           </div>
 
           <div className="hidden lg:block w-[1px] h-4 bg-[#E2E8F0]" />
@@ -134,7 +118,7 @@ export function FormulaConfigCard({
                 onClearError('name');
                 onChangeField('name', e.target.value);
               }}
-              placeholder="Nhập"
+              placeholder="Nhập tên công thức"
               className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none"
             />
           </div>
@@ -168,10 +152,9 @@ export function FormulaConfigCard({
                   : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
               )}
             >
-              <SelectValue placeholder="Chọn" />
+              <SelectValue placeholder="Chọn đối tượng" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">{TARGET_ROLE_LABELS.ALL}</SelectItem>
               <SelectItem value="TRAINER">{TARGET_ROLE_LABELS.TRAINER}</SelectItem>
               <SelectItem value="RECEPTIONIST">{TARGET_ROLE_LABELS.RECEPTIONIST}</SelectItem>
             </SelectContent>
@@ -183,44 +166,20 @@ export function FormulaConfigCard({
           )}
         </div>
 
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError('baseRateType')}>
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-            Hình thức lương <span className="text-[#EE0033]">*</span>
+            Hình thức lương
           </label>
-          <Select
-            value={formData.baseRateType || undefined}
-            onValueChange={(val) => {
-              onClearError('baseRateType');
-              onChangeField('baseRateType', val as BaseRateType);
-            }}
-          >
-            <SelectTrigger
-              onFocus={() => onClearError('baseRateType')}
-              className={cn(
-                'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] shadow-none data-[placeholder]:text-slate-400 cursor-pointer transition-colors',
-                errors.baseRateType
-                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
-              )}
-            >
-              <SelectValue placeholder="Chọn" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="MONTHLY">{BASE_RATE_TYPE_LABELS.MONTHLY}</SelectItem>
-              <SelectItem value="PER_SHIFT">{BASE_RATE_TYPE_LABELS.PER_SHIFT}</SelectItem>
-              <SelectItem value="HOURLY">{BASE_RATE_TYPE_LABELS.HOURLY}</SelectItem>
-            </SelectContent>
-          </Select>
-          {errors.baseRateType && (
-            <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
-              {errors.baseRateType}
-            </p>
-          )}
+          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-100 border border-slate-200 rounded-[8px] flex items-center cursor-not-allowed">
+            <span className="text-[13px] min-[1680px]:text-[14px] text-[#64748B] truncate select-none">
+              Lương theo ca
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError('baseRate')}>
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-            {baseRateLabel} <span className="text-[#EE0033]">*</span>
+            Lương cơ bản / ca <span className="text-[#EE0033]">*</span>
           </label>
           <div
             className={cn(
@@ -241,7 +200,7 @@ export function FormulaConfigCard({
                 const rawVal = e.target.value;
                 onChangeField('baseRate', rawVal === '' ? 0 : Number(rawVal));
               }}
-              placeholder="Nhập"
+              placeholder="Nhập đơn giá mỗi ca"
               className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <div className="flex items-center gap-2 pl-2 select-none shrink-0">
@@ -258,7 +217,7 @@ export function FormulaConfigCard({
 
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError('standardWorkDays')}>
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-            {workUnitLabel} <span className="text-[#EE0033]">*</span>
+            Số ca chuẩn <span className="text-[#EE0033]">*</span>
           </label>
           <div
             className={cn(
@@ -271,7 +230,7 @@ export function FormulaConfigCard({
             <input
               type="number"
               min={1}
-              max={formData.baseRateType === 'HOURLY' ? 500 : 100}
+              max={60}
               value={formData.standardWorkDays ? formData.standardWorkDays : ''}
               onFocus={() => onClearError('standardWorkDays')}
               onChange={(e) => {
@@ -279,13 +238,13 @@ export function FormulaConfigCard({
                 const rawVal = e.target.value;
                 onChangeField('standardWorkDays', rawVal === '' ? 0 : Number(rawVal));
               }}
-              placeholder="Nhập"
+              placeholder="Nhập số ca chuẩn"
               className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <div className="flex items-center gap-2 pl-2 shrink-0">
               <NumberStepper />
               <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343]">{unitLabel}</span>
+              <span className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#064343]">Ca</span>
             </div>
           </div>
           {errors.standardWorkDays && (
@@ -295,45 +254,55 @@ export function FormulaConfigCard({
           )}
         </div>
 
-        {!isTrainerDisabled && (
-          <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError('pricePerPtSession')}>
-            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
-              Thù lao dạy kèm <span className="text-[#EE0033]">*</span>
-            </label>
-            <div
-              className={cn(
-                'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-colors',
-                errors.pricePerPtSession
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError('pricePerPtSession')}>
+          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            Thù lao dạy PT {!isTrainerDisabled && <span className="text-[#EE0033]">*</span>}
+          </label>
+          <div
+            className={cn(
+              'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 border rounded-[8px] flex items-center justify-between transition-colors',
+              isTrainerDisabled
+                ? 'bg-slate-100 border-slate-200 cursor-not-allowed'
+                : errors.pricePerPtSession
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                  : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
-              )}
-            >
-              <input
-                type="number"
-                min={0}
-                step={10000}
-                value={formData.pricePerPtSession ? formData.pricePerPtSession : ''}
-                onFocus={() => onClearError('pricePerPtSession')}
-                onChange={(e) => {
-                  onClearError('pricePerPtSession');
-                  const rawVal = e.target.value;
-                  onChangeField('pricePerPtSession', rawVal === '' ? 0 : Number(rawVal));
-                }}
-                placeholder="Nhập"
-                className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-              />
-              <div className="flex items-center gap-2 pl-2 select-none shrink-0">
-                <div className="w-[1px] h-4 bg-[#CDD5DF]" />
-                <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">VND</span>
-              </div>
-            </div>
-            {errors.pricePerPtSession && (
-              <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
-                {errors.pricePerPtSession}
-              </p>
+                  : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+            )}
+          >
+            {isTrainerDisabled ? (
+              <span className="text-[13px] min-[1680px]:text-[14px] text-[#64748B] truncate select-none">
+                Không áp dụng cho Lễ tân
+              </span>
+            ) : (
+              <>
+                <input
+                  type="number"
+                  min={0}
+                  max={70}
+                  step={5}
+                  value={formData.pricePerPtSession ? formData.pricePerPtSession : ''}
+                  onFocus={() => onClearError('pricePerPtSession')}
+                  onChange={(e) => {
+                    onClearError('pricePerPtSession');
+                    const rawVal = e.target.value;
+                    onChangeField('pricePerPtSession', rawVal === '' ? 0 : Number(rawVal));
+                  }}
+                  placeholder="Nhập từ 0 đến 70"
+                  className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                />
+                <div className="flex items-center gap-2 pl-2 shrink-0">
+                  <NumberStepper />
+                  <div className="w-[1px] h-4 bg-[#CDD5DF]" />
+                  <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">%</span>
+                </div>
+              </>
             )}
           </div>
-        )}
+          {!isTrainerDisabled && errors.pricePerPtSession && (
+            <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+              {errors.pricePerPtSession}
+            </p>
+          )}
+        </div>
 
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError('effectiveDate')}>
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
@@ -345,7 +314,7 @@ export function FormulaConfigCard({
               onClearError('effectiveDate');
               onChangeField('effectiveDate', val);
             }}
-            placeholder="Chọn ngày áp dụng"
+            placeholder="Chọn ngày hiệu lực"
             error={errors.effectiveDate}
             className="h-[38px] min-[1680px]:h-[42px] rounded-[8px] bg-slate-50 border-slate-200 text-[13px] min-[1680px]:text-[14px]"
           />
@@ -356,29 +325,44 @@ export function FormulaConfigCard({
           )}
         </div>
 
-        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
-          <div className="flex items-center justify-between">
-            <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
-              Hoa hồng bán gói
-            </label>
-            <span className="text-[12px] min-[1680px]:text-[13px] font-normal text-[#064343]">
-              {formData.salesCommissionPercent}%
-            </span>
-          </div>
-
-          <div className="h-[38px] min-[1680px]:h-[42px] px-1 flex items-center">
-            <Slider
-              value={formData.salesCommissionPercent}
+        <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0" onClick={() => onClearError('salesCommissionPercent')}>
+          <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] flex items-center gap-1">
+            Hoa hồng bán gói
+          </label>
+          <div
+            className={cn(
+              'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-colors',
+              errors.salesCommissionPercent
+                ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+            )}
+          >
+            <input
+              type="number"
               min={0}
-              max={30}
+              max={20}
               step={0.5}
-              onChange={(val) => {
+              value={formData.salesCommissionPercent ? formData.salesCommissionPercent : ''}
+              onFocus={() => onClearError('salesCommissionPercent')}
+              onChange={(e) => {
                 onClearError('salesCommissionPercent');
-                onChangeField('salesCommissionPercent', val);
+                const rawVal = e.target.value;
+                onChangeField('salesCommissionPercent', rawVal === '' ? 0 : Number(rawVal));
               }}
-              className="w-full"
+              placeholder="Nhập từ 0 đến 20"
+              className="w-full bg-transparent text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
+            <div className="flex items-center gap-2 pl-2 shrink-0">
+              <NumberStepper />
+              <div className="w-[1px] h-4 bg-[#CDD5DF]" />
+              <span className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#064343]">%</span>
+            </div>
           </div>
+          {errors.salesCommissionPercent && (
+            <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#EE464C] font-normal leading-none mt-1.5 animate-in fade-in duration-200">
+              {errors.salesCommissionPercent}
+            </p>
+          )}
         </div>
       </div>
     </div>

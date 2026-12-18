@@ -3,6 +3,7 @@ import { ENDPOINTS } from '@/lib/api/endpoints';
 import type { ApiResponse, PagedResult } from '@/types/api';
 import type {
   CalculatePayrollRequest,
+  MonthlyAttendanceSummaryDto,
   PayrollPeriodDetailDto,
   PayrollPeriodQueryParams,
   PayrollPeriodSummaryDto,
@@ -13,6 +14,12 @@ import type {
 } from '@/types/payroll';
 
 export const payrollPeriodService = {
+  getAttendanceSummary: (month: number, year: number) =>
+    apiClient.get<unknown, ApiResponse<MonthlyAttendanceSummaryDto>>(
+      ENDPOINTS.adminPayroll.attendanceSummary,
+      { params: { month, year } }
+    ),
+
   getPeriods: (params?: PayrollPeriodQueryParams) =>
     apiClient.get<unknown, ApiResponse<PagedResult<PayrollPeriodSummaryDto>>>(
       ENDPOINTS.adminPayroll.periods.list,
@@ -33,6 +40,11 @@ export const payrollPeriodService = {
   lockPeriod: (id: string) =>
     apiClient.post<unknown, ApiResponse<PayrollPeriodDetailDto>>(
       ENDPOINTS.adminPayroll.periods.lock(id)
+    ),
+
+  unlockPeriod: (id: string) =>
+    apiClient.post<unknown, ApiResponse<PayrollPeriodDetailDto>>(
+      ENDPOINTS.adminPayroll.periods.unlock(id)
     ),
 
   getPayslips: (params?: PayslipQueryParams) =>

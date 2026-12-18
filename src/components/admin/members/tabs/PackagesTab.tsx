@@ -8,12 +8,11 @@ import {
   RefreshCw,
   SnowflakeIcon,
   ArrowRightLeft,
-  RotateCcw,
   Plus,
   Package as PackageIcon,
 } from 'lucide-react';
 import { adminMemberService } from '@/lib/api';
-import { DataTable, StatusDot, type ColumnDef } from '@/components/ui';
+import { DataTable, PopLockOpenIcon, StatusDot, type ColumnDef } from '@/components/ui';
 import { ConnectionErrorState, EmptyState } from '@/components/shared';
 import {
   MEMBER_PACKAGE_STATUS_LABELS,
@@ -231,11 +230,11 @@ export function PackagesTab({
               <button
                 type="button"
                 onClick={() => onReinstate(pkg)}
-                title="Khôi phục gói tập"
-                aria-label="Khôi phục gói tập"
-                className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center text-emerald-600 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                title="Mở bảo lưu"
+                aria-label="Mở bảo lưu"
+                className="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center text-[#064343] hover:bg-[#064343]/10 transition-colors cursor-pointer"
               >
-                <RotateCcw className="w-[16px] h-[16px]" />
+                <PopLockOpenIcon size={15} className="w-[15px] h-[15px]" />
               </button>
             )}
 

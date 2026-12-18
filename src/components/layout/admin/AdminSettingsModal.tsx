@@ -170,8 +170,8 @@ function AdminSettingsModalInner({
         </header>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 min-[1680px]:px-6 pt-3.5 sm:pt-4 min-[1680px]:pt-5 pb-3.5 min-[1680px]:pb-4 flex flex-col gap-4 min-[1680px]:gap-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {feedback && (
-            <Alert size="sm" variant={feedback.type === 'success' ? 'success' : 'danger'} onClose={() => setFeedback(null)}>
+          {feedback && feedback.type === 'error' && (
+            <Alert size="sm" variant="danger" onClose={() => setFeedback(null)}>
               {feedback.message}
             </Alert>
           )}
@@ -205,7 +205,7 @@ function AdminSettingsModalInner({
           )}
 
           {isAdmin && resolvedCategory === 'workspace' && (
-            <WorkspaceSettingsSection onFeedback={setFeedback} onConfigSaved={onConfigSaved} />
+            <WorkspaceSettingsSection onConfigSaved={onConfigSaved} onClose={onClose} />
           )}
         </div>
       </section>

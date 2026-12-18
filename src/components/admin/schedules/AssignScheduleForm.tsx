@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Search,
   X,
 } from 'lucide-react';
 import { employeeService } from '@/lib/api/modules/employeeService';
@@ -19,6 +18,7 @@ import {
   Input,
   Popover,
   PopoverContent,
+  PopoverSearchInput,
   PopoverTrigger,
 } from '@/components/ui';
 import { ContractOperationShell } from '@/components/admin/member-packages/shared/ContractOperationShell';
@@ -416,18 +416,13 @@ export function AssignScheduleForm({
                   </div>
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-2 bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg" align="start">
-                <div className="relative mb-2">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={empSearch}
-                    onChange={(e) => setEmpSearch(e.target.value)}
-                    placeholder="Tìm tên, mã NV, SĐT..."
-                    className="w-full h-8 pl-8 pr-2.5 text-[13px] rounded-[6px] border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] outline-none"
-                  />
-                </div>
-                <div className="max-h-[220px] overflow-y-auto space-y-0.5">
+              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-2 gap-1.5 bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg" align="start">
+                <PopoverSearchInput
+                  value={empSearch}
+                  onValueChange={setEmpSearch}
+                  placeholder="Tìm tên, mã NV, SĐT..."
+                />
+                <div className="max-h-[220px] overflow-y-auto space-y-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   {isLoadingEmployees ? (
                     <p className="py-4 text-center text-[12px] text-slate-400">Đang tải nhân viên...</p>
                   ) : filteredEmployees.length === 0 ? (

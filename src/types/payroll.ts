@@ -1,7 +1,7 @@
 import type { PagedResult } from './api';
 
-export type TargetRole = 'TRAINER' | 'RECEPTIONIST' | 'ALL';
-export type BaseRateType = 'MONTHLY' | 'PER_SHIFT' | 'HOURLY';
+export type TargetRole = 'TRAINER' | 'RECEPTIONIST';
+export type BaseRateType = 'PER_SHIFT';
 export type FormulaStatus = 'ACTIVE' | 'INACTIVE';
 
 export interface SalaryFormulaDto {
@@ -58,21 +58,16 @@ export interface SalaryFormulaQueryParams {
 export type PagedSalaryFormulaResult = PagedResult<SalaryFormulaDto>;
 
 export const TARGET_ROLE_LABELS: Record<TargetRole, string> = {
-  ALL: 'Tất cả nhân viên',
   TRAINER: 'Huấn luyện viên',
   RECEPTIONIST: 'Lễ tân',
 };
 
 export const BASE_RATE_TYPE_LABELS: Record<BaseRateType, string> = {
-  MONTHLY: 'Lương theo tháng',
   PER_SHIFT: 'Lương theo ca',
-  HOURLY: 'Lương theo giờ',
 };
 
 export const BASE_RATE_TYPE_UNITS: Record<BaseRateType, string> = {
-  MONTHLY: '/tháng',
   PER_SHIFT: '/ca',
-  HOURLY: '/giờ',
 };
 
 export const FORMULA_STATUS_LABELS: Record<FormulaStatus, string> = {
@@ -81,7 +76,7 @@ export const FORMULA_STATUS_LABELS: Record<FormulaStatus, string> = {
 };
 
 export type PayrollPeriodStatus = 'DRAFT' | 'CALCULATED' | 'LOCKED' | 'CONFIRMED' | 'PAID';
-export type PayslipStatus = 'DRAFT' | 'APPROVED' | 'PAID' | 'FINALIZED';
+export type PayslipStatus = 'DRAFT' | 'APPROVED' | 'PAID' | 'FINALIZED' | 'ADJUSTING' | 'LIVE';
 
 export interface PayslipSummaryDto {
   id: string;
@@ -89,6 +84,7 @@ export interface PayslipSummaryDto {
   employeeId: string;
   employeeCode: string;
   employeeName: string;
+  employeeAvatarUrl?: string | null;
   position: 'RECEPTIONIST' | 'TRAINER' | 'TECHNICIAN' | 'MANAGER' | string;
   baseRateType?: BaseRateType;
   baseSalary: number;
@@ -116,7 +112,7 @@ export interface PayslipSummaryDto {
 export interface PayslipDetailDto extends PayslipSummaryDto {
   baseSalaryRate?: number;
   salaryFormulaName?: string;
-  salaryFormulaType?: 'HOURLY' | 'DAILY' | 'FIXED' | 'HYBRID';
+  salaryFormulaType?: 'DAILY' | 'FIXED' | 'HYBRID';
   attendanceRate?: number;
   periodMonth?: number;
   periodYear?: number;
@@ -155,6 +151,17 @@ export interface PayrollPeriodSummaryDto {
 
 export interface PayrollPeriodDetailDto extends PayrollPeriodSummaryDto {
   payslips: PayslipSummaryDto[];
+}
+
+export interface MonthlyAttendanceSummaryDto {
+  periodId?: string | null;
+  periodStatus?: PayrollPeriodStatus | null;
+  month: number;
+  year: number;
+  isLive: boolean;
+  totalEmployees: number;
+  totalSalary: number;
+  items: PayslipSummaryDto[];
 }
 
 export interface CalculatePayrollRequest {
@@ -196,7 +203,9 @@ export const PAYSLIP_STATUS_LABELS: Record<PayslipStatus, string> = {
   DRAFT: 'Bản nháp',
   APPROVED: 'Đã duyệt',
   PAID: 'Đã thanh toán',
-  FINALIZED: 'Chính thức',
+  FINALIZED: 'Đã chốt',
+  ADJUSTING: 'Đang điều chỉnh',
+  LIVE: 'Tạm tính',
 };
 
 

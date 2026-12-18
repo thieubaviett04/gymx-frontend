@@ -7,6 +7,7 @@ export interface PayrollBonusItem {
   employeeId: string;
   employeeCode: string;
   employeeName: string;
+  avatarUrl?: string | null;
   fullName?: string;
   position: 'TRAINER' | 'RECEPTIONIST' | string;
   month: number;
@@ -32,6 +33,7 @@ export interface BonusEmployeeLookup {
   employeeId: string;
   employeeCode: string;
   fullName: string;
+  avatarUrl?: string | null;
   position: 'TRAINER' | 'RECEPTIONIST' | string;
   monthlyPerformance?: string;
 }

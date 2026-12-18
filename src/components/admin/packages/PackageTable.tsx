@@ -70,7 +70,7 @@ export function PackageTable({
       render: (pkg) => (
         <span className="text-[#064343] block w-full truncate">
           {isPtPackage(pkg) && pkg.totalSessions && pkg.totalSessions > 0 && pkg.price === 0
-            ? 'Theo giá huấn luyện viên'
+            ? 'Theo giá HLV'
             : formatVND(pkg.price)}
         </span>
       ),

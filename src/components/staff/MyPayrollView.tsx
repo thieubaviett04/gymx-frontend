@@ -30,10 +30,11 @@ const PAYSLIP_STATUS_MAP: Record<
   { label: string; variant: 'active' | 'inactive' | 'warning' }
 > = {
   PAID: { label: 'Đã chi trả', variant: 'active' },
-  APPROVED: { label: 'Đã khóa', variant: 'active' },
-  FINALIZED: { label: 'Đã khóa', variant: 'active' },
+  APPROVED: { label: 'Đã chốt', variant: 'active' },
+  FINALIZED: { label: 'Đã chốt', variant: 'active' },
   CONFIRMED: { label: 'Đã chốt', variant: 'active' },
-  DRAFT: { label: 'Bản nháp', variant: 'warning' },
+  ADJUSTING: { label: 'Đang điều chỉnh', variant: 'warning' },
+  DRAFT: { label: 'Bản nháp', variant: 'inactive' },
   PENDING: { label: 'Chờ chi trả', variant: 'warning' },
   CALCULATED: { label: 'Đã tính', variant: 'warning' },
 };
@@ -217,10 +218,10 @@ export function MyPayrollView() {
         className: 'whitespace-nowrap tabular-nums',
         render: (item) =>
           formatVND(
-            (item.bonusAmount ?? 0) +
+            item.bonusAmount ??
               (item.commissionAmount ?? 0) +
-              (item.kpiBonusAmount ?? 0) +
-              (item.ptTeachingAmount ?? 0)
+                (item.kpiBonusAmount ?? 0) +
+                (item.ptTeachingAmount ?? 0)
           ),
       },
       {
@@ -310,11 +311,8 @@ export function MyPayrollView() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
-              <SelectItem value="PAID">Đã chi trả</SelectItem>
-              <SelectItem value="APPROVED">Đã khóa</SelectItem>
-              <SelectItem value="CONFIRMED">Đã chốt</SelectItem>
-              <SelectItem value="CALCULATED">Đã tính</SelectItem>
-              <SelectItem value="DRAFT">Bản nháp</SelectItem>
+              <SelectItem value="FINALIZED">Đã chốt</SelectItem>
+              <SelectItem value="ADJUSTING">Đang điều chỉnh</SelectItem>
             </SelectContent>
           </Select>
         </div>

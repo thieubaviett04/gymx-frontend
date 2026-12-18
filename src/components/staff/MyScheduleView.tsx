@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname } from '@/i18n/routing';
 import {
@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Send,
   Users,
-  X,
 } from 'lucide-react';
 import {
   Alert,
@@ -132,13 +131,19 @@ export function MyScheduleView() {
     shiftName: string;
     workDate: string;
   } | null>(null);
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [toast, setToast] = useState<{
+    type: 'success' | 'error' | 'warning';
+    message: string;
+  } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasShownOneShiftHintRef = useRef(false);
 
   const isCurrentWeek = weekStart === currentWeekMonday;
 
-  const showToast = (type: 'success' | 'error', message: string) => {
+  const showToast = (type: 'success' | 'error' | 'warning', message: string) => {
     setToast({ type, message });
-    setTimeout(() => setToast(null), 4500);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 4500);
   };
 
   // Tab 1: Personal schedule
@@ -320,14 +325,53 @@ export function MyScheduleView() {
     };
   }, [matrixGrid, myGrid?.currentEmployeeId]);
 
+  const myRegisteredDates = useMemo(() => {
+    const dates = new Set<string>();
+    if (!currentEmployeeId) return dates;
+    for (const shiftRow of matrixShiftRows) {
+      for (const [date, cell] of Object.entries(shiftRow.byDate)) {
+        const hasMyShift = cell.registrations.some(
+          (r) =>
+            r.employeeId === currentEmployeeId &&
+            r.status !== 'CANCELLED' &&
+            r.status !== 'REJECTED'
+        );
+        if (hasMyShift) {
+          dates.add(date);
+        }
+      }
+    }
+    return dates;
+  }, [matrixShiftRows, currentEmployeeId]);
+
   const selectedCount = Object.keys(selectedSlots).length;
 
   const toggleSlot = (workDate: string, shiftId: string, shiftName: string) => {
     const key = `${workDate}_${shiftId}`;
+    const isReplacingSameDayShift =
+      !selectedSlots[key] &&
+      Object.values(selectedSlots).some((slot) => slot.workDate === workDate);
+
+    if (isReplacingSameDayShift && !hasShownOneShiftHintRef.current) {
+      hasShownOneShiftHintRef.current = true;
+      showToast(
+        'warning',
+        'Mỗi ngày chỉ đăng ký tối đa 1 ca, đã chuyển sang ca vừa chọn.'
+      );
+    }
+
     setSelectedSlots((prev) => {
       const next = { ...prev };
-      if (next[key]) delete next[key];
-      else next[key] = { shiftId, workDate, shiftName };
+      if (next[key]) {
+        delete next[key];
+      } else {
+        for (const existingKey of Object.keys(next)) {
+          if (next[existingKey].workDate === workDate) {
+            delete next[existingKey];
+          }
+        }
+        next[key] = { shiftId, workDate, shiftName };
+      }
       return next;
     });
   };
@@ -351,7 +395,13 @@ export function MyScheduleView() {
         >
           <Alert
             size="sm"
-            variant={toast.type === 'success' ? 'success' : 'danger'}
+            variant={
+              toast.type === 'success'
+                ? 'success'
+                : toast.type === 'warning'
+                  ? 'warning'
+                  : 'danger'
+            }
             onClose={() => setToast(null)}
             className="w-auto shadow-[0px_8px_24px_rgba(0,0,0,0.14)] border border-[#E5E5E5] bg-white"
           >
@@ -799,14 +849,15 @@ export function MyScheduleView() {
                           const isSelected = Boolean(selectedSlots[slotKey]);
 
                           const getShiftCellFill = () => {
-                            if (isSelected) return 'bg-[#E6F4F1] ring-1 ring-inset ring-[#064343]';
+                            if (isSelected) return 'bg-[#E6F4F1]';
                             if (isFull) return 'bg-[#F1FBF7]';
                             if (approvedCount > 0) return 'bg-[#FFFBEB]/80';
                             if (pendingCount > 0) return 'bg-[#FEF9C3]/55';
                             return 'bg-[#F8FAFC]';
                           };
 
-                          const canRegister = !isPastDay && !isFull && !myReg;
+                          const hasOtherShiftOnDay = !myReg && myRegisteredDates.has(day.date);
+                          const canRegister = !isPastDay && !isFull && !myReg && !hasOtherShiftOnDay;
 
                           return (
                             <div
@@ -917,6 +968,13 @@ export function MyScheduleView() {
                                     }
                                     aria-label={`Chọn đăng ký ${shiftRow.shiftName} ngày ${formatShortDate(day.date)}`}
                                   />
+                                ) : hasOtherShiftOnDay ? (
+                                  <span
+                                    className="text-[11px] min-[1680px]:text-[12px] font-medium text-[#64748B]"
+                                    title="Mỗi ngày chỉ được tự đăng ký 1 ca. Liên hệ Quản trị viên nếu cần phân công bổ sung."
+                                  >
+                                    Đã có ca
+                                  </span>
                                 ) : isFull ? (
                                   <span className="text-[11px] min-[1680px]:text-[12px] font-medium text-[#047857]/80">
                                     Đã đủ

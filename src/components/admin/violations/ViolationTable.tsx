@@ -5,6 +5,7 @@ import { Badge, DataTable, EyeViewIcon, TrashBinIcon } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
+import { getMediaUrl } from '@/lib/utils/media-url';
 import type { ViolationSummaryItem } from '@/types';
 
 interface ViolationTableProps {
@@ -73,6 +74,16 @@ export function ViolationTable({
             <span className="font-semibold text-xs text-[#064343]">
               {item.employeeName?.charAt(0)?.toUpperCase() || 'U'}
             </span>
+            {item.employeeAvatarUrl && (
+              <img
+                src={getMediaUrl(item.employeeAvatarUrl)}
+                alt={item.employeeName || 'Nhân viên'}
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
           </div>
           <button
             type="button"

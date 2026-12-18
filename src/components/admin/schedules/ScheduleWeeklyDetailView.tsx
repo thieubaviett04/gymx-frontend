@@ -16,6 +16,7 @@ import { Alert } from '@/components/ui';
 import { FigmaCalendarIcon } from '@/components/ui/date-picker';
 import { FolderOpenIcon, TrashBinIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { getMediaUrl } from '@/lib/utils/media-url';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import {
   DAY_NAMES_VI,
@@ -139,12 +140,6 @@ export function ScheduleWeeklyDetailView({
   const todayIso = useMemo(() => getTodayIso(), []);
 
   const [focusedScheduleId, setFocusedScheduleId] = useState<string>(scheduleId);
-  const [resolvedEmployeeId, setResolvedEmployeeId] = useState<string>(
-    initialEmployeeId || ''
-  );
-  const [weekStart, setWeekStart] = useState<string>(() =>
-    initialWorkDate ? getMondayOfDateStr(initialWorkDate) : getMondayOfCurrentWeek()
-  );
 
   // Staged approvals/rejections before clicking "Lưu lại"
   const [stagedChanges, setStagedChanges] = useState<Record<string, StagedDecision>>({});
@@ -179,14 +174,13 @@ export function ScheduleWeeklyDetailView({
     enabled: Boolean(scheduleId && (!initialEmployeeId || !initialWorkDate)),
   });
 
-  useEffect(() => {
-    if (fallbackRegRes) {
-      if (!resolvedEmployeeId) setResolvedEmployeeId(fallbackRegRes.employeeId);
-      if (!initialWorkDate && fallbackRegRes.workDate) {
-        setWeekStart(getMondayOfDateStr(fallbackRegRes.workDate));
-      }
-    }
-  }, [fallbackRegRes, resolvedEmployeeId, initialWorkDate]);
+  const resolvedEmployeeId = initialEmployeeId || fallbackRegRes?.employeeId || '';
+  const fallbackWorkDate = fallbackRegRes?.workDate;
+  const weekStart = initialWorkDate
+    ? getMondayOfDateStr(initialWorkDate)
+    : fallbackWorkDate
+      ? getMondayOfDateStr(fallbackWorkDate)
+      : getMondayOfCurrentWeek();
 
   const {
     data: weekGridRes,
@@ -216,6 +210,7 @@ export function ScheduleWeeklyDetailView({
         employeeId: string;
         employeeName: string;
         employeeCode?: string;
+        avatarUrl?: string | null;
         position: string;
       } | null,
       dayColumns: [] as {
@@ -311,8 +306,11 @@ export function ScheduleWeeklyDetailView({
                 employeeId: reg.employeeId,
                 employeeName: reg.employeeName,
                 employeeCode: reg.employeeCode,
+                avatarUrl: reg.avatarUrl,
                 position: reg.position,
               };
+            } else if (!empMeta.avatarUrl && reg.avatarUrl) {
+              empMeta.avatarUrl = reg.avatarUrl;
             }
             const item: DayShiftItem = {
               scheduleId: reg.scheduleId,
@@ -353,6 +351,7 @@ export function ScheduleWeeklyDetailView({
         employeeId: fallbackRegRes.employeeId,
         employeeName: fallbackRegRes.employeeName,
         employeeCode: fallbackRegRes.employeeCode,
+        avatarUrl: fallbackRegRes.avatarUrl,
         position: fallbackRegRes.position,
       };
     }
@@ -482,7 +481,9 @@ export function ScheduleWeeklyDetailView({
   }, [backHref, router]);
 
   const handleSaveRef = useRef(() => saveMutation.mutate());
-  handleSaveRef.current = () => saveMutation.mutate();
+  useEffect(() => {
+    handleSaveRef.current = () => saveMutation.mutate();
+  });
 
   useEffect(() => {
     setHeaderRightContent(
@@ -635,13 +636,23 @@ export function ScheduleWeeklyDetailView({
                     <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-2.5 min-[1680px]:px-3 py-3 min-[1680px]:py-4 flex items-center justify-center gap-2 min-[1680px]:gap-2.5 sticky left-0 z-10">
                       <div
                         className={cn(
-                          'w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
+                          'relative w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full overflow-hidden text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
                           isTrainer
                             ? 'bg-[#064343] text-white'
                             : 'bg-[#064343]/12 text-[#064343]'
                         )}
                       >
-                        {getInitials(employeeInfo?.employeeName || 'NV')}
+                        <span>{getInitials(employeeInfo?.employeeName || 'NV')}</span>
+                        {employeeInfo?.avatarUrl && (
+                          <img
+                            src={getMediaUrl(employeeInfo.avatarUrl)}
+                            alt={employeeInfo.employeeName || 'Nhân viên'}
+                            onError={(e) => {
+                              (e.target as HTMLElement).style.display = 'none';
+                            }}
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                        )}
                       </div>
                       <div className="min-w-0">
                         <p className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] truncate leading-tight">

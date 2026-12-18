@@ -8,6 +8,7 @@ import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { ScheduleGridSkeleton } from './ScheduleGridSkeleton';
 import { cn } from '@/lib/utils';
+import { getMediaUrl } from '@/lib/utils/media-url';
 import type { EmployeeSummary } from '@/types/employee';
 import {
   DAY_NAMES_VI,
@@ -53,6 +54,7 @@ interface RosterEmployee {
   employeeId: string;
   employeeName: string;
   employeeCode?: string;
+  avatarUrl?: string | null;
   position: string;
   byDate: Record<string, EmployeeShiftEntry[]>;
   totalActiveShifts: number;
@@ -142,6 +144,7 @@ export function EmployeeWeeklyScheduleView({
         employeeId: emp.id,
         employeeName: emp.fullName,
         employeeCode: emp.employeeCode,
+        avatarUrl: emp.avatarUrl,
         position: emp.position,
         byDate: {},
         totalActiveShifts: 0,
@@ -163,6 +166,7 @@ export function EmployeeWeeklyScheduleView({
                 employeeId: reg.employeeId,
                 employeeName: reg.employeeName,
                 employeeCode: reg.employeeCode,
+                avatarUrl: reg.avatarUrl,
                 position: reg.position,
                 byDate: {},
                 totalActiveShifts: 0,
@@ -172,6 +176,9 @@ export function EmployeeWeeklyScheduleView({
             }
 
             const entry = map.get(reg.employeeId)!;
+            if (!entry.avatarUrl && reg.avatarUrl) {
+              entry.avatarUrl = reg.avatarUrl;
+            }
             if (!entry.byDate[day.date]) entry.byDate[day.date] = [];
             entry.byDate[day.date].push({
               reg,
@@ -298,13 +305,23 @@ export function EmployeeWeeklyScheduleView({
                   <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 py-3 min-[1680px]:py-4 flex items-center justify-start gap-2.5 sticky left-0 z-10">
                     <div
                       className={cn(
-                        'w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
+                        'relative w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full overflow-hidden text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
                         isTrainer
                           ? 'bg-[#064343] text-white'
                           : 'bg-[#064343]/12 text-[#064343]'
                       )}
                     >
-                      {getInitials(emp.employeeName)}
+                      <span>{getInitials(emp.employeeName)}</span>
+                      {emp.avatarUrl && (
+                        <img
+                          src={getMediaUrl(emp.avatarUrl)}
+                          alt={emp.employeeName}
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                          }}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      )}
                     </div>
                     <div className="min-w-0">
                       <p

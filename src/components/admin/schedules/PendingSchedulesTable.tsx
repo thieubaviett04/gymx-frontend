@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
 import workScheduleService from '@/lib/api/modules/workScheduleService';
 import { formatDate, formatDateTime } from '@/lib/utils/formatters';
+import { getMediaUrl } from '@/lib/utils/media-url';
 import {
   formatEmployeePosition,
   SCHEDULE_STATUS_LABELS,
@@ -73,16 +74,19 @@ export function PendingSchedulesTable({
   const [position, setPosition] = useState<string>('ALL');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [lastTriggerKey, setLastTriggerKey] = useState<number | undefined>(
+    filterContext?.triggerKey
+  );
 
-  useEffect(() => {
-    if (!filterContext) return;
+  if (filterContext && filterContext.triggerKey !== lastTriggerKey) {
     const kw = filterContext.employeeCode || filterContext.employeeName || '';
+    setLastTriggerKey(filterContext.triggerKey);
     setLocalSearch(kw);
     setSearch(kw);
     setStatus(filterContext.preferStatus ?? 'ALL');
     setPosition('ALL');
     setPage(1);
-  }, [filterContext?.triggerKey]);
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -112,10 +116,6 @@ export function PendingSchedulesTable({
   const items = paged?.items ?? [];
   const totalCount = paged?.totalCount ?? 0;
   const totalPages = Math.ceil(totalCount / pageSize) || 1;
-
-  const hasActiveFilter = Boolean(
-    localSearch.trim() || status !== 'ALL' || position !== 'ALL'
-  );
 
   const handleResetFilters = () => {
     setLocalSearch('');
@@ -189,6 +189,16 @@ export function PendingSchedulesTable({
             <span className="font-semibold text-xs text-[#064343]">
               {item.employeeName?.trim()?.charAt(0)?.toUpperCase() || 'N'}
             </span>
+            {item.avatarUrl && (
+              <img
+                src={getMediaUrl(item.avatarUrl)}
+                alt={item.employeeName || 'Nhân viên'}
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
           </div>
           <button
             type="button"

@@ -82,6 +82,7 @@ export function ProfileSettingsSection({
   );
   const [address, setAddress] = useState(profile?.address || '');
   const [nationalId, setNationalId] = useState(profile?.employeeInfo?.nationalId || '');
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState<string | null>(null);
   const [errors, setErrors] = useState<{
     fullName?: string;
     phoneNumber?: string;
@@ -141,6 +142,7 @@ export function ProfileSettingsSection({
   });
 
   const displayAvatar = profile?.avatarUrl ?? user?.avatarUrl;
+  const displayAvatarSrc = displayAvatar ? getMediaUrl(displayAvatar) : null;
   const displayName = profile?.fullName || user?.fullName || 'Quản trị viên';
   const displayEmail = profile?.email || user?.email || 'admin@gymx.vn';
   const displayRoles = profile?.roles?.length ? profile.roles : user?.roles || ['ADMIN'];
@@ -240,14 +242,13 @@ export function ProfileSettingsSection({
           <div className="relative shrink-0">
             <div className="relative w-14 h-14 min-[1680px]:w-16 min-[1680px]:h-16 rounded-full overflow-hidden bg-[#064343] text-white flex items-center justify-center font-heading font-bold text-[14px] min-[1680px]:text-[16px] ring-2 ring-[#E2E8F0] shadow-xs">
               <span>{initials}</span>
-              {displayAvatar && (
+              {displayAvatarSrc && failedAvatarSrc !== displayAvatarSrc && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={getMediaUrl(displayAvatar)}
+                  key={displayAvatarSrc}
+                  src={displayAvatarSrc}
                   alt={displayName}
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
+                  onError={() => setFailedAvatarSrc(displayAvatarSrc)}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               )}

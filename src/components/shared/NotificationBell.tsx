@@ -55,7 +55,10 @@ function invalidateDomainQueriesByType(
       void queryClient.invalidateQueries({ queryKey: ['admin-member'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-members'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-payroll-periods'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-payroll-current-month'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-payroll-bonuses'] });
+      void queryClient.invalidateQueries({ queryKey: ['staff-my-payslips'] });
+      void queryClient.invalidateQueries({ queryKey: ['staff-my-payslip-detail'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-overview'] });
       break;
     case 'DOCUMENT':

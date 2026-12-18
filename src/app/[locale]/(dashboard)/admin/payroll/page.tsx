@@ -46,6 +46,7 @@ export default function AdminPayrollPage() {
   const [selectedPeriodDetail, setSelectedPeriodDetail] = useState<PayrollPeriodDetailDto | null>(null);
   const [activePayslip, setActivePayslip] = useState<PayslipSummaryDto | null>(null);
   const [isLockConfirmOpen, setIsLockConfirmOpen] = useState(false);
+  const [unlockTargetPeriod, setUnlockTargetPeriod] = useState<{ id: string; periodStart: string } | null>(null);
   const [isCalculateConfirmOpen, setIsCalculateConfirmOpen] = useState(false);
 
   const [toast, setToast] = useState<{
@@ -80,7 +81,7 @@ export default function AdminPayrollPage() {
   });
 
   const {
-    data: currentPeriodDetail,
+    data: attendanceSummary,
     isLoading: isLoadingCurrentPeriod,
     isError: isErrorCurrentPeriod,
     error: errorCurrentPeriod,
@@ -88,18 +89,7 @@ export default function AdminPayrollPage() {
   } = useQuery({
     queryKey: ['admin-payroll-current-month', { month: selectedMonth, year: selectedYear }],
     queryFn: async () => {
-      const listRes = await payrollPeriodService.getPeriods({
-        year: selectedYear,
-        pageIndex: 1,
-        pageSize: 20,
-      });
-      const periods = listRes.data?.items || [];
-      const matched = periods.find((p) => {
-        const d = new Date(p.periodStart);
-        return d.getMonth() + 1 === selectedMonth && d.getFullYear() === selectedYear;
-      });
-      if (!matched) return null;
-      const res = await payrollPeriodService.getPeriodById(matched.id);
+      const res = await payrollPeriodService.getAttendanceSummary(selectedMonth, selectedYear);
       return res.data;
     },
   });
@@ -129,6 +119,7 @@ export default function AdminPayrollPage() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin-payroll-periods'] });
       queryClient.invalidateQueries({ queryKey: ['admin-payroll-current-month'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-expenses'] });
       showToast('success', 'Đã khóa kỳ lương và đóng sổ kế toán thành công.');
       setIsLockConfirmOpen(false);
       if (res?.data) {
@@ -139,6 +130,27 @@ export default function AdminPayrollPage() {
       const { generalError } = parsePayrollPeriodBackendError(err);
       showToast('error', generalError);
       setIsLockConfirmOpen(false);
+    },
+  });
+
+  const unlockMutation = useMutation({
+    mutationFn: (id: string) => payrollPeriodService.unlockPeriod(id),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-payroll-periods'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-payroll-current-month'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-payroll-bonuses'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-kpi-progress'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-expenses'] });
+      showToast('success', 'Đã mở khóa kỳ lương. Bạn có thể điều chỉnh dữ liệu và tính lại bảng lương.');
+      setUnlockTargetPeriod(null);
+      if (res?.data && selectedPeriodDetail?.id === res.data.id) {
+        setSelectedPeriodDetail(res.data);
+      }
+    },
+    onError: (err) => {
+      const { generalError } = parsePayrollPeriodBackendError(err);
+      showToast('error', generalError);
+      setUnlockTargetPeriod(null);
     },
   });
 
@@ -156,10 +168,27 @@ export default function AdminPayrollPage() {
     }
   };
 
-  const activePeriod = selectedPeriodDetail || currentPeriodDetail;
-  const currentPeriodStatus = activePeriod?.status || null;
+  const activePeriod = selectedPeriodDetail;
+  const currentPeriodStatus = selectedPeriodDetail
+    ? selectedPeriodDetail.status
+    : attendanceSummary?.periodStatus ?? null;
 
-  const filteredAttendanceItems = (currentPeriodDetail?.payslips || []).filter((item) => {
+  const currentUnlockablePeriod: { id: string; periodStart: string } | null = selectedPeriodDetail
+    ? { id: selectedPeriodDetail.id, periodStart: selectedPeriodDetail.periodStart }
+    : attendanceSummary?.periodId
+      ? {
+          id: attendanceSummary.periodId,
+          periodStart: `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-01`,
+        }
+      : null;
+
+  const formatPeriodLabel = (period?: { periodStart: string } | null) => {
+    if (!period?.periodStart) return `Tháng ${selectedMonth}/${selectedYear}`;
+    const d = new Date(period.periodStart);
+    return `Tháng ${d.getMonth() + 1}/${d.getFullYear()}`;
+  };
+
+  const filteredAttendanceItems = (attendanceSummary?.items || []).filter((item) => {
     const matchSearch = search.trim()
       ? item.employeeName.toLowerCase().includes(search.toLowerCase()) ||
         item.employeeCode.toLowerCase().includes(search.toLowerCase())
@@ -167,6 +196,11 @@ export default function AdminPayrollPage() {
     const matchRole = role !== 'ALL' ? item.position === role : true;
     return matchSearch && matchRole;
   });
+
+  const paginatedAttendanceItems = useMemo(() => {
+    const start = (pageIndex - 1) * pageSize;
+    return filteredAttendanceItems.slice(start, start + pageSize);
+  }, [filteredAttendanceItems, pageIndex, pageSize]);
 
   const filteredPeriodItems = useMemo(() => {
     const items = periodsData?.items || [];
@@ -207,32 +241,46 @@ export default function AdminPayrollPage() {
         periodStatus={currentPeriodStatus}
         isCalculating={calculateMutation.isPending}
         isLocking={lockMutation.isPending}
+        isUnlocking={unlockMutation.isPending}
         onCalculate={() => setIsCalculateConfirmOpen(true)}
         onLockPeriod={() => setIsLockConfirmOpen(true)}
+        onUnlockPeriod={currentUnlockablePeriod ? () => setUnlockTargetPeriod(currentUnlockablePeriod) : undefined}
         onExportExcel={handleExportExcel}
-        onViewPeriodDetail={() => {
-          if (currentPeriodDetail) {
-            setSelectedPeriodDetail(currentPeriodDetail);
-            setActiveTab('periods');
-          }
-        }}
         isInDetailMode={Boolean(selectedPeriodDetail)}
-        stats={[
-          {
-            label: `Kỳ ${selectedMonth}/${selectedYear}`,
-            value: activePeriod ? `${activePeriod.totalEmployees ?? activePeriod.payslips?.length ?? 0} NV` : 'Chưa lập',
-            tone: activePeriod ? 'primary' : 'default',
-          },
-          ...(activePeriod
+        stats={
+          selectedPeriodDetail
             ? [
                 {
+                  label: formatPeriodLabel(selectedPeriodDetail),
+                  value: `${selectedPeriodDetail.totalEmployees ?? selectedPeriodDetail.payslips?.length ?? 0} NV`,
+                  tone: 'primary',
+                },
+                {
                   label: 'Quỹ lương',
-                  value: formatVND(activePeriod.totalSalary ?? 0),
-                  tone: 'primary' as const,
+                  value: formatVND(selectedPeriodDetail.totalSalary ?? 0),
+                  tone: 'primary',
                 },
               ]
-            : []),
-        ]}
+            : [
+                {
+                  label: `Kỳ ${selectedMonth}/${selectedYear}`,
+                  value:
+                    attendanceSummary && attendanceSummary.totalEmployees > 0
+                      ? `${attendanceSummary.totalEmployees} NV`
+                      : 'Chưa phát sinh',
+                  tone: attendanceSummary && attendanceSummary.totalEmployees > 0 ? 'primary' : 'default',
+                },
+                ...(attendanceSummary && attendanceSummary.totalSalary > 0
+                  ? [
+                      {
+                        label: attendanceSummary.isLive ? 'Tạm tính' : 'Quỹ lương',
+                        value: formatVND(attendanceSummary.totalSalary),
+                        tone: 'primary' as const,
+                      },
+                    ]
+                  : []),
+              ]
+        }
       />
 
       {activeTab === 'attendance' && (
@@ -248,15 +296,21 @@ export default function AdminPayrollPage() {
                     </h2>
                   </div>
                   <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
-                    Dữ liệu giờ công, ca trực, buổi dạy PT và khấu trừ vi phạm thực tế trong tháng
+                    Dữ liệu ngày công, ca trực, buổi dạy PT và khấu trừ vi phạm thực tế trong tháng
                   </p>
                 </div>
 
                 <AttendanceToolbar
                   month={selectedMonth}
                   year={selectedYear}
-                  onMonthChange={(m) => setSelectedMonth(m)}
-                  onYearChange={(y) => setSelectedYear(y)}
+                  onMonthChange={(m) => {
+                    setSelectedMonth(m);
+                    setPageIndex(1);
+                  }}
+                  onYearChange={(y) => {
+                    setSelectedYear(y);
+                    setPageIndex(1);
+                  }}
                   search={search}
                   onSearchChange={(s) => {
                     setSearch(s);
@@ -279,7 +333,7 @@ export default function AdminPayrollPage() {
                   />
                 ) : (
                   <AttendanceTable
-                    items={filteredAttendanceItems}
+                    items={paginatedAttendanceItems}
                     isLoading={isLoadingCurrentPeriod}
                     pageIndex={pageIndex}
                     pageSize={pageSize}
@@ -381,6 +435,7 @@ export default function AdminPayrollPage() {
                         : undefined
                     }
                     onViewDetail={handleViewPeriodDetail}
+                    onUnlockPeriod={(period) => setUnlockTargetPeriod(period)}
                   />
                 </div>
               </div>
@@ -440,11 +495,28 @@ export default function AdminPayrollPage() {
             lockMutation.mutate(activePeriod.id);
           }
         }}
-        title="Xác nhận khóa kỳ lương vĩnh viễn?"
-        description={`Sau khi khóa kỳ lương Tháng ${selectedMonth}/${selectedYear}, bảng lương sẽ được chốt cố định để chi trả và KHÔNG THỂ chỉnh sửa hay tính lại. Toàn bộ biên bản phạt vi phạm trong kỳ cũng sẽ bị khóa vĩnh viễn. Bạn có chắc chắn muốn khóa sổ?`}
+        title="Xác nhận khóa kỳ lương?"
+        description={`Sau khi khóa kỳ lương ${formatPeriodLabel(activePeriod)}, phiếu lương sẽ được chốt chính thức để chi trả, tự động ghi nhận phiếu chi lương và tạm khóa chỉnh sửa thưởng/vi phạm trong kỳ. Bạn có chắc chắn muốn khóa sổ?`}
         confirmText="Xác nhận khóa"
         cancelText="Hủy bỏ"
         isLoading={lockMutation.isPending}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(unlockTargetPeriod)}
+        size="md"
+        type="warning"
+        onClose={() => setUnlockTargetPeriod(null)}
+        onConfirm={() => {
+          if (unlockTargetPeriod) {
+            unlockMutation.mutate(unlockTargetPeriod.id);
+          }
+        }}
+        title="Xác nhận mở khóa kỳ lương?"
+        description={`Kỳ lương ${formatPeriodLabel(unlockTargetPeriod)} sẽ được mở lại trạng thái Đã tính để bạn điều chỉnh khen thưởng, vi phạm hoặc tính lại bảng lương. Phiếu chi lương tự động của kỳ này (nếu có) sẽ được hủy để tránh trùng chi phí.`}
+        confirmText="Mở khóa kỳ lương"
+        cancelText="Hủy bỏ"
+        isLoading={unlockMutation.isPending}
       />
     </div>
   );

@@ -18,6 +18,10 @@ import {
 } from '@/lib/api';
 import { useContractSigningSync } from '@/lib/hooks';
 import type { ElectronicContractSummary } from '@/types/electronicContract';
+import {
+  calculatePromotionDiscount,
+  type PromotionDto,
+} from '@/types/promotion';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import type {
   MemberDetail,
@@ -68,13 +72,6 @@ export const VAT_OPTIONS = [
   { value: 10, label: '10%' },
 ];
 
-export const DEFAULT_PROMOTION_OPTIONS: string[] = [
-  'Ưu đãi khách hàng thân thiết (Giảm 10%)',
-  'Chương trình khuyến mãi mùa hè sôi động',
-  'Ưu đãi đăng ký gói dài hạn (Tặng 1 tháng)',
-  'Voucher chào mừng hội viên mới',
-];
-
 export function getDurationDays(pkg: PackageSummary | null): number {
   if (!pkg) return 0;
   if (pkg.durationDays > 0) return pkg.durationDays;
@@ -110,11 +107,12 @@ function calculateEndDate(
 function calculatePackagePricing(params: {
   selectedPackage: PackageSummary | null;
   selectedTrainer: TrainerOption | null;
+  selectedPromotion: PromotionDto | null;
   discountAmount: number | '';
   applyVat: boolean;
   vatPercent: number;
 }) {
-  const { selectedPackage, selectedTrainer, discountAmount, applyVat, vatPercent } = params;
+  const { selectedPackage, selectedTrainer, selectedPromotion, discountAmount, applyVat, vatPercent } = params;
   const isPt = isPtPackage(selectedPackage);
   const hasPtDynamicPricing = Boolean(
     isPt && selectedPackage?.totalSessions && selectedPackage.totalSessions > 0
@@ -129,12 +127,23 @@ function calculatePackagePricing(params: {
     }
   }
 
-  const discountNum = Number(discountAmount) || 0;
-  const effectivePrice = Math.max(0, basePrice - discountNum);
-  const vatAmount = applyVat ? Math.round(effectivePrice * ((Number(vatPercent) || 10) / 100)) : 0;
-  const finalTotalAmount = effectivePrice + vatAmount;
+  const effectiveDiscountAmount = selectedPromotion
+    ? calculatePromotionDiscount(selectedPromotion, basePrice)
+    : Math.min(basePrice, Math.max(0, Number(discountAmount) || 0));
+  const preVatAmount = Math.max(0, basePrice - effectiveDiscountAmount);
+  const safeVatPercent = Math.max(0, Number(vatPercent) || 0);
+  const vatAmount = applyVat ? Math.round(preVatAmount * (safeVatPercent / 100)) : 0;
+  const finalTotalAmount = preVatAmount + vatAmount;
 
-  return { isPt, hasPtDynamicPricing, basePrice, vatAmount, finalTotalAmount };
+  return {
+    isPt,
+    hasPtDynamicPricing,
+    basePrice,
+    effectiveDiscountAmount,
+    preVatAmount,
+    vatAmount,
+    finalTotalAmount,
+  };
 }
 
 function getQuickCashOptions(selectedPackage: PackageSummary | null, finalTotalAmount: number): number[] {
@@ -198,8 +207,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
 
   const routeMemberId = propId || (params?.id as string) || '';
   const [selectedMemberId, setSelectedMemberId] = useState<string>(routeMemberId);
-  const [memberComboboxOpen, setMemberComboboxOpen] = useState(false);
-  const [memberSearch, setMemberSearch] = useState('');
   const [packageComboboxOpen, setPackageComboboxOpen] = useState(false);
   const [packageSearch, setPackageSearch] = useState('');
 
@@ -237,10 +244,16 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   const [creatorEmployeeId, setCreatorEmployeeId] = useState('');
 
   const [couponCode, setCouponCode] = useState('');
+  const [selectedPromotion, setSelectedPromotion] = useState<PromotionDto | null>(null);
   const [discountAmount, setDiscountAmount] = useState<number | ''>('');
-  const [promotionName, setPromotionName] = useState('');
-  const [promotionOptions, setPromotionOptions] = useState<string[]>(DEFAULT_PROMOTION_OPTIONS);
   const { applyVat, vatPercent, setApplyVat, setVatPercent, resetVat } = usePosVatState();
+
+  const handleSelectPromotion = useCallback((promo: PromotionDto | null) => {
+    setSelectedPromotion(promo);
+    if (!promo) {
+      setDiscountAmount('');
+    }
+  }, []);
   const [note, setNote] = useState('');
   const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
 
@@ -338,13 +351,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     return () => setHeaderRightContent(null);
   }, [setHeaderRightContent]);
 
-  const { data: memberListRes, isLoading: isLoadingMembers } = useQuery({
-    queryKey: ['admin-members-picker', memberSearch],
-    queryFn: () => adminMemberService.list({ search: memberSearch.trim() || undefined, pageSize: 15 }),
-    enabled: memberComboboxOpen,
-  });
-  const memberCandidates: MemberSummary[] = memberListRes?.data?.items ?? [];
-
   const { data: memberRes, isError: isMemberError, refetch: refetchMember } = useQuery({
     queryKey: ['admin-member', activeMemberId],
     queryFn: () => adminMemberService.byId(activeMemberId),
@@ -436,16 +442,25 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     [startDate, selectedPackage, durationDays, bonusMonths]
   );
 
-  const { isPt, hasPtDynamicPricing, basePrice, vatAmount, finalTotalAmount } = useMemo(
+  const {
+    isPt,
+    hasPtDynamicPricing,
+    basePrice,
+    effectiveDiscountAmount,
+    preVatAmount,
+    vatAmount,
+    finalTotalAmount,
+  } = useMemo(
     () =>
       calculatePackagePricing({
         selectedPackage,
         selectedTrainer,
+        selectedPromotion,
         discountAmount,
         applyVat,
         vatPercent,
       }),
-    [selectedPackage, selectedTrainer, discountAmount, applyVat, vatPercent]
+    [selectedPackage, selectedTrainer, selectedPromotion, discountAmount, applyVat, vatPercent]
   );
 
   const changeAmount = useMemo(() => {
@@ -503,14 +518,12 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
 
   const handleSelectMember = (m: MemberSummary) => {
     setSelectedMemberId(m.id);
-    setMemberComboboxOpen(false);
-    setMemberSearch('');
     setPendingPayment(null);
     setFieldErrors((prev) => ({ ...prev, member: undefined }));
   };
 
-  const handleClearMember = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleClearMember = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     setSelectedMemberId('');
     setPendingPayment(null);
     setFieldErrors((prev) => ({ ...prev, member: undefined }));
@@ -548,11 +561,10 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     setBonusMonths('');
     setBonusSessions('');
     setCouponCode('');
+    setSelectedPromotion(null);
     setDiscountAmount('');
-    setPromotionName('');
     resetVat();
     setNote('');
-    setMemberSearch('');
     setPackageSearch('');
     setPaymentMethod(null);
     setCashGiven('');
@@ -646,11 +658,11 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
       creatorEmployeeId: creatorEmployeeId || undefined,
       bonusMonths: !isPt && Number(bonusMonths) > 0 ? Number(bonusMonths) : undefined,
       bonusSessions: isPt && Number(bonusSessions) > 0 ? Number(bonusSessions) : undefined,
-      discountAmount: Number(discountAmount) > 0 ? Number(discountAmount) : undefined,
+      discountAmount: effectiveDiscountAmount > 0 ? effectiveDiscountAmount : undefined,
       couponCode: couponCode.trim() || undefined,
-      promotionName: promotionName.trim() || undefined,
+      promotionName: selectedPromotion?.name || undefined,
       applyVat,
-      vatPercent: applyVat ? (Number(vatPercent) || 10) : undefined,
+      vatPercent: applyVat ? Math.max(0, Number(vatPercent) || 0) : undefined,
       requireElectronicSignature: true,
     };
 
@@ -705,9 +717,9 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     creatorEmployeeId,
     bonusMonths,
     bonusSessions,
-    discountAmount,
+    effectiveDiscountAmount,
     couponCode,
-    promotionName,
+    selectedPromotion,
     applyVat,
     vatPercent,
     finalTotalAmount,
@@ -875,11 +887,11 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
       creatorEmployeeId: creatorEmployeeId || undefined,
       bonusMonths: !isPt && Number(bonusMonths) > 0 ? Number(bonusMonths) : undefined,
       bonusSessions: isPt && Number(bonusSessions) > 0 ? Number(bonusSessions) : undefined,
-      discountAmount: Number(discountAmount) > 0 ? Number(discountAmount) : undefined,
+      discountAmount: effectiveDiscountAmount > 0 ? effectiveDiscountAmount : undefined,
       couponCode: couponCode.trim() || undefined,
-      promotionName: promotionName.trim() || undefined,
+      promotionName: selectedPromotion?.name || undefined,
       applyVat,
-      vatPercent: applyVat ? (Number(vatPercent) || 10) : undefined,
+      vatPercent: applyVat ? Math.max(0, Number(vatPercent) || 0) : undefined,
     };
 
     try {
@@ -947,7 +959,7 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
   }, [
     activeMemberId, member, selectedPackage, startDate, basePrice, paymentMethod, cashGiven, note,
     isPt, selectedTrainerId, salesEmployeeId, creatorEmployeeId,
-    bonusMonths, bonusSessions, discountAmount, couponCode, promotionName,
+    bonusMonths, bonusSessions, effectiveDiscountAmount, couponCode, selectedPromotion,
     applyVat, vatPercent, finalTotalAmount, queryClient, broadcastPaymentPending,
     createdPendingPackageId, handleCompleteAndNavigate,
   ]);
@@ -961,12 +973,6 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     member,
     isMemberError,
     refetchMember,
-    memberCandidates,
-    isLoadingMembers,
-    memberComboboxOpen,
-    setMemberComboboxOpen,
-    memberSearch,
-    setMemberSearch,
     handleSelectMember,
     handleClearMember,
     selectedPackage,
@@ -1002,17 +1008,19 @@ export function useRegisterMemberPackage(propId?: string, onSuccess?: () => void
     setCreatorEmployeeId,
     isDeskAccount,
     couponCode,
+    selectedPromotion,
+    handleSelectPromotion,
     discountAmount,
+    effectiveDiscountAmount,
     setDiscountAmount,
-    promotionName,
-    setPromotionName,
-    promotionOptions,
-    setPromotionOptions,
     applyVat,
     setApplyVat,
     vatPercent,
     setVatPercent,
+    note,
+    setNote,
     basePrice,
+    preVatAmount,
     vatAmount,
     finalTotalAmount,
     fieldErrors,

@@ -6,20 +6,13 @@ import { employeeService } from '@/lib/api';
 import {
   DataTable,
   type ColumnDef,
-  DatePicker,
   EyeViewIcon,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   StatusDot,
 } from '@/components/ui';
 import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { AttendanceDetailSlidePanel } from '@/components/admin/attendance/AttendanceDetailSlidePanel';
 import {
-  ATTENDANCE_STATUS_OPTIONS,
   AttendanceMethodBadge,
   formatClockTime,
   formatDurationMinutes,
@@ -36,20 +29,14 @@ interface HistoryTabProps {
 export function HistoryTab({ employeeId }: HistoryTabProps) {
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [fromDate, setFromDate] = useState('');
-  const [toDate, setToDate] = useState('');
-  const [status, setStatus] = useState('ALL');
   const [selectedRecord, setSelectedRecord] = useState<EmployeeCheckinItem | null>(null);
 
   const { data: res, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['admin-employee-checkins', employeeId, pageIndex, pageSize, fromDate, toDate, status],
+    queryKey: ['admin-employee-checkins', employeeId, pageIndex, pageSize],
     queryFn: () =>
       employeeService.getCheckins(employeeId, {
         pageIndex,
         pageSize,
-        fromDate: fromDate || undefined,
-        toDate: toDate || undefined,
-        status: status !== 'ALL' ? status : undefined,
       }),
     enabled: !!employeeId,
   });
@@ -57,78 +44,15 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
   const checkins: EmployeeCheckinItem[] = res?.data?.items ?? [];
   const totalCount = res?.data?.totalCount ?? 0;
   const totalPages = Math.max(1, res?.data?.totalPages ?? Math.ceil(totalCount / pageSize));
-  const hasActiveFilter = Boolean(fromDate || toDate || status !== 'ALL');
-
-  const handleResetFilters = () => {
-    setFromDate('');
-    setToDate('');
-    setStatus('ALL');
-    setPageIndex(1);
-  };
 
   const headerBar = (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 min-[1680px]:gap-3 border-b border-[#F1F5F9] pb-2.5 min-[1680px]:pb-3">
-      <div>
-        <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
-          LỊCH SỬ CHECK-IN CHẤM CÔNG
-        </h4>
-        <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-0.5">
-          Tổng cộng <span className="font-semibold text-[#064343]">{totalCount}</span> phiên chấm công
-        </div>
-      </div>
+    <div className="flex items-center justify-between gap-3 border-b border-[#F1F5F9] pb-2.5 min-[1680px]:pb-3">
+      <h4 className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] tracking-[-0.0074em] uppercase">
+        LỊCH SỬ CHECK-IN CHẤM CÔNG
+      </h4>
 
-      <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 min-[1680px]:gap-2.5">
-        <div className="w-full sm:w-[145px] min-[1680px]:w-[155px]">
-          <DatePicker
-            value={fromDate}
-            onChange={(val) => {
-              setFromDate(val);
-              if (val && toDate && val > toDate) setToDate(val);
-              setPageIndex(1);
-            }}
-            placeholder="Từ ngày"
-            className="h-[36px] min-[1680px]:h-[40px] bg-slate-50 border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px]"
-          />
-        </div>
-
-        <div className="w-full sm:w-[145px] min-[1680px]:w-[155px]">
-          <DatePicker
-            value={toDate}
-            onChange={(val) => {
-              setToDate(val);
-              if (val && fromDate && val < fromDate) setFromDate(val);
-              setPageIndex(1);
-            }}
-            disabledDays={(date) => {
-              if (!fromDate) return false;
-              const y = date.getFullYear();
-              const m = String(date.getMonth() + 1).padStart(2, '0');
-              const d = String(date.getDate()).padStart(2, '0');
-              return `${y}-${m}-${d}` < fromDate;
-            }}
-            placeholder="Đến ngày"
-            className="h-[36px] min-[1680px]:h-[40px] bg-slate-50 border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px]"
-          />
-        </div>
-
-        <Select
-          value={status}
-          onValueChange={(val) => {
-            setStatus(val);
-            setPageIndex(1);
-          }}
-        >
-          <SelectTrigger className="w-full sm:w-[155px] min-[1680px]:w-[168px] h-[36px] min-[1680px]:h-[40px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
-            <SelectValue placeholder="Trạng thái" />
-          </SelectTrigger>
-          <SelectContent>
-            {ATTENDANCE_STATUS_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] shrink-0">
+        Tổng cộng <span className="font-semibold text-[#064343]">{totalCount}</span> phiên chấm công
       </div>
     </div>
   );
@@ -251,14 +175,10 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
         {!isLoading && checkins.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center py-8">
             <TicketEmptyState
-              illustration={hasActiveFilter ? 'search' : 'calendar'}
+              illustration="calendar"
               size="sm"
-              title={hasActiveFilter ? 'Không tìm thấy phiên chấm công phù hợp' : 'Chưa có lịch sử chấm công'}
-              subtitle={
-                hasActiveFilter
-                  ? 'Thử thay đổi khoảng ngày hoặc trạng thái lọc.'
-                  : 'Các lượt chấm công check-in, check-out của nhân viên sẽ hiển thị tại đây.'
-              }
+              title="Chưa có lịch sử chấm công"
+              subtitle="Các lượt chấm công check-in, check-out của nhân viên sẽ hiển thị tại đây."
             />
           </div>
         ) : (
@@ -268,7 +188,6 @@ export function HistoryTab({ employeeId }: HistoryTabProps) {
             isLoading={isLoading}
             keyExtractor={(item) => item.id}
             onRowClick={(item) => setSelectedRecord(item)}
-            onClearFilter={handleResetFilters}
             rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
             skeletonRowCount={5}
           />
