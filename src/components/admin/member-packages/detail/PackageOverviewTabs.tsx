@@ -204,6 +204,11 @@ export function PackageOverviewTabs({
                 className="sm:col-span-2"
               />
             )}
+            <InfoItem
+              label="Ghi chú"
+              value={pkg.note || '—'}
+              className={assistantTrainers.length > 0 ? 'sm:col-span-3' : 'sm:col-span-2'}
+            />
           </div>
         </div>
 

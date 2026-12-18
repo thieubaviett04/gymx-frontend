@@ -23,6 +23,7 @@ import {
   ContractLoopIcon,
   ContractPauseIcon,
   ContractDocumentIcon,
+  PopLockOpenIcon,
   VietQRIcon,
 } from '@/components/ui';
 import {
@@ -185,7 +186,7 @@ export function MemberPackageDetailSlidePanel({
         applyVat: editForm.applyVat,
         vatPercent: editForm.applyVat ? Number(editForm.vatPercent) || 10 : 0,
         paymentMethod: editForm.paymentMethod || null,
-        note: editForm.note || null,
+        note: editForm.note.trim(),
         terms: editForm.terms || null,
       });
       await queryClient.invalidateQueries({ queryKey: ['admin-member-package-detail', packageId] });
@@ -346,12 +347,12 @@ export function MemberPackageDetailSlidePanel({
               editForm={editForm}
               setEditForm={setEditForm}
               packageType={detailData.packageType}
+              currentPackagePrice={pkg.packageBasePrice ?? pkg.price}
               isPaid={isPaid}
               canChangePackage={
                 pkg.status === 'PENDING_SIGNATURE' ||
                 (pkg.status === 'PENDING_PAYMENT' && !isSignedElectronicContract)
               }
-              initialPromotionName={pkg.promotionName}
             />
           ) : activeTab === 'general' || activeTab === 'contract_benefits' ? (
             <PackageOverviewTabs
@@ -512,7 +513,7 @@ export function MemberPackageDetailSlidePanel({
 
               {pkg && pkg.status === 'SUSPENDED' && !pkg.freezeReason?.startsWith('Tạm ngưng dịch vụ ') && (
                 <button type="button" onClick={() => setReinstateModalOpen(true)} title="Mở bảo lưu" className={primaryBtnClass}>
-                  <ContractReloadIcon className="w-4 h-4 text-white shrink-0" />
+                  <PopLockOpenIcon size={16} className="w-4 h-4 text-white shrink-0" />
                   <span className="truncate">Mở bảo lưu</span>
                 </button>
               )}

@@ -252,7 +252,7 @@ export function RegisterPaymentModal({
 
               {Boolean(couponCode.trim() || promotionName.trim()) && (
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[#64748B]">Khuyến mãi / Ưu đãi</span>
+                  <span className="text-[#64748B]">Chương trình khuyến mãi</span>
                   <span className="font-normal text-[#0A0A0A] text-right truncate max-w-[280px]">
                     {[promotionName.trim(), couponCode.trim() ? `(${couponCode.trim()})` : ''].filter(Boolean).join(' ')}
                   </span>

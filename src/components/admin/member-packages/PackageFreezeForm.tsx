@@ -537,7 +537,6 @@ export function PackageFreezeForm({
                 <Switch
                   checked={applyVat}
                   onCheckedChange={setApplyVat}
-                  disabled={freezeFee <= 0}
                 />
               </label>
             </div>
@@ -565,33 +564,26 @@ export function PackageFreezeForm({
               </div>
 
               <div className="space-y-1 min-[1680px]:space-y-1.5">
-                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Ghi chú</label>
+                <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">Ghi chú</label>
                 <input
                   type="text"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Ghi chú thêm cho phiếu bảo lưu..."
-                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
                 />
               </div>
 
-              <FormReadOnlyField
-                label="Tổng thanh toán"
-                value={totalAmount.toLocaleString('vi-VN')}
-                suffix="VND"
-                highlight
-              />
-
-              {applyVat && freezeFee > 0 && (
+              {applyVat && (
                 <>
-                  <div className="space-y-1 min-[1680px]:space-y-1.5">
-                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Mức thuế VAT</label>
+                  <div className="space-y-1 min-[1680px]:space-y-1.5 lg:col-start-1">
+                    <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">Mức thuế VAT</label>
                     <Select
                       clearValue="0"
                       value={String(vatPercent)}
                       onValueChange={(val) => setVatPercent(Number(val))}
                     >
-                      <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
+                      <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 rounded-[8px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -615,6 +607,13 @@ export function PackageFreezeForm({
                   />
                 </>
               )}
+
+              <FormReadOnlyField
+                label="Tổng thanh toán"
+                value={totalAmount.toLocaleString('vi-VN')}
+                suffix="VND"
+                highlight
+              />
             </div>
           </div>
         </div>

@@ -48,7 +48,7 @@ export function RegisterMemberPackagePage({
             <button
               type="button"
               onClick={state.handleResetForm}
-              className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-medium rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
+              className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 min-w-[76px] min-[1680px]:min-w-[80px] bg-white border border-[#CDD5DF] text-[#525252] text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-center active:scale-[0.98]"
             >
               Đặt lại
             </button>
@@ -56,7 +56,7 @@ export function RegisterMemberPackagePage({
             <button
               type="button"
               onClick={state.handleOpenPaymentPopup}
-              className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 min-w-[92px] min-[1680px]:min-w-[100px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] shadow-2xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
+              className="h-[34px] min-[1680px]:h-[38px] px-4 min-[1680px]:px-5 min-w-[92px] min-[1680px]:min-w-[100px] bg-[#064343] hover:bg-[#053737] text-white text-[12.5px] min-[1680px]:text-[13px] font-normal rounded-[8px] transition-colors cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
             >
               <FolderOpenIcon className="w-4 h-4 text-white" />
               <span>Đăng ký</span>
@@ -68,12 +68,6 @@ export function RegisterMemberPackagePage({
           <MemberAndPackageSection
             activeMemberId={state.activeMemberId}
             member={state.member}
-            memberCandidates={state.memberCandidates}
-            isLoadingMembers={state.isLoadingMembers}
-            memberComboboxOpen={state.memberComboboxOpen}
-            setMemberComboboxOpen={state.setMemberComboboxOpen}
-            memberSearch={state.memberSearch}
-            setMemberSearch={state.setMemberSearch}
             onSelectMember={state.handleSelectMember}
             onClearMember={state.handleClearMember}
             onViewMemberProfile={() =>
@@ -131,6 +125,8 @@ export function RegisterMemberPackagePage({
             creatorRequired={state.isDeskAccount}
             creatorError={state.fieldErrors.creator}
             onClearCreatorError={() => state.setFieldErrors((prev) => ({ ...prev, creator: undefined }))}
+            note={state.note}
+            setNote={state.setNote}
           />
 
           <PricingAndPromoSection
@@ -138,13 +134,14 @@ export function RegisterMemberPackagePage({
             hasPtDynamicPricing={state.hasPtDynamicPricing}
             selectedTrainer={state.selectedTrainer}
             basePrice={state.basePrice}
+            preVatAmount={state.preVatAmount}
+            vatAmount={state.vatAmount}
             finalTotalAmount={state.finalTotalAmount}
+            selectedPromotion={state.selectedPromotion}
+            onSelectPromotion={state.handleSelectPromotion}
             discountAmount={state.discountAmount}
+            effectiveDiscountAmount={state.effectiveDiscountAmount}
             setDiscountAmount={state.setDiscountAmount}
-            promotionName={state.promotionName}
-            setPromotionName={state.setPromotionName}
-            promotionOptions={state.promotionOptions}
-            setPromotionOptions={state.setPromotionOptions}
             applyVat={state.applyVat}
             setApplyVat={state.setApplyVat}
             vatPercent={state.vatPercent}
@@ -178,9 +175,9 @@ export function RegisterMemberPackagePage({
         calculatedEndDate={state.calculatedEndDate}
         basePrice={state.basePrice}
         hasPtDynamicPricing={state.hasPtDynamicPricing}
-        discountAmount={state.discountAmount}
+        discountAmount={state.effectiveDiscountAmount}
         couponCode={state.couponCode}
-        promotionName={state.promotionName}
+        promotionName={state.selectedPromotion?.name || ''}
         applyVat={state.applyVat}
         vatPercent={state.vatPercent}
         vatAmount={state.vatAmount}

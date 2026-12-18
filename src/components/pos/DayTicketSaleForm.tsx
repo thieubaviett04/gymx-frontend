@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { Check, ChevronDown, Loader2, Search } from 'lucide-react';
+import { Check, ChevronDown, Loader2 } from 'lucide-react';
 import { adminMemberService, adminPosService } from '@/lib/api';
 import { formatVND } from '@/lib/utils/formatters';
 import { getErrorMessage } from '@/lib/utils/error-helper';
@@ -25,6 +25,7 @@ import {
   NumberStepper,
   Popover,
   PopoverContent,
+  PopoverSearchInput,
   PopoverTrigger,
   Select,
   SelectContent,
@@ -437,21 +438,14 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                       </button>
                     </PopoverTrigger>
                     <PopoverContent
-                      className="w-[var(--radix-popover-trigger-width)] min-w-[260px] p-0 bg-white border border-[#E2E8F0] shadow-lg rounded-[10px]"
+                      className="w-[var(--radix-popover-trigger-width)] min-w-[260px] p-2 gap-1.5 bg-white border border-[#E2E8F0] shadow-lg rounded-[10px]"
                       align="start"
                     >
-                      <div className="p-2 border-b border-slate-100">
-                        <div className="flex items-center gap-2 px-2.5 h-[36px] bg-slate-50 border border-slate-200 rounded-[7px] focus-within:bg-white focus-within:border-[#064343]">
-                          <Search className="w-4 h-4 text-[#64748B] shrink-0" />
-                          <input
-                            type="text"
-                            value={memberSearch}
-                            onChange={(e) => setMemberSearch(e.target.value)}
-                            placeholder="Tìm theo tên, mã hội viên hoặc SĐT"
-                            className="w-full bg-transparent text-[13px] font-normal text-[#202939] placeholder:text-[#94A3B8] focus:outline-none"
-                          />
-                        </div>
-                      </div>
+                      <PopoverSearchInput
+                        value={memberSearch}
+                        onValueChange={setMemberSearch}
+                        placeholder="Tìm theo tên, mã hội viên hoặc SĐT"
+                      />
                       <div className="max-h-[260px] overflow-y-auto p-1.5 space-y-0.5">
                         {isLoadingMembers ? (
                           <div className="py-6 flex items-center justify-center gap-2 text-[13px] text-slate-500">
@@ -698,42 +692,27 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
               GIÁ &amp; THANH TOÁN
             </h3>
             <label
-              className={cn(
-                'flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium select-none',
-                baseAmount <= 0 ? 'text-slate-400 cursor-not-allowed' : 'text-[#202939] cursor-pointer'
-              )}
+              className="flex items-center gap-2 min-[1680px]:gap-2.5 text-[12px] min-[1680px]:text-[12.5px] font-medium text-[#202939] cursor-pointer select-none"
             >
-              <span>Áp dụng VAT</span>
+              <span>Xuất hóa đơn VAT</span>
               <Switch
-                checked={effectiveApplyVat}
+                checked={applyVat}
                 onCheckedChange={setApplyVat}
-                disabled={baseAmount <= 0}
               />
             </label>
           </div>
 
           <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
-            {effectiveApplyVat ? (
+            {applyVat ? (
               <>
-                <FormReadOnlyField
-                  label="Giá trước VAT"
-                  labelRight={
-                    <span className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
-                      Giá vé: {baseAmount.toLocaleString('vi-VN')} đ
-                    </span>
-                  }
-                  value={preVatAmount.toLocaleString('vi-VN')}
-                  suffix="VND"
-                />
-
                 <div className="space-y-1 min-[1680px]:space-y-1.5">
-                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Thuế VAT</label>
+                  <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">Mức thuế VAT</label>
                   <Select
                     clearValue="0"
                     value={String(vatPercent)}
                     onValueChange={(val) => setVatPercent(Number(val))}
                   >
-                    <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[13.5px] bg-slate-50 border-slate-200 rounded-[8px]">
+                    <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 rounded-[8px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -746,6 +725,17 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                 </div>
 
                 <FormReadOnlyField
+                  label="Giá trước VAT"
+                  labelRight={
+                    <span className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] truncate">
+                      Giá vé: {baseAmount.toLocaleString('vi-VN')} đ
+                    </span>
+                  }
+                  value={preVatAmount.toLocaleString('vi-VN')}
+                  suffix="VND"
+                />
+
+                <FormReadOnlyField
                   label="Tiền VAT"
                   value={vatAmount.toLocaleString('vi-VN')}
                   suffix="VND"
@@ -756,6 +746,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                   value={totalAmount.toLocaleString('vi-VN')}
                   suffix="VND"
                   highlight
+                  className="lg:col-start-4"
                 />
               </>
             ) : (
