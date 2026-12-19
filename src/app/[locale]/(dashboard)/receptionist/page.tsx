@@ -8,9 +8,7 @@ import {
   PopArrowUpRightIcon,
   PopBagShoppingIcon,
   PopCalendarIcon,
-  PopFaceIdIcon,
   PopFileCheckIcon,
-  PopPlusIcon,
   PopUserCheckIcon,
 } from '@/components/ui/icons';
 import {
@@ -28,20 +26,16 @@ import {
   extractWeeklyShifts,
   getVnTodayAndMonday,
 } from '@/components/staff';
-import {
-  extractPagedTotal,
-  TOP_BAR_CONTAINER_CLASS,
-  TOP_BAR_PRIMARY_ACTION_CLASS,
-  TOP_BAR_SECONDARY_ACTION_CLASS,
-  TopTabStats,
-} from '@/components/admin/member-packages/MemberPackageTopTabs';
+import { extractPagedTotal } from '@/components/admin/member-packages/MemberPackageTopTabs';
 import {
   DashboardStatCards,
   type StatItem,
 } from '@/components/admin/dashboard';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
 import {
+  CONSULTATION_STATUS_META,
   formatAppointmentDateTime,
+  normalizeConsultationStatus,
   resolveConsultationSource,
   type ConsultationRequestItem,
 } from '@/types/consultation';
@@ -154,7 +148,6 @@ export default function ReceptionistDashboardPage() {
 
   const statItems = useMemo<StatItem[]>(() => {
     const pendingConsultCount = counterStats?.pendingConsultationCount ?? 0;
-    const confirmedConsultCount = counterStats?.confirmedConsultationCount ?? 0;
 
     return [
       {
@@ -164,10 +157,7 @@ export default function ReceptionistDashboardPage() {
           counterStats?.activeMembers !== undefined
             ? counterStats.activeMembers.toLocaleString('vi-VN')
             : '—',
-        subtext:
-          counterStats?.totalMembers !== undefined
-            ? `Tổng ${counterStats.totalMembers.toLocaleString('vi-VN')} hội viên`
-            : 'Quản lý hồ sơ hội viên',
+        actionLabel: 'Xem danh sách hội viên',
         href: '/receptionist/members',
         icon: PopUserCheckIcon,
         iconBg: 'bg-[#064343]/[0.08]',
@@ -180,7 +170,7 @@ export default function ReceptionistDashboardPage() {
           counterStats?.activeContracts !== undefined
             ? counterStats.activeContracts.toLocaleString('vi-VN')
             : '—',
-        subtext: `${counterStats?.expiringContracts ?? 0} hợp đồng sắp hết hạn (7 ngày)`,
+        actionLabel: 'Xem danh sách hợp đồng',
         href: '/receptionist/contracts?tab=list',
         icon: PopFileCheckIcon,
         iconBg: 'bg-[#064343]/[0.08]',
@@ -193,7 +183,7 @@ export default function ReceptionistDashboardPage() {
           counterStats?.todayPosTickets !== undefined
             ? counterStats.todayPosTickets.toLocaleString('vi-VN')
             : '—',
-        subtext: 'Bán vé lẻ & kiểm soát vào tập',
+        actionLabel: 'Xem bán vé ngày',
         href: '/receptionist/pos',
         icon: PopBagShoppingIcon,
         iconBg: 'bg-[#064343]/[0.08]',
@@ -206,10 +196,7 @@ export default function ReceptionistDashboardPage() {
           counterStats?.pendingConsultationCount !== undefined
             ? pendingConsultCount.toLocaleString('vi-VN')
             : '—',
-        subtext:
-          confirmedConsultCount > 0
-            ? `${confirmedConsultCount.toLocaleString('vi-VN')} lịch hẹn đã xác nhận`
-            : 'Yêu cầu đặt lịch tư vấn từ khách mới',
+        actionLabel: 'Xem lịch hẹn tư vấn',
         href: '/receptionist/consultations',
         icon: PopCalendarIcon,
         iconBg: 'bg-[#064343]/[0.08]',
@@ -221,9 +208,20 @@ export default function ReceptionistDashboardPage() {
   const contractColumns = useMemo<ColumnDef<AdminMemberPackageSummaryDto>[]>(
     () => [
       {
+        key: 'memberCode',
+        header: 'Mã HV',
+        width: 'w-[10%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <span className="text-[12.5px] text-[#475569] tabular-nums">
+            {item.memberCode || '—'}
+          </span>
+        ),
+      },
+      {
         key: 'member',
         header: 'Hội viên',
-        width: 'w-[24%]',
+        width: 'w-[17%]',
         truncate: true,
         render: (item) => (
           <Link
@@ -236,9 +234,20 @@ export default function ReceptionistDashboardPage() {
         ),
       },
       {
+        key: 'memberPhone',
+        header: 'Số điện thoại',
+        width: 'w-[13%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <span className="text-[12.5px] text-[#202939] tabular-nums">
+            {item.memberPhone || '—'}
+          </span>
+        ),
+      },
+      {
         key: 'package',
         header: 'Gói tập',
-        width: 'w-[23%]',
+        width: 'w-[18%]',
         truncate: true,
         render: (item) => (
           <span className="text-[13px] text-[#011010] truncate block" title={item.packageName}>
@@ -249,7 +258,7 @@ export default function ReceptionistDashboardPage() {
       {
         key: 'endDate',
         header: 'Hết hạn',
-        width: 'w-[14%]',
+        width: 'w-[12%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <span className="text-[12.5px] text-[#64748B] tabular-nums">
@@ -260,7 +269,7 @@ export default function ReceptionistDashboardPage() {
       {
         key: 'price',
         header: 'Giá trị',
-        width: 'w-[16%]',
+        width: 'w-[13%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <span className="text-[12.5px] text-[#011010] tabular-nums">
@@ -271,7 +280,7 @@ export default function ReceptionistDashboardPage() {
       {
         key: 'status',
         header: 'Trạng thái',
-        width: 'w-[23%]',
+        width: 'w-[17%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <Badge variant={getMemberPackageStatusBadgeVariant(item.status)}>
@@ -286,9 +295,20 @@ export default function ReceptionistDashboardPage() {
   const consultationColumns = useMemo<ColumnDef<ConsultationRequestItem>[]>(
     () => [
       {
+        key: 'requestCode',
+        header: 'Mã hẹn',
+        width: 'w-[12%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <span className="text-[12.5px] text-[#475569] tabular-nums">
+            {item.requestCode || '—'}
+          </span>
+        ),
+      },
+      {
         key: 'customer',
         header: 'Khách hàng',
-        width: 'w-[30%]',
+        width: 'w-[16%]',
         truncate: true,
         render: (item) => (
           <Link
@@ -303,7 +323,7 @@ export default function ReceptionistDashboardPage() {
       {
         key: 'phoneNumber',
         header: 'Số điện thoại',
-        width: 'w-[22%]',
+        width: 'w-[14%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <span className="text-[12.5px] text-[#202939] tabular-nums">
@@ -312,9 +332,23 @@ export default function ReceptionistDashboardPage() {
         ),
       },
       {
+        key: 'packageName',
+        header: 'Gói quan tâm',
+        width: 'w-[16%]',
+        truncate: true,
+        render: (item) => (
+          <span
+            className="text-[12.5px] text-[#202939] truncate block"
+            title={item.interestedPackageName || undefined}
+          >
+            {item.interestedPackageName || 'Chưa chọn'}
+          </span>
+        ),
+      },
+      {
         key: 'appointmentAt',
         header: 'Ngày giờ hẹn',
-        width: 'w-[30%]',
+        width: 'w-[18%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <span className="text-[12.5px] text-[#202939] tabular-nums">
@@ -325,11 +359,22 @@ export default function ReceptionistDashboardPage() {
       {
         key: 'source',
         header: 'Nguồn',
-        width: 'w-[18%]',
+        width: 'w-[10%]',
         className: 'whitespace-nowrap',
         render: (item) => {
           const { sourceLabel } = resolveConsultationSource(item.source, item.note);
           return <span className="text-[12.5px] text-[#64748B]">{sourceLabel}</span>;
+        },
+      },
+      {
+        key: 'status',
+        header: 'Trạng thái',
+        width: 'w-[14%]',
+        className: 'whitespace-nowrap',
+        render: (item) => {
+          const normalized = normalizeConsultationStatus(item.status);
+          const meta = CONSULTATION_STATUS_META[normalized];
+          return <Badge variant={meta.badgeVariant}>{meta.label}</Badge>;
         },
       },
     ],
@@ -338,48 +383,6 @@ export default function ReceptionistDashboardPage() {
 
   return (
     <div className="space-y-3.5 min-[1680px]:space-y-6 animate-fade-in pb-4 min-[1680px]:pb-8">
-      <div className={TOP_BAR_CONTAINER_CLASS}>
-        <TopTabStats
-          stats={[
-            {
-              label: 'HĐ sắp hết hạn',
-              value: counterStats?.expiringContracts ?? '—',
-              tone: 'default',
-            },
-            {
-              label: 'Chờ thanh toán',
-              value: counterStats?.pendingPaymentContracts ?? '—',
-              tone: 'default',
-            },
-            {
-              label: 'Lịch hẹn chờ xác nhận',
-              value: counterStats?.pendingConsultationCount ?? '—',
-              tone: 'default',
-            },
-          ]}
-        />
-
-        <div className="flex flex-wrap items-center gap-2 justify-end">
-          <Link href="/receptionist/face-enrollment" className={TOP_BAR_SECONDARY_ACTION_CLASS}>
-            <PopFaceIdIcon size={16} className="w-4 h-4 text-[#064343] shrink-0" />
-            <span>Chấm công FaceID</span>
-          </Link>
-          <Link href="/receptionist/pos" className={TOP_BAR_SECONDARY_ACTION_CLASS}>
-            <PopBagShoppingIcon size={16} className="w-4 h-4 text-[#064343] shrink-0" />
-            <span>Bán vé lẻ</span>
-          </Link>
-          <Link href="/receptionist/contracts" className={TOP_BAR_PRIMARY_ACTION_CLASS}>
-            <PopPlusIcon
-              size={16}
-              stroke="currentColor"
-              strokeWidth={0.35}
-              className="w-4 h-4 text-white shrink-0"
-            />
-            <span>Tạo hợp đồng</span>
-          </Link>
-        </div>
-      </div>
-
       {isStatsError && !counterStats ? (
         <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-4 sm:p-6 shadow-xs flex-1 flex items-center justify-center">
           <ConnectionErrorState
@@ -392,8 +395,8 @@ export default function ReceptionistDashboardPage() {
         <>
           <DashboardStatCards stats={statItems} isLoading={isLoadingStats} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-[1680px]:gap-6 items-stretch">
-        <div className="lg:col-span-6 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex flex-col gap-4">
+          <div className="flex flex-col gap-4 min-[1680px]:gap-6">
+        <div className="min-h-[250px] min-[1680px]:min-h-[290px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="relative flex items-center min-h-[24px]">
               <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 bg-[#064343] pointer-events-none" />
@@ -416,7 +419,7 @@ export default function ReceptionistDashboardPage() {
             data={counterStats?.actionContracts ?? []}
             isLoading={isLoadingStats}
             keyExtractor={(item) => item.id}
-            tableClassName="w-full min-w-[520px] lg:min-w-full"
+            tableClassName="w-full min-w-[780px] lg:min-w-full"
             rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
             skeletonRowCount={5}
             emptyState={
@@ -430,7 +433,7 @@ export default function ReceptionistDashboardPage() {
           />
         </div>
 
-        <div className="lg:col-span-6 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex flex-col gap-4">
+        <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="relative flex items-center min-h-[24px]">
               <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 bg-[#064343] pointer-events-none" />
@@ -454,7 +457,7 @@ export default function ReceptionistDashboardPage() {
               data={counterStats?.pendingConsultations ?? []}
               isLoading={isLoadingStats}
               keyExtractor={(item) => item.id}
-              tableClassName="w-full min-w-[460px] lg:min-w-full"
+              tableClassName="w-full min-w-[780px] lg:min-w-full"
               rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
               skeletonRowCount={5}
               emptyState={
@@ -471,7 +474,8 @@ export default function ReceptionistDashboardPage() {
               shifts={myWeekShifts}
               isLoading={isLoadingSchedule}
               scheduleHref="/receptionist/my-schedule"
-              emptyTitle="Bạn chưa có lịch trực nào trong tuần này"
+              emptyTitle="Chưa có lịch trực tuần này"
+              emptyDescription="Đăng ký ca để được duyệt lịch trực."
             />
           )}
         </div>

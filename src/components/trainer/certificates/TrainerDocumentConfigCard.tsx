@@ -136,8 +136,8 @@ export function TrainerDocumentConfigCard({
                 className={cn(
                   'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                   errors.trainerId
-                    ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                    : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                    ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                    : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]'
                 )}
               >
                 <SelectValue placeholder="Chọn huấn luyện viên" />
@@ -180,8 +180,8 @@ export function TrainerDocumentConfigCard({
               className={cn(
                 'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                 errors.documentType
-                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                  : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                  : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]'
               )}
             >
               <SelectValue placeholder="Chọn loại chứng chỉ" />
@@ -214,7 +214,7 @@ export function TrainerDocumentConfigCard({
               'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border',
               errors.documentName
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input
@@ -247,7 +247,7 @@ export function TrainerDocumentConfigCard({
               'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border',
               errors.issuingOrganization
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input

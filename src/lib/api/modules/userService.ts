@@ -14,7 +14,6 @@ export interface MyUserProfile {
   emailVerifiedAt?: string | null;
   roles: string[];
   employeeInfo?: {
-    employeeCode?: string;
     position?: string;
     hiredAt?: string;
     nationalId?: string | null;

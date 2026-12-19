@@ -2,21 +2,12 @@
 
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@/i18n/routing';
-import { PopBagShoppingIcon, PopPlusIcon } from '@/components/ui/icons';
 import {
-  adminMemberPackageService,
   adminMemberService,
   financeService,
   workScheduleService,
 } from '@/lib/api';
-import {
-  extractPagedTotal,
-  TOP_BAR_CONTAINER_CLASS,
-  TOP_BAR_PRIMARY_ACTION_CLASS,
-  TOP_BAR_SECONDARY_ACTION_CLASS,
-  TopTabStats,
-} from '@/components/admin/member-packages/MemberPackageTopTabs';
+import { extractPagedTotal } from '@/components/admin/member-packages/MemberPackageTopTabs';
 import {
   DashboardStatCards,
   RevenueBarChart,
@@ -43,24 +34,24 @@ function buildCustomRangeForChart(
     `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
 
   if (period === 'day') {
-    return { analyticsPeriod: 'today', fromDate: dateStr, toDate: dateStr };
+    return { analyticsPeriod: 'custom', fromDate: dateStr, toDate: dateStr };
   }
   if (period === 'week') {
     const [yStr, mStr, dStr] = dateStr.split('-');
     const end = new Date(parseInt(yStr, 10), parseInt(mStr, 10) - 1, parseInt(dStr, 10));
     const start = new Date(end);
     start.setDate(end.getDate() - 6);
-    return { analyticsPeriod: '7days', fromDate: fmt(start), toDate: dateStr };
+    return { analyticsPeriod: 'custom', fromDate: fmt(start), toDate: dateStr };
   }
   if (period === 'month') {
     const y = parseInt(yearStr, 10);
     const m = parseInt(monthStr, 10);
     const start = new Date(y, m - 1, 1);
     const end = new Date(y, m, 0);
-    return { analyticsPeriod: 'this_month', fromDate: fmt(start), toDate: fmt(end) };
+    return { analyticsPeriod: 'custom', fromDate: fmt(start), toDate: fmt(end) };
   }
   return {
-    analyticsPeriod: 'this_year',
+    analyticsPeriod: 'custom',
     fromDate: `${yearStr}-01-01`,
     toDate: `${yearStr}-12-31`,
   };
@@ -75,7 +66,7 @@ export default function AdminDashboardPage() {
       dateIso: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`,
     };
   });
-  const [chartPeriod, setChartPeriod] = useState<DashboardChartPeriod>('year');
+  const [chartPeriod, setChartPeriod] = useState<DashboardChartPeriod>('month');
   const [chartDate, setChartDate] = useState<string>('');
   const [chartMonth, setChartMonth] = useState<string>(vnToday.month);
   const [chartYear, setChartYear] = useState<string>(vnToday.year);
@@ -174,39 +165,21 @@ export default function AdminDashboardPage() {
   const { data: operationalCounts } = useQuery({
     queryKey: ['admin-dashboard-operational-counts'],
     queryFn: async () => {
-      const [
-        allMembersRes,
-        activeMembersRes,
-        pendingSchedulesRes,
-        expiringContractsRes,
-        pendingPaymentContractsRes,
-      ] = await Promise.all([
-        adminMemberService.list({ pageIndex: 1, pageSize: 1 }),
-        adminMemberService.list({ pageIndex: 1, pageSize: 1, status: 'ACTIVE' }),
-        workScheduleService.weeklyRegistrations({
-          status: 'REGISTERED',
-          page: 1,
-          pageSize: 1,
-        }),
-        adminMemberPackageService.getMemberPackages({
-          status: 'ACTIVE',
-          expiringInDays: 7,
-          page: 1,
-          pageSize: 1,
-        }),
-        adminMemberPackageService.getMemberPackages({
-          status: 'PENDING_PAYMENT',
-          page: 1,
-          pageSize: 1,
-        }),
-      ]);
+      const [allMembersRes, activeMembersRes, pendingSchedulesRes] =
+        await Promise.all([
+          adminMemberService.list({ pageIndex: 1, pageSize: 1 }),
+          adminMemberService.list({ pageIndex: 1, pageSize: 1, status: 'ACTIVE' }),
+          workScheduleService.weeklyRegistrations({
+            status: 'REGISTERED',
+            page: 1,
+            pageSize: 1,
+          }),
+        ]);
 
       return {
         totalMembers: extractPagedTotal(allMembersRes),
         activeMembers: extractPagedTotal(activeMembersRes),
         pendingSchedules: extractPagedTotal(pendingSchedulesRes),
-        expiringContracts: extractPagedTotal(expiringContractsRes),
-        pendingPaymentContracts: extractPagedTotal(pendingPaymentContractsRes),
       };
     },
     staleTime: 30_000,
@@ -215,45 +188,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-3.5 min-[1680px]:space-y-6 animate-fade-in pb-4 min-[1680px]:pb-8">
-      {/* Operational Summary & Quick Actions Bar */}
-      <div className={TOP_BAR_CONTAINER_CLASS}>
-        <TopTabStats
-          stats={[
-            {
-              label: 'Ca chờ duyệt',
-              value: operationalCounts?.pendingSchedules ?? '—',
-              tone: 'default',
-            },
-            {
-              label: 'HĐ sắp hết hạn',
-              value: operationalCounts?.expiringContracts ?? '—',
-              tone: 'default',
-            },
-            {
-              label: 'Chờ thanh toán',
-              value: operationalCounts?.pendingPaymentContracts ?? '—',
-              tone: 'default',
-            },
-          ]}
-        />
-
-        <div className="flex flex-wrap items-center gap-2 justify-end">
-          <Link href="/admin/pos" className={TOP_BAR_SECONDARY_ACTION_CLASS}>
-            <PopBagShoppingIcon size={16} className="w-4 h-4 text-[#064343] shrink-0" />
-            <span>Bán vé lẻ</span>
-          </Link>
-          <Link href="/admin/contracts" className={TOP_BAR_PRIMARY_ACTION_CLASS}>
-            <PopPlusIcon
-              size={16}
-              stroke="currentColor"
-              strokeWidth={0.35}
-              className="w-4 h-4 text-white shrink-0"
-            />
-            <span>Tạo hợp đồng</span>
-          </Link>
-        </div>
-      </div>
-
       {isError && !data ? (
         <div className="bg-white rounded-[8px] border border-[#E2E8F0] p-4 sm:p-6 shadow-xs flex-1 flex items-center justify-center">
           <ConnectionErrorState
@@ -271,7 +205,6 @@ export default function AdminDashboardPage() {
               activeMembersCount: operationalCounts?.activeMembers,
               totalMembersCount: operationalCounts?.totalMembers,
               pendingSchedulesCount: operationalCounts?.pendingSchedules,
-              expiringContractsCount: operationalCounts?.expiringContracts,
             }}
             isLoading={isLoading}
           />

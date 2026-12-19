@@ -179,22 +179,35 @@ export function TrainerClientDetailSlidePanel({
     return contract.daysRemaining ?? null;
   })();
 
+  const totalSessionRecords = detail?.sessionHistory.length ?? 0;
+
   const sessionColumns: ColumnDef<TrainerSessionHistoryItem>[] = [
     {
       key: 'stt',
       header: 'STT',
-      width: 'w-[7%]',
+      width: 'w-[5%]',
       render: (_item, idx) => (
         <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#202939]">{idx + 1}</span>
       ),
     },
     {
+      key: 'sessionNo',
+      header: 'Buổi thứ',
+      width: 'w-[9%]',
+      className: 'whitespace-nowrap',
+      render: (_item, idx) => (
+        <span className="text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#064343] tabular-nums">
+          Buổi {Math.max(1, totalSessionRecords - idx)}
+        </span>
+      ),
+    },
+    {
       key: 'sessionDate',
       header: 'Ngày tập',
-      width: 'w-[17%]',
+      width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: (item) => (
-        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010]">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#011010] tabular-nums">
           {formatDate(item.sessionDate)}
         </span>
       ),
@@ -202,18 +215,18 @@ export function TrainerClientDetailSlidePanel({
     {
       key: 'completedAt',
       header: 'Thời gian xác nhận',
-      width: 'w-[22%]',
+      width: 'w-[17%]',
       className: 'whitespace-nowrap',
       render: (item) => (
-        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B]">
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] tabular-nums">
           {formatDateTime(item.completedAt)}
         </span>
       ),
     },
     {
       key: 'trainerName',
-      header: 'Huấn luyện viên thực hiện',
-      width: 'w-[19%]',
+      header: 'HLV thực hiện',
+      width: 'w-[15%]',
       truncate: true,
       render: (item) => (
         <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#202939] truncate block" title={item.trainerName}>
@@ -222,9 +235,20 @@ export function TrainerClientDetailSlidePanel({
       ),
     },
     {
+      key: 'packageName',
+      header: 'Gói tập',
+      width: 'w-[16%]',
+      truncate: true,
+      render: () => (
+        <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#202939] truncate block" title={contract?.packageName || ''}>
+          {contract?.packageName || '—'}
+        </span>
+      ),
+    },
+    {
       key: 'notes',
       header: 'Ghi chú',
-      width: 'w-[20%]',
+      width: 'w-[14%]',
       truncate: true,
       render: (item) => (
         <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] truncate block" title={item.notes || ''}>
@@ -235,7 +259,7 @@ export function TrainerClientDetailSlidePanel({
     {
       key: 'status',
       header: 'Tình trạng',
-      width: 'w-[15%]',
+      width: 'w-[12%]',
       className: 'whitespace-nowrap',
       render: () => <StatusDot variant="active">Hoàn thành</StatusDot>,
     },
@@ -350,7 +374,7 @@ export function TrainerClientDetailSlidePanel({
                       <InfoItem
                         label="Lưu ý sức khỏe"
                         value={detail.memberHealthNote}
-                        className="sm:col-span-3 pt-2 border-t border-[#F1F5F9]"
+                        className="sm:col-span-3"
                       />
                     )}
                   </div>
@@ -418,7 +442,7 @@ export function TrainerClientDetailSlidePanel({
                       <InfoItem
                         label="Ghi chú hợp đồng"
                         value={contract.note}
-                        className="sm:col-span-3 pt-2 border-t border-[#F1F5F9]"
+                        className="sm:col-span-3"
                       />
                     )}
                   </div>
@@ -437,7 +461,7 @@ export function TrainerClientDetailSlidePanel({
                 columns={sessionColumns}
                 keyExtractor={(item) => item.id}
                 rowHeightClass="h-[40px]"
-                tableClassName="w-full min-w-[560px] lg:min-w-full"
+                tableClassName="w-full min-w-[740px] lg:min-w-full"
               />
             )}
           </div>

@@ -217,7 +217,7 @@ export function ReceptionistSidebar({
         } ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <SidebarHeader
-          className={`pt-2.5 md:pt-3 min-[1680px]:pt-3.5 pb-2.5 md:pb-3 min-[1680px]:pb-3.5 border-b border-[#F1F5F9] flex-row items-center justify-center relative ${
+          className={`pt-2.5 md:pt-3 min-[1680px]:pt-3.5 pb-2.5 md:pb-3 min-[1680px]:pb-3.5 flex-row items-center justify-center relative ${
             effectiveCollapsed ? 'px-2' : 'px-4 min-[1680px]:px-6'
           }`}
         >

@@ -2,9 +2,10 @@
 
 import React, { useMemo } from 'react';
 import { Link } from '@/i18n/routing';
-import { Badge, Card, CardContent, CardHeader, DataTable, type ColumnDef } from '@/components/ui';
+import { Badge, DataTable, type ColumnDef } from '@/components/ui';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { PopArrowUpRightIcon } from '@/components/ui/icons';
+import { formatPaymentMethodLabel } from '@/lib/payments';
 import { formatVND } from '@/lib/utils/formatters';
 import type { DashboardRecentTransactionDto } from '@/types/revenue';
 
@@ -31,48 +32,83 @@ export function RecentTransactionsCard({
   const columns: ColumnDef<DashboardRecentTransactionDto>[] = useMemo(
     () => [
       {
+        key: 'stt',
+        header: 'STT',
+        width: 'w-[4%]',
+        render: (_tx, idx) => idx + 1,
+      },
+      {
         key: 'code',
         header: 'Mã hóa đơn',
-        width: 'w-[18%]',
+        width: 'w-[15%]',
         truncate: true,
-        pr: 'pr-2',
         render: (tx) => (
-          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] tabular-nums truncate block">
+          <Link
+            href={`/admin/finance?search=${encodeURIComponent(tx.code)}`}
+            className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] hover:underline tabular-nums truncate block"
+            title={tx.code}
+          >
             {tx.code}
-          </span>
+          </Link>
         ),
       },
       {
         key: 'customer',
         header: 'Khách hàng',
-        width: 'w-[22%]',
+        width: 'w-[13%]',
         truncate: true,
-        pr: 'pr-2',
         render: (tx) => (
-          <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] truncate block">
+          <span
+            className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#011010] truncate block"
+            title={tx.customerName}
+          >
             {tx.customerName}
+          </span>
+        ),
+      },
+      {
+        key: 'customerPhone',
+        header: 'Số điện thoại',
+        width: 'w-[11%]',
+        className: 'whitespace-nowrap',
+        render: (tx) => (
+          <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#202939] tabular-nums">
+            {tx.customerPhone || '—'}
           </span>
         ),
       },
       {
         key: 'packageName',
         header: 'Gói / Dịch vụ',
-        width: 'w-[24%]',
+        width: 'w-[15%]',
         truncate: true,
-        pr: 'pr-2',
         render: (tx) => (
-          <span className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#475569] truncate block">
+          <span
+            className="text-[12.5px] min-[1680px]:text-[13px] font-normal text-[#202939] truncate block"
+            title={tx.packageName}
+          >
             {tx.packageName}
+          </span>
+        ),
+      },
+      {
+        key: 'paymentMethod',
+        header: 'Hình thức',
+        width: 'w-[11%]',
+        className: 'whitespace-nowrap',
+        render: (tx) => (
+          <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#475569]">
+            {tx.paymentMethod ? formatPaymentMethodLabel(tx.paymentMethod) : '—'}
           </span>
         ),
       },
       {
         key: 'time',
         header: 'Thời gian',
-        width: 'w-[12%]',
+        width: 'w-[11%]',
         className: 'whitespace-nowrap',
         render: (tx) => (
-          <span className="text-[12px] min-[1680px]:text-[12.5px] text-[#64748B] tabular-nums">
+          <span className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] tabular-nums">
             {tx.time}
           </span>
         ),
@@ -80,8 +116,7 @@ export function RecentTransactionsCard({
       {
         key: 'amount',
         header: 'Số tiền',
-        width: 'w-[12%]',
-        align: 'right',
+        width: 'w-[10%]',
         className: 'whitespace-nowrap',
         render: (tx) => (
           <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#064343] tabular-nums">
@@ -92,8 +127,7 @@ export function RecentTransactionsCard({
       {
         key: 'status',
         header: 'Trạng thái',
-        width: 'w-[12%]',
-        align: 'center',
+        width: 'w-[10%]',
         className: 'whitespace-nowrap',
         render: (tx) => (
           <Badge
@@ -101,8 +135,8 @@ export function RecentTransactionsCard({
               tx.status === 'completed'
                 ? 'active'
                 : tx.status === 'pending'
-                ? 'inactive'
-                : 'destructive'
+                ? 'warning'
+                : 'inactive'
             }
           >
             {tx.statusText}
@@ -114,52 +148,45 @@ export function RecentTransactionsCard({
   );
 
   return (
-    <Card className="h-full rounded-[8px] border-[#E2E8F0] bg-white shadow-xs relative overflow-hidden flex flex-col">
-      <CardHeader className="px-0 pt-3.5 min-[1680px]:pt-5 pb-3 min-[1680px]:pb-4 border-b border-[#F1F5F9] space-y-0">
-        <div className="relative flex items-center justify-between gap-2 px-4 sm:px-5 min-[1680px]:px-6">
+    <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 min-[1680px]:pt-5 pb-[22px] min-[1680px]:pb-[26px] shadow-xs flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="relative flex items-center min-h-[24px]">
           <span
             aria-hidden="true"
-            className="absolute left-0 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] pointer-events-none"
+            className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 bg-[#064343] pointer-events-none"
           />
-          <h3 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-none tracking-[-0.02em] font-heading">
+          <h2 className="text-[16px] min-[1680px]:text-[18px] font-bold text-[#011010] leading-none tracking-[-0.02em]">
             Giao dịch mới nhất
-          </h3>
-          <Link
-            href="/admin/finance"
-            title="Xem tất cả giao dịch"
-            aria-label="Xem tất cả giao dịch"
-            className="w-8 h-8 rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:bg-[#F0F5F5]/60 text-[#064343] inline-flex items-center justify-center transition-colors shrink-0"
-          >
-            <PopArrowUpRightIcon
-              size={16}
-              className="w-4 h-4 shrink-0"
-            />
-          </Link>
+          </h2>
         </div>
-      </CardHeader>
+        <Link
+          href="/admin/finance"
+          title="Xem tất cả giao dịch"
+          aria-label="Xem tất cả giao dịch"
+          className="w-8 h-8 rounded-[8px] border border-[#E2E8F0] bg-white hover:border-[#064343]/35 hover:bg-[#F0F5F5]/60 text-[#064343] inline-flex items-center justify-center transition-colors shrink-0"
+        >
+          <PopArrowUpRightIcon size={16} className="w-4 h-4 shrink-0" />
+        </Link>
+      </div>
 
-      <CardContent className="px-4 sm:px-5 min-[1680px]:px-6 pt-2 pb-4 min-[1680px]:pb-6 flex-1 flex flex-col justify-between">
-        <div className="flex-1">
-          <DataTable
-            columns={columns}
-            data={list}
-            isLoading={isLoading}
-            keyExtractor={(tx) => tx.id}
-            skeletonRowCount={5}
-            rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
-            tableClassName="min-w-[600px] lg:min-w-full"
-            emptyState={
-              <TicketEmptyState
-                illustration="finance"
-                size="sm"
-                title="Chưa có giao dịch nào"
-                subtitle="Các giao dịch thanh toán mới nhất sẽ hiển thị tại đây."
-              />
-            }
+      <DataTable
+        columns={columns}
+        data={list}
+        isLoading={isLoading}
+        keyExtractor={(tx) => tx.id}
+        skeletonRowCount={5}
+        rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+        tableClassName="w-full min-w-[820px] lg:min-w-full"
+        emptyState={
+          <TicketEmptyState
+            illustration="finance"
+            size="sm"
+            title="Chưa có giao dịch nào"
+            subtitle="Các giao dịch thanh toán mới nhất sẽ hiển thị tại đây."
           />
-        </div>
-      </CardContent>
-    </Card>
+        }
+      />
+    </div>
   );
 }
 

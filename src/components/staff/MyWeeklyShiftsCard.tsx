@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from '@/i18n/routing';
-import { Badge, Skeleton } from '@/components/ui';
+import { Badge, Button, DataTable, type ColumnDef } from '@/components/ui';
+import { FigmaCalendarIcon } from '@/components/ui/date-picker';
 import { PopArrowUpRightIcon } from '@/components/ui/icons';
 import { EmptyState } from '@/components/shared';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,10 @@ export interface WeeklyShiftSummaryItem {
   endTime: string;
   status: string;
   isToday: boolean;
+  hasAttendance?: boolean;
+  checkInAt?: string | null;
+  checkOutAt?: string | null;
+  note?: string | null;
 }
 
 interface WeeklyScheduleDayLike {
@@ -26,6 +31,10 @@ interface WeeklyScheduleDayLike {
     registrations?: Array<{
       scheduleId: string;
       status: string;
+      hasAttendance?: boolean;
+      checkInAt?: string | null;
+      checkOutAt?: string | null;
+      note?: string | null;
     }>;
   }>;
 }
@@ -41,7 +50,7 @@ const SCHEDULE_STATUS_BADGE: Record<
   CANCELLED: { label: 'Đã hủy', variant: 'inactive' },
 };
 
-const WEEKDAY_VN = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+const WEEKDAY_VN = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 
 export function getVnTodayAndMonday() {
   const vnNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
@@ -77,6 +86,10 @@ export function extractWeeklyShifts(
           endTime: shift.endTime,
           status: reg.status,
           isToday: day.date === todayIso,
+          hasAttendance: reg.hasAttendance,
+          checkInAt: reg.checkInAt,
+          checkOutAt: reg.checkOutAt,
+          note: reg.note,
         });
       }
     }
@@ -84,17 +97,35 @@ export function extractWeeklyShifts(
   return list;
 }
 
-function formatWeekdayDate(iso: string) {
+function getWeekdayLabel(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, (m || 1) - 1, d || 1);
-  return `${WEEKDAY_VN[dt.getDay()]} · ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+  return WEEKDAY_VN[dt.getDay()] ?? '';
+}
+
+function formatDateVn(iso: string) {
+  const [y, m, d] = iso.split('-');
+  if (!y || !m || !d) return iso;
+  return `${d}/${m}/${y}`;
+}
+
+function formatClock(iso?: string | null) {
+  if (!iso) return null;
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return null;
+  return dt.toLocaleTimeString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
 }
 
 interface MyWeeklyShiftsContentProps {
   shifts: WeeklyShiftSummaryItem[];
   isLoading: boolean;
   scheduleHref: string;
-  emptyTitle: string;
+  emptyTitle?: string;
   emptyDescription?: string;
 }
 
@@ -102,75 +133,132 @@ export function MyWeeklyShiftsContent({
   shifts,
   isLoading,
   scheduleHref,
-  emptyTitle,
-  emptyDescription = 'Đăng ký ca làm việc để theo dõi lịch trực trong tuần tại đây.',
+  emptyTitle = 'Chưa có lịch trực tuần này',
+  emptyDescription = 'Đăng ký ca để được duyệt lịch trực.',
 }: MyWeeklyShiftsContentProps) {
-  if (isLoading) {
-    return (
-      <div className="space-y-2.5">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[52px] w-full rounded-[8px]" />
-        ))}
-      </div>
-    );
-  }
-
-  if (shifts.length === 0) {
-    return (
-      <EmptyState
-        illustration="calendar"
-        size="sm"
-        title={emptyTitle}
-        description={emptyDescription}
-        action={
-          <Link
-            href={scheduleHref}
-            className="h-[36px] px-4 rounded-[8px] bg-[#064343] hover:bg-[#053737] text-white text-[13px] font-normal inline-flex items-center justify-center transition-colors"
-          >
-            Đăng ký ca làm việc
-          </Link>
-        }
-      />
-    );
-  }
+  const columns = useMemo<ColumnDef<WeeklyShiftSummaryItem>[]>(
+    () => [
+      {
+        key: 'stt',
+        header: 'STT',
+        width: 'w-[5%]',
+        render: (_item, idx) => idx + 1,
+      },
+      {
+        key: 'weekday',
+        header: 'Thứ',
+        width: 'w-[14%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <div className="inline-flex items-center gap-1.5">
+            <span className="text-[13px] text-[#011010]">{getWeekdayLabel(item.date)}</span>
+            {item.isToday && (
+              <span className="px-1.5 py-0.5 rounded-[5px] text-[10.5px] font-medium bg-[#064343]/10 text-[#064343]">
+                Hôm nay
+              </span>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: 'date',
+        header: 'Ngày làm việc',
+        width: 'w-[13%]',
+        className: 'whitespace-nowrap tabular-nums text-[#202939]',
+        render: (item) => formatDateVn(item.date),
+      },
+      {
+        key: 'shiftName',
+        header: 'Ca làm việc',
+        width: 'w-[15%]',
+        truncate: true,
+        render: (item) => (
+          <span className="text-[13px] font-medium text-[#064343]">{item.shiftName}</span>
+        ),
+      },
+      {
+        key: 'timeRange',
+        header: 'Khung giờ',
+        width: 'w-[14%]',
+        className: 'whitespace-nowrap tabular-nums text-[#475569]',
+        render: (item) => `${item.startTime.slice(0, 5)} – ${item.endTime.slice(0, 5)}`,
+      },
+      {
+        key: 'attendance',
+        header: 'Chấm công',
+        width: 'w-[16%]',
+        className: 'whitespace-nowrap tabular-nums',
+        render: (item) => {
+          const checkIn = formatClock(item.checkInAt);
+          const checkOut = formatClock(item.checkOutAt);
+          if (!item.hasAttendance && !checkIn) {
+            return <span className="text-[12.5px] text-[#94A3B8]">Chưa chấm công</span>;
+          }
+          return (
+            <span className="text-[12.5px] text-[#202939]">
+              {checkIn ? `Vào ${checkIn}` : '—'}
+              {checkOut ? ` · Ra ${checkOut}` : ''}
+            </span>
+          );
+        },
+      },
+      {
+        key: 'note',
+        header: 'Ghi chú',
+        width: 'w-[11%]',
+        truncate: true,
+        render: (item) => (
+          <span className="text-[12.5px] text-[#64748B] truncate block" title={item.note || ''}>
+            {item.note || '—'}
+          </span>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'Trạng thái',
+        width: 'w-[12%]',
+        className: 'whitespace-nowrap',
+        render: (item) => {
+          const badge = SCHEDULE_STATUS_BADGE[item.status] ?? {
+            label: item.status,
+            variant: 'warning' as const,
+          };
+          return <Badge variant={badge.variant}>{badge.label}</Badge>;
+        },
+      },
+    ],
+    [],
+  );
 
   return (
-    <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-      {shifts.map((shift) => {
-        const badge = SCHEDULE_STATUS_BADGE[shift.status] ?? {
-          label: shift.status,
-          variant: 'warning' as const,
-        };
-        return (
-          <div
-            key={shift.scheduleId}
-            className={cn(
-              'flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] border transition-colors',
-              shift.isToday
-                ? 'bg-[#064343]/[0.05] border-[#064343]/30'
-                : 'bg-[#F8FAFC] border-[#E2E8F0]',
-            )}
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[13px] font-medium text-[#011010]">
-                  {formatWeekdayDate(shift.date)}
-                </span>
-                {shift.isToday && (
-                  <span className="px-1.5 py-0.5 rounded text-[10.5px] font-medium bg-[#064343] text-white">
-                    Hôm nay
-                  </span>
-                )}
-              </div>
-              <p className="text-[12.5px] text-[#64748B] mt-0.5 truncate">
-                {shift.shiftName} · {shift.startTime} - {shift.endTime}
-              </p>
-            </div>
-            <Badge variant={badge.variant}>{badge.label}</Badge>
-          </div>
-        );
-      })}
-    </div>
+    <DataTable
+      columns={columns}
+      data={shifts}
+      isLoading={isLoading}
+      keyExtractor={(item) => item.scheduleId}
+      tableClassName="w-full min-w-[760px] lg:min-w-full"
+      rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
+      skeletonRowCount={4}
+      emptyState={
+        <EmptyState
+          illustration="calendar"
+          size="sm"
+          title={emptyTitle}
+          description={emptyDescription}
+          action={
+            <Button asChild variant="secondary" size="sm" className="gap-2 cursor-pointer">
+              <Link href={scheduleHref}>
+                <FigmaCalendarIcon
+                  className="size-[17px] shrink-0"
+                  frameStrokeWidth={0.35}
+                />
+                <span>Đăng ký ca</span>
+              </Link>
+            </Button>
+          }
+        />
+      }
+    />
   );
 }
 

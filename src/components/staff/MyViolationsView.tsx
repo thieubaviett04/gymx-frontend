@@ -22,7 +22,7 @@ import { ViolationDetailSlidePanel } from '@/components/admin/violations/Violati
 import { staffSelfService } from '@/lib/api';
 import { useDebounce } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
-import { formatDateTime, formatVND } from '@/lib/utils/formatters';
+import { formatDate, formatDateTime, formatVND } from '@/lib/utils/formatters';
 import type { ViolationSummaryItem } from '@/types/violation';
 
 const STATUS_OPTIONS = [
@@ -76,13 +76,13 @@ export function MyViolationsView() {
       {
         key: 'stt',
         header: 'STT',
-        width: 'w-[5%]',
+        width: 'w-[4%]',
         render: (_item, idx) => (pageIndex - 1) * pageSize + idx + 1,
       },
       {
         key: 'violationCode',
         header: 'Mã biên bản',
-        width: 'w-[14%]',
+        width: 'w-[11%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <button
@@ -95,10 +95,18 @@ export function MyViolationsView() {
         ),
       },
       {
+        key: 'ruleCode',
+        header: 'Mã quy định',
+        width: 'w-[9%]',
+        className: 'whitespace-nowrap text-[#475569]',
+        render: (item) => item.ruleCode || '—',
+      },
+      {
         key: 'ruleName',
         header: 'Lỗi vi phạm',
-        width: 'w-[28%]',
+        width: 'w-[19%]',
         truncate: true,
+        pr: 'pr-3',
         render: (item) => (
           <span className="text-[#011010] truncate block" title={item.ruleName}>
             {item.ruleName}
@@ -108,21 +116,39 @@ export function MyViolationsView() {
       {
         key: 'occurredAt',
         header: 'Thời điểm vi phạm',
-        width: 'w-[18%]',
+        width: 'w-[13%]',
         className: 'whitespace-nowrap tabular-nums',
         render: (item) => formatDateTime(item.occurredAt),
       },
       {
+        key: 'createdDate',
+        header: 'Ngày lập',
+        width: 'w-[9%]',
+        className: 'whitespace-nowrap tabular-nums text-[#64748B]',
+        render: (item) => formatDate(item.createdDate),
+      },
+      {
+        key: 'evidenceUrl',
+        header: 'Minh chứng',
+        width: 'w-[9%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <span className={item.evidenceUrl ? 'text-[#064343]' : 'text-[#94A3B8]'}>
+            {item.evidenceUrl ? 'Có đính kèm' : 'Không có'}
+          </span>
+        ),
+      },
+      {
         key: 'fineAmount',
         header: 'Mức phạt',
-        width: 'w-[15%]',
+        width: 'w-[10%]',
         className: 'whitespace-nowrap tabular-nums text-[#EE464C]',
         render: (item) => (item.fineAmount > 0 ? formatVND(item.fineAmount) : 'Nhắc nhở'),
       },
       {
         key: 'status',
         header: 'Trạng thái',
-        width: 'w-[13%]',
+        width: 'w-[10%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <Badge variant={item.status === 'ACTIVE' ? 'active' : 'inactive'}>
@@ -133,7 +159,8 @@ export function MyViolationsView() {
       {
         key: 'actions',
         header: 'Thao tác',
-        width: 'w-[7%]',
+        width: 'w-[6%]',
+        headerClassName: 'whitespace-nowrap',
         render: (item) => (
           <button
             type="button"
@@ -176,7 +203,7 @@ export function MyViolationsView() {
             className={cn(
               'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
               isSearchFocused
-                ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
+                ? 'border border-[#064343] shadow-xs font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
             )}
           />

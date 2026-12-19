@@ -121,7 +121,7 @@ export function WeeklyScheduleBoard({
       <div className="min-w-[920px] xl:min-w-full">
         {/* Figma 1557:12402 Day Header Row */}
         <div className="grid grid-cols-[128px_repeat(7,1fr)] min-[1680px]:grid-cols-[140px_repeat(7,1fr)] border-b border-[#E2E8F0]">
-          <div className="h-[64px] bg-[#F8FAFC]/60 border-r border-[#E2E8F0] flex items-center justify-center text-[13px] font-medium text-[#94A3B8]">
+          <div className="h-[64px] bg-white border-r border-[#E2E8F0] flex items-center justify-center text-[13px] font-medium text-[#94A3B8]">
             Ca làm
           </div>
 

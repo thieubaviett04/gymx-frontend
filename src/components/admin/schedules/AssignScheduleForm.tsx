@@ -373,7 +373,7 @@ export function AssignScheduleForm({
                     empError
                       ? 'border-[#EE464C] bg-[#FFF5F5]'
                       : empComboboxOpen
-                        ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                        ? 'border-[#064343] bg-white'
                         : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
                   )}
                 >
@@ -515,7 +515,7 @@ export function AssignScheduleForm({
                   week.isPastWeek
                     ? 'bg-[#F1F5F9] border-[#E2E8F0] text-slate-400 cursor-not-allowed'
                     : isSelected
-                      ? 'bg-white border-[#064343] ring-1 ring-[#064343] shadow-2xs cursor-pointer'
+                      ? 'bg-white border-[#064343] shadow-2xs cursor-pointer'
                       : 'bg-white border-[#E2E8F0] hover:border-[#064343]/60 cursor-pointer'
                 )}
               >

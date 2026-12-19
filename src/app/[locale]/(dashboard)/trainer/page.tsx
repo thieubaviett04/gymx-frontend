@@ -3,22 +3,16 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@/i18n/routing';
-import { CheckCircle2, Clock3 } from 'lucide-react';
 import { Alert, Badge, DataTable, type ColumnDef } from '@/components/ui';
 import {
   KpiTargetIcon,
   PopArrowUpRightIcon,
   PopCalendarIcon,
+  PopClockIcon,
   PopUsersIcon,
 } from '@/components/ui/icons';
 import { staffSelfService, trainerService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
-import {
-  TOP_BAR_CONTAINER_CLASS,
-  TOP_BAR_PRIMARY_ACTION_CLASS,
-  TOP_BAR_SECONDARY_ACTION_CLASS,
-  TopTabStats,
-} from '@/components/admin/member-packages/MemberPackageTopTabs';
 import {
   DashboardStatCards,
   type StatItem,
@@ -81,17 +75,8 @@ export default function TrainerDashboardPage() {
   );
 
   const statItems = useMemo<StatItem[]>(() => {
-    const todayShiftText =
-      todayMyShifts.length > 0
-        ? todayMyShifts.map((s) => `${s.shiftName} ${s.startTime}-${s.endTime}`).join(', ')
-        : 'Không có ca trực hôm nay';
-
     const completedSessions = overview?.completedSessionsThisMonth;
     const targetSessions = overview?.targetSessionsThisMonth;
-    const kpiSubtext =
-      completedSessions !== undefined && targetSessions
-        ? `Chỉ tiêu tháng ${targetSessions} buổi`
-        : 'Tính theo buổi dạy hoàn thành tháng này';
 
     return [
       {
@@ -101,10 +86,7 @@ export default function TrainerDashboardPage() {
           overview?.activeClientsCount !== undefined
             ? overview.activeClientsCount.toLocaleString('vi-VN')
             : '—',
-        subtext:
-          overview?.totalClientsCount !== undefined
-            ? `Tổng ${overview.totalClientsCount.toLocaleString('vi-VN')} hợp đồng PT`
-            : 'Danh sách học viên được phân công',
+        actionLabel: 'Xem danh sách học viên',
         href: '/trainer/clients?status=ACTIVE',
         icon: PopUsersIcon,
         iconBg: 'bg-[#064343]/[0.08]',
@@ -119,7 +101,7 @@ export default function TrainerDashboardPage() {
               ? `${completedSessions}/${targetSessions}`
               : completedSessions.toLocaleString('vi-VN')
             : '—',
-        subtext: kpiSubtext,
+        actionLabel: 'Xem tiến độ KPI',
         href: '/trainer/my-kpi',
         icon: KpiTargetIcon,
         iconBg: 'bg-[#064343]/[0.08]',
@@ -129,7 +111,7 @@ export default function TrainerDashboardPage() {
         id: 'my-shifts',
         title: 'Ca làm việc hôm nay',
         value: String(todayMyShifts.length),
-        subtext: todayShiftText,
+        actionLabel: 'Xem lịch làm việc',
         href: '/trainer/my-schedule',
         icon: PopCalendarIcon,
         iconBg: 'bg-[#064343]/[0.08]',
@@ -142,9 +124,9 @@ export default function TrainerDashboardPage() {
           overview?.lowSessionsClientsCount !== undefined
             ? overview.lowSessionsClientsCount.toLocaleString('vi-VN')
             : '—',
-        subtext: 'Còn tối đa 3 buổi hoặc sắp hết hạn',
+        actionLabel: 'Xem học viên sắp hết buổi',
         href: '/trainer/clients?status=LOW_SESSIONS',
-        icon: Clock3,
+        icon: PopClockIcon,
         iconBg: 'bg-[#064343]/[0.08]',
         iconColor: 'text-[#064343]',
       },
@@ -154,29 +136,58 @@ export default function TrainerDashboardPage() {
   const clientColumns = useMemo<ColumnDef<TrainerClientSummary>[]>(
     () => [
       {
+        key: 'stt',
+        header: 'STT',
+        width: 'w-[4%]',
+        render: (_item, idx) => idx + 1,
+      },
+      {
+        key: 'contractNumber',
+        header: 'Mã hợp đồng',
+        width: 'w-[14%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <button
+            type="button"
+            onClick={() => setSelectedContractId(item.id)}
+            className="text-[12.5px] font-normal text-[#064343] hover:underline truncate block text-left w-full cursor-pointer tabular-nums"
+            title={item.contractNumber}
+          >
+            {item.contractNumber}
+          </button>
+        ),
+      },
+      {
         key: 'member',
         header: 'Học viên',
-        width: 'w-[28%]',
+        width: 'w-[14%]',
+        truncate: true,
         render: (item) => (
-          <div className="min-w-0">
-            <button
-              type="button"
-              onClick={() => setSelectedContractId(item.id)}
-              className="text-[13px] font-normal text-[#064343] hover:underline truncate block text-left w-full cursor-pointer"
-              title={item.memberName}
-            >
-              {item.memberName}
-            </button>
-            <span className="text-[11.5px] text-[#64748B] truncate block">
-              {item.memberCode} · {item.memberPhone || 'Chưa có SĐT'}
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedContractId(item.id)}
+            className="text-[13px] font-normal text-[#011010] hover:text-[#064343] hover:underline truncate block text-left w-full cursor-pointer"
+            title={item.memberName}
+          >
+            {item.memberName}
+          </button>
+        ),
+      },
+      {
+        key: 'memberPhone',
+        header: 'Số điện thoại',
+        width: 'w-[11%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <span className="text-[12.5px] text-[#202939] tabular-nums">
+            {item.memberPhone || '—'}
+          </span>
         ),
       },
       {
         key: 'package',
         header: 'Gói tập',
-        width: 'w-[26%]',
+        width: 'w-[20%]',
         truncate: true,
         render: (item) => (
           <span className="text-[13px] text-[#011010] truncate block" title={item.packageName}>
@@ -187,7 +198,7 @@ export default function TrainerDashboardPage() {
       {
         key: 'sessions',
         header: 'Đã tập',
-        width: 'w-[16%]',
+        width: 'w-[9%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <span className="text-[12.5px] text-[#011010] tabular-nums">
@@ -196,9 +207,27 @@ export default function TrainerDashboardPage() {
         ),
       },
       {
+        key: 'remaining',
+        header: 'Còn lại',
+        width: 'w-[8%]',
+        className: 'whitespace-nowrap',
+        render: (item) => (
+          <span
+            className={cn(
+              'text-[12.5px] tabular-nums',
+              item.remainingSessions > 0 && item.remainingSessions <= 3
+                ? 'text-[#D97706]'
+                : 'text-[#011010]',
+            )}
+          >
+            {item.remainingSessions} buổi
+          </span>
+        ),
+      },
+      {
         key: 'endDate',
         header: 'Hết hạn',
-        width: 'w-[14%]',
+        width: 'w-[9%]',
         className: 'whitespace-nowrap',
         render: (item) => (
           <span className="text-[12.5px] text-[#64748B] tabular-nums">
@@ -209,7 +238,7 @@ export default function TrainerDashboardPage() {
       {
         key: 'status',
         header: 'Trạng thái',
-        width: 'w-[16%]',
+        width: 'w-[11%]',
         className: 'whitespace-nowrap',
         render: (item) => {
           const badge = getPackageStatusBadgeConfig(item.status, item.daysRemaining, item.startDate);
@@ -244,47 +273,10 @@ export default function TrainerDashboardPage() {
         </div>
       )}
 
-      <div className={TOP_BAR_CONTAINER_CLASS}>
-        <TopTabStats
-          stats={[
-            {
-              label: 'Học viên hiệu lực',
-              value: overview?.activeClientsCount ?? '—',
-              tone: 'default',
-            },
-            {
-              label: 'Buổi dạy tháng này',
-              value: overview?.completedSessionsThisMonth ?? '—',
-              tone: 'default',
-            },
-            {
-              label: 'Ca tuần này',
-              value: myWeekShifts.length,
-              tone: 'default',
-            },
-          ]}
-        />
-
-        <div className="flex flex-wrap items-center gap-2 justify-end">
-          <Link href="/trainer/my-schedule" className={TOP_BAR_SECONDARY_ACTION_CLASS}>
-            <PopCalendarIcon size={16} className="w-4 h-4 text-[#064343] shrink-0" />
-            <span>Đăng ký ca làm</span>
-          </Link>
-          <Link href="/trainer/my-kpi" className={TOP_BAR_SECONDARY_ACTION_CLASS}>
-            <KpiTargetIcon size={16} className="w-4 h-4 text-[#064343] shrink-0" />
-            <span>KPI của tôi</span>
-          </Link>
-          <Link href="/trainer/clients" className={TOP_BAR_PRIMARY_ACTION_CLASS}>
-            <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
-            <span>Học viên PT</span>
-          </Link>
-        </div>
-      </div>
-
       <DashboardStatCards stats={statItems} isLoading={isLoadingOverview} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-[1680px]:gap-6 items-stretch">
-        <div className="lg:col-span-7 bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 shadow-xs flex flex-col gap-4">
+      <div className="flex flex-col gap-4 min-[1680px]:gap-6">
+        <div className="min-h-[250px] min-[1680px]:min-h-[290px] bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 py-4 min-[1680px]:py-5 shadow-xs flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="relative flex items-center min-h-[24px]">
               <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 bg-[#064343] pointer-events-none" />
@@ -316,8 +308,8 @@ export default function TrainerDashboardPage() {
               isLoading={isLoadingOverview}
               keyExtractor={(item) => item.id}
               onRowClick={(item) => setSelectedContractId(item.id)}
-              tableClassName="w-full min-w-[560px] lg:min-w-full"
-              rowHeightClass="h-[42px]"
+              tableClassName="w-full min-w-[820px] lg:min-w-full"
+              rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
               skeletonRowCount={5}
               emptyState={
                 <TicketEmptyState
@@ -332,13 +324,13 @@ export default function TrainerDashboardPage() {
         </div>
 
         <MyWeeklyShiftsCard
-          className="lg:col-span-5"
           title="Lịch làm việc tuần này của tôi"
           linkLabel="Chi tiết lịch làm việc"
           shifts={myWeekShifts}
           isLoading={isLoadingSchedule}
           scheduleHref="/trainer/my-schedule"
-          emptyTitle="Bạn chưa có lịch làm việc nào trong tuần này"
+          emptyTitle="Chưa có lịch làm việc tuần này"
+          emptyDescription="Đăng ký ca để được duyệt lịch trực."
         />
       </div>
 

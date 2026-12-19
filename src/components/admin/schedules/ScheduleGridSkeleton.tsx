@@ -26,7 +26,7 @@ export function ScheduleGridSkeleton({
                 : 'grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] border-b border-[#E2E8F0] bg-white'
             }
           >
-            <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2">
+            <div className="h-[52px] min-[1680px]:h-[64px] bg-white border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2">
               <Skeleton className="h-4 w-4 rounded-full" />
               <Skeleton className="h-4 w-20 rounded" />
             </div>
@@ -52,11 +52,8 @@ export function ScheduleGridSkeleton({
                     : 'grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] items-stretch'
                 }
               >
-                <div className="px-3 min-[1680px]:px-4 py-3 min-[1680px]:py-4 border-r border-[#E2E8F0] bg-white flex items-center gap-2.5">
-                  {!isMatrix && (
-                    <Skeleton className="w-8 h-8 min-[1680px]:w-9 min-[1680px]:h-9 rounded-full shrink-0" />
-                  )}
-                  <div className="flex-1 min-w-0 space-y-1.5">
+                <div className="px-3 min-[1680px]:px-4 py-3 min-[1680px]:py-4 border-r border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center">
+                  <div className="flex-1 min-w-0 flex flex-col items-center space-y-1.5">
                     <Skeleton className="h-3.5 w-24 rounded" />
                     <Skeleton className="h-3 w-16 rounded" />
                   </div>

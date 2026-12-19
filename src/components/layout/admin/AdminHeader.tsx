@@ -53,6 +53,7 @@ export function AdminHeader({
   const { headerRightContent, isSidebarOpen, isMobileMenuOpen } = useUiStore();
   const { isLogoutOpen, setIsLogoutOpen, isLoggingOut, handleLogout } = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [settingsModal, setSettingsModal] = useState<{ open: boolean; tab: SettingsModalTab }>({
     open: false,
     tab: 'profile',
@@ -61,10 +62,19 @@ export function AdminHeader({
   const [avatarRetryTick, setAvatarRetryTick] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 8);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const { data: myProfile, dataUpdatedAt: profileUpdatedAt } = useQuery({
-    queryKey: ['my-user-profile'],
+    queryKey: ['my-user-profile', user?.id],
     queryFn: () => userService.getMyProfile(),
-    enabled: Boolean(user),
+    enabled: Boolean(user?.id),
     staleTime: 60_000,
     retry: 1,
   });
@@ -144,7 +154,13 @@ export function AdminHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-transparent px-3 sm:px-4 lg:px-5 min-[1680px]:px-8 pt-2.5 md:pt-3 min-[1680px]:pt-3.5 pb-0 transition-all">
+      <header
+        className={`sticky top-0 z-30 px-3 sm:px-4 lg:px-5 min-[1680px]:px-8 transition-all duration-200 ${
+          isScrolled
+            ? 'bg-[#011010]/78 backdrop-blur-md border-b border-white/[0.08] shadow-[0_8px_24px_rgba(0,0,0,0.28)] py-2.5 md:py-3'
+            : 'bg-transparent pt-2.5 md:pt-3 min-[1680px]:pt-3.5 pb-0 border-b border-transparent'
+        }`}
+      >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 min-w-0">
             {onToggleSidebar && (
