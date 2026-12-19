@@ -29,7 +29,7 @@ interface GatewayPaymentPanelProps {
 }
 
 function parseExpireSeconds(raw: unknown): number {
-  if (raw === null || raw === undefined) return 60;
+  if (raw === null || raw === undefined) return 300;
 
   if (typeof raw === 'number') {
     if (raw > 1_000_000_000_000) {
@@ -40,7 +40,7 @@ function parseExpireSeconds(raw: unknown): number {
       const diff = Math.round((raw * 1000 - Date.now()) / 1000);
       return Math.max(0, diff);
     }
-    return raw >= 0 ? raw : 60;
+    return raw >= 0 ? raw : 300;
   }
   if (typeof raw === 'string') {
     if (raw.includes('T') || raw.includes('-') || raw.includes(':')) {
@@ -55,7 +55,7 @@ function parseExpireSeconds(raw: unknown): number {
       return parseExpireSeconds(num);
     }
   }
-  return 60;
+  return 300;
 }
 
 export function GatewayPaymentPanel({
@@ -103,7 +103,7 @@ export function GatewayPaymentPanel({
   const isExpired = timeLeft <= 0;
   const progressPercentage = Math.min(
     100,
-    Math.max(0, (Math.max(0, timeLeft) / (totalSeconds || 60)) * 100)
+    Math.max(0, (Math.max(0, timeLeft) / (totalSeconds || 300)) * 100)
   );
 
   const formatCountdown = (seconds: number) => {
