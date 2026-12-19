@@ -175,16 +175,28 @@ export function parseAuthBackendError(err: any): FormErrors {
   } else if (errCode === 'Auth.EmailFailed') {
     return { general: errDesc || 'Hệ thống đang gặp sự cố khi gửi email xác thực. Vui lòng thử lại sau.' };
   } else if (errCode === 'Auth.InvalidCredentials') {
-    return { general: errDesc || 'Email hoặc mật khẩu không chính xác.' };
+    return {
+      credentialsError: true,
+      password: errDesc || 'Email hoặc mật khẩu không chính xác.',
+    };
+  } else if (errCode === 'Auth.UserNotFound' || errCode === 'Auth.EmailNotFound') {
+    return { email: errDesc || 'Email không tồn tại trong hệ thống.' };
   } else if (errCode === 'Auth.EmailNotConfirmed' || errCode === 'Auth.UnverifiedEmail') {
     return {
-      general: errDesc || 'Tài khoản chưa xác thực email. Vui lòng nhập mã OTP đã gửi đến email của bạn.',
+      credentialsError: true,
+      password: errDesc || 'Tài khoản chưa được xác thực email.',
       unverifiedEmail: true,
     };
   } else if (errCode === 'Auth.AccountLocked') {
-    return { general: errDesc || 'Tài khoản của bạn tạm thời bị khóa. Vui lòng liên hệ quản trị viên.' };
+    return {
+      credentialsError: true,
+      password: errDesc || 'Tài khoản của bạn tạm thời bị khóa. Vui lòng liên hệ quản trị viên.',
+    };
   } else if (errCode === 'Auth.AccountInactive') {
-    return { general: errDesc || 'Tài khoản chưa được kích hoạt. Vui lòng liên hệ quản trị viên.' };
+    return {
+      credentialsError: true,
+      password: errDesc || 'Tài khoản chưa được kích hoạt. Vui lòng liên hệ quản trị viên.',
+    };
   }
 
   return { general: errDesc || 'Đã có lỗi xảy ra. Vui lòng thử lại sau.' };

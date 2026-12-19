@@ -3,14 +3,11 @@ const V1 = '/v1';
 export const ENDPOINTS = {
   auth: {
     login:          `${V1}/auth/login`,
-    register:       `${V1}/auth/register`,
-    verifyEmail:    `${V1}/auth/verify-email`,
     refreshToken:   `${V1}/auth/refresh-token`,
     logout:         `${V1}/auth/logout`,
     forgotPassword: `${V1}/auth/forgot-password`,
     verifyOtp:      `${V1}/auth/verify-otp`,
     resetPassword:  `${V1}/auth/reset-password`,
-    googleLogin:    `${V1}/auth/google-login`,
     profile:        `${V1}/auth/profile`,
   },
 

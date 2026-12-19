@@ -1,5 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '@/lib/store/authStore';
+import { getJwtUserId } from '@/lib/auth/roleRedirect';
 
 // Chuẩn hóa BASE_URL: loại bỏ dấu gạch chéo cuối và tránh trùng lặp /v1 khi ENDPOINTS đã có /v1
 const rawBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5113/api';
@@ -17,9 +18,16 @@ export const apiClient = axios.create({
 // Tự động đính kèm Bearer Token trước mỗi request từ memory store
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = useAuthStore.getState().accessToken;
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const state = useAuthStore.getState();
+    const token = state.accessToken;
+    if (token) {
+      const tokenUserId = getJwtUserId(token);
+      if (state.user?.id && tokenUserId && tokenUserId.toLowerCase() !== state.user.id.toLowerCase()) {
+        // Token trong RAM thuộc về tài khoản cũ (do tab khác vừa đổi phiên) -> hủy để refresh đúng phiên Cookie hiện tại
+        state.setAccessToken(null);
+      } else if (config.headers) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
     return config;
   },
@@ -30,10 +38,10 @@ apiClient.interceptors.request.use(
 let isRefreshing = false;
 let failedQueue: Array<{
   resolve: (token: string) => void;
-  reject: (error: any) => void;
+  reject: (error: unknown) => void;
 }> = [];
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach((prom) => {
     if (error) {
       prom.reject(error);
@@ -78,9 +86,31 @@ apiClient.interceptors.response.use(
 
         if (!newToken) throw new Error('Không nhận được access token mới');
 
-        useAuthStore.getState().setAccessToken(newToken);
-        if (refreshed && typeof refreshed.hasEmployeeProfile === 'boolean') {
-          useAuthStore.getState().updateUser({ hasEmployeeProfile: refreshed.hasEmployeeProfile });
+        const authState = useAuthStore.getState();
+        const prevUserId = authState.user?.id;
+
+        // Đồng bộ đầy đủ thông tin tài khoản theo phiên Cookie mới nhất (tránh lệch role giữa các tab)
+        if (refreshed?.userId) {
+          authState.login({
+            accessToken: newToken,
+            refreshToken: '',
+            expiresAt: refreshed.expiresAt ?? '',
+            userId: refreshed.userId,
+            email: refreshed.email ?? '',
+            fullName: refreshed.fullName ?? '',
+            roles: Array.isArray(refreshed.roles) ? refreshed.roles : [],
+            avatarUrl: refreshed.avatarUrl ?? null,
+            hasEmployeeProfile: Boolean(refreshed.hasEmployeeProfile),
+          });
+
+          if (prevUserId && prevUserId.toLowerCase() !== String(refreshed.userId).toLowerCase() && typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('gymx:auth-user-changed'));
+          }
+        } else {
+          authState.setAccessToken(newToken);
+          if (refreshed && typeof refreshed.hasEmployeeProfile === 'boolean') {
+            authState.updateUser({ hasEmployeeProfile: refreshed.hasEmployeeProfile });
+          }
         }
         processQueue(null, newToken);
 

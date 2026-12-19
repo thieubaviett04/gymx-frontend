@@ -8,9 +8,7 @@ import type {
   LoginRequest,
   RefreshTokenRequest,
   RefreshTokenResponse,
-  RegisterRequest,
   ResetPasswordRequest,
-  VerifyEmailRequest,
   VerifyOtpRequest,
 } from '@/types/auth';
 
@@ -20,25 +18,6 @@ export const authService = {
     const res = await axios.post<AuthApiResponse<AuthTokenData>>('/api/auth/login', payload);
     return res.data;
   },
-
-  register: async (payload: RegisterRequest): Promise<{ success: boolean; message: string; email: string }> => {
-    const res = await apiClient.post<unknown, { message?: string; email?: string } | string>(
-      ENDPOINTS.auth.register,
-      payload,
-    );
-    const message =
-      typeof res === 'string'
-        ? res
-        : res?.message || 'Đăng ký thành công. Vui lòng kiểm tra email để nhận mã OTP.';
-    const email = typeof res === 'object' && res?.email ? res.email : payload.email;
-    return { success: true, message, email };
-  },
-
-  verifyEmail: (payload: VerifyEmailRequest) =>
-    apiClient.post<unknown, AuthApiResponse<AuthTokenData>>(ENDPOINTS.auth.verifyEmail, {
-      email: payload.email,
-      otpCode: payload.otpCode ?? payload.otp,
-    }),
 
   forgotPassword: (payload: ForgotPasswordRequest) =>
     apiClient.post<unknown, { message: string }>(ENDPOINTS.auth.forgotPassword, payload),
@@ -59,9 +38,6 @@ export const authService = {
     const res = await axios.post<{ success: boolean; data: RefreshTokenResponse }>('/api/auth/refresh');
     return res.data.data;
   },
-
-  googleLogin: (idToken: string) =>
-    apiClient.post<unknown, AuthApiResponse<AuthTokenData>>(ENDPOINTS.auth.googleLogin, { idToken }),
 
   getProfile: () =>
     apiClient.get<

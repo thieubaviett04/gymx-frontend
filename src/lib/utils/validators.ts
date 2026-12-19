@@ -16,6 +16,7 @@ export type LoginFormData = {
 
 export type FormErrors = Partial<Record<keyof RegisterFormData | 'general', string>> & {
   unverifiedEmail?: boolean;
+  credentialsError?: boolean;
 };
 
 /**

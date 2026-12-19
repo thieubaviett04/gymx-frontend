@@ -1,7 +1,7 @@
 'use client';
 
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
-import { useRouter, Link } from '@/i18n/routing';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useRouter } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import { authService } from '@/lib/api/auth/authService';
 import { useGuestGuard } from '@/lib/hooks';
@@ -12,13 +12,7 @@ import {
   saveResetSession,
 } from '@/lib/utils';
 import { Alert, Button, Input } from '@/components/ui';
-import {
-  AlertCircle,
-  CheckCircle2,
-  KeyRound,
-  ShieldAlert,
-  ShieldCheck,
-} from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -33,9 +27,11 @@ function ResetPasswordContent() {
   } = useGuestGuard();
 
   // 2. Phục hồi token và email từ URL hoặc sessionStorage để chống State Loss (F5, reload)
-  const [token, setToken] = useState<string>('');
-  const [email, setEmail] = useState<string>('');
-  const [isSessionLoaded, setIsSessionLoaded] = useState(false);
+  const urlToken = searchParams.get('token') || '';
+  const urlEmail = searchParams.get('email') || '';
+  const session = typeof window !== 'undefined' ? getResetSession() : { token: '', email: '' };
+  const token = urlToken || session.token || '';
+  const activeEmail = urlEmail || session.email || '';
 
   // Form states
   const [newPassword, setNewPassword] = useState('');
@@ -45,41 +41,21 @@ function ResetPasswordContent() {
 
   // Alerts & errors
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    newPassword?: string;
+    confirmPassword?: string;
+  }>({});
 
-  // Load session token on mount
+  const handleClearErrors = () => {
+    setFieldErrors({});
+    setErrorMsg(null);
+  };
+
   useEffect(() => {
-    const urlToken = searchParams.get('token');
-    const urlEmail = searchParams.get('email');
-    const session = getResetSession();
-
-    const activeToken = urlToken || session.token || '';
-    const activeEmail = urlEmail || session.email || '';
-
-    setToken(activeToken);
-    setEmail(activeEmail);
-
-    if (activeToken) {
-      // Đảm bảo lưu vào sessionStorage nếu lấy từ URL
-      saveResetSession(activeToken, activeEmail);
+    if (token) {
+      saveResetSession(token, activeEmail);
     }
-
-    setIsSessionLoaded(true);
-  }, [searchParams]);
-
-  // Real-time confirm password matching validation
-  useEffect(() => {
-    if (!confirmPassword) {
-      setConfirmError(null);
-      return;
-    }
-    if (confirmPassword !== newPassword) {
-      setConfirmError('Mật khẩu nhập lại không khớp với mật khẩu mới.');
-    } else {
-      setConfirmError(null);
-    }
-  }, [newPassword, confirmPassword]);
+  }, [token, activeEmail]);
 
   // Auto-dismiss floating alerts
   useEffect(() => {
@@ -98,28 +74,36 @@ function ResetPasswordContent() {
       return;
     }
 
+    const nextErrors: { newPassword?: string; confirmPassword?: string } = {};
+
     if (!newPassword.trim()) {
-      setErrorMsg('Vui lòng nhập mật khẩu mới.');
-      return;
+      nextErrors.newPassword = 'Vui lòng nhập mật khẩu mới.';
+    } else {
+      const isValidPassword =
+        newPassword.length >= 6 &&
+        /[A-Z]/.test(newPassword) &&
+        /[a-z]/.test(newPassword) &&
+        /[0-9]/.test(newPassword);
+
+      if (!isValidPassword) {
+        nextErrors.newPassword =
+          'Mật khẩu mới tối thiểu 6 ký tự gồm chữ hoa, chữ thường và chữ số.';
+      }
     }
 
-    const isValidPassword =
-      newPassword.length >= 6 &&
-      /[A-Z]/.test(newPassword) &&
-      /[a-z]/.test(newPassword) &&
-      /[0-9]/.test(newPassword);
-
-    if (!isValidPassword) {
-      setErrorMsg('Mật khẩu mới tối thiểu 6 ký tự gồm chữ hoa, chữ thường và chữ số.');
-      return;
+    if (!confirmPassword.trim()) {
+      nextErrors.confirmPassword = 'Vui lòng nhập lại mật khẩu mới.';
+    } else if (newPassword !== confirmPassword) {
+      nextErrors.confirmPassword = 'Mật khẩu xác nhận không khớp.';
     }
 
-    if (newPassword !== confirmPassword) {
-      setErrorMsg('Mật khẩu xác nhận không khớp.');
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
       return;
     }
 
     setLoading(true);
+    setFieldErrors({});
     setErrorMsg(null);
 
     try {
@@ -131,26 +115,36 @@ function ResetPasswordContent() {
       // Dọn dẹp sạch sẽ sessionStorage ngay sau khi thành công
       clearResetSession();
       setIsSuccess(true);
-    } catch (err: any) {
-      if (!err.response) {
+    } catch (err: unknown) {
+      const apiErr = err as {
+        response?: {
+          data?: {
+            errors?: Record<string, unknown>;
+            error?: { description?: string; message?: string };
+            message?: string;
+            detail?: string;
+          };
+        };
+      };
+      if (!apiErr.response) {
         setErrorMsg('Không thể kết nối đến máy chủ backend (Network Error). Vui lòng thử lại sau.');
         return;
       }
 
-      const data = err.response?.data;
+      const data = apiErr.response?.data;
 
       // Xử lý validation errors từ backend
       if (data?.errors && typeof data.errors === 'object') {
         const errorList: string[] = [];
-        for (const [_, msgs] of Object.entries(data.errors)) {
+        for (const msgs of Object.values(data.errors)) {
           if (Array.isArray(msgs)) {
-            errorList.push(...msgs);
+            errorList.push(...msgs.map(String));
           } else if (msgs) {
             errorList.push(String(msgs));
           }
         }
         if (errorList.length > 0) {
-          setErrorMsg(errorList[0]);
+          setFieldErrors({ newPassword: errorList[0] });
           return;
         }
       }
@@ -161,7 +155,7 @@ function ResetPasswordContent() {
         data?.message ||
         data?.detail ||
         'Không thể đặt lại mật khẩu. Token có thể đã hết hạn hoặc không hợp lệ.';
-      setErrorMsg(errMsg);
+      setFieldErrors({ newPassword: errMsg });
     } finally {
       setLoading(false);
     }
@@ -173,7 +167,7 @@ function ResetPasswordContent() {
     router.push('/login');
   };
 
-  if (isCheckingAuth || !isSessionLoaded) {
+  if (isCheckingAuth) {
     return (
       <AuthRedirectLoader
         mode={loaderMode}
@@ -185,24 +179,24 @@ function ResetPasswordContent() {
 
   if (!token && !isSuccess) {
     return (
-      <div className="w-full max-w-[420px] sm:max-w-[460px] min-[1680px]:max-w-[520px] mx-auto">
-        <div className="bg-white rounded-[20px] sm:rounded-[24px] min-[1680px]:rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-8 sm:py-8 min-[1680px]:px-11 min-[1680px]:py-11 text-center transition-all">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 min-[1680px]:w-16 min-[1680px]:h-16 rounded-full bg-red-50 border border-red-200 flex items-center justify-center mx-auto mb-3.5 text-red-600">
-            <ShieldAlert className="w-6 h-6 sm:w-7 sm:h-7 min-[1680px]:w-8 min-[1680px]:h-8" />
+      <div className="w-full max-w-[356px] sm:max-w-[392px] min-[1680px]:max-w-[468px] mx-auto">
+        <div className="bg-white rounded-[18px] sm:rounded-[20px] min-[1680px]:rounded-[24px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-7 sm:py-6 min-[1680px]:px-9 min-[1680px]:py-8 text-center transition-all">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 min-[1680px]:w-14 min-[1680px]:h-14 rounded-full bg-red-50 border border-red-200 flex items-center justify-center mx-auto mb-3 text-red-600">
+            <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 min-[1680px]:w-7 min-[1680px]:h-7" />
           </div>
-          <h1 className="font-heading font-bold text-[19px] sm:text-[22px] min-[1680px]:text-[26px] text-[#0A0A0A] mb-2 text-center">
+          <h1 className="font-heading font-bold text-[17px] sm:text-[19px] min-[1680px]:text-[23px] text-[#0A0A0A] mb-1.5 text-center">
             Phiên làm việc không hợp lệ
           </h1>
-          <p className="font-sans text-[12px] sm:text-[13px] min-[1680px]:text-[14px] leading-relaxed text-[#525252] mb-5 min-[1680px]:mb-6 text-center">
+          <p className="font-sans text-[11.5px] sm:text-[12.5px] min-[1680px]:text-[13.5px] leading-relaxed text-[#525252] mb-4 sm:mb-5 text-center">
             Không tìm thấy mã phiên đặt lại mật khẩu hoặc phiên đã hết hạn. Vui lòng thực hiện lại từ đầu.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-2.5">
             <Button
               type="button"
               variant="auth"
               size="lg"
               onClick={() => router.push('/forgot-password')}
-              className="w-full sm:w-auto h-[42px] sm:h-[44px] min-[1680px]:h-[48px] px-5 text-[13.5px] sm:text-[14px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm"
+              className="w-full sm:w-auto h-[39px] sm:h-[41px] min-[1680px]:h-[45px] px-4 text-[13px] sm:text-[13.5px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm"
             >
               <span className="text-white font-normal">Yêu cầu mã mới</span>
             </Button>
@@ -211,7 +205,7 @@ function ResetPasswordContent() {
               variant="outline"
               size="lg"
               onClick={handleExitFlow}
-              className="w-full sm:w-auto h-[42px] sm:h-[44px] min-[1680px]:h-[48px] px-5 text-[13.5px] sm:text-[14px] !font-normal rounded-lg border-[#E5E5E5] text-[#0A0A0A] hover:bg-neutral-50 shadow-none cursor-pointer"
+              className="w-full sm:w-auto h-[39px] sm:h-[41px] min-[1680px]:h-[45px] px-4 text-[13px] sm:text-[13.5px] !font-normal rounded-lg border-[#E5E5E5] text-[#0A0A0A] hover:bg-neutral-50 shadow-none cursor-pointer"
             >
               Quay lại đăng nhập
             </Button>
@@ -223,16 +217,16 @@ function ResetPasswordContent() {
 
   if (isSuccess) {
     return (
-      <div className="w-full max-w-[420px] sm:max-w-[460px] min-[1680px]:max-w-[520px] mx-auto">
-        <div className="bg-white rounded-[20px] sm:rounded-[24px] min-[1680px]:rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-8 sm:py-9 min-[1680px]:px-11 min-[1680px]:py-12 text-center transition-all">
+      <div className="w-full max-w-[356px] sm:max-w-[392px] min-[1680px]:max-w-[468px] mx-auto">
+        <div className="bg-white rounded-[18px] sm:rounded-[20px] min-[1680px]:rounded-[24px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-7 sm:py-7 min-[1680px]:px-9 min-[1680px]:py-9 text-center transition-all">
           <div className="flex flex-col items-center text-center">
-            <div className="flex justify-center mb-4 min-[1680px]:mb-6">
-              <svg className="w-16 h-16 sm:w-20 sm:h-20 min-[1680px]:w-[88px] min-[1680px]:h-[88px]" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <div className="flex justify-center mb-3.5 min-[1680px]:mb-5">
+              <svg className="w-14 h-14 sm:w-16 sm:h-16 min-[1680px]:w-[76px] min-[1680px]:h-[76px]" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M83.4296 18.54L58.6796 9.27003C56.1146 8.32503 51.9296 8.32503 49.3646 9.27003L24.6146 18.54C19.8446 20.34 15.9746 25.92 15.9746 31.005V67.455C15.9746 71.1 18.3596 75.915 21.2846 78.075L46.0346 96.57C50.3996 99.855 57.5546 99.855 61.9196 96.57L86.6696 78.075C89.5946 75.87 91.9796 71.1 91.9796 67.455V31.005C92.0246 25.92 88.1546 20.34 83.4296 18.54ZM69.6596 43.74L50.3096 63.09C49.6346 63.765 48.7796 64.08 47.9246 64.08C47.0696 64.08 46.2146 63.765 45.5396 63.09L38.3396 55.8C37.0346 54.495 37.0346 52.335 38.3396 51.03C39.6446 49.725 41.8046 49.725 43.1096 51.03L47.9696 55.89L64.9346 38.925C66.2396 37.62 68.3996 37.62 69.7046 38.925C71.0096 40.23 71.0096 42.435 69.6596 43.74Z" fill="#22C55E"/>
               </svg>
             </div>
 
-            <h1 className="font-heading font-bold text-[19px] sm:text-[22px] min-[1680px]:text-[26px] leading-tight text-[#0A0A0A] mb-5 sm:mb-6 min-[1680px]:mb-8 text-center">
+            <h1 className="font-heading font-bold text-[17px] sm:text-[19px] min-[1680px]:text-[23px] leading-tight text-[#0A0A0A] mb-4 sm:mb-5 min-[1680px]:mb-6 text-center">
               Đổi mật khẩu thành công
             </h1>
 
@@ -241,7 +235,7 @@ function ResetPasswordContent() {
               variant="auth"
               size="lg"
               onClick={() => router.push('/login')}
-              className="w-full max-w-[286px] mx-auto h-[42px] sm:h-[44px] min-[1680px]:h-[48px] text-[13.5px] sm:text-[14px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm flex items-center justify-center"
+              className="w-full max-w-[260px] mx-auto h-[39px] sm:h-[41px] min-[1680px]:h-[45px] text-[13px] sm:text-[13.5px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm flex items-center justify-center"
             >
               <span className="text-white font-normal">Đăng nhập</span>
             </Button>
@@ -254,59 +248,58 @@ function ResetPasswordContent() {
   const isFormFilled = newPassword.length > 0 && confirmPassword.length > 0;
 
   return (
-    <div className="w-full max-w-[420px] sm:max-w-[460px] min-[1680px]:max-w-[520px] mx-auto">
-      <div className="bg-white rounded-[20px] sm:rounded-[24px] min-[1680px]:rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-8 sm:py-7 min-[1680px]:px-11 min-[1680px]:py-10 transition-all">
-        <div className="flex flex-col items-center text-center mb-4 sm:mb-5 min-[1680px]:mb-7">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 min-[1680px]:w-16 min-[1680px]:h-16 rounded-full bg-[#064343] flex items-center justify-center mb-2.5 sm:mb-3 min-[1680px]:mb-3.5 mx-auto">
-            <KeyRound className="w-6 h-6 sm:w-7 sm:h-7 min-[1680px]:w-8 min-[1680px]:h-8 text-white" />
-          </div>
-
-          <h1 className="font-heading font-bold text-[19px] sm:text-[22px] min-[1680px]:text-[26px] leading-tight text-[#0A0A0A] text-center tracking-tight">
+    <div className="w-full max-w-[356px] sm:max-w-[392px] min-[1680px]:max-w-[468px] mx-auto">
+      <div className="bg-white rounded-[18px] sm:rounded-[20px] min-[1680px]:rounded-[24px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-7 sm:py-6 min-[1680px]:px-9 min-[1680px]:py-8 transition-all">
+        <div className="flex flex-col items-center text-center mb-4 min-[1680px]:mb-6">
+          <h1 className="font-heading font-bold text-[17px] sm:text-[19px] min-[1680px]:text-[23px] leading-tight text-[#0A0A0A] text-center tracking-tight">
             THIẾT LẬP MẬT KHẨU
           </h1>
 
-          <p className="font-sans text-[12px] sm:text-[13px] min-[1680px]:text-[14px] leading-relaxed text-muted-foreground text-center mt-1.5 min-[1680px]:mt-2 max-w-[420px]">
-            Mật khẩu mới tối thiểu 6 ký tự gồm chữ hoa, chữ thường và chữ số.
+          <p className="font-sans text-[11.5px] sm:text-[12.5px] min-[1680px]:text-[13.5px] leading-relaxed text-muted-foreground text-center mt-1 min-[1680px]:mt-1.5 max-w-[360px]">
+            Tối thiểu 6 ký tự gồm chữ hoa, chữ thường và số
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-3 min-[1680px]:space-y-4">
-          <div>
-            <Input
-              name="newPassword"
-              label="Mật khẩu mới"
-              required
-              type="password"
-              autoComplete="new-password"
-              placeholder="Nhập mật khẩu mới"
-              showPasswordToggle
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              labelClassName="text-[12.5px] sm:text-[13px] min-[1680px]:text-[14px]"
-              className="h-[40px] sm:h-[42px] min-[1680px]:h-[46px] bg-[#F4F5F6] border border-transparent hover:border-transparent focus:border-[#064343] focus:ring-1 focus:ring-[#064343] focus:bg-white rounded-lg text-[13px] sm:text-[13.5px] min-[1680px]:text-[14px] placeholder:text-[#A3A3A3] placeholder:font-normal transition-all duration-150 outline-none"
-            />
-          </div>
+        <form onSubmit={handleSubmit} noValidate className="space-y-2.5 sm:space-y-3 min-[1680px]:space-y-3.5">
+          <Input
+            name="newPassword"
+            label="Mật khẩu mới"
+            required
+            type="password"
+            autoComplete="new-password"
+            placeholder="Nhập mật khẩu mới"
+            showPasswordToggle
+            value={newPassword}
+            onFocus={handleClearErrors}
+            onMouseDown={handleClearErrors}
+            onChange={(e) => {
+              setNewPassword(e.target.value);
+              handleClearErrors();
+            }}
+            error={fieldErrors.newPassword}
+            labelClassName="text-[12px] sm:text-[12.5px] min-[1680px]:text-[13.5px]"
+            className="h-[38px] sm:h-[40px] min-[1680px]:h-[44px] text-[12.5px] sm:text-[13px] min-[1680px]:text-[14px]"
+          />
 
-          <div>
-            <Input
-              name="confirmPassword"
-              label="Nhập lại mật khẩu mới"
-              required
-              type="password"
-              autoComplete="new-password"
-              placeholder="Nhập lại mật khẩu mới"
-              showPasswordToggle
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              error={confirmError || undefined}
-              labelClassName="text-[12.5px] sm:text-[13px] min-[1680px]:text-[14px]"
-              className={`h-[40px] sm:h-[42px] min-[1680px]:h-[46px] bg-[#F4F5F6] rounded-lg text-[13px] sm:text-[13.5px] min-[1680px]:text-[14px] placeholder:text-[#A3A3A3] placeholder:font-normal transition-all duration-150 outline-none ${
-                !confirmError
-                  ? 'border border-transparent hover:border-transparent focus:border-[#064343] focus:ring-1 focus:ring-[#064343] focus:bg-white'
-                  : ''
-              }`}
-            />
-          </div>
+          <Input
+            name="confirmPassword"
+            label="Nhập lại mật khẩu mới"
+            required
+            type="password"
+            autoComplete="new-password"
+            placeholder="Nhập lại mật khẩu mới"
+            showPasswordToggle
+            value={confirmPassword}
+            onFocus={handleClearErrors}
+            onMouseDown={handleClearErrors}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              handleClearErrors();
+            }}
+            error={fieldErrors.confirmPassword}
+            labelClassName="text-[12px] sm:text-[12.5px] min-[1680px]:text-[13.5px]"
+            className="h-[38px] sm:h-[40px] min-[1680px]:h-[44px] text-[12.5px] sm:text-[13px] min-[1680px]:text-[14px]"
+          />
 
           <div className="pt-1.5 min-[1680px]:pt-2">
             <Button
@@ -315,7 +308,7 @@ function ResetPasswordContent() {
               size="lg"
               isLoading={loading}
               disabled={loading}
-              className={`w-full h-[42px] sm:h-[44px] min-[1680px]:h-[48px] text-[13.5px] sm:text-[14px] min-[1680px]:text-[14.5px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm ${
+              className={`w-full h-[39px] sm:h-[41px] min-[1680px]:h-[45px] text-[13px] sm:text-[13.5px] min-[1680px]:text-[14px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm ${
                 isFormFilled ? 'opacity-100 shadow-md' : 'opacity-60'
               }`}
             >
