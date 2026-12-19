@@ -570,7 +570,7 @@ export function PackageRenewForm({
                   <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Số buổi gia hạn thêm <span className="text-red-500">*</span>
                   </label>
-                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration && additionalSessions <= 0 ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
+                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] overflow-hidden ${fieldErrors.duration && additionalSessions <= 0 ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -608,7 +608,7 @@ export function PackageRenewForm({
                   <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">
                     Số tháng gia hạn <span className="text-red-500">*</span>
                   </label>
-                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden ${fieldErrors.duration && extensionMonths <= 0 && extensionDays <= 0 ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
+                  <div className={`flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] overflow-hidden ${fieldErrors.duration && extensionMonths <= 0 && extensionDays <= 0 ? 'border-[#E53E3E]' : 'border-slate-200'}`}>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -687,7 +687,7 @@ export function PackageRenewForm({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Ghi chú thêm cho phiếu gia hạn..."
-                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343]"
                 />
               </div>
             </div>
@@ -714,7 +714,7 @@ export function PackageRenewForm({
                   className={`flex items-center h-[38px] min-[1680px]:h-[42px] border border-slate-200 rounded-[8px] overflow-hidden ${
                     isSessionPackage && ptUnitPrice > 0
                       ? 'bg-slate-100'
-                      : 'bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   }`}
                 >
                   <input
@@ -771,7 +771,7 @@ export function PackageRenewForm({
               ) : (
                 <div className="space-y-1 min-[1680px]:space-y-1.5">
                   <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Tiền được giảm</label>
-                  <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+                  <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] overflow-hidden">
                     <input
                       type="text"
                       inputMode="numeric"

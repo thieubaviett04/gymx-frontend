@@ -180,7 +180,7 @@ export function KpiTemplateFormCard({
                 'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                 errors.name
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                  : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                  : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
               )}
             >
               <input
@@ -228,7 +228,7 @@ export function KpiTemplateFormCard({
                 onFocus={clearErrors}
                 onClick={clearErrors}
                 onPointerDown={clearErrors}
-                className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
+                className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] cursor-pointer"
               >
                 <SelectValue placeholder="Chọn" />
               </SelectTrigger>
@@ -266,7 +266,7 @@ export function KpiTemplateFormCard({
                 onFocus={clearErrors}
                 onClick={clearErrors}
                 onPointerDown={clearErrors}
-                className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
+                className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] cursor-pointer"
               >
                 <SelectValue placeholder="Chọn" />
               </SelectTrigger>
@@ -294,7 +294,7 @@ export function KpiTemplateFormCard({
                 'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                 errors.targetRevenue
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                  : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                  : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
               )}
             >
               <input
@@ -343,7 +343,7 @@ export function KpiTemplateFormCard({
                 'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                 errors.targetBonusAmount
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                  : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                  : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
               )}
             >
               <input
@@ -393,7 +393,7 @@ export function KpiTemplateFormCard({
                   'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                   errors.targetPtSessions
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                 )}
               >
                 <input
@@ -438,7 +438,7 @@ export function KpiTemplateFormCard({
                   'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
                   errors.targetNewMembers
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                 )}
               >
                 <input
@@ -478,7 +478,7 @@ export function KpiTemplateFormCard({
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
               Mô tả &amp; Tiêu chuẩn đánh giá
             </label>
-            <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+            <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]">
               <input
                 type="text"
                 maxLength={500}

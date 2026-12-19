@@ -56,7 +56,7 @@ export function CategoryInfoSection({
                 ? 'bg-slate-100 border-slate-200'
                 : errors.code
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input
@@ -88,7 +88,7 @@ export function CategoryInfoSection({
               'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
               errors.name
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input

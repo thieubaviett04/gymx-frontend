@@ -107,7 +107,7 @@ export function FormulaConfigCard({
               'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center transition-colors',
               errors.name
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input
@@ -148,8 +148,8 @@ export function FormulaConfigCard({
               className={cn(
                 'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] shadow-none data-[placeholder]:text-slate-400 cursor-pointer transition-colors',
                 errors.targetRole
-                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]'
               )}
             >
               <SelectValue placeholder="Chọn đối tượng" />
@@ -186,7 +186,7 @@ export function FormulaConfigCard({
               'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-colors',
               errors.baseRate
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input
@@ -224,7 +224,7 @@ export function FormulaConfigCard({
               'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-colors',
               errors.standardWorkDays
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input
@@ -265,7 +265,7 @@ export function FormulaConfigCard({
                 ? 'bg-slate-100 border-slate-200 cursor-not-allowed'
                 : errors.pricePerPtSession
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                  : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                  : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             {isTrainerDisabled ? (
@@ -334,7 +334,7 @@ export function FormulaConfigCard({
               'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-colors',
               errors.salesCommissionPercent
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input

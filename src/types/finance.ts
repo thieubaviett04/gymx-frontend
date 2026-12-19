@@ -19,7 +19,6 @@ export interface ExpenseSummaryDto {
   description: string;
   status: ExpenseStatus;
   recordedByName: string;
-  recordedByAvatarUrl?: string | null;
   createdAt: string;
 }
 

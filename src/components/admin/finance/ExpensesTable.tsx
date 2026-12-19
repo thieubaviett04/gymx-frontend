@@ -5,7 +5,6 @@ import { Badge, DataTable, EyeViewIcon, TrashBinIcon } from '@/components/ui';
 import type { ColumnDef } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
 import { formatDate, formatVND } from '@/lib/utils/formatters';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import type { ExpenseSummaryDto } from '@/types/finance';
 import { EXPENSE_CATEGORY_LABELS } from './ExpensesToolbar';
 
@@ -71,26 +70,9 @@ export function ExpensesTable({
       truncate: true,
       pr: 'pr-3',
       render: (item: ExpenseSummaryDto) => (
-        <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
-          <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-            <span className="font-normal text-xs text-[#064343]">
-              {item.recordedByName?.charAt(0)?.toUpperCase() || 'H'}
-            </span>
-            {item.recordedByAvatarUrl && (
-              <img
-                src={getMediaUrl(item.recordedByAvatarUrl)}
-                alt={item.recordedByName || 'Người lập'}
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-          </div>
-          <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate min-w-0 flex-1" title={item.recordedByName || 'Hệ thống'}>
-            {item.recordedByName || 'Hệ thống'}
-          </span>
-        </div>
+        <span className="text-[12.5px] min-[1680px]:text-[14px] font-normal text-[#202939] truncate block w-full" title={item.recordedByName || 'Hệ thống'}>
+          {item.recordedByName || 'Hệ thống'}
+        </span>
       ),
     },
     {

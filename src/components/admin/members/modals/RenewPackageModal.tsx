@@ -501,7 +501,7 @@ export function RenewPackageModal({
 
                 <div className="flex items-center gap-3 pt-1">
                   <span className="text-[12px] text-slate-500 shrink-0">Hoặc nhập số ngày:</span>
-                  <div className="w-[110px] min-[1680px]:w-[120px] h-[36px] min-[1680px]:h-[38px] px-2.5 bg-white rounded-[8px] border border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center gap-1">
+                  <div className="w-[110px] min-[1680px]:w-[120px] h-[36px] min-[1680px]:h-[38px] px-2.5 bg-white rounded-[8px] border border-[#E2E8F0] focus-within:border-[#064343] flex items-center gap-1">
                     <input
                       type="number"
                       min={1}
@@ -520,7 +520,7 @@ export function RenewPackageModal({
                   <label className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#202939]">
                     Thêm buổi tập (nếu có)
                   </label>
-                  <div className="w-full h-[38px] min-[1680px]:h-[40px] px-3 bg-white rounded-[8px] border border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center gap-2">
+                  <div className="w-full h-[38px] min-[1680px]:h-[40px] px-3 bg-white rounded-[8px] border border-[#E2E8F0] focus-within:border-[#064343] flex items-center gap-2">
                     <input
                       type="number"
                       min={0}
@@ -575,7 +575,7 @@ export function RenewPackageModal({
                     min={0}
                     value={price || ''}
                     onChange={(e) => setPrice(Math.max(0, parseFloat(e.target.value) || 0))}
-                    className="w-full h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 pr-8 text-[14.5px] min-[1680px]:text-[16px] font-extrabold text-[#064343] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
+                    className="w-full h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 pr-8 text-[14.5px] min-[1680px]:text-[16px] font-extrabold text-[#064343] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] outline-none"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] min-[1680px]:text-[14px] font-bold text-slate-400">
                     ₫
@@ -671,7 +671,7 @@ export function RenewPackageModal({
                           onChange={(e) =>
                             handleCashGivenChange(e.target.value === '' ? '' : Number(e.target.value))
                           }
-                          className="w-full h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 pr-8 text-[14px] min-[1680px]:text-[15px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none"
+                          className="w-full h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 pr-8 text-[14px] min-[1680px]:text-[15px] font-bold text-slate-900 bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] outline-none"
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] min-[1680px]:text-[13px] font-bold text-slate-400">
                           ₫
@@ -741,7 +741,7 @@ export function RenewPackageModal({
                   placeholder="Ghi chú thêm về giao dịch gia hạn..."
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full p-2.5 text-[13px] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] outline-none resize-none"
+                  className="w-full p-2.5 text-[13px] bg-white rounded-[8px] border border-[#E2E8F0] focus:border-[#064343] outline-none resize-none"
                 />
               </div>
                 </>

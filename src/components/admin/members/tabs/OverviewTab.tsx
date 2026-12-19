@@ -86,7 +86,7 @@ export function OverviewTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 border rounded-[8px] flex items-center transition-colors ${
                   errors.fullName
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                 }`}
               >
                 <input
@@ -122,7 +122,7 @@ export function OverviewTab({
                 value={formData.gender || ''}
                 onValueChange={(val) => onChangeField('gender', val)}
               >
-                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343]">
                   <SelectValue placeholder="Chọn giới tính" />
                 </SelectTrigger>
                 <SelectContent>
@@ -180,7 +180,7 @@ export function OverviewTab({
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Số CCCD/CMND</label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   type="text"
                   value={formData.nationalId ?? ''}
@@ -216,7 +216,7 @@ export function OverviewTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 border rounded-[8px] flex items-center transition-colors ${
                   errors.phoneNumber
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                 }`}
               >
                 <input
@@ -295,7 +295,7 @@ export function OverviewTab({
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Địa chỉ</label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   type="text"
                   value={formData.address ?? ''}
@@ -324,7 +324,7 @@ export function OverviewTab({
                 value={formData.customerSource ?? ''}
                 onValueChange={(val) => onChangeField('customerSource', val)}
               >
-                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343]">
                   <SelectValue placeholder="Chọn nguồn..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -378,7 +378,7 @@ export function OverviewTab({
               Người liên hệ khẩn cấp
             </label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   type="text"
                   value={formData.emergencyContactName ?? ''}
@@ -411,7 +411,7 @@ export function OverviewTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 border rounded-[8px] flex items-center transition-colors ${
                   errors.emergencyContactPhone
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                 }`}
               >
                 <input
@@ -445,7 +445,7 @@ export function OverviewTab({
               Quan hệ với hội viên
             </label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   type="text"
                   value={formData.emergencyContactRelation ?? ''}
@@ -472,7 +472,7 @@ export function OverviewTab({
               Ghi chú sức khỏe
             </label>
             {isEditing && formData && onChangeField ? (
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   type="text"
                   value={formData.healthNote ?? ''}

@@ -64,7 +64,7 @@ export function MemberToolbar({
             className={cn(
               'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
               isFocused
-                ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
+                ? 'border border-[#064343] shadow-xs font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
             )}
           />

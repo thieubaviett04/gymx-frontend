@@ -127,7 +127,7 @@ export function EmployeeDetailTrainerTab({
                 onValueChange={(val) => onFieldChange("specializationId", val)}
               >
                 <SelectTrigger
-                  className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] ${
+                  className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] ${
                     errors.specializationId
                       ? "border-red-400 bg-red-50/20"
                       : "border-[#CDD5DF]"
@@ -158,7 +158,7 @@ export function EmployeeDetailTrainerTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border rounded-[8px] flex items-center ${
                   errors.experienceYears
                     ? "border-red-400 bg-red-50/20"
-                    : "border-[#CDD5DF] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]"
+                    : "border-[#CDD5DF] focus-within:border-[#064343]"
                 }`}
               >
                 <input
@@ -184,7 +184,7 @@ export function EmployeeDetailTrainerTab({
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                 Giá buổi tập
               </label>
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center justify-between focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center justify-between focus-within:border-[#064343]">
                 <input
                   type="number"
                   min="0"
@@ -215,7 +215,7 @@ export function EmployeeDetailTrainerTab({
               value={form.description}
               onChange={(e) => onFieldChange("description", e.target.value)}
               placeholder="Nhập thông tin giới thiệu, chứng chỉ, giải thưởng của huấn luyện viên..."
-              className="w-full p-2.5 min-[1680px]:p-3 bg-white border border-[#CDD5DF] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] resize-none"
+              className="w-full p-2.5 min-[1680px]:p-3 bg-white border border-[#CDD5DF] rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-[#697586] outline-none focus:border-[#064343] resize-none"
             />
           </div>
         </div>

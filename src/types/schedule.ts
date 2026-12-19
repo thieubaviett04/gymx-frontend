@@ -22,7 +22,6 @@ export interface ScheduleRegistration {
   employeeId: string;
   employeeName: string;
   employeeCode?: string;
-  avatarUrl?: string | null;
   position: string;
   status: ScheduleStatus;
   registeredAt?: string;
@@ -63,7 +62,6 @@ export interface EmployeeWorkSchedule {
   employeeId: string;
   employeeCode?: string;
   employeeName: string;
-  employeeAvatarUrl?: string | null;
   position: string;
   shiftId: string;
   shiftName: string;
@@ -127,7 +125,6 @@ export interface WeeklyScheduleRegistrationListItem {
   employeeId: string;
   employeeName: string;
   employeeCode?: string | null;
-  avatarUrl?: string | null;
   position: string;
   weekStart: string;
   weekEnd: string;

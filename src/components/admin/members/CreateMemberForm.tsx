@@ -281,7 +281,7 @@ export function CreateMemberForm() {
                   className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
                     errors.fullName
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   }`}
                 >
                   <input
@@ -307,7 +307,7 @@ export function CreateMemberForm() {
                   value={formData.gender || ''}
                   onValueChange={(val) => changeField('gender', val)}
                 >
-                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343]">
                     <SelectValue placeholder="Chọn giới tính" />
                   </SelectTrigger>
                   <SelectContent>
@@ -335,7 +335,7 @@ export function CreateMemberForm() {
                 <label htmlFor="nationalId" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Số CCCD/CMND
                 </label>
-                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border border-slate-200 bg-slate-50 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border border-slate-200 bg-slate-50 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                   <input
                     id="nationalId"
                     name="nationalId"
@@ -366,7 +366,7 @@ export function CreateMemberForm() {
                   className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
                     errors.phoneNumber
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   }`}
                 >
                   <input
@@ -394,7 +394,7 @@ export function CreateMemberForm() {
                   className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
                     errors.email
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   }`}
                 >
                   <input
@@ -446,7 +446,7 @@ export function CreateMemberForm() {
                 <label htmlFor="address" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Địa chỉ
                 </label>
-                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                   <input
                     id="address"
                     name="address"
@@ -465,7 +465,7 @@ export function CreateMemberForm() {
                   value={formData.customerSource || ''}
                   onValueChange={(val) => changeField('customerSource', val)}
                 >
-                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343]">
                     <SelectValue placeholder="Chọn nguồn..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -484,7 +484,7 @@ export function CreateMemberForm() {
                   value={formData.assignedEmployeeId || ''}
                   onValueChange={(val) => changeField('assignedEmployeeId', val)}
                 >
-                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343]">
                     <SelectValue placeholder="Chọn nhân viên phụ trách" />
                   </SelectTrigger>
                   <SelectContent>
@@ -503,7 +503,7 @@ export function CreateMemberForm() {
                   value={formData.referredByMemberId || ''}
                   onValueChange={(val) => changeField('referredByMemberId', val)}
                 >
-                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                  <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343]">
                     <SelectValue placeholder="Chọn hội viên giới thiệu..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -530,7 +530,7 @@ export function CreateMemberForm() {
                 <label htmlFor="emergencyContactName" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Người liên hệ khẩn cấp
                 </label>
-                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                   <input
                     id="emergencyContactName"
                     name="emergencyContactName"
@@ -551,7 +551,7 @@ export function CreateMemberForm() {
                   className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
                     errors.emergencyContactPhone
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   }`}
                 >
                   <input
@@ -575,7 +575,7 @@ export function CreateMemberForm() {
                 <label htmlFor="emergencyContactRelation" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Quan hệ với hội viên
                 </label>
-                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                   <input
                     id="emergencyContactRelation"
                     name="emergencyContactRelation"
@@ -592,7 +592,7 @@ export function CreateMemberForm() {
                 <label htmlFor="healthNote" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Ghi chú sức khỏe
                 </label>
-                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors focus-within:bg-white focus-within:border-[#064343]">
                   <input
                     id="healthNote"
                     name="healthNote"

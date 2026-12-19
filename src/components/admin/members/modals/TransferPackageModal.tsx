@@ -66,7 +66,7 @@ export function TransferPackageModal({ open, pkg, currentMemberId, onClose, onSu
               <input
                 type="text"
                 placeholder="Nhập tên, SĐT hoặc mã hội viên..."
-                className="w-full h-[38px] min-[1680px]:h-[40px] pl-9 pr-3 border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] text-[#202939] outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                className="w-full h-[38px] min-[1680px]:h-[40px] pl-9 pr-3 border border-[#E2E8F0] rounded-[8px] text-[12.5px] min-[1680px]:text-[13px] text-[#202939] outline-none focus:border-[#064343]"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setSelected(null); setErrors({}); }}
               />
@@ -99,7 +99,7 @@ export function TransferPackageModal({ open, pkg, currentMemberId, onClose, onSu
 
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5">
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Phí chuyển nhượng</label>
-            <div className="h-[38px] min-[1680px]:h-[40px] px-3 border border-[#E2E8F0] rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+            <div className="h-[38px] min-[1680px]:h-[40px] px-3 border border-[#E2E8F0] rounded-[8px] flex items-center focus-within:border-[#064343]">
               <input type="number" min={0} placeholder="0" className="w-full bg-transparent outline-none text-[12.5px] min-[1680px]:text-[13px] text-[#202939]" value={transferFee || ''} onChange={(e) => setTransferFee(parseFloat(e.target.value) || 0)} />
               <span className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] ml-2">₫</span>
             </div>

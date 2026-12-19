@@ -50,7 +50,7 @@ export function MemberPackageAutoPreviewBar({
             <div
               className={cn(
                 'flex-1 min-w-[140px] px-2.5 min-[1680px]:px-3 py-1.5 min-[1680px]:py-2 rounded-[8px] bg-white/90 border border-white/60 shadow-2xs flex flex-col',
-                item.highlight && 'border-[#064343]/30 bg-white ring-1 ring-[#064343]/10'
+                item.highlight && 'border-[#064343]/30 bg-white/10'
               )}
             >
               <span className="text-[11px] min-[1680px]:text-[11.5px] font-medium text-[#64748B] flex items-center justify-between gap-1">

@@ -3,7 +3,6 @@
 import React from 'react';
 import { Badge, DataTable, type ColumnDef } from '@/components/ui';
 import { EyeViewIcon, EditPencilIcon, TrashBinIcon } from '@/components/ui/icons';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import { formatDate, formatVND } from '@/lib/utils';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import {
@@ -55,36 +54,16 @@ export function MemberTable({
       header: 'Họ & Tên',
       width: 'w-[17%]',
       pr: 'pr-3',
-      render: (member) => {
-        const avatarSrc = member.avatarUrl ? getMediaUrl(member.avatarUrl) : null;
-        const initial = member.fullName?.trim()?.charAt(0)?.toUpperCase() || 'H';
-
-        return (
-          <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
-            <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-              <span className="font-semibold text-xs text-[#064343]">{initial}</span>
-              {avatarSrc && (
-                <img
-                  src={avatarSrc}
-                  alt={member.fullName}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => onView(member)}
-              className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
-              title={member.fullName}
-            >
-              {member.fullName}
-            </button>
-          </div>
-        );
-      },
+      render: (member) => (
+        <button
+          type="button"
+          onClick={() => onView(member)}
+          className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
+          title={member.fullName}
+        >
+          {member.fullName}
+        </button>
+      ),
     },
     {
       key: 'phoneNumber',

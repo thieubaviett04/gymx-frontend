@@ -53,8 +53,8 @@ export function TrainerExpertiseSection({
               id="specializationId"
               className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none transition-colors disabled:opacity-100 disabled:cursor-not-allowed ${
                 errors.specializationId
-                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]'
               }`}
             >
               <SelectValue placeholder="Chọn chuyên môn" />
@@ -83,7 +83,7 @@ export function TrainerExpertiseSection({
             className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] border flex items-center transition-colors ${
               errors.experienceYears
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
             }`}
           >
             <input
@@ -121,7 +121,7 @@ export function TrainerExpertiseSection({
             className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] border flex items-center justify-between transition-colors ${
               errors.pricePerSession
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
             }`}
           >
             <input
@@ -152,7 +152,7 @@ export function TrainerExpertiseSection({
         </div>
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Ghi chú</label>
-          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] border bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center transition-colors">
+          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] border bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] flex items-center transition-colors">
             <input
               id="description"
               name="description"

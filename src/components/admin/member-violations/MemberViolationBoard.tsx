@@ -358,7 +358,7 @@ export function MemberViolationBoard({
           </div>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 w-full xl:w-auto">
-            <div className="relative w-full sm:w-[210px] min-[1680px]:w-[250px] h-[40px] min-[1680px]:h-[48px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <div className="relative w-full sm:w-[210px] min-[1680px]:w-[250px] h-[40px] min-[1680px]:h-[48px] px-3 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] shrink-0">
               <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 shrink-0 stroke-[2.2]" />
               <input
                 type="text"

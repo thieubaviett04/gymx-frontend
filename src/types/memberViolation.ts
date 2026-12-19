@@ -9,7 +9,6 @@ export interface MemberViolationSummaryItem {
   memberCode: string;
   memberName: string;
   memberPhone?: string | null;
-  memberAvatarUrl?: string | null;
   memberStatus: string;
   penaltyRuleId: string;
   ruleCode: string;

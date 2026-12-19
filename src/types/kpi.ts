@@ -49,7 +49,6 @@ export interface EmployeeKpiProgressSummary {
   employeeId: string;
   employeeCode: string;
   fullName: string;
-  avatarUrl?: string | null;
   position: KpiRole;
   templateName: string;
   month?: number;

@@ -285,7 +285,7 @@ export function RewardDetailSlidePanel({
                     >
                       <SelectTrigger
                         onFocus={clearAllErrors}
-                        className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                        className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:bg-white focus:border-[#064343]"
                       >
                         <SelectValue placeholder="Chọn" />
                       </SelectTrigger>
@@ -309,7 +309,7 @@ export function RewardDetailSlidePanel({
                         'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center transition-all',
                         errors.amount
                           ? 'border-red-400 bg-red-50/20'
-                          : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                          : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                       )}
                     >
                       <input

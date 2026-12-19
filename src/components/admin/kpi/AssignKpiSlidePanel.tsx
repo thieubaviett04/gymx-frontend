@@ -175,7 +175,7 @@ export function AssignKpiSlidePanel({
                   >
                     <SelectTrigger
                       onFocus={clearErrors}
-                      className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
+                      className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] cursor-pointer"
                     >
                       <SelectValue placeholder="Chọn" />
                     </SelectTrigger>
@@ -204,7 +204,7 @@ export function AssignKpiSlidePanel({
                   >
                     <SelectTrigger
                       onFocus={clearErrors}
-                      className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer"
+                      className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] cursor-pointer"
                     >
                       <SelectValue placeholder="Chọn" />
                     </SelectTrigger>
@@ -251,8 +251,8 @@ export function AssignKpiSlidePanel({
                       className={cn(
                         'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                         errors.templateId
-                          ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                          : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                          ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                          : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]'
                       )}
                     >
                       <SelectValue placeholder="Chọn" />
@@ -299,8 +299,8 @@ export function AssignKpiSlidePanel({
                       className={cn(
                         'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] cursor-pointer transition-colors',
                         errors.employeeIds
-                          ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                          : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
+                          ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                          : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]',
                         (!selectedTemplateId || isSubmitting) && 'opacity-60 cursor-not-allowed'
                       )}
                     >
@@ -342,7 +342,7 @@ export function AssignKpiSlidePanel({
                 <div
                   className={cn(
                     'p-2.5 min-[1680px]:p-3 bg-slate-50 border rounded-[8px] flex transition-all',
-                    'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                   )}
                 >
                   <textarea

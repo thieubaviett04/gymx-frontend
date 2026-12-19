@@ -41,7 +41,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           adjustHeight()
         }}
         className={cn(
-          "w-full rounded-[8px] p-3.5 text-[14px] bg-slate-50 border border-slate-200 text-[#202939] placeholder:text-[#697586] outline-none transition-all resize-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] disabled:cursor-not-allowed disabled:opacity-60 leading-relaxed",
+          "w-full rounded-[8px] p-3.5 text-[14px] bg-slate-50 border border-slate-200 text-[#202939] placeholder:text-[#697586] outline-none transition-colors resize-none focus:bg-white focus:border-[#064343] disabled:cursor-not-allowed disabled:opacity-60 leading-relaxed",
           autoResize && (maxHeight ? "overflow-y-auto" : "overflow-hidden"),
           className
         )}

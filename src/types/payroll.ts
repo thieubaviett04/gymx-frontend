@@ -84,7 +84,6 @@ export interface PayslipSummaryDto {
   employeeId: string;
   employeeCode: string;
   employeeName: string;
-  employeeAvatarUrl?: string | null;
   position: 'RECEPTIONIST' | 'TRAINER' | 'TECHNICIAN' | 'MANAGER' | string;
   baseRateType?: BaseRateType;
   baseSalary: number;

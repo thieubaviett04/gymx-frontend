@@ -37,7 +37,7 @@ export function ContactSalarySection({
             className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               errors.phoneNumber
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             }`}
           >
             <input
@@ -68,7 +68,7 @@ export function ContactSalarySection({
             className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               errors.email
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             }`}
           >
             <input
@@ -123,7 +123,7 @@ export function ContactSalarySection({
             className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               errors.address
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             }`}
           >
             <input
@@ -156,7 +156,7 @@ export function ContactSalarySection({
                 ? 'border-slate-200 bg-slate-50 cursor-not-allowed text-slate-500'
                 : errors.nationalId
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             }`}
           >
             <input
@@ -189,7 +189,7 @@ export function ContactSalarySection({
             className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center justify-between transition-colors ${
               errors.baseSalaryRate
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             }`}
           >
             <input
@@ -233,7 +233,7 @@ export function ContactSalarySection({
 
         <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
           <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Ghi chú</label>
-          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] rounded-[8px] flex items-center transition-colors">
+          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] rounded-[8px] flex items-center transition-colors">
             <input
               id="internalNote"
               name="internalNote"

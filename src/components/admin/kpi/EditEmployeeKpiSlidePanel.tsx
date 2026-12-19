@@ -155,7 +155,7 @@ export function EditEmployeeKpiSlidePanel({
                       'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border',
                       errors.targetRevenue
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                        : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                        : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                     )}
                   >
                     <input
@@ -201,7 +201,7 @@ export function EditEmployeeKpiSlidePanel({
                       'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border',
                       errors.targetBonusAmount
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                        : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                        : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                     )}
                   >
                     <input
@@ -247,7 +247,7 @@ export function EditEmployeeKpiSlidePanel({
                   <div
                     className={cn(
                       'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors',
-                      'focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      'focus-within:bg-white focus-within:border-[#064343]'
                     )}
                   >
                     <input
@@ -283,7 +283,7 @@ export function EditEmployeeKpiSlidePanel({
                   <div
                     className={cn(
                       'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-colors',
-                      'focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      'focus-within:bg-white focus-within:border-[#064343]'
                     )}
                   >
                     <input
@@ -322,7 +322,7 @@ export function EditEmployeeKpiSlidePanel({
               <div
                 className={cn(
                   'p-2.5 min-[1680px]:p-3 bg-slate-50 border border-slate-200 rounded-[8px] flex transition-all',
-                  'focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                  'focus-within:bg-white focus-within:border-[#064343]'
                 )}
                 onClick={clearErrors}
               >

@@ -99,7 +99,7 @@ export function StaffPerformerSelect({
               error
                 ? 'border-[#EE464C] bg-[#FFF5F5]'
                 : open
-                ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                ? 'border-[#064343] bg-white'
                 : 'border-slate-200 bg-slate-50 hover:border-[#CBD5E1]'
             )}
           >

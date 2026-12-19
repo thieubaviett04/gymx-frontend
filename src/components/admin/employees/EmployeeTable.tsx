@@ -9,7 +9,6 @@ import {
   TrashBinIcon,
   type ColumnDef,
 } from '@/components/ui';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import type { EmployeeSummary } from '@/types/employee';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 
@@ -75,26 +74,9 @@ export function EmployeeTable({
       header: 'Họ & Tên',
       width: 'w-[22%]',
       render: (emp) => (
-        <div className="flex items-center gap-[10px] min-w-0">
-          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-            <span className="text-xs text-[#064343]">
-              {emp.fullName?.charAt(0)?.toUpperCase() || 'U'}
-            </span>
-            {emp.avatarUrl && (
-              <img
-                src={getMediaUrl(emp.avatarUrl)}
-                alt={emp.fullName}
-                className="absolute inset-0 w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
-            )}
-          </div>
-          <span className="text-[#202939] truncate min-w-0 flex-1" title={emp.fullName}>
-            {emp.fullName}
-          </span>
-        </div>
+        <span className="text-[#202939] truncate block w-full" title={emp.fullName}>
+          {emp.fullName}
+        </span>
       ),
     },
     {

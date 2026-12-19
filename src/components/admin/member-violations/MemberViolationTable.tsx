@@ -3,7 +3,6 @@
 import React from 'react';
 import { Badge, DataTable, EyeViewIcon, type ColumnDef } from '@/components/ui';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
-import { getMediaUrl } from '@/lib/utils';
 import {
   formatMemberViolationPolicyLabel,
   MEMBER_VIOLATION_STATUS_META,
@@ -75,36 +74,16 @@ export function MemberViolationTable({
       header: 'Hội viên',
       width: 'w-[17%]',
       pr: 'pr-3',
-      render: (item) => {
-        const avatarSrc = item.memberAvatarUrl ? getMediaUrl(item.memberAvatarUrl) : null;
-        const initial = item.memberName?.trim()?.charAt(0)?.toUpperCase() || 'H';
-
-        return (
-          <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
-            <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-              <span className="font-semibold text-xs text-[#064343]">{initial}</span>
-              {avatarSrc && (
-                <img
-                  src={avatarSrc}
-                  alt={item.memberName}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => onView(item)}
-              className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
-              title={`${item.memberName} (${item.memberCode})`}
-            >
-              {item.memberName}
-            </button>
-          </div>
-        );
-      },
+      render: (item) => (
+        <button
+          type="button"
+          onClick={() => onView(item)}
+          className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
+          title={`${item.memberName} (${item.memberCode})`}
+        >
+          {item.memberName}
+        </button>
+      ),
     },
     {
       key: 'ruleName',

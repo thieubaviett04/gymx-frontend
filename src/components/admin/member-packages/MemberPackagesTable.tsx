@@ -255,21 +255,14 @@ export function MemberPackagesTable({
       truncate: true,
       pr: 'pr-3',
       render: (pkg) => (
-        <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
-          <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-            <span className="font-semibold text-xs text-[#064343]">
-              {pkg.memberName?.trim()?.charAt(0)?.toUpperCase() || 'H'}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onSelectPackage(pkg)}
-            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
-            title={pkg.memberName}
-          >
-            {pkg.memberName}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onSelectPackage(pkg)}
+          className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
+          title={pkg.memberName}
+        >
+          {pkg.memberName}
+        </button>
       ),
     },
     {
@@ -417,7 +410,7 @@ export function MemberPackagesTable({
 
         <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full xl:w-auto">
           {!lockedSearch && (
-            <div className="relative w-full sm:w-[220px] min-[1680px]:w-[280px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+            <div className="relative w-full sm:w-[220px] min-[1680px]:w-[280px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] shrink-0">
             <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
               type="text"
@@ -450,7 +443,7 @@ export function MemberPackagesTable({
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-full sm:w-[165px] min-[1680px]:w-[180px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+              <SelectTrigger className="w-full sm:w-[165px] min-[1680px]:w-[180px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
                 <SelectValue placeholder="Tất cả trạng thái" />
               </SelectTrigger>
               <SelectContent>

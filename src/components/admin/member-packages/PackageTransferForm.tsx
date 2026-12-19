@@ -771,7 +771,7 @@ export function PackageTransferForm({
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block">
                 Phí sang nhượng
               </label>
-              <div className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] flex items-center overflow-hidden">
+              <div className="h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] flex items-center overflow-hidden">
                 <input
                   type="text"
                   inputMode="numeric"
