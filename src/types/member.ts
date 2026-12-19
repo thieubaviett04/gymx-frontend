@@ -53,7 +53,6 @@ export interface MemberSummary {
   fullName: string;
   email: string;
   phoneNumber?: string | null;
-  avatarUrl?: string | null;
   status: MemberStatus;
   activePackageName?: string | null;
   activePackageExpiry?: string | null;

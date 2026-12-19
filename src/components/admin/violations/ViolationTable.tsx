@@ -5,7 +5,6 @@ import { Badge, DataTable, EyeViewIcon, TrashBinIcon } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
 import type { ColumnDef } from '@/components/ui';
 import { formatVND } from '@/lib/utils/formatters';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import type { ViolationSummaryItem } from '@/types';
 
 interface ViolationTableProps {
@@ -69,30 +68,13 @@ export function ViolationTable({
       truncate: true,
       pr: 'pr-4',
       render: (item) => (
-        <div className="flex items-center gap-[10px]">
-          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-            <span className="font-semibold text-xs text-[#064343]">
-              {item.employeeName?.charAt(0)?.toUpperCase() || 'U'}
-            </span>
-            {item.employeeAvatarUrl && (
-              <img
-                src={getMediaUrl(item.employeeAvatarUrl)}
-                alt={item.employeeName || 'Nhân viên'}
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => onView(item)}
-            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
-          >
-            {item.employeeName || '—'}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onView(item)}
+          className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
+        >
+          {item.employeeName || '—'}
+        </button>
       ),
     },
     {

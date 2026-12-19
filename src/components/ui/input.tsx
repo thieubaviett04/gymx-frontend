@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { NumberStepper } from "./number-stepper"
 
 const inputVariants = cva(
-  "w-full rounded-lg bg-transparent text-foreground placeholder:text-muted-foreground placeholder:font-normal font-normal text-sm transition-all duration-150 outline-none truncate text-ellipsis file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
+  "w-full rounded-[8px] text-[#202939] placeholder:text-[#697586] placeholder:font-normal font-normal text-sm transition-colors duration-150 outline-none truncate text-ellipsis file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted",
   {
     variants: {
       inputSize: {
@@ -15,9 +15,9 @@ const inputVariants = cva(
         lg: "h-12 px-4 py-3 text-base",
       },
       hasError: {
-        true: "!border-[1.5px] !border-danger focus:!border-danger focus:!ring-1 focus:!ring-danger shadow-none",
+        true: "!border !border-[#EE464C] !bg-[#FFF5F5] focus:!border-[#EE464C] focus:!ring-0 shadow-none",
         false:
-          "border border-[#E2E8F0] hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] shadow-none",
+          "border border-slate-200 bg-slate-50 hover:border-slate-300 focus:bg-white focus:border-[#064343] focus:ring-0 shadow-none",
       },
     },
     defaultVariants: {
@@ -32,6 +32,7 @@ export interface InputProps
     VariantProps<typeof inputVariants> {
   label?: React.ReactNode
   error?: string
+  hasError?: boolean
   helperText?: string
   leftIcon?: React.ReactNode
   rightIcon?: React.ReactNode
@@ -51,6 +52,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       inputSize = "default",
       label,
       error,
+      hasError,
       helperText,
       leftIcon,
       rightIcon,
@@ -84,19 +86,20 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const actualType = isPassword ? (passwordVisible ? "text" : "password") : type
     const shouldShowToggle = isPassword && (showPasswordToggle || showPasswordToggle === undefined)
 
+    const isError = Boolean(error || hasError)
+
     return (
       <div className={cn("flex flex-col gap-1.5 w-full", containerClassName)}>
         {label && (
           <label
             htmlFor={inputId}
             className={cn(
-              "text-sm font-medium leading-none select-none transition-colors",
-              error ? "text-danger" : "text-foreground",
+              "text-sm font-medium leading-none select-none transition-colors text-[#202939]",
               labelClassName
             )}
           >
             {label}
-            {required && <span className="ml-1 text-danger">*</span>}
+            {required && <span className="ml-1 text-[#EE0033]">*</span>}
           </label>
         )}
 
@@ -114,7 +117,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             disabled={disabled}
             required={required}
             className={cn(
-              inputVariants({ inputSize, hasError: Boolean(error) }),
+              inputVariants({ inputSize, hasError: isError }),
               leftIcon && "pl-10",
               (rightIcon || shouldShowToggle || isNumberStepper) && "pr-10",
               isNumberStepper &&
@@ -150,7 +153,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error ? (
-          <p className="text-xs font-normal text-danger leading-tight flex items-center gap-1 mt-0.5">
+          <p className="text-[11.5px] min-[1680px]:text-[12px] font-normal text-[#EE464C] leading-snug flex items-center gap-1 mt-0.5">
             {error}
           </p>
         ) : helperText ? (

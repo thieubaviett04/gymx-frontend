@@ -8,7 +8,6 @@ import { ConnectionErrorState } from '@/components/shared';
 import { TicketEmptyState } from '@/components/admin/member-packages/shared/TicketEmptyState';
 import { ScheduleGridSkeleton } from './ScheduleGridSkeleton';
 import { cn } from '@/lib/utils';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import type { EmployeeSummary } from '@/types/employee';
 import {
   DAY_NAMES_VI,
@@ -54,7 +53,6 @@ interface RosterEmployee {
   employeeId: string;
   employeeName: string;
   employeeCode?: string;
-  avatarUrl?: string | null;
   position: string;
   byDate: Record<string, EmployeeShiftEntry[]>;
   totalActiveShifts: number;
@@ -73,13 +71,6 @@ function getTodayIso(): string {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(
     today.getDate()
   ).padStart(2, '0')}`;
-}
-
-function getInitials(name: string): string {
-  if (!name) return 'NV';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 function getCardAccentClass(status: ScheduleStatus): string {
@@ -144,7 +135,6 @@ export function EmployeeWeeklyScheduleView({
         employeeId: emp.id,
         employeeName: emp.fullName,
         employeeCode: emp.employeeCode,
-        avatarUrl: emp.avatarUrl,
         position: emp.position,
         byDate: {},
         totalActiveShifts: 0,
@@ -166,7 +156,6 @@ export function EmployeeWeeklyScheduleView({
                 employeeId: reg.employeeId,
                 employeeName: reg.employeeName,
                 employeeCode: reg.employeeCode,
-                avatarUrl: reg.avatarUrl,
                 position: reg.position,
                 byDate: {},
                 totalActiveShifts: 0,
@@ -176,9 +165,6 @@ export function EmployeeWeeklyScheduleView({
             }
 
             const entry = map.get(reg.employeeId)!;
-            if (!entry.avatarUrl && reg.avatarUrl) {
-              entry.avatarUrl = reg.avatarUrl;
-            }
             if (!entry.byDate[day.date]) entry.byDate[day.date] = [];
             entry.byDate[day.date].push({
               reg,
@@ -266,7 +252,7 @@ export function EmployeeWeeklyScheduleView({
       <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
         {/* Day Header */}
         <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
-          <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
+          <div className="h-[52px] min-[1680px]:h-[64px] bg-white border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
             <Users className="w-[16px] min-[1680px]:w-[18px] h-[16px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
             <span>Nhân sự</span>
           </div>
@@ -295,35 +281,14 @@ export function EmployeeWeeklyScheduleView({
         ) : (
           <div className="divide-y divide-[#E2E8F0]">
             {roster.map((emp) => {
-              const isTrainer = emp.position.toUpperCase() === 'TRAINER';
               return (
                 <div
                   key={emp.employeeId}
                   className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(158px,1fr))] items-stretch"
                 >
                   {/* Employee Column */}
-                  <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 py-3 min-[1680px]:py-4 flex items-center justify-start gap-2.5 sticky left-0 z-10">
-                    <div
-                      className={cn(
-                        'relative w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full overflow-hidden text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
-                        isTrainer
-                          ? 'bg-[#064343] text-white'
-                          : 'bg-[#064343]/12 text-[#064343]'
-                      )}
-                    >
-                      <span>{getInitials(emp.employeeName)}</span>
-                      {emp.avatarUrl && (
-                        <img
-                          src={getMediaUrl(emp.avatarUrl)}
-                          alt={emp.employeeName}
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
-                    <div className="min-w-0">
+                  <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 py-3 min-[1680px]:py-4 flex items-center justify-center sticky left-0 z-10">
+                    <div className="min-w-0 text-center">
                       <p
                         className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] truncate leading-tight"
                         title={emp.employeeName}

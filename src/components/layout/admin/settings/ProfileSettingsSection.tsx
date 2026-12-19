@@ -27,7 +27,7 @@ export interface SettingsFeedback {
 }
 
 export const SYSTEM_INPUT_CLASS =
-  'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] text-[13px] min-[1680px]:text-[14px]';
+  'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] text-[13px] min-[1680px]:text-[14px]';
 
 export const SYSTEM_INPUT_CONTAINER_CLASS = 'gap-1.5 min-[1680px]:gap-2';
 
@@ -341,7 +341,7 @@ export function ProfileSettingsSection({
             >
               <SelectTrigger
                 onPointerDown={clearAllErrors}
-                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]"
               >
                 <SelectValue placeholder="Chọn giới tính" />
               </SelectTrigger>
@@ -419,17 +419,6 @@ export function ProfileSettingsSection({
                   'h-[38px] min-[1680px]:h-[42px]',
                   errors.nationalId ? 'bg-[#FFF5F5] text-[13px] min-[1680px]:text-[14px]' : SYSTEM_INPUT_CLASS,
                 )}
-              />
-
-              <Input
-                id="profile-employee-code"
-                label="Mã nhân viên"
-                value={profile.employeeInfo.employeeCode || '—'}
-                readOnly
-                tabIndex={-1}
-                containerClassName={SYSTEM_INPUT_CONTAINER_CLASS}
-                labelClassName={SYSTEM_INPUT_LABEL_CLASS}
-                className="h-[38px] min-[1680px]:h-[42px] text-[13px] min-[1680px]:text-[14px] bg-slate-50 border-slate-200 text-[#475569] cursor-not-allowed focus:bg-slate-50 focus:border-slate-200 focus:ring-0 hover:border-slate-200"
               />
 
               <Input

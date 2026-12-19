@@ -78,7 +78,6 @@ export interface TrainerClientSummary {
   memberCode: string;
   memberName: string;
   memberPhone?: string | null;
-  memberAvatarUrl?: string | null;
   packageId: string;
   packageCode: string;
   packageName: string;
@@ -231,7 +230,6 @@ export interface TrainerDocumentItem {
   trainerId: string;
   trainerName: string;
   employeeCode: string;
-  trainerAvatarUrl?: string | null;
   documentType: string;
   documentTypeLabel: string;
   documentName: string;

@@ -349,7 +349,7 @@ export default function AdminSchedulesPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 min-[1680px]:gap-3 shrink-0">
-              <div className="relative w-full sm:w-[195px] min-[1680px]:w-[240px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="relative w-full sm:w-[195px] min-[1680px]:w-[240px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343]">
                 <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] shrink-0 stroke-[2.2]" />
                 <input
                   type="text"

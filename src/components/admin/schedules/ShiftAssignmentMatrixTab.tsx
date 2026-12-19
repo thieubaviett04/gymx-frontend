@@ -151,7 +151,7 @@ export function ShiftAssignmentMatrixTab({
       <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
         {/* Header 7 ngày */}
         <div className="grid grid-cols-[170px_repeat(7,minmax(112px,1fr))] min-[1680px]:grid-cols-[200px_repeat(7,minmax(160px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
-          <div className="h-[54px] min-[1680px]:h-[68px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
+          <div className="h-[54px] min-[1680px]:h-[68px] bg-white border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
             <FigmaCalendarIcon className="w-[16px] min-[1680px]:w-[18px] h-[16px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
             <span>Ca làm việc</span>
           </div>

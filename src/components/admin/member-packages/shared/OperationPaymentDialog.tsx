@@ -422,7 +422,7 @@ export function OperationPaymentDialog({
                           'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border rounded-[8px] flex items-center transition-colors',
                           cashError
                             ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                            : 'border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                            : 'border-[#E2E8F0] focus-within:border-[#064343]'
                         )}
                       >
                         <input

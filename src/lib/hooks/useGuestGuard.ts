@@ -18,7 +18,9 @@ let inflightRefreshPromise: Promise<AuthTokenData | null> | null = null;
 async function refreshSessionOnce(): Promise<AuthTokenData | null> {
   if (!inflightRefreshPromise) {
     inflightRefreshPromise = axios
-      .post<{ success?: boolean; data?: AuthTokenData }>('/api/auth/refresh')
+      .post<{ success?: boolean; data?: AuthTokenData }>('/api/auth/refresh', undefined, {
+        timeout: 8000,
+      })
       .then((response) => {
         const tokenData = response.data?.data;
         if (response.data?.success && tokenData?.accessToken) {

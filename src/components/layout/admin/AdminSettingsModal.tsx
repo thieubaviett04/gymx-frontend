@@ -7,6 +7,7 @@ import { Bell, Loader2, X } from 'lucide-react';
 import userService from '@/lib/api/modules/userService';
 import notificationService from '@/lib/api/modules/notificationService';
 import { useUiStore } from '@/lib/store/uiStore';
+import { useAuthStore } from '@/lib/store/authStore';
 import { useRoleBasePath } from '@/lib/hooks';
 import {
   Alert,
@@ -67,6 +68,7 @@ function AdminSettingsModalInner({
   onConfigSaved,
 }: AdminSettingsModalInnerProps) {
   const { isAdmin } = useRoleBasePath();
+  const userId = useAuthStore((s) => s.user?.id);
   const visibleCategories = isAdmin
     ? CATEGORIES
     : CATEGORIES.filter((cat) => cat.id !== 'workspace');
@@ -80,8 +82,9 @@ function AdminSettingsModalInner({
     !isAdmin && activeCategory === 'workspace' ? 'account' : activeCategory;
 
   const { data: profile, isLoading: isLoadingProfile } = useQuery({
-    queryKey: ['my-user-profile'],
+    queryKey: ['my-user-profile', userId],
     queryFn: () => userService.getMyProfile(),
+    enabled: Boolean(userId),
   });
 
   const currentCategory =

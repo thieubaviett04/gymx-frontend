@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Link } from '@/i18n/routing';
 import {
-  Badge,
   Card,
   CardContent,
   CardHeader,
@@ -80,9 +79,8 @@ export function RevenueBarChart({
   totalRevenue = 0,
   slots = [],
   isLoading = false,
-  isFetching = false,
 }: RevenueBarChartProps) {
-  const [uncontrolledFilter, setUncontrolledFilter] = useState<RevenueFilter>('year');
+  const [uncontrolledFilter, setUncontrolledFilter] = useState<RevenueFilter>('month');
   const [currentYearNum] = useState(() => new Date(Date.now() + 7 * 60 * 60 * 1000).getUTCFullYear());
   const yearOptions = useMemo(
     () => [currentYearNum, currentYearNum - 1, currentYearNum - 2],
@@ -119,18 +117,6 @@ export function RevenueBarChart({
               <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
                 Biểu đồ doanh thu
               </h2>
-              <Badge
-                variant="outline"
-                className="border-[#064343]/15 bg-[#064343]/[0.06] text-[#064343] px-2 py-0.5 min-[1680px]:py-0.5 text-[11px] font-medium gap-1.5 rounded-full"
-              >
-                <span
-                  className={cn(
-                    'w-1.5 h-1.5 rounded-full bg-[#10B981]',
-                    isFetching ? 'animate-ping' : 'animate-pulse'
-                  )}
-                />
-                <span>Trực tiếp</span>
-              </Badge>
             </div>
 
             {isLoading ? (
@@ -156,9 +142,9 @@ export function RevenueBarChart({
             )}
 
             {activeFilter === 'month' && onMonthChange && (
-              <div className="w-[138px] min-[1680px]:w-[152px] shrink-0">
+              <div className="w-[152px] min-[1680px]:w-[166px] shrink-0">
                 <Select allowClear={false} value={selectedMonth} onValueChange={onMonthChange}>
-                  <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+                  <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] cursor-pointer">
                     <SelectValue placeholder="Chọn tháng" />
                   </SelectTrigger>
                   <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[148px]">
@@ -179,7 +165,7 @@ export function RevenueBarChart({
             {activeFilter === 'year' && onYearChange && (
               <div className="w-[116px] min-[1680px]:w-[128px] shrink-0">
                 <Select allowClear={false} value={resolvedYear} onValueChange={onYearChange}>
-                  <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+                  <SelectTrigger className="h-[34px] min-[1680px]:h-[38px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] border border-[#E2E8F0] shadow-none hover:border-[#064343] focus:bg-white focus:border-[#064343] cursor-pointer">
                     <SelectValue placeholder="Chọn năm" />
                   </SelectTrigger>
                   <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[124px]">
@@ -290,15 +276,12 @@ export function RevenueBarChart({
                     />
                   }
                 />
-                <Bar dataKey="revenue" radius={[4, 4, 0, 0]} maxBarSize={36}>
-                  {slots.map((entry, idx) => (
-                    <Cell
-                      key={`bar-${entry.label}-${idx}`}
-                      fill={entry.isCurrent ? '#14907C' : '#064343'}
-                      fillOpacity={entry.revenue > 0 ? (entry.isCurrent ? 1 : 0.85) : 0.15}
-                    />
-                  ))}
-                </Bar>
+                <Bar
+                  dataKey="revenue"
+                  fill="#064343"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={36}
+                />
               </BarChart>
             </ChartContainer>
           )}

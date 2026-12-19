@@ -401,7 +401,7 @@ export function ContractRegisterForm({
               </div>
             ) : (
               <div className="relative">
-                <div className="h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                <div className="h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 focus-within:bg-white focus-within:border-[#064343] transition-colors">
                   <Search className="w-4 h-4 text-[#64748B] shrink-0" />
                   <input
                     type="text"
@@ -480,7 +480,7 @@ export function ContractRegisterForm({
                       className={cn(
                         'p-2.5 min-[1680px]:p-3 rounded-[8px] border transition-all cursor-pointer flex flex-col justify-between text-left select-none',
                         isSelected
-                          ? 'border-[#064343] bg-[#F0F5F5] ring-1 ring-[#064343]'
+                          ? 'border-[#064343] bg-[#F0F5F5]'
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       )}
                     >
@@ -531,7 +531,7 @@ export function ContractRegisterForm({
                 <select
                   value={selectedTrainerId}
                   onChange={(e) => setSelectedTrainerId(e.target.value)}
-                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] font-semibold outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors cursor-pointer"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-white border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] font-semibold outline-none focus:border-[#064343] transition-colors cursor-pointer"
                 >
                   <option value="">-- Chọn huấn luyện viên --</option>
                   {trainerList.map((tr) => (
@@ -621,7 +621,7 @@ export function ContractRegisterForm({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Nhập ghi chú cho hợp đồng (nếu có)..."
-              className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-colors"
+              className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[12.5px] min-[1680px]:text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:bg-white focus:border-[#064343] transition-colors"
             />
           </div>
         </div>

@@ -416,8 +416,8 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                       <button
                         type="button"
                         className={cn(
-                          'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] text-left flex items-center justify-between gap-2 transition-all cursor-pointer hover:border-[#CBD5E1] focus:outline-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
-                          memberPopoverOpen && 'bg-white border-[#064343] ring-1 ring-[#064343]',
+                          'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] text-left flex items-center justify-between gap-2 transition-all cursor-pointer hover:border-[#CBD5E1] focus:outline-none focus:bg-white focus:border-[#064343]',
+                          memberPopoverOpen && 'bg-white border-[#064343]',
                           fieldErrors.member ? 'border-[#E53E3E]' : 'border-slate-200'
                         )}
                       >
@@ -499,7 +499,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="Nhập họ tên khách vãng lai"
-                    className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                    className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343]"
                   />
                 </div>
 
@@ -514,7 +514,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                     }}
                     placeholder="Nhập số điện thoại"
                     className={cn(
-                      'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
+                      'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343]',
                       fieldErrors.guestPhone ? 'border-[#E53E3E]' : 'border-slate-200'
                     )}
                   />
@@ -528,7 +528,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Nhập ghi chú"
-                    className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                    className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343]"
                   />
                 </div>
               </>
@@ -597,7 +597,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
               </label>
               <div
                 className={cn(
-                  'flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden',
+                  'flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border rounded-[8px] focus-within:bg-white focus-within:border-[#064343] overflow-hidden',
                   fieldErrors.quantity ? 'border-[#E53E3E]' : 'border-slate-200'
                 )}
               >
@@ -678,7 +678,7 @@ export function DayTicketSaleForm({ onSaleCompleted, onNotify }: DayTicketSaleFo
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Nhập ghi chú"
-                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-[#94A3B8] focus:bg-white focus:outline-none focus:border-[#064343]"
                 />
               </div>
             )}

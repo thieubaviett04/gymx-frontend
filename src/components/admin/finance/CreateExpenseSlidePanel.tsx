@@ -143,7 +143,7 @@ export function CreateExpenseSlidePanel({
                       'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] shadow-none cursor-pointer border transition-colors',
                       errors.category
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
-                        : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
+                        : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]',
                       !category && 'text-slate-400'
                     )}
                   >
@@ -177,7 +177,7 @@ export function CreateExpenseSlidePanel({
                     'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border',
                     errors.amount
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   )}
                 >
                   <input
@@ -266,7 +266,7 @@ export function CreateExpenseSlidePanel({
                   'w-full p-3 min-[1680px]:p-3.5 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none transition-colors border',
                   errors.description
                     ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
-                    : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                    : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]'
                 )}
               />
               {errors.description && (

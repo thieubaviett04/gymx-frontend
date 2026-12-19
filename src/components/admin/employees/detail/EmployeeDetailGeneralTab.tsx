@@ -89,7 +89,7 @@ export function EmployeeDetailGeneralTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border rounded-[8px] flex items-center transition-all ${
                   errors.fullName
                     ? "border-red-400 bg-red-50/20"
-                    : "border-[#CDD5DF] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]"
+                    : "border-[#CDD5DF] focus-within:border-[#064343]"
                 }`}
               >
                 <input
@@ -124,7 +124,7 @@ export function EmployeeDetailGeneralTab({
                 value={form.gender}
                 onValueChange={(val) => onFieldChange("gender", val)}
               >
-                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-[#CDD5DF] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-[#CDD5DF] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343]">
                   <SelectValue placeholder="Chọn giới tính" />
                 </SelectTrigger>
                 <SelectContent>
@@ -154,7 +154,7 @@ export function EmployeeDetailGeneralTab({
                 value={form.employmentStatus}
                 onValueChange={(val) => onFieldChange("employmentStatus", val)}
               >
-                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-[#CDD5DF] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-[#CDD5DF] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343]">
                   <SelectValue placeholder="Chọn trạng thái" />
                 </SelectTrigger>
                 <SelectContent>
@@ -173,7 +173,7 @@ export function EmployeeDetailGeneralTab({
                 onValueChange={(val) => onFieldChange("position", val)}
               >
                 <SelectTrigger
-                  className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] ${
+                  className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-white px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:border-[#064343] ${
                     errors.position
                       ? "border-red-400 bg-red-50/20"
                       : "border-[#CDD5DF]"
@@ -227,7 +227,7 @@ export function EmployeeDetailGeneralTab({
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                 Số điện thoại di động
               </label>
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center focus-within:border-[#064343]">
                 <input
                   type="tel"
                   value={form.phoneNumber}
@@ -246,7 +246,7 @@ export function EmployeeDetailGeneralTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border rounded-[8px] flex items-center transition-all ${
                   errors.email
                     ? "border-red-400 bg-red-50/20"
-                    : "border-[#CDD5DF] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]"
+                    : "border-[#CDD5DF] focus-within:border-[#064343]"
                 }`}
               >
                 <input
@@ -268,7 +268,7 @@ export function EmployeeDetailGeneralTab({
               <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                 Địa chỉ thường trú
               </label>
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border border-[#CDD5DF] rounded-[8px] flex items-center focus-within:border-[#064343]">
                 <input
                   type="text"
                   value={form.address}
@@ -296,7 +296,7 @@ export function EmployeeDetailGeneralTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 bg-white border rounded-[8px] flex items-center justify-between ${
                   errors.baseSalaryRate
                     ? "border-red-400 bg-red-50/20"
-                    : "border-[#CDD5DF] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]"
+                    : "border-[#CDD5DF] focus-within:border-[#064343]"
                 }`}
               >
                 <input

@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
 import workScheduleService from '@/lib/api/modules/workScheduleService';
 import { formatDate, formatDateTime } from '@/lib/utils/formatters';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import {
   formatEmployeePosition,
   SCHEDULE_STATUS_LABELS,
@@ -184,31 +183,14 @@ export function PendingSchedulesTable({
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
-        <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
-          <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-            <span className="font-semibold text-xs text-[#064343]">
-              {item.employeeName?.trim()?.charAt(0)?.toUpperCase() || 'N'}
-            </span>
-            {item.avatarUrl && (
-              <img
-                src={getMediaUrl(item.avatarUrl)}
-                alt={item.employeeName || 'Nhân viên'}
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => onSelectItem(item)}
-            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
-            title={item.employeeName}
-          >
-            {item.employeeName}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onSelectItem(item)}
+          className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
+          title={item.employeeName}
+        >
+          {item.employeeName}
+        </button>
       ),
     },
     {
@@ -302,7 +284,7 @@ export function PendingSchedulesTable({
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full lg:w-auto flex-wrap">
-          <div className="relative w-full sm:w-[215px] min-[1680px]:w-[260px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+          <div className="relative w-full sm:w-[215px] min-[1680px]:w-[260px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] shrink-0">
             <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
             <input
               type="text"

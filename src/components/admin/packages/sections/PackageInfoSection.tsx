@@ -79,7 +79,7 @@ export function PackageInfoSection({
               'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 rounded-[8px] flex items-center transition-colors border',
               errors.name
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input
@@ -123,8 +123,8 @@ export function PackageInfoSection({
               className={cn(
                 'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none cursor-pointer transition-colors',
                 errors.categoryId
-                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]'
               )}
             >
               <SelectValue placeholder="Chọn loại hình gói tập" />
@@ -152,7 +152,7 @@ export function PackageInfoSection({
                   ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-50 cursor-not-allowed select-none'
                   : errors.totalSessions
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                  : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                  : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
               )}
             >
               <input
@@ -195,7 +195,7 @@ export function PackageInfoSection({
                   ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-50 cursor-not-allowed select-none'
                   : errors.price
                   ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                  : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                  : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
               )}
             >
               <input
@@ -239,7 +239,7 @@ export function PackageInfoSection({
                 'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none transition-colors',
                 isStatusDisabled
                   ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-50 cursor-not-allowed text-[#94A3B8] select-none'
-                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                  : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]'
               )}
             >
               <SelectValue placeholder="Chọn trạng thái" />
@@ -273,7 +273,7 @@ export function PackageInfoSection({
                 ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-50 cursor-not-allowed select-none'
                 : errors.durationMonths
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
             )}
           >
             <input

@@ -259,7 +259,7 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                   className={`border rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 transition-colors ${
                     errors.employeeId
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   }`}
                 >
                   <select
@@ -294,7 +294,7 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                       ? 'bg-slate-100 border-slate-200 cursor-not-allowed text-slate-400'
                       : errors.penaltyRuleId
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   }`}
                 >
                   <select
@@ -346,7 +346,7 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                   className={`border rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 flex items-center transition-colors ${
                     errors.occurredAt
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   }`}
                 >
                   <input
@@ -377,7 +377,7 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Đường dẫn ảnh bằng chứng (Tùy chọn)
                 </label>
-                <div className="bg-slate-50 border border-slate-200 rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                <div className="bg-slate-50 border border-slate-200 rounded-[8px] h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 flex items-center focus-within:bg-white focus-within:border-[#064343] transition-colors">
                   <input
                     type="url"
                     value={evidenceUrl}
@@ -393,7 +393,7 @@ export function ViolationFormDialog({ isOpen, onClose, onSuccess }: ViolationFor
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939] block mb-1 min-[1680px]:mb-1.5">
                   Ghi chú / Diễn giải sự việc (Tùy chọn)
                 </label>
-                <div className="relative bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] transition-colors">
+                <div className="relative bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] transition-colors">
                   <textarea
                     rows={3}
                     maxLength={1000}

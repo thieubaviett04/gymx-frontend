@@ -4,7 +4,6 @@ import React from 'react';
 import { Badge, DataTable, EyeViewIcon, EditPencilIcon, TrashBinIcon } from '@/components/ui';
 import type { ColumnDef } from '@/components/ui';
 import { EmptySearchState } from '@/components/shared';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import type { EmployeeKpiProgressSummary } from '@/types/kpi';
 
 interface KpiProgressTableProps {
@@ -64,30 +63,13 @@ export function KpiProgressTable({
       truncate: true,
       pr: 'pr-3',
       render: (item: EmployeeKpiProgressSummary) => (
-        <div className="flex items-center gap-[10px]">
-          <div className="relative w-[28px] h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-            <span className="font-semibold text-xs text-[#064343]">
-              {item.fullName?.charAt(0)?.toUpperCase() || 'U'}
-            </span>
-            {item.avatarUrl && (
-              <img
-                src={getMediaUrl(item.avatarUrl)}
-                alt={item.fullName || 'Nhân viên'}
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => onView(item)}
-            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
-          >
-            {item.fullName || '—'}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onView(item)}
+          className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full"
+        >
+          {item.fullName || '—'}
+        </button>
       ),
     },
     {

@@ -224,7 +224,7 @@ export function MemberAndPackageSection({
                     fieldErrors.package
                       ? 'border-[#EE464C] bg-[#FFF5F5]'
                       : packageComboboxOpen
-                        ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                        ? 'border-[#064343] bg-white'
                         : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
                   )}
                 >
@@ -394,7 +394,7 @@ export function MemberAndPackageSection({
                 <span>Tặng thêm buổi</span>
                 <span className="text-[11px] min-[1680px]:text-[11.5px] text-[#064343] font-medium">Gói PT</span>
               </label>
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   id="registerBonusSessions"
                   type="number"
@@ -419,7 +419,7 @@ export function MemberAndPackageSection({
               <label htmlFor="registerBonusMonths" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                 Tặng thêm tháng
               </label>
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   id="registerBonusMonths"
                   type="number"

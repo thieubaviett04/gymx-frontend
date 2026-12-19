@@ -322,7 +322,7 @@ export function SalaryFormulaDetailDialog({
                         'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center transition-all',
                         formErrors.name
                           ? 'border-red-400 bg-red-50/20'
-                          : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]',
+                          : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]',
                         formula.inUse && 'bg-slate-100 cursor-not-allowed select-none'
                       )}
                     >
@@ -365,7 +365,7 @@ export function SalaryFormulaDetailDialog({
                       <SelectTrigger
                         disabled={formula.inUse || isSubmitting}
                         className={cn(
-                          'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] shadow-none data-[placeholder]:text-slate-400 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
+                          'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] shadow-none data-[placeholder]:text-slate-400 focus:bg-white focus:border-[#064343]',
                           formErrors.targetRole ? 'border-red-400 bg-red-50/20' : 'border-slate-200',
                           formula.inUse && 'cursor-not-allowed opacity-60 bg-slate-100'
                         )}
@@ -399,7 +399,7 @@ export function SalaryFormulaDetailDialog({
                         'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border rounded-[8px] flex items-center justify-between transition-all',
                         formErrors.baseRate
                           ? 'border-red-400 bg-red-50/20'
-                          : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]',
+                          : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]',
                         formula.inUse && 'bg-slate-100 cursor-not-allowed select-none'
                       )}
                     >
@@ -441,7 +441,7 @@ export function SalaryFormulaDetailDialog({
                           ? 'bg-slate-100 border-slate-200 cursor-not-allowed select-none'
                           : formErrors.standardWorkDays
                             ? 'border-red-400 bg-red-50/20'
-                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                       )}
                     >
                       <input
@@ -486,7 +486,7 @@ export function SalaryFormulaDetailDialog({
                           ? 'bg-slate-100 border-slate-200 cursor-not-allowed select-none'
                           : formErrors.pricePerPtSession
                             ? 'border-red-400 bg-red-50/20'
-                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                       )}
                     >
                       {formData.targetRole === 'RECEPTIONIST' ? (
@@ -562,7 +562,7 @@ export function SalaryFormulaDetailDialog({
                           ? 'bg-slate-100 border-slate-200 cursor-not-allowed select-none'
                           : formErrors.salesCommissionPercent
                             ? 'border-red-400 bg-red-50/20'
-                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                            : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                       )}
                     >
                       <input

@@ -35,7 +35,6 @@ export interface ViolationSummaryItem {
   employeeId: string;
   employeeCode: string;
   employeeName: string;
-  employeeAvatarUrl?: string | null;
   employeePosition: string;
   penaltyRuleId: string;
   ruleCode: string;
@@ -54,7 +53,6 @@ export interface ViolationDetail {
   employeeId: string;
   employeeCode: string;
   employeeName: string;
-  employeeAvatarUrl?: string | null;
   employeePosition: string;
   penaltyRuleId: string;
   penaltyRuleCode: string;

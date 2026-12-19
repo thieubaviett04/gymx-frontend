@@ -4,20 +4,16 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useSearchParams } from 'next/navigation';
 import { authService } from '@/lib/api/auth/authService';
-import { useAuthStore } from '@/lib/store/authStore';
 import { useGuestGuard } from '@/lib/hooks';
 import { AuthRedirectLoader } from '@/components/auth/AuthRedirectLoader';
-import { resolveDashboardPath } from '@/lib/auth/roleRedirect';
 import { saveResetSession } from '@/lib/utils';
 import { Alert, Button } from '@/components/ui';
 import { CheckCircle2 } from 'lucide-react';
-import { GymXLogo } from '@/components/shared';
 
 function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get('email') || '';
-  const flow = searchParams.get('flow') || '';
 
   // Chặn truy cập ngược nếu người dùng đã đăng nhập
   const {
@@ -27,17 +23,14 @@ function VerifyEmailContent() {
     redirectRoleLabel,
   } = useGuestGuard();
 
-  const loginToStore = useAuthStore((state) => state.login);
-
-  const isResetPasswordFlow = flow === 'reset-password';
-
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(60);
-  const [canResend, setCanResend] = useState(false);
+  const canResend = countdown <= 0;
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -61,12 +54,9 @@ function VerifyEmailContent() {
 
   // Countdown timer for resend
   useEffect(() => {
-    if (countdown > 0) {
-      const timer = setTimeout(() => setCountdown((prev) => prev - 1), 1000);
-      return () => clearTimeout(timer);
-    } else {
-      setCanResend(true);
-    }
+    if (countdown <= 0) return;
+    const timer = setTimeout(() => setCountdown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
   }, [countdown]);
 
   const handleChange = (index: number, value: string) => {
@@ -126,81 +116,70 @@ function VerifyEmailContent() {
 
     // Trường hợp để trống OTP
     if (!fullOtp) {
-      setErrorMsg('Mã OTP không được để trống.');
+      setOtpError('Mã OTP không được để trống.');
       return;
     }
 
     // Trường hợp nhập chưa đủ 6 ký tự
     if (fullOtp.length < 6) {
-      setErrorMsg('Mã OTP phải có 6 chữ số.');
+      setOtpError('Mã OTP phải có 6 chữ số.');
       return;
     }
 
     setLoading(true);
+    setOtpError(null);
     setErrorMsg(null);
 
     try {
-      if (isResetPasswordFlow) {
-        // Luồng Quên mật khẩu: Xác thực OTP để lấy resetToken
-        const res = await authService.verifyOtp({
-          email: email.trim(),
-          otp: fullOtp,
-        });
+      // Luồng Quên mật khẩu: Xác thực OTP để lấy resetToken
+      const res = await authService.verifyOtp({
+        email: email.trim(),
+        otp: fullOtp,
+      });
 
-        const resetToken = (res as any)?.token || (res as any)?.Token || '';
-        if (!resetToken) {
-          setErrorMsg('Không tìm thấy token hợp lệ từ hệ thống.');
-          return;
-        }
-
-        // Lưu tạm resetToken vào sessionStorage để chống mất trạng thái F5 / reload
-        saveResetSession(resetToken, email.trim());
-        setSuccessMsg('Xác thực OTP thành công! Đang chuyển tiếp...');
-
-        setTimeout(() => {
-          router.push(`/reset-password?token=${encodeURIComponent(resetToken)}`);
-        }, 1000);
-      } else {
-        // Luồng Đăng ký tài khoản: Xác thực Email và tự động đăng nhập
-        const res = await authService.verifyEmail({
-          email: email.trim(),
-          otp: fullOtp,
-        });
-
-        if (res.success && res.data) {
-          loginToStore(res.data);
-          setSuccessMsg('Xác thực email thành công! Đang chuyển hướng...');
-
-          setTimeout(() => {
-            const targetPath = resolveDashboardPath(
-              res.data.roles,
-              res.data.hasEmployeeProfile,
-            );
-            router.push(targetPath);
-          }, 1200);
-        } else {
-          setErrorMsg('Mã OTP không hợp lệ hoặc đã hết hạn.');
-        }
+      const resData = res as { token?: string; Token?: string };
+      const resetToken = resData?.token || resData?.Token || '';
+      if (!resetToken) {
+        setOtpError('Không tìm thấy token hợp lệ từ hệ thống.');
+        return;
       }
-    } catch (err: any) {
-      if (!err.response) {
+
+      // Lưu tạm resetToken vào sessionStorage để chống mất trạng thái F5 / reload
+      saveResetSession(resetToken, email.trim());
+      setSuccessMsg('Xác thực OTP thành công! Đang chuyển tiếp...');
+
+      setTimeout(() => {
+        router.push(`/reset-password?token=${encodeURIComponent(resetToken)}`);
+      }, 1000);
+    } catch (err: unknown) {
+      const apiErr = err as {
+        response?: {
+          data?: {
+            errors?: Record<string, unknown>;
+            error?: { description?: string; message?: string };
+            message?: string;
+            detail?: string;
+          };
+        };
+      };
+      if (!apiErr.response) {
         setErrorMsg('Không thể kết nối đến máy chủ backend (Network Error). Vui lòng kiểm tra lại kết nối.');
         return;
       }
-      const data = err.response?.data;
+      const data = apiErr.response?.data;
 
       // Bóc tách lỗi validation từ FluentValidation Backend (ValidationProblemDetails 400)
       if (data?.errors && typeof data.errors === 'object') {
         const errorList: string[] = [];
-        for (const [_, msgs] of Object.entries(data.errors)) {
+        for (const msgs of Object.values(data.errors)) {
           if (Array.isArray(msgs)) {
-            errorList.push(...msgs);
+            errorList.push(...msgs.map(String));
           } else if (msgs) {
             errorList.push(String(msgs));
           }
         }
         if (errorList.length > 0) {
-          setErrorMsg(errorList[0]);
+          setOtpError(errorList[0]);
           return;
         }
       }
@@ -211,7 +190,7 @@ function VerifyEmailContent() {
         data?.message ||
         data?.detail ||
         'Mã OTP không chính xác hoặc đã hết hạn. Vui lòng thử lại.';
-      setErrorMsg(errMsg);
+      setOtpError(errMsg);
     } finally {
       setLoading(false);
     }
@@ -229,14 +208,14 @@ function VerifyEmailContent() {
     setErrorMsg(null);
 
     try {
-      if (isResetPasswordFlow) {
-        await authService.forgotPassword({ email: email.trim() });
-      }
+      await authService.forgotPassword({ email: email.trim() });
       setCountdown(60);
-      setCanResend(false);
       setSuccessMsg(`Mã OTP mới đã được gửi tới email ${email.trim()}`);
-    } catch (err: any) {
-      const data = err.response?.data;
+    } catch (err: unknown) {
+      const apiErr = err as {
+        response?: { data?: { error?: { description?: string }; message?: string } };
+      };
+      const data = apiErr.response?.data;
       setErrorMsg(data?.error?.description || data?.message || 'Không thể gửi lại mã OTP lúc này.');
     } finally {
       setResendLoading(false);
@@ -256,50 +235,63 @@ function VerifyEmailContent() {
   const isOtpComplete = otp.join('').length === 6;
 
   return (
-    <div className="w-full max-w-[420px] sm:max-w-[460px] min-[1680px]:max-w-[520px] mx-auto">
-      <div className="bg-white rounded-[20px] sm:rounded-[24px] min-[1680px]:rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-8 sm:py-7 min-[1680px]:px-11 min-[1680px]:py-10 transition-all">
-        <div className="flex flex-col items-center text-center mb-4 sm:mb-5 min-[1680px]:mb-7">
-          <GymXLogo
-            variant="light"
-            size="md"
-            className="mb-3 sm:mb-3.5 min-[1680px]:mb-4 mx-auto"
-          />
-
-          <h1 className="font-heading font-bold text-[19px] sm:text-[22px] min-[1680px]:text-[26px] leading-tight text-[#0A0A0A] text-center tracking-tight">
-            {isResetPasswordFlow ? 'XÁC THỰC MÃ OTP' : 'XÁC THỰC EMAIL'}
+    <div className="w-full max-w-[356px] sm:max-w-[392px] min-[1680px]:max-w-[468px] mx-auto">
+      <div className="bg-white rounded-[18px] sm:rounded-[20px] min-[1680px]:rounded-[24px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-7 sm:py-6 min-[1680px]:px-9 min-[1680px]:py-8 transition-all">
+        <div className="flex flex-col items-center text-center mb-4 min-[1680px]:mb-6">
+          <h1 className="font-heading font-bold text-[17px] sm:text-[19px] min-[1680px]:text-[23px] leading-tight text-[#0A0A0A] text-center tracking-tight">
+            XÁC THỰC MÃ OTP
           </h1>
 
-          <p className="font-sans text-[12px] sm:text-[13px] min-[1680px]:text-[14px] leading-relaxed text-muted-foreground text-center mt-1.5 min-[1680px]:mt-2 max-w-[420px]">
-            Mã xác thực đã được gửi tới email:{' '}
-            <strong className="font-semibold text-[#064343] break-all">{email || 'của bạn'}</strong>
+          <p className="font-sans text-[11.5px] sm:text-[12.5px] min-[1680px]:text-[13.5px] leading-relaxed text-muted-foreground text-center mt-1 min-[1680px]:mt-1.5 max-w-[360px]">
+            Mã OTP đã gửi tới{' '}
+            <strong className="font-semibold text-[#064343] break-words">{email || 'email của bạn'}</strong>
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="w-full max-w-[292px] sm:max-w-[356px] min-[1680px]:max-w-[396px] mx-auto">
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2.5 min-[1680px]:gap-3 mb-4 sm:mb-5 w-full" onPaste={handlePaste}>
-            {otp.map((digit, index) => (
-              <input
-                key={index}
-                ref={(el) => {
-                  inputRefs.current[index] = el;
-                }}
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={1}
-                value={digit}
-                onFocus={(e) => {
-                  setErrorMsg(null);
-                  e.target.select();
-                }}
-                onChange={(e) => handleChange(index, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(index, e)}
-                className="w-[40px] h-[48px] sm:w-[48px] sm:h-[56px] min-[1680px]:w-[56px] min-[1680px]:h-[64px] shrink-0 text-center font-sans text-[20px] sm:text-[26px] min-[1680px]:text-[30px] font-semibold rounded-lg bg-white text-[#29303C] border-2 border-[#94A3B8] hover:border-[#64748B] focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343] transition-all duration-150"
-              />
-            ))}
+        <form onSubmit={handleSubmit} noValidate className="w-full max-w-[276px] sm:max-w-[316px] min-[1680px]:max-w-[368px] mx-auto">
+          <div className="mb-3.5 sm:mb-4 min-[1680px]:mb-5 w-full">
+            <div className="flex items-center justify-between gap-1.5 sm:gap-2 min-[1680px]:gap-2.5 w-full" onPaste={handlePaste}>
+              {otp.map((digit, index) => (
+                <input
+                  key={index}
+                  ref={(el) => {
+                    inputRefs.current[index] = el;
+                  }}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={1}
+                  value={digit}
+                  onMouseDown={() => {
+                    setOtpError(null);
+                    setErrorMsg(null);
+                  }}
+                  onFocus={(e) => {
+                    setOtpError(null);
+                    setErrorMsg(null);
+                    e.target.select();
+                  }}
+                  onChange={(e) => {
+                    setOtpError(null);
+                    handleChange(index, e.target.value);
+                  }}
+                  onKeyDown={(e) => handleKeyDown(index, e)}
+                  className={`w-[38px] h-[44px] sm:w-[44px] sm:h-[50px] min-[1680px]:w-[52px] min-[1680px]:h-[58px] shrink-0 text-center font-sans text-[18px] sm:text-[22px] min-[1680px]:text-[26px] font-semibold rounded-[8px] text-[#202939] border focus:outline-none transition-colors duration-150 ${
+                    otpError
+                      ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                      : 'border-slate-200 bg-slate-50 hover:border-slate-300 focus:bg-white focus:border-[#064343]'
+                  }`}
+                />
+              ))}
+            </div>
+            {otpError && (
+              <p className="text-[11.5px] min-[1680px]:text-[12px] font-normal text-[#EE464C] leading-snug mt-2 text-center">
+                {otpError}
+              </p>
+            )}
           </div>
 
-          <div className="flex items-center justify-between font-sans text-[12px] sm:text-[13px] min-[1680px]:text-[14px] text-muted-foreground mb-4 sm:mb-5 px-0.5 w-full">
+          <div className="flex items-center justify-between font-sans text-[11.5px] sm:text-[12.5px] min-[1680px]:text-[13.5px] text-muted-foreground mb-3.5 sm:mb-4 min-[1680px]:mb-5 px-0.5 w-full">
             <span>Bạn chưa nhận được mã?</span>
             {canResend ? (
               <button
@@ -323,12 +315,12 @@ function VerifyEmailContent() {
             size="lg"
             isLoading={loading}
             disabled={loading}
-            className={`w-full h-[42px] sm:h-[44px] min-[1680px]:h-[48px] text-[13.5px] sm:text-[14px] min-[1680px]:text-[14.5px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm ${
+            className={`w-full h-[39px] sm:h-[41px] min-[1680px]:h-[45px] text-[13px] sm:text-[13.5px] min-[1680px]:text-[14px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm ${
               isOtpComplete ? 'opacity-100 shadow-md' : 'opacity-60'
             }`}
           >
             <span className="text-white font-normal">
-              {isResetPasswordFlow ? 'Xác thực mã' : 'Xác thực email'}
+              Xác thực mã
             </span>
           </Button>
         </form>

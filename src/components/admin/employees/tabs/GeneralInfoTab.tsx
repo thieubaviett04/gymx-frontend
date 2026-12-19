@@ -52,7 +52,7 @@ export function GeneralInfoTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border rounded-[8px] flex items-center transition-all ${
                   errors.fullName
                     ? 'border-red-400 bg-red-50/20'
-                    : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                 }`}
               >
                 <input
@@ -95,7 +95,7 @@ export function GeneralInfoTab({
                 value={formData.gender}
                 onValueChange={(val) => onChangeField('gender', val)}
               >
-                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:bg-white focus:border-[#064343]">
                   <SelectValue placeholder="Chọn giới tính" />
                 </SelectTrigger>
                 <SelectContent>
@@ -138,7 +138,7 @@ export function GeneralInfoTab({
                 value={formData.employmentStatus}
                 onValueChange={(val) => onChangeField('employmentStatus', val)}
               >
-                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+                <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:bg-white focus:border-[#064343]">
                   <SelectValue placeholder="Chọn trạng thái" />
                 </SelectTrigger>
                 <SelectContent>
@@ -167,7 +167,7 @@ export function GeneralInfoTab({
                 }}
               >
                 <SelectTrigger
-                  className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] ${
+                  className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] focus:bg-white focus:border-[#064343] ${
                     errors.position ? 'border-red-400 bg-red-50/20' : 'border-slate-200'
                   }`}
                 >
@@ -226,7 +226,7 @@ export function GeneralInfoTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border rounded-[8px] flex items-center transition-all ${
                   errors.phoneNumber
                     ? 'border-red-400 bg-red-50/20'
-                    : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                 }`}
               >
                 <input
@@ -260,7 +260,7 @@ export function GeneralInfoTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border rounded-[8px] flex items-center transition-all ${
                   errors.email
                     ? 'border-red-400 bg-red-50/20'
-                    : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                 }`}
               >
                 <input
@@ -289,7 +289,7 @@ export function GeneralInfoTab({
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Địa chỉ thường trú</label>
             {isEditing ? (
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   type="text"
                   value={formData.address}
@@ -368,7 +368,7 @@ export function GeneralInfoTab({
                 className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border rounded-[8px] flex items-center justify-between ${
                   errors.baseSalaryRate
                     ? 'border-red-400 bg-red-50/20'
-                    : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                    : 'border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                 }`}
               >
                 <input
@@ -410,7 +410,7 @@ export function GeneralInfoTab({
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5 min-w-0">
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Ghi chú</label>
             {isEditing ? (
-              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-1.5 min-[1680px]:py-2 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center focus-within:bg-white focus-within:border-[#064343]">
                 <input
                   type="text"
                   value={formData.internalNote}

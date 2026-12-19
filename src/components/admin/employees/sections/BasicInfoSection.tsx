@@ -49,7 +49,7 @@ export function BasicInfoSection({
             className={`h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 py-2 border rounded-[8px] flex items-center transition-colors ${
               errors.fullName
                 ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
             }`}
           >
             <input
@@ -88,8 +88,8 @@ export function BasicInfoSection({
               id="position"
               className={`h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none transition-colors ${
                 errors.position
-                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                  : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                  ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                  : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]'
               }`}
             >
               <SelectValue placeholder="Chọn vai trò" />
@@ -116,7 +116,7 @@ export function BasicInfoSection({
             value={formData.gender}
             onValueChange={(val) => onChangeField('gender', val)}
           >
-            <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]">
+            <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] border-slate-200 bg-slate-50 px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] shadow-none focus:bg-white focus:border-[#064343]">
               <SelectValue placeholder="Chọn giới tính" />
             </SelectTrigger>
             <SelectContent>

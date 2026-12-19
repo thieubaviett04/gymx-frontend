@@ -25,7 +25,6 @@ import {
 import { trainerService } from '@/lib/api';
 import { useUiStore } from '@/lib/store/uiStore';
 import { formatDate } from '@/lib/utils/formatters';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import { cn } from '@/lib/utils';
 import type { TrainerClientSummary } from '@/types/trainer';
 import { TrainerClientDetailSlidePanel } from './TrainerClientDetailSlidePanel';
@@ -110,7 +109,7 @@ export function TrainerClientsView() {
     {
       key: 'contractNumber',
       header: 'Mã hợp đồng',
-      width: 'w-[12%]',
+      width: 'w-[11%]',
       pr: 'pr-3',
       render: (item) => (
         <button
@@ -140,39 +139,19 @@ export function TrainerClientsView() {
     {
       key: 'memberName',
       header: 'Học viên',
-      width: 'w-[15%]',
+      width: 'w-[13%]',
       truncate: true,
       pr: 'pr-3',
-      render: (item) => {
-        const avatarSrc = item.memberAvatarUrl ? getMediaUrl(item.memberAvatarUrl) : null;
-        const initial = item.memberName?.trim()?.charAt(0)?.toUpperCase() || 'H';
-
-        return (
-          <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
-            <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-              <span className="font-semibold text-xs text-[#064343]">{initial}</span>
-              {avatarSrc && (
-                <img
-                  src={avatarSrc}
-                  alt={item.memberName}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setSelectedContractId(item.id)}
-              className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
-              title={item.memberName}
-            >
-              {item.memberName}
-            </button>
-          </div>
-        );
-      },
+      render: (item) => (
+        <button
+          type="button"
+          onClick={() => setSelectedContractId(item.id)}
+          className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
+          title={item.memberName}
+        >
+          {item.memberName}
+        </button>
+      ),
     },
     {
       key: 'memberPhone',
@@ -188,7 +167,7 @@ export function TrainerClientsView() {
     {
       key: 'packageName',
       header: 'Gói tập',
-      width: 'w-[15%]',
+      width: 'w-[13%]',
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
@@ -200,7 +179,7 @@ export function TrainerClientsView() {
     {
       key: 'sessionsProgress',
       header: 'Đã tập',
-      width: 'w-[10%]',
+      width: 'w-[9%]',
       pr: 'pr-3',
       render: (item) => (
         <span className="text-[12.5px] min-[1680px]:text-[13.5px] font-normal text-[#202939] tabular-nums whitespace-nowrap">
@@ -211,7 +190,7 @@ export function TrainerClientsView() {
     {
       key: 'remainingSessions',
       header: 'Còn lại',
-      width: 'w-[8%]',
+      width: 'w-[7%]',
       pr: 'pr-3',
       render: (item) => (
         <span
@@ -240,7 +219,8 @@ export function TrainerClientsView() {
     {
       key: 'status',
       header: 'Trạng thái',
-      width: 'w-[9%]',
+      width: 'w-[10%]',
+      className: 'whitespace-nowrap',
       pr: 'pr-2',
       render: (item) => {
         const badge = getPackageStatusBadgeConfig(item.status, item.daysRemaining, item.startDate);
@@ -250,8 +230,8 @@ export function TrainerClientsView() {
     {
       key: 'actions',
       header: 'Thao tác',
-      width: 'w-[5%]',
-      headerClassName: 'text-left pl-[10px]',
+      width: 'w-[7%]',
+      headerClassName: 'text-left pl-[10px] whitespace-nowrap',
       render: (item) => (
         <div className="flex items-center gap-[10px]" onClick={(e) => e.stopPropagation()}>
           <button
@@ -322,7 +302,7 @@ export function TrainerClientsView() {
             className={cn(
               'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
               isSearchFocused
-                ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
+                ? 'border border-[#064343] shadow-xs font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs',
             )}
           />
@@ -363,56 +343,19 @@ export function TrainerClientsView() {
         </div>
       </div>
 
-      <div className="bg-white rounded-[8px] border border-[#E2E8F0] px-4 sm:px-5 min-[1680px]:px-6 pt-4 sm:pt-5 min-[1680px]:pt-6 pb-4 sm:pb-5 min-[1680px]:pb-6 shadow-xs flex-1 flex flex-col space-y-4 min-[1680px]:space-y-6 relative overflow-hidden">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-0.5">
-          <div>
-            <div className="relative flex items-center min-h-[24px] min-[1680px]:min-h-[28px]">
-              <span className="absolute -left-4 sm:-left-5 min-[1680px]:-left-6 top-1/2 -translate-y-1/2 w-[4px] h-5 min-[1680px]:h-6 bg-[#064343] rounded-none pointer-events-none" />
-              <h2 className="text-[17px] min-[1680px]:text-[20px] font-bold text-[#011010] leading-none tracking-[-0.025em]">
-                Danh sách học viên PT
-              </h2>
-            </div>
-            <p className="text-[12.5px] min-[1680px]:text-[13px] text-[#64748B] mt-1 min-[1680px]:mt-1.5 font-normal">
-              Theo dõi hợp đồng tập PT được phân công và xác nhận hoàn thành buổi tập
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-[12.5px] min-[1680px]:text-[13.5px] text-[#64748B] whitespace-nowrap">
-            <span>
-              Đang hiệu lực{' '}
-              <strong className="font-semibold text-[#011010] tabular-nums">
-                {payload?.activeContractsCount ?? 0}
-              </strong>
-            </span>
-            <span className="text-[#CBD5E1]">|</span>
-            <span>
-              Sắp hết buổi{' '}
-              <strong className="font-semibold text-[#011010] tabular-nums">
-                {payload?.lowSessionsCount ?? 0}
-              </strong>
-            </span>
-            <span className="text-[#CBD5E1]">|</span>
-            <span>
-              Đã dạy tháng này{' '}
-              <strong className="font-semibold text-[#011010] tabular-nums">
-                {payload?.completedSessionsThisMonth ?? 0}
-              </strong>
-            </span>
-          </div>
-        </div>
-
-        <div className="w-full flex-1 flex flex-col">
+      <div className="bg-white rounded-[8px] p-3.5 sm:px-5 sm:py-4 min-[1680px]:p-[16px_24px] shadow-xs flex-1 flex flex-col justify-between">
+        <div className="flex-1 flex flex-col">
           {!isLoading && items.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center">
               <TicketEmptyState
-                illustration={search || status !== 'ALL' ? 'search' : 'users'}
+                illustration={hasActiveFilter ? 'search' : 'users'}
                 title={
-                  search || status !== 'ALL'
+                  hasActiveFilter
                     ? 'Không tìm thấy học viên phù hợp'
                     : 'Chưa có học viên nào'
                 }
                 subtitle={
-                  search || status !== 'ALL'
+                  hasActiveFilter
                     ? 'Thử thay đổi từ khóa hoặc bộ lọc trạng thái hợp đồng.'
                     : 'Chưa có hợp đồng tập nào thuộc quyền phụ trách của bạn.'
                 }
@@ -425,14 +368,14 @@ export function TrainerClientsView() {
               isLoading={isLoading}
               keyExtractor={(item) => item.id}
               onRowClick={(item) => setSelectedContractId(item.id)}
-              onClearFilter={handleResetFilters}
+              onClearFilter={hasActiveFilter ? handleResetFilters : undefined}
               rowHeightClass="h-[37px] min-[1680px]:h-[43px]"
-              tableClassName="w-full min-w-[780px] lg:min-w-full"
+              tableClassName="w-full min-w-[920px] lg:min-w-full"
             />
           )}
         </div>
 
-        <div className="mt-auto pt-2">
+        {totalCount > 0 && (
           <ViolationPagination
             pageIndex={pageIndex}
             pageSize={pageSize}
@@ -446,7 +389,7 @@ export function TrainerClientsView() {
               setPageIndex(1);
             }}
           />
-        </div>
+        )}
       </div>
 
       <TrainerClientDetailSlidePanel

@@ -13,7 +13,6 @@ export interface EmployeeSummary {
   hiredAt: string;
   employmentStatus: 'ACTIVE' | 'ON_LEAVE' | 'INACTIVE' | string;
   accountStatus?: string | null;
-  avatarUrl?: string | null;
   trainerSpecialization?: string | null;
   trainerExperienceYears?: number | null;
   trainerPricePerSession?: number | null;
@@ -60,7 +59,6 @@ export interface EmployeeDetail {
   address?: string | null;
   province?: string | null;
   ward?: string | null;
-  avatarUrl?: string | null;
   position: string;
   baseSalaryRate: number;
   hiredAt: string;
@@ -174,7 +172,6 @@ export interface EmployeeCheckinItem {
   employeeName: string;
   employeePhone?: string | null;
   employeeEmail?: string | null;
-  employeeAvatarUrl?: string | null;
   position: string;
   workDate: string;
   shiftId?: string;

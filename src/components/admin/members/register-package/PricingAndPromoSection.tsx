@@ -130,7 +130,7 @@ export function PricingAndPromoSection({
             <label htmlFor="registerDiscountAmount" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
               Tiền được giảm
             </label>
-            <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+            <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center justify-between transition-colors focus-within:bg-white focus-within:border-[#064343]">
               <input
                 id="registerDiscountAmount"
                 type="text"

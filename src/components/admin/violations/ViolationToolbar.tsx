@@ -68,7 +68,7 @@ export function ViolationToolbar({
 
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full xl:w-auto">
-      <div className="relative w-full sm:w-[200px] min-[1680px]:w-[260px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+      <div className="relative w-full sm:w-[200px] min-[1680px]:w-[260px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] shrink-0">
         <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
         <input
           type="text"
@@ -93,7 +93,7 @@ export function ViolationToolbar({
 
       <div className="w-full sm:w-[170px] shrink-0">
         <Select value={selectedPeriodId} onValueChange={onPeriodChange}>
-          <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:bg-white focus:border-[#064343] cursor-pointer">
             <SelectValue placeholder="Chọn kỳ" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50">
@@ -111,7 +111,7 @@ export function ViolationToolbar({
 
       <div className="w-full sm:w-[160px] shrink-0">
         <Select value={selectedStatus} onValueChange={(val) => onStatusChange(val as 'ALL' | 'ACTIVE' | 'CANCELLED')}>
-          <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] focus:bg-white focus:border-[#064343] cursor-pointer">
             <SelectValue placeholder="Tất cả trạng thái" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-md z-50">

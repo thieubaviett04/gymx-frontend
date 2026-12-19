@@ -2,7 +2,13 @@ import { useCallback, useState } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
-export type ToastNotificationCategory = 'SCHEDULE' | 'PAYMENT' | 'PAYROLL' | 'DOCUMENT' | 'SYSTEM';
+export type ToastNotificationCategory =
+  | 'SCHEDULE'
+  | 'PAYMENT'
+  | 'PAYROLL'
+  | 'DOCUMENT'
+  | 'CONSULTATION'
+  | 'SYSTEM';
 
 export interface GymXSettingsState {
   showRealtimeToast: boolean;
@@ -23,6 +29,7 @@ const DEFAULT_ENABLED_TYPES: ToastNotificationCategory[] = [
   'PAYMENT',
   'PAYROLL',
   'DOCUMENT',
+  'CONSULTATION',
   'SYSTEM',
 ];
 

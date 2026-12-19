@@ -6,7 +6,6 @@ import { Search, X } from 'lucide-react';
 import { employeeService, staffSelfService } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { formatDate, formatPosition } from '@/lib/utils/formatters';
-import { getMediaUrl } from '@/lib/utils/media-url';
 import type { EmployeeCheckinItem, EmployeeCheckinsQueryParams } from '@/types/employee';
 import {
   Badge,
@@ -133,35 +132,17 @@ export function EmployeeAttendanceTable({
       truncate: true,
       pr: 'pr-3',
       render: (item) => (
-        <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
-          <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-            <span className="font-semibold text-xs text-[#064343]">
-              {item.employeeName?.trim()?.charAt(0)?.toUpperCase() || 'N'}
-            </span>
-            {item.employeeAvatarUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={getMediaUrl(item.employeeAvatarUrl)}
-                alt={item.employeeName}
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectRecord(item);
-            }}
-            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
-            title={item.employeeName}
-          >
-            {item.employeeName || '—'}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectRecord(item);
+          }}
+          className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[13.5px]"
+          title={item.employeeName}
+        >
+          {item.employeeName || '—'}
+        </button>
       ),
     },
     {
@@ -301,7 +282,7 @@ export function EmployeeAttendanceTable({
             className={cn(
               'w-full h-[40px] min-[1680px]:h-[48px] pl-[40px] min-[1680px]:pl-[44px] pr-9 rounded-[8px] bg-white text-[13px] min-[1680px]:text-[14px] text-[#0A0A0A] placeholder-[#9EA5C0] transition-all outline-none',
               isSearchFocused
-                ? 'border-2 border-[#064343] ring-4 ring-[#064343]/20 shadow-md font-medium'
+                ? 'border border-[#064343] shadow-xs font-medium'
                 : 'border border-[#E2E8F0] hover:border-[#CBD5E1] shadow-2xs'
             )}
           />
@@ -361,7 +342,7 @@ export function EmployeeAttendanceTable({
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
+            <SelectTrigger className="w-full h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-white border border-[#E2E8F0] rounded-[8px] text-[13px] min-[1680px]:text-[14px] font-normal text-[#2F3D50] shadow-2xs hover:border-[#CBD5E1] focus:border-[#064343] cursor-pointer [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-[#064343] [&>svg]:stroke-[2.2]">
               <SelectValue placeholder="Tất cả trạng thái" />
             </SelectTrigger>
             <SelectContent>

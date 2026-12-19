@@ -129,21 +129,14 @@ export function ReceiptsTable({
       render: (item: InvoiceSummaryDto) => {
         const displayName = getCustomerDisplayName(item);
         return (
-          <div className="flex items-center gap-[8px] min-[1680px]:gap-[10px] min-w-0">
-            <div className="relative w-[26px] h-[26px] min-[1680px]:w-[28px] min-[1680px]:h-[28px] rounded-full overflow-hidden bg-slate-200 shrink-0 flex items-center justify-center">
-              <span className="font-normal text-xs text-[#064343]">
-                {displayName.charAt(0).toUpperCase()}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => onView?.(item)}
-              className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[14px]"
-              title={displayName}
-            >
-              {displayName}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onView?.(item)}
+            className="text-left font-normal text-[#202939] hover:underline cursor-pointer truncate block w-full text-[12.5px] min-[1680px]:text-[14px]"
+            title={displayName}
+          >
+            {displayName}
+          </button>
         );
       },
     },

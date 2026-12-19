@@ -169,7 +169,7 @@ export function CreateReceiptSlidePanel({
                     'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border',
                     errors.customerName
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   )}
                 >
                   <input
@@ -202,7 +202,7 @@ export function CreateReceiptSlidePanel({
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
                   Số điện thoại
                 </label>
-                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+                <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]">
                   <input
                     type="text"
                     disabled={isSubmitting}
@@ -250,7 +250,7 @@ export function CreateReceiptSlidePanel({
                       'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] shadow-none cursor-pointer border transition-colors',
                       errors.category
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
-                        : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
+                        : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]',
                       !category && 'text-slate-400'
                     )}
                   >
@@ -291,7 +291,7 @@ export function CreateReceiptSlidePanel({
                       'h-[38px] min-[1680px]:h-[42px] w-full rounded-[8px] px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] shadow-none cursor-pointer border transition-colors',
                       errors.paymentMethod
                         ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
-                        : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]',
+                        : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-[#064343]',
                       !paymentMethod && 'text-slate-400'
                     )}
                   >
@@ -325,7 +325,7 @@ export function CreateReceiptSlidePanel({
                     'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center transition-colors border',
                     errors.amount
                       ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
                   )}
                 >
                   <input
@@ -399,7 +399,7 @@ export function CreateReceiptSlidePanel({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Nhập"
-                className="w-full p-2.5 min-[1680px]:p-3 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                className="w-full p-2.5 min-[1680px]:p-3 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 outline-none resize-none focus:bg-white focus:border-[#064343]"
               />
             </div>
           </div>

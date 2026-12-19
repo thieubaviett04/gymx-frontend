@@ -85,7 +85,7 @@ export function MemberViolationEvidenceInput({
           'h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] flex items-center justify-between gap-2 transition-colors border',
           error || uploadError
             ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
-            : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+            : 'border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#064343]'
         )}
       >
         <input

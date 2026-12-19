@@ -82,8 +82,10 @@ export interface DashboardTopPackageDto {
 export interface DashboardRecentTransactionDto {
   id: string;
   customerName: string;
+  customerPhone?: string | null;
   code: string;
   packageName: string;
+  paymentMethod?: string | null;
   time: string;
   amount: number;
   status: 'completed' | 'pending' | 'failed';

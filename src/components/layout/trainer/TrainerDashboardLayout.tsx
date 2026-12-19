@@ -147,7 +147,7 @@ export function TrainerDashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#011010] relative isolate flex text-foreground font-sans selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
+    <div className="min-h-screen bg-[#011010] relative isolate flex text-foreground font-sans selection:bg-primary selection:text-primary-foreground overflow-x-clip">
       <div
         className="fixed inset-0 bg-cover bg-center bg-no-repeat pointer-events-none -z-10"
         style={{ backgroundImage: `url('/images/auth/auth-bg.png')` }}

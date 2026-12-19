@@ -191,7 +191,7 @@ export function PromotionPickerField({
               className={cn(
                 'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                 open
-                  ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                  ? 'border-[#064343] bg-white'
                   : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
               )}
             >
@@ -362,8 +362,8 @@ export function PromotionPickerField({
                 className={cn(
                   'h-[40px] w-full px-3.5 border rounded-[8px] text-[13px] text-[#202939] placeholder:text-slate-400 outline-none transition-colors',
                   fieldErrors.name
-                    ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C] focus:ring-1 focus:ring-[#EE464C]'
-                    : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                    ? 'border-[#EE464C] bg-[#FFF5F5] focus:border-[#EE464C]'
+                    : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]'
                 )}
               />
               {fieldErrors.name && (
@@ -404,8 +404,8 @@ export function PromotionPickerField({
                   className={cn(
                     'h-[40px] px-3 border rounded-[8px] flex items-center justify-between transition-colors',
                     fieldErrors.value
-                      ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C] focus-within:ring-1 focus-within:ring-[#EE464C]'
-                      : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      ? 'border-[#EE464C] bg-[#FFF5F5] focus-within:border-[#EE464C]'
+                      : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                   )}
                 >
                   <input

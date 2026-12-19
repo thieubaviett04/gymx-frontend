@@ -51,7 +51,7 @@ export function FreezePackageModal({ open, pkg, onClose, onSubmit, isLoading }: 
 
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5">
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Số ngày bảo lưu <span className="text-[#EE0033]">*</span></label>
-            <div className={`h-[38px] min-[1680px]:h-[40px] px-3 border rounded-[8px] flex items-center ${errors.freezeDays ? 'border-red-400' : 'border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'}`}>
+            <div className={`h-[38px] min-[1680px]:h-[40px] px-3 border rounded-[8px] flex items-center ${errors.freezeDays ? 'border-red-400' : 'border-[#E2E8F0] focus-within:border-[#064343]'}`}>
               <input
                 type="number"
                 min={1}
@@ -69,7 +69,7 @@ export function FreezePackageModal({ open, pkg, onClose, onSubmit, isLoading }: 
 
           <div className="flex flex-col gap-1 min-[1680px]:gap-1.5">
             <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">Lý do bảo lưu <span className="text-[#EE0033]">*</span></label>
-            <div className={`border rounded-[8px] p-2.5 min-[1680px]:p-3 ${errors.reason ? 'border-red-400' : 'border-[#E2E8F0] focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'}`}>
+            <div className={`border rounded-[8px] p-2.5 min-[1680px]:p-3 ${errors.reason ? 'border-red-400' : 'border-[#E2E8F0] focus-within:border-[#064343]'}`}>
               <textarea
                 rows={3}
                 placeholder="Lý do bảo lưu gói tập..."

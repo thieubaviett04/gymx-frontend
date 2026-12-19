@@ -76,7 +76,7 @@ export function ReceiptsToolbar({
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 min-[1680px]:gap-3 w-full xl:w-auto">
       {/* Search Input filled with bg-slate-50 matching Finance standard */}
-      <div className="relative w-full sm:w-[220px] min-[1680px]:w-[300px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] shrink-0">
+      <div className="relative w-full sm:w-[220px] min-[1680px]:w-[300px] h-[40px] min-[1680px]:h-[48px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center transition-all focus-within:bg-white focus-within:border-[#064343] shrink-0">
         <Search className="w-4 h-4 min-[1680px]:w-5 min-[1680px]:h-5 text-[#697586] mr-2 min-[1680px]:mr-2.5 shrink-0 pointer-events-none stroke-[2.2]" />
         <input
           type="text"
@@ -102,7 +102,7 @@ export function ReceiptsToolbar({
 
       <div className="w-full sm:w-[170px] shrink-0">
         <Select value={status} onValueChange={onStatusChange}>
-          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border border-slate-200 shadow-none hover:border-slate-300 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border border-slate-200 shadow-none hover:border-slate-300 focus:bg-white focus:border-[#064343] cursor-pointer">
             <SelectValue placeholder="Trạng thái" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[170px]">
@@ -124,7 +124,7 @@ export function ReceiptsToolbar({
 
       <div className="w-full sm:w-[135px] shrink-0">
         <Select value={month} onValueChange={handleMonthChange}>
-          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border border-slate-200 shadow-none hover:border-slate-300 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border border-slate-200 shadow-none hover:border-slate-300 focus:bg-white focus:border-[#064343] cursor-pointer">
             <SelectValue placeholder="Chọn" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[135px]">
@@ -142,7 +142,7 @@ export function ReceiptsToolbar({
 
       <div className="w-full sm:w-[125px] shrink-0">
         <Select value={year} onValueChange={handleYearChange}>
-          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border border-slate-200 shadow-none hover:border-slate-300 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border border-slate-200 shadow-none hover:border-slate-300 focus:bg-white focus:border-[#064343] cursor-pointer">
             <SelectValue placeholder="Chọn" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[125px]">

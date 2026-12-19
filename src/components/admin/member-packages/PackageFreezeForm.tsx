@@ -408,7 +408,7 @@ export function PackageFreezeForm({
 
               <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Số tháng bảo lưu</label>
-                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] overflow-hidden">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -436,7 +436,7 @@ export function PackageFreezeForm({
                     'flex items-center h-[38px] min-[1680px]:h-[42px] border rounded-[8px] overflow-hidden transition-colors',
                     fieldErrors.freezeDays
                       ? 'bg-[#FFF5F5] border-[#EE464C] focus-within:border-[#EE464C]'
-                      : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]'
+                      : 'bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-[#064343]'
                   )}
                 >
                   <input
@@ -517,7 +517,7 @@ export function PackageFreezeForm({
                     'w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 border rounded-[8px] text-[13px] min-[1680px]:text-[13.5px] text-[#202939] placeholder:text-slate-400 focus:outline-none transition-colors',
                     fieldErrors.reason
                       ? 'bg-[#FFF5F5] border-[#EE464C] focus:border-[#EE464C]'
-                      : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343]'
+                      : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#064343]'
                   )}
                 />
                 {fieldErrors.reason && (
@@ -544,7 +544,7 @@ export function PackageFreezeForm({
             <div className="px-1 sm:px-3 min-[1680px]:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 min-[1680px]:gap-x-8 gap-y-3 min-[1680px]:gap-y-5">
               <div className="space-y-1 min-[1680px]:space-y-1.5">
                 <label className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#2F3D50] block">Phí bảo lưu</label>
-                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden">
+                <div className="flex items-center h-[38px] min-[1680px]:h-[42px] bg-slate-50 border border-slate-200 rounded-[8px] focus-within:bg-white focus-within:border-[#064343] overflow-hidden">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -570,7 +570,7 @@ export function PackageFreezeForm({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Ghi chú thêm cho phiếu bảo lưu..."
-                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343] focus:ring-1 focus:ring-[#064343]"
+                  className="w-full h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] text-[13px] min-[1680px]:text-[14px] text-[#202939] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#064343]"
                 />
               </div>
 

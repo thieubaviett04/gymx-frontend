@@ -25,16 +25,16 @@ const buttonVariants = cva(
         link:
           "text-secondary hover:text-[#011010] font-normal underline-offset-4 hover:underline active:text-secondary p-0 h-auto disabled:text-[#9CA3AF] disabled:no-underline transition-colors",
         secondary:
-          "bg-secondary text-secondary-foreground font-normal hover:bg-[#085555] active:bg-secondary-dark focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:bg-[#064343]/50 disabled:text-white/60 disabled:cursor-not-allowed",
+          "bg-secondary text-white font-normal hover:bg-[#085555] active:bg-secondary-dark focus-visible:ring-2 focus-visible:ring-secondary/40 disabled:bg-[#064343]/50 disabled:text-white/60 disabled:cursor-not-allowed",
         auth:
           "bg-[linear-gradient(40deg,#064343_54%,#525252_100%)] text-white !text-[14px] !font-normal outline-none border-none select-none disabled:cursor-not-allowed hover:bg-[linear-gradient(40deg,#064343_54%,#525252_100%)] hover:opacity-100",
       },
       size: {
-        default: "h-10 px-4 text-btn-default gap-2 rounded-lg [&_svg:not([class*='size-'])]:size-4",
-        sm: "h-9 px-3.5 text-btn-small gap-1.5 rounded-lg [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-11 px-4 text-btn-default gap-2 rounded-lg [&_svg:not([class*='size-'])]:size-4",
+        default: "h-10 px-4 text-[14px] gap-2 rounded-lg [&_svg:not([class*='size-'])]:size-4",
+        sm: "h-9 px-3.5 text-[13px] gap-1.5 rounded-lg [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-11 px-4 text-[14px] gap-2 rounded-lg [&_svg:not([class*='size-'])]:size-4",
         xl: "h-12 px-6 text-base gap-2 rounded-lg [&_svg:not([class*='size-'])]:size-4",
-        xs: "h-7 px-2.5 text-btn-small gap-1 rounded-md [&_svg:not([class*='size-'])]:size-3",
+        xs: "h-7 px-2.5 text-[12px] gap-1 rounded-md [&_svg:not([class*='size-'])]:size-3",
         icon: "size-10 p-0 rounded-lg [&_svg:not([class*='size-'])]:size-4",
         "icon-sm": "size-9 p-0 rounded-lg [&_svg:not([class*='size-'])]:size-3.5",
         "icon-lg": "size-11 p-0 rounded-lg [&_svg:not([class*='size-'])]:size-5",

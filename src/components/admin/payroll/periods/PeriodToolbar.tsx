@@ -34,7 +34,7 @@ export function PeriodToolbar({
           value={String(year)}
           onValueChange={(val) => onYearChange(Number(val))}
         >
-          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] cursor-pointer">
             <SelectValue placeholder="Chọn năm" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[130px]">
@@ -52,7 +52,7 @@ export function PeriodToolbar({
           value={status}
           onValueChange={(val) => onStatusChange(val as PayrollPeriodStatus | 'ALL')}
         >
-          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer">
+          <SelectTrigger className="h-[40px] min-[1680px]:h-[48px] w-full rounded-[8px] bg-slate-50 px-3 min-[1680px]:px-3.5 text-[13px] min-[1680px]:text-[14px] text-[#202939] border-slate-200 shadow-none focus:bg-white focus:border-[#064343] cursor-pointer">
             <SelectValue placeholder="Trạng thái" />
           </SelectTrigger>
           <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[180px]">

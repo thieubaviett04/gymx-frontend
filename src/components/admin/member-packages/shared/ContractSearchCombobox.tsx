@@ -363,7 +363,7 @@ export function ContractSearchCombobox({
             </div>
 
             <div className="px-4 sm:px-5 min-[1680px]:px-6 pt-3 min-[1680px]:pt-4 pb-2 flex flex-wrap items-center gap-2.5 min-[1680px]:gap-3">
-              <div className="w-full sm:w-[320px] min-[1680px]:w-[360px] h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 min-[1680px]:gap-2.5 focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+              <div className="w-full sm:w-[320px] min-[1680px]:w-[360px] h-[38px] min-[1680px]:h-[44px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-2 min-[1680px]:gap-2.5 focus-within:bg-white focus-within:border-[#064343]">
                 <Search className="w-4 h-4 text-[#697586] shrink-0" />
                 <input
                   type="text"

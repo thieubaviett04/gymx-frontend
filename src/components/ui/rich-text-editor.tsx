@@ -247,7 +247,7 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        'w-full rounded-[8px] border border-slate-200 bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343] overflow-hidden transition-all shadow-2xs',
+        'w-full rounded-[8px] border border-slate-200 bg-white focus-within:border-[#064343] overflow-hidden transition-colors shadow-2xs',
         disabled && 'opacity-60 pointer-events-none bg-slate-50',
         className
       )}

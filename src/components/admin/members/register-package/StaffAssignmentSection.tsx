@@ -125,7 +125,7 @@ export function StaffAssignmentSection({
                 className={cn(
                   'flex h-[38px] min-[1680px]:h-[42px] w-full items-center justify-between rounded-[8px] border px-3 min-[1680px]:px-3.5 py-2 text-[13px] min-[1680px]:text-[14px] text-[#2F3D50] transition-colors outline-none cursor-pointer',
                   salesComboboxOpen
-                    ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                    ? 'border-[#064343] bg-white'
                     : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
                 )}
               >
@@ -237,7 +237,7 @@ export function StaffAssignmentSection({
                     trainerError
                       ? 'border-[#EE464C] bg-[#FFF5F5]'
                       : trainerComboboxOpen
-                        ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                        ? 'border-[#064343] bg-white'
                         : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
                   )}
                 >
@@ -363,7 +363,7 @@ export function StaffAssignmentSection({
                   creatorError
                     ? 'border-[#EE464C] bg-[#FFF5F5]'
                     : creatorComboboxOpen
-                    ? 'border-[#064343] bg-white ring-1 ring-[#064343]'
+                    ? 'border-[#064343] bg-white'
                     : 'border-slate-200 bg-slate-50 hover:border-[#064343]'
                 )}
               >
@@ -463,7 +463,7 @@ export function StaffAssignmentSection({
           <label htmlFor="registerContractNote" className="text-[12px] min-[1680px]:text-[13px] font-medium text-[#202939]">
             Ghi chú
           </label>
-          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-1.5 transition-colors focus-within:bg-white focus-within:border-[#064343] focus-within:ring-1 focus-within:ring-[#064343]">
+          <div className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 bg-slate-50 border border-slate-200 rounded-[8px] flex items-center gap-1.5 transition-colors focus-within:bg-white focus-within:border-[#064343]">
             <input
               id="registerContractNote"
               type="text"

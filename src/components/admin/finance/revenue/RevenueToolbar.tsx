@@ -177,7 +177,7 @@ export function RevenueToolbar({
         {period === 'today' && (
           <div className="shrink-0 min-w-[140px] min-[1680px]:min-w-[152px]">
             <Select allowClear={false} value={selectedDate} onValueChange={onDateChange}>
-              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
+              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] cursor-pointer flex items-center justify-between font-medium">
                 <SelectValue placeholder="Chọn ngày" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg max-h-[280px] min-w-[152px]">
@@ -198,7 +198,7 @@ export function RevenueToolbar({
         {period === '7days' && (
           <div className="shrink-0 min-w-[180px] min-[1680px]:min-w-[195px]">
             <Select allowClear={false} value={selectedWeekEndDate} onValueChange={onWeekEndDateChange}>
-              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
+              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] cursor-pointer flex items-center justify-between font-medium">
                 <SelectValue placeholder="Chọn tuần" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg max-h-[280px] min-w-[195px]">
@@ -219,7 +219,7 @@ export function RevenueToolbar({
         {period === 'this_month' && (
           <div className="shrink-0 min-w-[140px] min-[1680px]:min-w-[155px]">
             <Select allowClear={false} value={selectedMonth} onValueChange={onMonthChange}>
-              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
+              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] cursor-pointer flex items-center justify-between font-medium">
                 <SelectValue placeholder="Chọn tháng" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[155px]">
@@ -240,7 +240,7 @@ export function RevenueToolbar({
         {period === 'this_year' && (
           <div className="shrink-0 min-w-[120px] min-[1680px]:min-w-[130px]">
             <Select allowClear={false} value={selectedYear} onValueChange={onYearChange}>
-              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] focus:ring-1 focus:ring-[#064343] cursor-pointer flex items-center justify-between font-medium">
+              <SelectTrigger className="h-[38px] min-[1680px]:h-[42px] px-3 min-[1680px]:px-3.5 rounded-[8px] bg-white text-[12.5px] min-[1680px]:text-[13.5px] text-[#202939] border border-[#DDE5EC] shadow-none hover:border-[#064343]/40 focus:border-[#064343] cursor-pointer flex items-center justify-between font-medium">
                 <SelectValue placeholder="Chọn năm" />
               </SelectTrigger>
               <SelectContent className="bg-white border-[#E2E8F0] shadow-lg rounded-lg min-w-[130px]">

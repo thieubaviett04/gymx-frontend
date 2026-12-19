@@ -106,13 +106,6 @@ function formatCheckInTime(value?: string | null): string | null {
   });
 }
 
-function getInitials(name: string): string {
-  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'NV';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 export function MyScheduleView() {
   const queryClient = useQueryClient();
   const pathname = usePathname() || '';
@@ -507,7 +500,7 @@ export function MyScheduleView() {
                 <div className="min-w-[960px] min-[1680px]:min-w-[1280px] flex flex-col">
                   {/* Day Header — plain white, không active */}
                   <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(150px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white shrink-0">
-                    <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
+                    <div className="h-[52px] min-[1680px]:h-[64px] bg-white border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
                       <Users className="w-[16px] min-[1680px]:w-[18px] h-[16px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
                       <span>Nhân sự</span>
                     </div>
@@ -529,18 +522,8 @@ export function MyScheduleView() {
 
                   {/* Single Personal Row — chiều cao gọn khoảng nửa màn hình */}
                   <div className="grid grid-cols-[180px_repeat(7,minmax(110px,1fr))] min-[1680px]:grid-cols-[220px_repeat(7,minmax(150px,1fr))] items-stretch min-h-[168px] min-[1680px]:min-h-[200px]">
-                    <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-2.5 min-[1680px]:px-3.5 py-3 min-[1680px]:py-4 flex items-center justify-center gap-2 min-[1680px]:gap-2.5 sticky left-0 z-10">
-                      <div
-                        className={cn(
-                          'w-7 h-7 min-[1680px]:w-8 min-[1680px]:h-8 rounded-full text-[10.5px] min-[1680px]:text-[11px] font-semibold flex items-center justify-center shrink-0',
-                          isTrainerRole
-                            ? 'bg-[#064343] text-white'
-                            : 'bg-[#064343]/12 text-[#064343]'
-                        )}
-                      >
-                        {getInitials(displayName)}
-                      </div>
-                      <div className="min-w-0">
+                    <div className="bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 py-3 min-[1680px]:py-4 flex items-center justify-center sticky left-0 z-10">
+                      <div className="min-w-0 text-center">
                         <p className="text-[12px] min-[1680px]:text-[13px] font-semibold text-[#011010] truncate leading-tight">
                           {displayName}
                         </p>
@@ -787,7 +770,7 @@ export function MyScheduleView() {
               <div className="flex-1 border border-[#E2E8F0] rounded-[8px] overflow-auto min-h-[280px] max-h-[62vh] min-[1680px]:max-h-[calc(100vh-340px)] scroll-smooth bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-slate-300/90 [&::-webkit-scrollbar-track]:bg-transparent">
                 <div className="min-w-[960px] min-[1680px]:min-w-[1320px]">
                   <div className="grid grid-cols-[170px_repeat(7,minmax(112px,1fr))] min-[1680px]:grid-cols-[200px_repeat(7,minmax(160px,1fr))] border-b border-[#E2E8F0] sticky top-0 z-20 bg-white">
-                    <div className="h-[52px] min-[1680px]:h-[64px] bg-[#F8FAFC] border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
+                    <div className="h-[52px] min-[1680px]:h-[64px] bg-white border-r border-[#E2E8F0] px-3 min-[1680px]:px-4 flex items-center justify-center gap-2 text-[12.5px] min-[1680px]:text-[13px] font-medium text-[#64748B] sticky left-0 z-30">
                       <FigmaCalendarIcon className="w-[16px] min-[1680px]:w-[18px] h-[16px] min-[1680px]:h-[18px] text-[#064343] shrink-0" />
                       <span>Ca làm việc</span>
                     </div>

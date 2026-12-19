@@ -7,12 +7,9 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { useGuestGuard } from '@/lib/hooks';
 import { AuthRedirectLoader } from '@/components/auth/AuthRedirectLoader';
 import { Alert, Button, Checkbox, Input } from '@/components/ui';
-import { ArrowRight } from 'lucide-react';
-import { GymXLogo } from '@/components/shared';
 import {
   type LoginFormData,
   type FormErrors,
-  validateAuthField,
   validateLoginForm,
   parseAuthBackendError,
 } from '@/lib/utils';
@@ -41,9 +38,6 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<FormErrors>({});
 
   useEffect(() => {
-    setFormData(INITIAL_FORM_DATA);
-    setRememberMe(false);
-    setErrors({});
     formRef.current?.reset();
 
     const handlePageShow = () => {
@@ -66,25 +60,15 @@ export default function LoginPage() {
     }
   }, [errors.general]);
 
-  const handleFocus = () => {
+  const handleClearErrors = () => {
     setErrors({});
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-
-    if (errors[name as keyof FormErrors]) {
-      const fieldErr = validateAuthField(name, value);
-      setErrors((prev) => ({ ...prev, [name]: fieldErr }));
-    }
-  };
-
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    const fieldErr = validateAuthField(name, value);
-    if (fieldErr) {
-      setErrors((prev) => ({ ...prev, [name]: fieldErr }));
+    if (Object.keys(errors).length > 0) {
+      setErrors({});
     }
   };
 
@@ -113,7 +97,10 @@ export default function LoginPage() {
         );
         router.push(redirectPath);
       } else {
-        setErrors({ general: 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.' });
+        setErrors({
+          credentialsError: true,
+          password: 'Email hoặc mật khẩu không chính xác.',
+        });
       }
     } catch (err: unknown) {
       setErrors(parseAuthBackendError(err));
@@ -135,25 +122,19 @@ export default function LoginPage() {
   const isFormFilled = formData.email.trim().length > 0 && formData.password.length > 0;
 
   return (
-    <div className="w-full max-w-[420px] sm:max-w-[460px] min-[1680px]:max-w-[520px] mx-auto">
-      <div className="bg-white rounded-[20px] sm:rounded-[24px] min-[1680px]:rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-8 sm:py-7 min-[1680px]:px-11 min-[1680px]:py-10 transition-all">
-        <div className="flex flex-col items-center text-center mb-4 sm:mb-5 min-[1680px]:mb-7">
-          <GymXLogo
-            variant="light"
-            size="md"
-            className="mb-3 sm:mb-3.5 min-[1680px]:mb-4 mx-auto"
-          />
-
-          <h1 className="font-heading font-bold text-[19px] sm:text-[22px] min-[1680px]:text-[26px] leading-tight text-[#0A0A0A] text-center tracking-tight">
+    <div className="w-full max-w-[356px] sm:max-w-[392px] min-[1680px]:max-w-[468px] mx-auto">
+      <div className="bg-white rounded-[18px] sm:rounded-[20px] min-[1680px]:rounded-[24px] shadow-[0_8px_32px_rgba(0,0,0,0.22)] p-5 sm:px-7 sm:py-6 min-[1680px]:px-9 min-[1680px]:py-8 transition-all">
+        <div className="flex flex-col items-center text-center mb-4 sm:mb-4 min-[1680px]:mb-6">
+          <h1 className="font-heading font-bold text-[17px] sm:text-[19px] min-[1680px]:text-[23px] leading-tight text-[#0A0A0A] text-center tracking-tight">
             ĐĂNG NHẬP TÀI KHOẢN
           </h1>
 
-          <p className="font-sans text-[12px] sm:text-[13px] min-[1680px]:text-[14px] leading-relaxed text-muted-foreground text-center mt-1.5 min-[1680px]:mt-2 max-w-[420px]">
+          <p className="font-sans text-[11.5px] sm:text-[12.5px] min-[1680px]:text-[13.5px] leading-relaxed text-muted-foreground text-center mt-1 min-[1680px]:mt-1.5 max-w-[360px]">
             Chào mừng bạn tới với hệ thống, đăng nhập để bắt đầu
           </p>
         </div>
 
-        <form ref={formRef} onSubmit={handleSubmit} noValidate autoComplete="off" className="space-y-3 min-[1680px]:space-y-4">
+        <form ref={formRef} onSubmit={handleSubmit} noValidate autoComplete="off" className="space-y-2.5 sm:space-y-3 min-[1680px]:space-y-3.5">
           <Input
             name="email"
             label="Email"
@@ -162,16 +143,13 @@ export default function LoginPage() {
             autoComplete="off"
             placeholder="nguyenvana@gmail.com"
             value={formData.email}
-            onFocus={handleFocus}
+            onFocus={handleClearErrors}
+            onMouseDown={handleClearErrors}
             onChange={handleChange}
-            onBlur={handleBlur}
             error={errors.email}
-            labelClassName="text-[12.5px] sm:text-[13px] min-[1680px]:text-[14px]"
-            className={`h-[40px] sm:h-[42px] min-[1680px]:h-[46px] bg-[#F4F5F6] rounded-lg text-[13px] sm:text-[13.5px] min-[1680px]:text-[14px] placeholder:text-[#A3A3A3] placeholder:font-normal transition-all duration-150 outline-none ${
-              !errors.email
-                ? 'border border-transparent hover:border-transparent focus:border-[#064343] focus:ring-1 focus:ring-[#064343] focus:bg-white'
-                : ''
-            }`}
+            hasError={Boolean(errors.email || errors.credentialsError)}
+            labelClassName="text-[12px] sm:text-[12.5px] min-[1680px]:text-[13.5px]"
+            className="h-[38px] sm:h-[40px] min-[1680px]:h-[44px] text-[12.5px] sm:text-[13px] min-[1680px]:text-[14px]"
           />
 
           <Input
@@ -183,16 +161,13 @@ export default function LoginPage() {
             placeholder="Nhập mật khẩu của bạn"
             showPasswordToggle
             value={formData.password}
-            onFocus={handleFocus}
+            onFocus={handleClearErrors}
+            onMouseDown={handleClearErrors}
             onChange={handleChange}
-            onBlur={handleBlur}
             error={errors.password}
-            labelClassName="text-[12.5px] sm:text-[13px] min-[1680px]:text-[14px]"
-            className={`h-[40px] sm:h-[42px] min-[1680px]:h-[46px] bg-[#F4F5F6] rounded-lg text-[13px] sm:text-[13.5px] min-[1680px]:text-[14px] placeholder:text-[#A3A3A3] placeholder:font-normal transition-all duration-150 outline-none ${
-              !errors.password
-                ? 'border border-transparent hover:border-transparent focus:border-[#064343] focus:ring-1 focus:ring-[#064343] focus:bg-white'
-                : ''
-            }`}
+            hasError={Boolean(errors.password || errors.credentialsError)}
+            labelClassName="text-[12px] sm:text-[12.5px] min-[1680px]:text-[13.5px]"
+            className="h-[38px] sm:h-[40px] min-[1680px]:h-[44px] text-[12.5px] sm:text-[13px] min-[1680px]:text-[14px]"
           />
 
           <div className="flex items-center justify-between pt-0.5">
@@ -201,12 +176,12 @@ export default function LoginPage() {
               checked={rememberMe}
               onCheckedChange={(checked) => setRememberMe(checked)}
               label="Nhớ tài khoản"
-              className="text-[12px] sm:text-[13px] min-[1680px]:text-[14px] text-[#525252]"
+              className="text-[11.5px] sm:text-[12.5px] min-[1680px]:text-[13.5px] text-[#525252]"
             />
 
             <Link
               href="/forgot-password"
-              className="text-[12px] sm:text-[13px] min-[1680px]:text-[14px] font-medium text-[#064343] hover:text-[#085555] hover:underline transition-colors"
+              className="text-[11.5px] sm:text-[12.5px] min-[1680px]:text-[13.5px] font-medium text-[#064343] hover:text-[#085555] hover:underline transition-colors"
             >
               Quên mật khẩu?
             </Link>
@@ -219,7 +194,7 @@ export default function LoginPage() {
               size="lg"
               isLoading={loading}
               disabled={loading}
-              className={`w-full h-[42px] sm:h-[44px] min-[1680px]:h-[48px] text-[13.5px] sm:text-[14px] min-[1680px]:text-[14.5px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm ${
+              className={`w-full h-[39px] sm:h-[41px] min-[1680px]:h-[45px] text-[13px] sm:text-[13.5px] min-[1680px]:text-[14px] !font-normal rounded-lg !text-white active:scale-[0.99] transition-none cursor-pointer shadow-sm ${
                 isFormFilled ? 'opacity-100 shadow-md' : 'opacity-60'
               }`}
             >
@@ -227,16 +202,6 @@ export default function LoginPage() {
             </Button>
           </div>
         </form>
-
-        <div className="mt-4 min-[1680px]:mt-5 text-center font-sans text-[12px] sm:text-[13px] min-[1680px]:text-[14px] text-muted-foreground">
-          Chưa có tài khoản?{' '}
-          <Link
-            href="/register"
-            className="font-semibold text-[#064343] hover:underline transition-colors ml-1"
-          >
-            Đăng ký ngay
-          </Link>
-        </div>
       </div>
 
       {errors.general && (
@@ -248,14 +213,6 @@ export default function LoginPage() {
           >
             <div>
               <p className="text-[13px] sm:text-sm">{errors.general}</p>
-              {errors.unverifiedEmail && (
-                <Link
-                  href={`/verify-email?email=${encodeURIComponent(formData.email.trim())}`}
-                  className="mt-2 inline-flex items-center gap-1 font-medium text-[#064343] hover:underline text-xs"
-                >
-                  Xác thực email ngay <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              )}
             </div>
           </Alert>
         </div>
