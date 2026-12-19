@@ -9,6 +9,8 @@ import {
   playNotificationChime,
   type ToastNotificationCategory,
 } from '@/lib/store/settingsStore';
+import { useAuthStore } from '@/lib/store/authStore';
+import { getAllowedNotificationTypes } from '@/lib/utils/notificationPermissions';
 import { PopPaperPlaneIcon, Switch } from '@/components/ui';
 import { getErrorMessage } from '@/lib/utils/error-helper';
 import { cn } from '@/lib/utils';
@@ -24,12 +26,21 @@ const NOTIFICATION_CATEGORY_ITEMS: Array<{
   key: ToastNotificationCategory;
   label: string;
   desc: string;
+  trainerLabel?: string;
+  trainerDesc?: string;
 }> = [
+  { key: 'CONSULTATION', label: 'Tư vấn & Lịch hẹn', desc: 'Yêu cầu đặt lịch hẹn tư vấn mới từ khách hàng' },
   { key: 'PAYMENT', label: 'Thanh toán & POS', desc: 'Đơn vé ngày, VietQR, thu chi và thanh toán hợp đồng' },
   { key: 'SCHEDULE', label: 'Lịch trực & Ca làm', desc: 'Đăng ký ca, duyệt lịch, đổi ca hoặc hủy ca nhân sự' },
-  { key: 'DOCUMENT', label: 'Hợp đồng & Phiếu', desc: 'Gia hạn, bảo lưu, chuyển nhượng và hủy hợp đồng' },
-  { key: 'PAYROLL', label: 'Lương, KPI & Vi phạm', desc: 'Chốt kỳ lương, thưởng KPI và biên bản vi phạm' },
-  { key: 'SYSTEM', label: 'Nhân sự & Hệ thống', desc: 'Tài khoản mới, cập nhật hồ sơ và dữ liệu FaceID' },
+  {
+    key: 'DOCUMENT',
+    label: 'Hợp đồng & Phiếu',
+    desc: 'Gia hạn, bảo lưu, chuyển nhượng, hủy hợp đồng và chứng chỉ',
+    trainerLabel: 'Chứng chỉ & Hợp đồng PT',
+    trainerDesc: 'Kết quả duyệt chứng chỉ hành nghề và phân công học viên PT',
+  },
+  { key: 'PAYROLL', label: 'Lương, KPI & Vi phạm', desc: 'Chốt kỳ lương, mở khóa phiếu lương, thưởng KPI và vi phạm' },
+  { key: 'SYSTEM', label: 'Tài khoản & Hệ thống', desc: 'Cập nhật hồ sơ, bảo mật tài khoản và thông báo hệ thống' },
 ];
 
 interface NotificationsSettingsSectionProps {
@@ -43,13 +54,23 @@ export function NotificationsSettingsSection({
   onSuccessAlert,
   onConfigSaved,
 }: NotificationsSettingsSectionProps) {
+  const { user } = useAuthStore();
   const { soundEnabled, enabledToastTypes, setSoundEnabled, toggleToastType } = useSettingsStore();
+
+  const allowedTypes = React.useMemo(() => getAllowedNotificationTypes(user), [user]);
+  const isTrainerOnly = Boolean(
+    user?.roles?.includes('TRAINER') && !user?.roles?.includes('ADMIN'),
+  );
+  const visibleCategories = React.useMemo(
+    () => NOTIFICATION_CATEGORY_ITEMS.filter((item) => allowedTypes.includes(item.key)),
+    [allowedTypes],
+  );
 
   const testPushMutation = useMutation({
     mutationFn: () =>
       notificationService.sendTestNotification({
         title: 'Kiểm thử thông báo thời gian thực',
-        content: 'Tín hiệu kết nối từ tài khoản quản trị hoạt động ổn định.',
+        content: 'Tín hiệu kết nối thông báo thời gian thực hoạt động ổn định.',
         notificationType: 'SYSTEM',
       }),
     onSuccess: () => {
@@ -86,8 +107,8 @@ export function NotificationsSettingsSection({
                 : 'Đã tắt âm thanh thông báo thời gian thực.',
               notifTitle: 'Cập nhật cấu hình thông báo',
               notifContent: checked
-                ? 'Quản trị viên đã bật âm thanh báo hiệu thông báo.'
-                : 'Quản trị viên đã tắt âm thanh báo hiệu thông báo.',
+                ? 'Bạn đã bật âm thanh báo hiệu thông báo.'
+                : 'Bạn đã tắt âm thanh báo hiệu thông báo.',
             });
           }}
         />
@@ -103,13 +124,15 @@ export function NotificationsSettingsSection({
             soundEnabled ? 'bg-white' : 'bg-[#F8FAFC]/70 opacity-75',
           )}
         >
-          {NOTIFICATION_CATEGORY_ITEMS.map((item) => {
+          {visibleCategories.map((item) => {
             const enabled = enabledToastTypes.includes(item.key);
+            const itemLabel = isTrainerOnly && item.trainerLabel ? item.trainerLabel : item.label;
+            const itemDesc = isTrainerOnly && item.trainerDesc ? item.trainerDesc : item.desc;
             return (
               <div key={item.key} className="px-3.5 min-[1680px]:px-4 py-2.5 min-[1680px]:py-3 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010]">{item.label}</p>
-                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-0.5">{item.desc}</p>
+                  <p className="text-[12.5px] min-[1680px]:text-[13.5px] font-semibold text-[#011010]">{itemLabel}</p>
+                  <p className="text-[11.5px] min-[1680px]:text-[12px] text-[#64748B] mt-0.5">{itemDesc}</p>
                 </div>
                 <Switch
                   checked={soundEnabled && enabled}
@@ -119,7 +142,7 @@ export function NotificationsSettingsSection({
                     onConfigSaved({
                       alertMessage: 'Đã cập nhật nhóm chức năng nhận thông báo.',
                       notifTitle: 'Cập nhật cấu hình thông báo',
-                      notifContent: `Quản trị viên đã điều chỉnh nhóm thông báo "${item.label}".`,
+                      notifContent: `Bạn đã điều chỉnh nhóm thông báo "${itemLabel}".`,
                     });
                   }}
                 />

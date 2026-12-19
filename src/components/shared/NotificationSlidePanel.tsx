@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from '@/i18n/routing';
+import { useAuthStore } from '@/lib/store/authStore';
+import { resolveNotificationTargetRoute } from '@/lib/utils/notificationPermissions';
 import {
   Bell,
   CheckCheck,
@@ -163,6 +165,7 @@ export function NotificationSlidePanel({
   const queryClient = useQueryClient();
   const router = useRouter();
   const pathname = usePathname() || '';
+  const { user } = useAuthStore();
   const [readFilter, setReadFilter] = useState<'ALL' | 'UNREAD'>('ALL');
   const [pageIndex, setPageIndex] = useState(1);
   const pageSize = 10;
@@ -228,55 +231,10 @@ export function NotificationSlidePanel({
       markAsReadMutation.mutate(item.id);
     }
 
-    const titleLower = (item.title || '').toLowerCase();
-    const contentUpper = (item.content || '').toUpperCase();
-    const isMemberViolationNotification =
-      titleLower.includes('vi phạm hội viên') || contentUpper.includes('HVVP-');
-    const isTrainerDocumentNotification = titleLower.includes('chứng chỉ pt');
-    const isConsultationNotification =
-      (item.notificationType || '').toUpperCase() === 'CONSULTATION' ||
-      titleLower.includes('tư vấn') ||
-      contentUpper.includes('TV-');
-
-    if (isConsultationNotification) {
+    const targetRoute = resolveNotificationTargetRoute(item, user, pathname);
+    if (targetRoute) {
       onClose();
-      router.push('/receptionist/consultations');
-      return;
-    }
-
-    if (isMemberViolationNotification) {
-      onClose();
-      if (pathname.includes('/receptionist')) {
-        router.push('/receptionist/member-violations');
-      } else if (pathname.includes('/admin')) {
-        router.push('/admin/violations?tab=member');
-      }
-      return;
-    }
-
-    if (isTrainerDocumentNotification) {
-      onClose();
-      if (pathname.includes('/trainer')) {
-        router.push('/trainer/certificates');
-      } else if (pathname.includes('/admin')) {
-        router.push('/admin/trainer-certificates');
-      }
-      return;
-    }
-
-    const isPayrollPayslipNotification =
-      (item.notificationType || '').toUpperCase() === 'PAYROLL' &&
-      (titleLower.includes('phiếu lương') || titleLower.includes('kỳ lương') || titleLower.includes('bảng lương'));
-
-    if (isPayrollPayslipNotification) {
-      onClose();
-      if (pathname.includes('/trainer')) {
-        router.push('/trainer/my-payroll');
-      } else if (pathname.includes('/receptionist')) {
-        router.push('/receptionist/my-payroll');
-      } else if (pathname.includes('/admin')) {
-        router.push('/admin/payroll');
-      }
+      router.push(targetRoute);
     }
   };
 

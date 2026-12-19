@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import notificationService from '@/lib/api/modules/notificationService';
 import { getNotificationHubUrl } from '@/lib/payments';
 import { useAuthStore } from '@/lib/store/authStore';
+import { canUserReceiveNotification } from '@/lib/utils/notificationPermissions';
 import {
   useSettingsStore,
   playNotificationChime,
@@ -126,6 +127,9 @@ export function NotificationBell({ className }: { className?: string } = {}) {
 
     const handleReceiveNotification = (payload: NotificationItem) => {
       if (isDisposed || !payload?.id) return;
+      if (!canUserReceiveNotification(useAuthStore.getState().user, payload.notificationType)) {
+        return;
+      }
 
       const isFirstSight = !seenRealtimeNotificationIds.has(payload.id);
       if (isFirstSight) {
@@ -154,7 +158,14 @@ export function NotificationBell({ className }: { className?: string } = {}) {
 
         const { soundEnabled, enabledToastTypes } = useSettingsStore.getState();
         const category = (payload.notificationType || 'SYSTEM').toUpperCase() as ToastNotificationCategory;
-        const isTrackedCategory = ['SCHEDULE', 'PAYMENT', 'PAYROLL', 'DOCUMENT', 'SYSTEM'].includes(category);
+        const isTrackedCategory = [
+          'SCHEDULE',
+          'PAYMENT',
+          'PAYROLL',
+          'DOCUMENT',
+          'CONSULTATION',
+          'SYSTEM',
+        ].includes(category);
         if (soundEnabled && (!isTrackedCategory || enabledToastTypes.includes(category))) {
           playNotificationChime();
         }
